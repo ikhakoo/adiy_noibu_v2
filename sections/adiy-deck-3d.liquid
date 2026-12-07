@@ -2,7 +2,13 @@
   A-DIY 3D Deck Assembly — native section.
   Code: assets/adiy-deck3d.js (custom element <adiy-deck-3d>, renders in Shadow DOM, loads three.js r160 lazily).
   Images: Settings > Files (adiy-deck3d-*.jpg).
+  Styled to match the green "A Real Deck. Made Simple." video section by default.
 {%- endcomment -%}
+{%- liquid
+  assign bg = section.settings.background_color
+  assign heading_color = section.settings.heading_color
+  assign text_color = section.settings.text_color
+-%}
 {%- style -%}
   .section-{{ section.id }}-padding {
     padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
@@ -14,13 +20,21 @@
       padding-bottom: {{ section.settings.padding_bottom }}px;
     }
   }
+  {%- if bg != blank and bg != 'rgba(0,0,0,0)' %}
+  #AdiyDeck3D-{{ section.id }} { background: {{ bg }}; }
+  {%- endif %}
   #AdiyDeck3D-{{ section.id }} .adiy-deck3d__inner { max-width: {{ section.settings.max_width }}px; margin: 0 auto; }
-  #AdiyDeck3D-{{ section.id }} .adiy-deck3d__head { text-align: center; max-width: 880px; margin: 0 auto 30px; }
-  #AdiyDeck3D-{{ section.id }} .adiy-deck3d__title { margin: 0; line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
-  #AdiyDeck3D-{{ section.id }} .adiy-deck3d__title + .adiy-deck3d__sub { margin-top: 20px; }
-  #AdiyDeck3D-{{ section.id }} .adiy-deck3d__sub { font-size: clamp(15px, 1.3vw, 20px); line-height: 1.65; font-weight: 400; margin: 0; text-wrap: pretty; color: rgba(var(--color-foreground), 0.75); }
+  #AdiyDeck3D-{{ section.id }} .adiy-deck3d__head { text-align: center; max-width: 1300px; margin: 0 auto 21px; }
+  #AdiyDeck3D-{{ section.id }} .adiy-deck3d__title { margin: 0; line-height: 1.3; text-wrap: balance;{% if heading_color != blank and heading_color != 'rgba(0,0,0,0)' %} color: {{ heading_color }};{% endif %} }
+  #AdiyDeck3D-{{ section.id }} .adiy-deck3d__sub { margin: 10px 0 0; font-size: 1.8rem; line-height: 1.8; font-weight: 400; letter-spacing: normal; text-wrap: pretty;{% if text_color != blank and text_color != 'rgba(0,0,0,0)' %} color: {{ text_color }};{% endif %} }
   #AdiyDeck3D-{{ section.id }} .adiy-deck3d__sub p { margin: 0; }
-  #AdiyDeck3D-{{ section.id }} adiy-deck-3d { display: block; min-height: 440px; font-family: 'Nunito Sans', system-ui, -apple-system, sans-serif; }
+  #AdiyDeck3D-{{ section.id }} adiy-deck-3d {
+    display: block; min-height: 440px; --deck3d-radius: 20px;
+    font-family: 'Nunito Sans', system-ui, -apple-system, sans-serif;
+  }
+  @media screen and (max-width: 749px) {
+    #AdiyDeck3D-{{ section.id }} .adiy-deck3d__sub { font-size: 1.6rem; line-height: 1.6; }
+  }
   @media screen and (max-width: 720px) {
     #AdiyDeck3D-{{ section.id }} adiy-deck-3d { min-height: 520px; }
   }
@@ -38,7 +52,7 @@
             <h2 class="adiy-deck3d__title {{ section.settings.heading_size }}">{{ section.settings.heading | escape }}</h2>
           {%- endif -%}
           {%- if section.settings.text != blank -%}
-            <div class="adiy-deck3d__sub rte">{{ section.settings.text }}</div>
+            <div class="adiy-deck3d__sub">{{ section.settings.text }}</div>
           {%- endif -%}
         </div>
       {%- endif -%}
@@ -48,6 +62,7 @@
           {
             "mat": {{ section.settings.default_material | json }},
             "warnings": {{ section.settings.show_warnings | json }},
+            "zoom": {{ section.settings.zoom_speed | json }},
             "wood": [
               {{ 'adiy-deck3d-wood-1.jpg' | file_url | json }},
               {{ 'adiy-deck3d-wood-2.jpg' | file_url | json }}
@@ -90,21 +105,27 @@
       ]
     },
     { "type": "richtext", "id": "text", "label": "Subheading", "default": "<p>Follow every step in 3D, from the footings to the last deck board.</p>" },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#3a6958", "info": "Clear it to use the color scheme instead." },
+    { "type": "color", "id": "heading_color", "label": "Heading", "default": "#ffffff" },
+    { "type": "color", "id": "text_color", "label": "Subheading", "default": "#ffffff" },
+    { "type": "header", "content": "3D viewer" },
     {
-      "type": "select", "id": "default_material", "label": "Default deck material", "default": "wood",
+      "type": "select", "id": "default_material", "label": "Deck material", "default": "wood",
       "info": "Which deck the 3D guide builds.",
       "options": [
         { "value": "wood", "label": "Wood" },
         { "value": "comp", "label": "Composite" }
       ]
     },
+    { "type": "range", "id": "zoom_speed", "label": "Zoom speed", "min": 1, "max": 12, "step": 1, "default": 6, "info": "How fast the mouse wheel or pinch zooms in and out." },
     { "type": "checkbox", "id": "show_warnings", "label": "Show step warning pop-ups", "default": false },
     { "type": "header", "content": "Layout" },
     { "type": "checkbox", "id": "full_width", "label": "Full page width", "default": false },
     { "type": "range", "id": "max_width", "label": "Max width", "min": 800, "max": 1600, "step": 40, "unit": "px", "default": 1440 },
     { "type": "color_scheme", "id": "color_scheme", "label": "t:sections.all.colors.label", "default": "scheme-1" },
     { "type": "header", "content": "t:sections.all.padding.section_padding_heading" },
-    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "t:sections.all.padding.padding_top", "default": 40 },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "t:sections.all.padding.padding_top", "default": 80 },
     { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "t:sections.all.padding.padding_bottom", "default": 52 }
   ],
   "presets": [ { "name": "3D Deck Assembly" } ]
