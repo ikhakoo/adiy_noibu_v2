@@ -1,0 +1,109 @@
+{%- comment -%}
+  A-DIY 3D Deck Assembly — native section.
+  Code: assets/adiy-deck3d.js (custom element <adiy-deck-3d>, renders in Shadow DOM, loads three.js r160 lazily).
+  Images: Settings > Files (adiy-deck3d-*.jpg).
+{%- endcomment -%}
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+  #AdiyDeck3D-{{ section.id }} .adiy-deck3d__inner { max-width: {{ section.settings.max_width }}px; margin: 0 auto; }
+  #AdiyDeck3D-{{ section.id }} .adiy-deck3d__head { text-align: center; margin: 0 auto 2.4rem; max-width: 72rem; }
+  #AdiyDeck3D-{{ section.id }} .adiy-deck3d__head > * { margin: 0; }
+  #AdiyDeck3D-{{ section.id }} .adiy-deck3d__head > * + * { margin-top: 1rem; }
+  #AdiyDeck3D-{{ section.id }} adiy-deck-3d { display: block; min-height: 440px; font-family: 'Nunito Sans', system-ui, -apple-system, sans-serif; }
+  @media screen and (max-width: 720px) {
+    #AdiyDeck3D-{{ section.id }} adiy-deck-3d { min-height: 520px; }
+  }
+{%- endstyle -%}
+
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap">
+
+<div id="AdiyDeck3D-{{ section.id }}" class="color-{{ section.settings.color_scheme }} gradient">
+  <div class="{% unless section.settings.full_width %}page-width{% endunless %} section-{{ section.id }}-padding">
+    <div class="adiy-deck3d__inner">
+      {%- if section.settings.heading != blank or section.settings.text != blank -%}
+        <div class="adiy-deck3d__head">
+          {%- if section.settings.heading != blank -%}
+            <h2 class="{{ section.settings.heading_size }}">{{ section.settings.heading | escape }}</h2>
+          {%- endif -%}
+          {%- if section.settings.text != blank -%}
+            <div class="rte">{{ section.settings.text }}</div>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      <adiy-deck-3d>
+        <script type="application/json">
+          {
+            "mat": {{ section.settings.default_material | json }},
+            "warnings": {{ section.settings.show_warnings | json }},
+            "wood": [
+              {{ 'adiy-deck3d-wood-1.jpg' | file_url | json }},
+              {{ 'adiy-deck3d-wood-2.jpg' | file_url | json }}
+            ],
+            "warn": {
+              "w2": {{ 'adiy-deck3d-w2.jpg' | file_url | json }},
+              "w3": {{ 'adiy-deck3d-w3.jpg' | file_url | json }},
+              "w5": {{ 'adiy-deck3d-w5.jpg' | file_url | json }},
+              "w8a": {{ 'adiy-deck3d-w8a.jpg' | file_url | json }},
+              "w8b": {{ 'adiy-deck3d-w8b.jpg' | file_url | json }},
+              "w13": {{ 'adiy-deck3d-w13.jpg' | file_url | json }},
+              "w14": {{ 'adiy-deck3d-w14.jpg' | file_url | json }},
+              "w15": {{ 'adiy-deck3d-w15.jpg' | file_url | json }},
+              "w18": {{ 'adiy-deck3d-w18.jpg' | file_url | json }}
+            }
+          }
+        </script>
+        <noscript><p style="text-align:center;padding:4rem 1rem">Turn on JavaScript to view the 3D deck assembly guide.</p></noscript>
+      </adiy-deck-3d>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="{{ 'adiy-deck3d.js' | asset_url }}"></script>
+
+{% schema %}
+{
+  "name": "3D Deck Assembly",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Build your deck step by step" },
+    {
+      "type": "select", "id": "heading_size", "label": "Heading size", "default": "h1",
+      "options": [
+        { "value": "h2", "label": "Small" },
+        { "value": "h1", "label": "Medium" },
+        { "value": "h0", "label": "Large" }
+      ]
+    },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    {
+      "type": "select", "id": "default_material", "label": "Default deck material", "default": "wood",
+      "info": "Shown first. A shopper's saved progress and choice take priority.",
+      "options": [
+        { "value": "wood", "label": "Wood" },
+        { "value": "comp", "label": "Composite" }
+      ]
+    },
+    { "type": "checkbox", "id": "show_warnings", "label": "Show step warning pop-ups", "default": false },
+    { "type": "header", "content": "Layout" },
+    { "type": "checkbox", "id": "full_width", "label": "Full page width", "default": false },
+    { "type": "range", "id": "max_width", "label": "Max width", "min": 800, "max": 1600, "step": 40, "unit": "px", "default": 1480 },
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:sections.all.colors.label", "default": "scheme-1" },
+    { "type": "header", "content": "t:sections.all.padding.section_padding_heading" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "t:sections.all.padding.padding_top", "default": 40 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "t:sections.all.padding.padding_bottom", "default": 52 }
+  ],
+  "presets": [ { "name": "3D Deck Assembly" } ]
+}
+{% endschema %}
