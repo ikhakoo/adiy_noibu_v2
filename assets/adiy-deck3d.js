@@ -170,6 +170,22 @@ controls.enablePan = true; controls.screenSpacePanning = true;   // right-drag /
 controls.zoomToCursor = true;                                    // zoom in on whatever is under the pointer
 controls.minDistance = 0.12; controls.maxDistance = 70;          // close enough to inspect a screw head
 controls.zoomSpeed = Math.min(12, Math.max(1, Number(CFG.zoom) || 6));
+// Trackpad pinch arrives as many tiny ctrl+wheel events (deltaY ~1-10, vs ~100 for a mouse notch), and
+// OrbitControls r160 scales zoom by |deltaY|/100, so pinching felt very slow. Re-send pinch events amplified.
+{ const PINCH = Math.max(1, Number(CFG.pinch) || 12);
+  const reWheel = (dy, src) => { const ev = new WheelEvent('wheel', { deltaY: dy, deltaMode: 0, clientX: src.clientX, clientY: src.clientY, bubbles: true, cancelable: true }); ev.__deck3d = true; canvas.dispatchEvent(ev); };
+  canvas.addEventListener('wheel', e => {
+    if (e.__deck3d || !e.ctrlKey) return;            // only trackpad pinch (and ctrl+wheel)
+    e.preventDefault(); e.stopImmediatePropagation(); // keep the browser from zooming the page
+    const px = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    reWheel(Math.max(-400, Math.min(400, px * PINCH)), e);
+  }, { capture: true, passive: false });
+  // Safari (macOS) reports trackpad pinch as gesture events instead of ctrl+wheel
+  let gScale = 1, gPt = null;
+  canvas.addEventListener('gesturestart', e => { e.preventDefault(); gScale = 1; gPt = { clientX: e.clientX, clientY: e.clientY }; }, { passive: false });
+  canvas.addEventListener('gesturechange', e => { e.preventDefault(); const d = (gScale - e.scale) * 100 * PINCH; gScale = e.scale; if (d) reWheel(Math.max(-400, Math.min(400, d)), gPt || e); }, { passive: false });
+  canvas.addEventListener('gestureend', e => e.preventDefault(), { passive: false });
+}
 controls.autoRotateSpeed = 0.7;
 controls.target.set(0, 0.7, 0);
 
