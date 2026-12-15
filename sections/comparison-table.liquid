@@ -9,6 +9,8 @@
     Phones drag-scroll the cards with a scroll thumb (assets/comparison-table.js).
   - table: a real <table>; the FIRST column block only heads the row-label column, cells fill the next columns.
     A column with computed_price shows price_product's variant matching price_variant_match × (1 − row discount_percent).
+    Table layout: a column's own price_product fills [price] in its cells (lowest variant price); a column button_link
+    turns its header into a link.
   - visual: two columns face to face with a VS badge; caption_label heads the row labels.
   Depends on: assets/section-comparison-table.css, assets/comparison-table.js, snippets section-style,
   section-heading, responsive-image, button, icon.
@@ -73,6 +75,9 @@
                     {%- endif -%}
                     {%- if logo != blank -%}
                       {% render 'responsive-image', image: logo, widths: '200,300', sizes: '100px', class: 'cmp__logo', alt: c.title %}
+                    {%- elsif c.button_link != blank -%}
+                      {%- comment -%} Table layout: a column link makes the header a link (Material hub) {%- endcomment -%}
+                      <a class="cmp__th-link" href="{{ c.button_link }}">{{ c.title }}</a>
                     {%- else -%}
                       {{ c.title }}
                     {%- endif -%}
@@ -97,6 +102,11 @@
                       if col.settings.computed_price and price_variant != blank
                         assign pct = 100 | minus: row.settings.discount_percent
                         assign cell = price_variant.price | times: pct | divided_by: 100 | money_without_trailing_zeros
+                      endif
+                      # [price] in a cell = this column's product starting price (Material hub "From [price]")
+                      if cell contains '[price]' and col.settings.price_product != blank
+                        assign col_price = col.settings.price_product.price_min | money_without_trailing_zeros
+                        assign cell = cell | replace: '[price]', col_price
                       endif
                     -%}
                     <td class="{% if col.settings.highlight %}is-highlight{% endif %}">{{ cell }}</td>
@@ -326,7 +336,8 @@
         { "type": "image_picker", "id": "logo", "label": "Custom logo", "info": "Overrides the store logo for this column." },
         { "type": "header", "content": "Style" },
         { "type": "checkbox", "id": "highlight", "label": "Highlight column", "default": false, "info": "Green column for the recommended option (A-DIY)." },
-        { "type": "checkbox", "id": "computed_price", "label": "Computed price", "default": false, "info": "Table layout: cells show the Price product's price minus each row's discount %." }
+        { "type": "checkbox", "id": "computed_price", "label": "Computed price", "default": false, "info": "Table layout: cells show the Price product's price minus each row's discount %." },
+        { "type": "product", "id": "price_product", "label": "Column product", "info": "Table layout: [price] in this column's cells shows this product's lowest variant price (e.g. From [price])." }
       ]
     },
     {

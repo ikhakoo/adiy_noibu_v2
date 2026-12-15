@@ -10,7 +10,7 @@
   Text blocks go through token-replace so [state] / [city] tokens work on location templates.
   `#chat` links open the chat (adiy-chat.js; the button snippet adds data-chat).
   Used by: sections/footer-group.json (consultant, once); Directory, State, City, Partners, landing templates.
-  Dependencies: snippets button, token-replace, section-style; assets/section-cta-banner.css, adiy-chat.js.
+  Dependencies: snippets button, token-replace, section-style, icon; settings partner_apply_url / partner_login_url (buttons source); assets/section-cta-banner.css, adiy-chat.js.
   Spec: specs/css-commerce.md §7 (consultant), specs/css-content.md "#15 cta-banner" (brand/ink/landing).
 {% endcomment %}
 {%- liquid
@@ -41,7 +41,8 @@
 -%}
 
 <div
-  class="adiy-cta adiy-cta--{{ style }} adiy-cta--{{ layout }}"
+  class="adiy-cta adiy-cta--{{ style }} adiy-cta--{{ layout }}{% if section.settings.boxed %} adiy-cta--boxed{% endif %}"
+  {% if section.settings.anchor_id != blank %}id="{{ section.settings.anchor_id | handle }}"{% endif %}
 >
   <div class="adiy-cta__container">
     <div class="adiy-cta__card">
@@ -84,33 +85,52 @@
         {%- case block.type -%}
           {%- when 'buttons' -%}
             <div class="adiy-cta__buttons" {{ block.shopify_attributes }}>
-              {%- if block.settings.label_1 != blank -%}
-                {%- render 'button',
-                  label: block.settings.label_1,
-                  link: block.settings.link_1,
-                  style: block.settings.style_1,
-                  class: 'adiy-cta__btn'
+              {%- for n in (1..2) -%}
+                {%- liquid
+                  assign label_key = 'label_' | append: n
+                  assign link_key = 'link_' | append: n
+                  assign style_key = 'style_' | append: n
+                  assign source_key = 'source_' | append: n
+                  assign btn_label = block.settings[label_key]
+                  assign btn_link = block.settings[link_key]
+                  case block.settings[source_key]
+                    when 'partner_apply'
+                      assign btn_link = settings.partner_apply_url
+                    when 'partner_login'
+                      assign btn_link = settings.partner_login_url
+                  endcase
                 -%}
-              {%- endif -%}
-              {%- if block.settings.label_2 != blank -%}
-                {%- render 'button',
-                  label: block.settings.label_2,
-                  link: block.settings.link_2,
-                  style: block.settings.style_2,
-                  class: 'adiy-cta__btn'
-                -%}
-              {%- endif -%}
+                {%- if btn_label != blank -%}
+                  {%- if btn_link != blank -%}
+                    {%- render 'button',
+                      label: btn_label,
+                      link: btn_link,
+                      style: block.settings[style_key],
+                      class: 'adiy-cta__btn'
+                    -%}
+                  {%- elsif request.design_mode -%}
+                    <span class="adiy-cta__btn-missing">{{ btn_label | escape }}: [To be supplied]</span>
+                  {%- endif -%}
+                {%- endif -%}
+              {%- endfor -%}
             </div>
           {%- when 'phone_line' -%}
             {%- liquid
               assign phone_display = block.settings.phone_display | default: settings.phone_display
               assign phone_tel = block.settings.phone_tel | default: settings.phone_tel | default: phone_display
             -%}
-            <p class="adiy-cta__phone" {{ block.shopify_attributes }}>
-              {{ block.settings.text | escape }}
-              {% if phone_display != blank -%}
+            {%- capture phone_link -%}
+              {%- if phone_display != blank -%}
                 <a href="tel:{{ phone_tel | remove: ' ' | remove: '(' | remove: ')' | remove: '-' }}">{{ phone_display | escape }}</a>
-              {%- endif %}
+              {%- endif -%}
+            {%- endcapture -%}
+            <p class="adiy-cta__phone" {{ block.shopify_attributes }}>
+              {%- if block.settings.text contains '[phone]' -%}
+                {{ block.settings.text | escape | replace: '[phone]', phone_link }}
+              {%- else -%}
+                {{ block.settings.text | escape }}
+                {% if phone_link != blank %}{{ phone_link }}{% endif %}
+              {%- endif -%}
             </p>
           {%- when 'note' -%}
             {%- capture t %}{% render 'token-replace', text: block.settings.text %}{% endcapture -%}
@@ -166,6 +186,13 @@
       "default": "split"
     },
     {
+      "type": "checkbox",
+      "id": "boxed",
+      "label": "Boxed",
+      "info": "Shows the band as a rounded card inside the page width on a white section (Partners final CTA).",
+      "default": false
+    },
+    {
       "type": "range",
       "id": "padding_top",
       "label": "Top padding",
@@ -186,6 +213,12 @@
       "step": 4,
       "unit": "px",
       "default": 36
+    },
+    {
+      "type": "text",
+      "id": "anchor_id",
+      "label": "Anchor ID",
+      "info": "Optional id so in-page links (e.g. #cta) can scroll to this banner."
     }
   ],
   "blocks": [
@@ -316,6 +349,18 @@
           "default": "primary"
         },
         {
+          "type": "select",
+          "id": "source_1",
+          "label": "Button 1 link source",
+          "info": "Partner portal links come from Theme settings > Contact and chat; a button with no link is hidden on the storefront.",
+          "options": [
+            { "value": "custom", "label": "Link above" },
+            { "value": "partner_apply", "label": "Partner application URL" },
+            { "value": "partner_login", "label": "Partner login URL" }
+          ],
+          "default": "custom"
+        },
+        {
           "type": "text",
           "id": "label_2",
           "label": "Button 2 label",
@@ -339,6 +384,18 @@
             { "value": "secondary", "label": "Secondary (mint)" }
           ],
           "default": "outline"
+        },
+        {
+          "type": "select",
+          "id": "source_2",
+          "label": "Button 2 link source",
+          "info": "Partner portal links come from Theme settings > Contact and chat; a button with no link is hidden on the storefront.",
+          "options": [
+            { "value": "custom", "label": "Link above" },
+            { "value": "partner_apply", "label": "Partner application URL" },
+            { "value": "partner_login", "label": "Partner login URL" }
+          ],
+          "default": "custom"
         }
       ]
     },
@@ -352,7 +409,7 @@
           "type": "text",
           "id": "text",
           "label": "Text",
-          "info": "Line before the phone number.",
+          "info": "Line before the phone number. Put [phone] to place the number inside the line.",
           "default": "Prefer to talk? Call our deck specialist"
         },
         {

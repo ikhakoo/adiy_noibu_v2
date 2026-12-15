@@ -5,16 +5,25 @@
  * cta-banner), read in Liquid by the location-* sections (climate, permits, service area), which hide themselves when
  * the city has no data. Generic copy keeps [city]/[state] tokens (token-replace). Copy: copy/city.json.
  * Settings of other agents' sections use 00 ids / copy JSON keys; the integration pass reconciles them.
+ *
+ * Integration pass (build/integrate-location): setting ids reconciled with the final section schemas.
+ * Not bound, kept here verbatim (no matching setting; see integration report):
+ *   which_deck typed prices "$3,699.00" / "$5,700.00" — prices now come from the linked products (BUILD_CONTRACT).
+ *   included diagram alt "Exploded diagram of an A-DIY deck kit showing decking, joists, beams and footings" (set it on the file).
+ *   how_it_works poster alt "A homeowner assembling A-DIY deck joists beside a travel trailer" (set it on the file).
+ *   video_carousel source "customer_video"; which_deck_icons alt texts duplicated the labels (icons are decorative).
+ *   builders meter values (bar fills) are not in the copy: left at the section default until supplied.
  */
 {
   "sections": {
     "hero": {
       "type": "image-banner",
       "settings": {
-        "layout": "rounded-card",
-        "overlay": "gradient",
+        "layout": "card",
+        "overlay": "fade",
         "image": "{{ page.metafields.city_seo.hero_image.value }}",
-        "header_overlap": false,
+        "image_alt": "",
+        "overlap_header": false,
         "color_scheme": "white",
         "anchor_id": "top"
       },
@@ -47,12 +56,12 @@
         "button": {
           "type": "button",
           "settings": {
-            "button_label": "Shop Deck Kits",
-            "button_link": "shopify://collections/deck-kits",
-            "button_style": "primary",
-            "button_label_2": "Free Design Consultation",
-            "button_link_2": "shopify://pages/design-consultation",
-            "button_style_2": "light"
+            "label": "Shop Deck Kits",
+            "link": "shopify://collections/deck-kits",
+            "style": "primary",
+            "label_2": "Free Design Consultation",
+            "link_2": "shopify://pages/design-consultation",
+            "style_2": "light"
           }
         }
       },
@@ -74,7 +83,8 @@
         "columns_mobile": 1,
         "card_style": "image-top",
         "color_scheme": "white",
-        "anchor_id": "builders"
+        "anchor_id": "builders",
+        "button_label": ""
       },
       "blocks": {
         "option_1": {
@@ -83,9 +93,12 @@
             "media": "image",
             "image": "{{ page.metafields.city_seo.option_1_image.value }}",
             "eyebrow": "Option 01",
-            "heading": "{{ page.metafields.city_seo.option_1_title.value }}",
-            "heading_tag": "h3",
-            "text": "{{ page.metafields.city_seo.option_1_text.value }}"
+            "title": "{{ page.metafields.city_seo.option_1_title.value }}",
+            "title_tag": "h3",
+            "text": "{{ page.metafields.city_seo.option_1_text.value }}",
+            "meter_1_label": "Upfront cost",
+            "meter_2_label": "Your time & effort",
+            "meter_3_label": "Planning guesswork"
           }
         },
         "option_2": {
@@ -94,9 +107,12 @@
             "media": "image",
             "image": "{{ page.metafields.city_seo.option_2_image.value }}",
             "eyebrow": "Option 02",
-            "heading": "{{ page.metafields.city_seo.option_2_title.value }}",
-            "heading_tag": "h3",
-            "text": "{{ page.metafields.city_seo.option_2_text.value }}"
+            "title": "{{ page.metafields.city_seo.option_2_title.value }}",
+            "title_tag": "h3",
+            "text": "{{ page.metafields.city_seo.option_2_text.value }}",
+            "meter_1_label": "Upfront cost",
+            "meter_2_label": "Your time & effort",
+            "meter_3_label": "Planning guesswork"
           }
         },
         "option_3": {
@@ -105,73 +121,28 @@
             "media": "image",
             "image": "{{ page.metafields.city_seo.option_3_image.value }}",
             "eyebrow": "Option 03",
-            "heading": "{{ page.metafields.city_seo.option_3_title.value }}",
-            "heading_tag": "h3",
-            "text": "{{ page.metafields.city_seo.option_3_text.value }}"
-          }
-        },
-        "card_1": {
-          "type": "card",
-          "settings": {
-            "term": "Upfront cost"
-          }
-        },
-        "card_2": {
-          "type": "card",
-          "settings": {
-            "term": "Your time & effort"
-          }
-        },
-        "card_3": {
-          "type": "card",
-          "settings": {
-            "term": "Planning guesswork"
-          }
-        },
-        "card_4": {
-          "type": "card",
-          "settings": {
-            "term": "Upfront cost"
-          }
-        },
-        "card_5": {
-          "type": "card",
-          "settings": {
-            "term": "Your time & effort"
-          }
-        },
-        "card_6": {
-          "type": "card",
-          "settings": {
-            "term": "Planning guesswork"
-          }
-        },
-        "card_7": {
-          "type": "card",
-          "settings": {
-            "term": "Upfront cost"
-          }
-        },
-        "card_8": {
-          "type": "card",
-          "settings": {
-            "term": "Your time & effort"
-          }
-        },
-        "card_9": {
-          "type": "card",
-          "settings": {
-            "term": "Planning guesswork"
+            "title": "{{ page.metafields.city_seo.option_3_title.value }}",
+            "title_tag": "h3",
+            "text": "{{ page.metafields.city_seo.option_3_text.value }}",
+            "meter_1_label": "Upfront cost",
+            "meter_2_label": "Your time & effort",
+            "meter_3_label": "Planning guesswork"
           }
         },
         "questions": {
           "type": "feature_panel",
           "settings": {
-            "heading": "{{ page.metafields.city_seo.questions_heading.value }}",
-            "list": "{{ page.metafields.city_seo.questions_items.value }}",
+            "title": "{{ page.metafields.city_seo.questions_heading.value }}",
+            "text": "{{ page.metafields.city_seo.questions_items.value }}",
             "image": "{{ page.metafields.city_seo.panel_image.value }}",
+            "color_scheme": "surface"
+          }
+        },
+        "review": {
+          "type": "quote",
+          "settings": {
             "quote": "{{ page.metafields.city_seo.review_text.value }}",
-            "cite": "{{ page.metafields.city_seo.review_author.value }}"
+            "caption": "{{ page.metafields.city_seo.review_author.value }}"
           }
         }
       },
@@ -179,30 +150,44 @@
         "option_1",
         "option_2",
         "option_3",
-        "card_1",
-        "card_2",
-        "card_3",
-        "card_4",
-        "card_5",
-        "card_6",
-        "card_7",
-        "card_8",
-        "card_9",
-        "questions"
+        "questions",
+        "review"
       ]
     },
     "which_deck_intro": {
       "type": "rich-text",
       "settings": {
-        "heading": "Which deck is right for you?",
-        "heading_tag": "h2",
-        "text": "Wood or composite. Two ways to make it yours. One remarkably simple way to build it.",
-        "heading_2": "Every A-DIY deck includes:",
-        "heading_2_tag": "h2",
         "container": "plain",
         "color_scheme": "white",
         "anchor_id": "which-deck"
-      }
+      },
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Which deck is right for you?",
+            "heading_tag": "h2"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Wood or composite. Two ways to make it yours. One remarkably simple way to build it.</p>"
+          }
+        },
+        "heading_2": {
+          "type": "heading",
+          "settings": {
+            "heading": "Every A-DIY deck includes:",
+            "heading_tag": "h2"
+          }
+        }
+      },
+      "block_order": [
+        "heading",
+        "text",
+        "heading_2"
+      ]
     },
     "which_deck_icons": {
       "type": "icon-strip",
@@ -214,41 +199,36 @@
         "item_1": {
           "type": "item",
           "settings": {
-            "image_alt": "Engineered for",
-            "label": "Engineered for",
-            "label_2": "15,000+ lbs"
+            "line_1": "Engineered for",
+            "line_2": "15,000+ lbs"
           }
         },
         "item_2": {
           "type": "item",
           "settings": {
-            "image_alt": "Assembles in a",
-            "label": "Assembles in a",
-            "label_2": "few hours"
+            "line_1": "Assembles in a",
+            "line_2": "few hours"
           }
         },
         "item_3": {
           "type": "item",
           "settings": {
-            "image_alt": "Grade 1 Treated &",
-            "label": "Grade 1 Treated &",
-            "label_2": "Kiln-Dried Lumber"
+            "line_1": "Grade 1 Treated &",
+            "line_2": "Kiln-Dried Lumber"
           }
         },
         "item_4": {
           "type": "item",
           "settings": {
-            "image_alt": "Professional-grade",
-            "label": "Professional-grade",
-            "label_2": "structural system"
+            "line_1": "Professional-grade",
+            "line_2": "structural system"
           }
         },
         "item_5": {
           "type": "item",
           "settings": {
-            "image_alt": "5-year structural",
-            "label": "5-year structural",
-            "label_2": "warranty"
+            "line_1": "5-year structural",
+            "line_2": "warranty"
           }
         }
       },
@@ -263,126 +243,135 @@
     "which_deck": {
       "type": "product-cards",
       "settings": {
-        "eyebrow": "Best Selling",
-        "subheading": "Wood Deck Kit",
-        "subheading_tag": "h3",
-        "label": "From",
-        "label_2": "$3,699.00",
-        "text": "Grade 1 Southern Yellow Pine. Pressure Treated and Kiln Dried.",
-        "button_label": "SHOP NOW →",
-        "button_link": "shopify://products/pressure-treated-kiln-dried-wood-deck-kit",
-        "image_alt": "Wood Deck Kit",
-        "subheading_2": "Lower upfront investment",
-        "subheading_2_tag": "h4",
-        "text_2": "A more budget-friendly way to get a professional-grade deck system.",
-        "label_3": "LOW MAINTENANCE",
-        "subheading_3": "Composite Deck Kit",
-        "subheading_3_tag": "h3",
-        "label_4": "From",
-        "label_5": "$5,700.00",
-        "label_6": "Engineered For Lasting Beauty.",
-        "button_label_2": "SHOP NOW →",
-        "button_link_2": "shopify://products/a-diy-composite-deck-kit",
-        "image_alt_2": "Composite Deck Kit",
+        "heading": "",
+        "link_label": "",
         "card_style": "detailed",
         "color_scheme": "white"
       },
       "blocks": {
-        "card_1": {
+        "kit_wood": {
           "type": "card",
           "settings": {
-            "title": "Real wood beauty",
-            "title_tag": "h4",
-            "text": "Authentic Southern Yellow Pine with the warmth, texture, and character only real wood can offer."
+            "product": "pressure-treated-kiln-dried-wood-deck-kit",
+            "badge_placeholder": "Best Selling",
+            "title": "Wood Deck Kit",
+            "title_tag": "h3",
+            "price_prefix": "From",
+            "text": "<p>Grade 1 Southern Yellow Pine. Pressure Treated and Kiln Dried.</p>",
+            "button_label": "SHOP NOW →",
+            "button_link": "shopify://products/pressure-treated-kiln-dried-wood-deck-kit",
+            "image_alt": "Wood Deck Kit"
+          }
+        },
+        "card_1": {
+          "type": "feature",
+          "settings": {
+            "label": "Real wood beauty",
+            "text": "<p>Authentic Southern Yellow Pine with the warmth, texture, and character only real wood can offer.</p>"
           }
         },
         "card_2": {
-          "type": "card",
+          "type": "feature",
           "settings": {
-            "title": "Kiln-dried, pressure-treated lumber",
-            "title_tag": "h4",
-            "text": "Grade 1 lumber engineered to help reduce warping, twisting, and shrinking over time."
+            "label": "Kiln-dried, pressure-treated lumber",
+            "text": "<p>Grade 1 lumber engineered to help reduce warping, twisting, and shrinking over time.</p>"
           }
         },
         "card_3": {
-          "type": "card",
+          "type": "feature",
           "settings": {
-            "title": "Finish it your way",
-            "title_tag": "h4",
-            "text": "Can be stained or sealed to match your home, your backyard, and your style."
+            "label": "Finish it your way",
+            "text": "<p>Can be stained or sealed to match your home, your backyard, and your style.</p>"
+          }
+        },
+        "feature_lower_cost": {
+          "type": "feature",
+          "settings": {
+            "label": "Lower upfront investment",
+            "text": "<p>A more budget-friendly way to get a professional-grade deck system.</p>"
           }
         },
         "card_4": {
-          "type": "card",
+          "type": "feature",
           "settings": {
-            "title": "Ongoing maintenance required",
-            "title_tag": "h4",
-            "text": "Best for homeowners who don’t mind occasional sealing, staining, and upkeep."
+            "label": "Ongoing maintenance required",
+            "text": "<p>Best for homeowners who don’t mind occasional sealing, staining, and upkeep.</p>"
           }
         },
         "card_5": {
+          "type": "feature",
+          "settings": {
+            "label": "Best for:",
+            "text": "<p>Homeowners who want the natural look of real wood and more flexibility at a lower starting price.</p>"
+          }
+        },
+        "kit_composite": {
           "type": "card",
           "settings": {
-            "title": "Best for:",
-            "title_tag": "h4",
-            "text": "Homeowners who want the natural look of real wood and more flexibility at a lower starting price."
+            "product": "a-diy-composite-deck-kit",
+            "badge": "LOW MAINTENANCE",
+            "title": "Composite Deck Kit",
+            "title_tag": "h3",
+            "price_prefix": "From",
+            "text": "<p>Engineered For Lasting Beauty.</p>",
+            "button_label": "SHOP NOW →",
+            "button_link": "shopify://products/a-diy-composite-deck-kit",
+            "image_alt": "Composite Deck Kit",
+            "tone": "surface"
           }
         },
         "card_6": {
-          "type": "card",
+          "type": "feature",
           "settings": {
-            "title": "Premium wood-inspired finish",
-            "title_tag": "h4",
-            "text": "Rich, natural-looking colors designed to deliver the look of wood with a more refined finish."
+            "label": "Premium wood-inspired finish",
+            "text": "<p>Rich, natural-looking colors designed to deliver the look of wood with a more refined finish.</p>"
           }
         },
         "card_7": {
-          "type": "card",
+          "type": "feature",
           "settings": {
-            "title": "Low-maintenance surface",
-            "title_tag": "h4",
-            "text": "No sanding, staining, or sealing required"
+            "label": "Low-maintenance surface",
+            "text": "<p>No sanding, staining, or sealing required</p>"
           }
         },
         "card_8": {
-          "type": "card",
+          "type": "feature",
           "settings": {
-            "title": "Fade and splinter resistant",
-            "title_tag": "h4",
-            "text": "Built to stay beautiful season after season with less upkeep."
+            "label": "Fade and splinter resistant",
+            "text": "<p>Built to stay beautiful season after season with less upkeep.</p>"
           }
         },
         "card_9": {
-          "type": "card",
+          "type": "feature",
           "settings": {
-            "title": "25-Year Warranty",
-            "title_tag": "h4",
-            "text": "Structural, stain & fade warranty on composite boards."
+            "label": "25-Year Warranty",
+            "text": "<p>Structural, stain & fade warranty on composite boards.</p>"
           }
         },
         "card_10": {
-          "type": "card",
+          "type": "feature",
           "settings": {
-            "title": "Premium long-term ownership",
-            "title_tag": "h4",
-            "text": "A higher-end option for homeowners who want less maintenance and more convenience."
+            "label": "Premium long-term ownership",
+            "text": "<p>A higher-end option for homeowners who want less maintenance and more convenience.</p>"
           }
         },
         "card_11": {
-          "type": "card",
+          "type": "feature",
           "settings": {
-            "title": "Best for:",
-            "title_tag": "h4",
-            "text": "Homeowners who want the look of wood without the regular upkeep."
+            "label": "Best for:",
+            "text": "<p>Homeowners who want the look of wood without the regular upkeep.</p>"
           }
         }
       },
       "block_order": [
+        "kit_wood",
         "card_1",
         "card_2",
         "card_3",
+        "feature_lower_cost",
         "card_4",
         "card_5",
+        "kit_composite",
         "card_6",
         "card_7",
         "card_8",
@@ -397,9 +386,8 @@
         "heading": "See How Easy It Is to Build an A-DIY Deck Kit",
         "heading_tag": "h2",
         "text": "Watch real homeowners assemble their DIY deck kits, step by step. See how the pre-engineered components fit together without hiring a contractor.",
-        "a11y_label": "Previous slide",
-        "a11y_label_2": "Next slide",
-        "source": "customer_video",
+        "prev_label": "Previous slide",
+        "next_label": "Next slide",
         "color_scheme": "white",
         "anchor_id": "stories"
       }
@@ -426,13 +414,14 @@
       "settings": {
         "heading": "{{ page.metafields.city_seo.how_heading.value }}",
         "heading_tag": "h2",
-        "image_alt": "A homeowner assembling A-DIY deck joists beside a travel trailer",
-        "a11y_label": "Play: How Does A-DIY Work",
-        "label": "WATCH",
-        "label_2": "How Does A-DIY Work",
-        "layout": "image-list",
+        "eyebrow": "",
+        "video_label": "Play: How Does A-DIY Work",
+        "video_kicker": "WATCH",
+        "video_title": "How Does A-DIY Work",
+        "layout": "cards-row",
+        "columns": 6,
         "video_url": "https://www.youtube.com/watch?v=X3tNt4ZaIwY",
-        "poster": "shopify://shop_images/state-seo-how-it-works-poster.png",
+        "video_poster": "shopify://shop_images/state-seo-how-it-works-poster.png",
         "color_scheme": "surface",
         "anchor_id": "how-it-works"
       },
@@ -441,7 +430,7 @@
           "type": "step",
           "settings": {
             "label": "01",
-            "label_2": "PLAN",
+            "phase": "PLAN",
             "title": "Choose the Size and Material",
             "title_tag": "h3",
             "text": "Select an available deck size, pressure treated or composite surface and applicable options."
@@ -451,7 +440,7 @@
           "type": "step",
           "settings": {
             "label": "02",
-            "label_2": "PLAN",
+            "phase": "PLAN",
             "title": "Review the Property",
             "title_tag": "h3",
             "text": "Confirm the available space, ground conditions, slope, proposed height, drainage and delivery access."
@@ -461,7 +450,7 @@
           "type": "step",
           "settings": {
             "label": "03",
-            "label_2": "PLAN",
+            "phase": "PLAN",
             "title": "Confirm Permits and Foundations",
             "title_tag": "h3",
             "text": "Contact the local building department and select a suitable foundation system for the property."
@@ -471,7 +460,7 @@
           "type": "step",
           "settings": {
             "label": "04",
-            "label_2": "DELIVER",
+            "phase": "DELIVER",
             "title": "Receive the Deck Kit",
             "title_tag": "h3",
             "text": "The coordinated components are delivered to the property."
@@ -481,7 +470,7 @@
           "type": "step",
           "settings": {
             "label": "05",
-            "label_2": "BUILD",
+            "phase": "BUILD",
             "title": "Assemble It or Hire Local Help",
             "title_tag": "h3",
             "text": "Complete the assembly yourself or hire a local handyman."
@@ -491,7 +480,7 @@
           "type": "step",
           "settings": {
             "label": "06",
-            "label_2": "BUILD",
+            "phase": "BUILD",
             "title": "Complete Required Inspections",
             "title_tag": "h3",
             "text": "Arrange any inspections or final approvals required by the municipality."
@@ -512,17 +501,11 @@
       "settings": {
         "heading": "What’s Included in Every A-DIY Deck Kit",
         "heading_tag": "h2",
-        "text": "Each A-DIY deck kit arrives as one coordinated system packed in a crate, so the only tool you supply is a drill. The driver bit is included.",
-        "image_alt": "Exploded diagram of an A-DIY deck kit showing decking, joists, beams and footings",
-        "subheading": "Make It Yours: Steps, Railings and Custom Sizes",
-        "subheading_tag": "h3",
-        "text_2": "Kits assemble 15–17 inches off the ground. Add steps, railings or a longer post kit with bracing for a raised deck, or ask about a size that isn’t listed. Our deck specialists will help you plan the right layout for your yard.",
-        "button_label": "Shop Deck Kits",
-        "button_link": "shopify://collections/deck-kits",
+        "text": "<p>Each A-DIY deck kit arrives as one coordinated system packed in a crate, so the only tool you supply is a drill. The driver bit is included.</p>",
+        "button_label": "",
         "columns_desktop": 4,
         "columns_mobile": 1,
         "card_style": "white",
-        "image": "shopify://shop_images/state-seo-permits-diagram.png",
         "color_scheme": "surface",
         "anchor_id": "included"
       },
@@ -530,6 +513,7 @@
         "card_1": {
           "type": "card",
           "settings": {
+            "media": "none",
             "title": "Footings",
             "title_tag": "h3",
             "text": "Tuff Block footings for a stable, freestanding base."
@@ -538,6 +522,7 @@
         "card_2": {
           "type": "card",
           "settings": {
+            "media": "none",
             "title": "6x6 Beams and 2x8 Joists",
             "title_tag": "h3",
             "text": "Heavy-duty 6x6 beams and 2x8 joists spaced 13–14 inches on center."
@@ -546,6 +531,7 @@
         "card_3": {
           "type": "card",
           "settings": {
+            "media": "none",
             "title": "Decking Boards",
             "title_tag": "h3",
             "text": "Pre-sealed 5.5-inch pressure-treated boards or composite boards."
@@ -554,6 +540,7 @@
         "card_4": {
           "type": "card",
           "settings": {
+            "media": "none",
             "title": "Hardware and Fasteners",
             "title_tag": "h3",
             "text": "Galvanized, corrosion-resistant screws and brackets, plus the driver bit."
@@ -562,6 +549,7 @@
         "card_5": {
           "type": "card",
           "settings": {
+            "media": "none",
             "title": "Labeled, Color-Coded Parts",
             "title_tag": "h3",
             "text": "Every component is marked so you know where it goes."
@@ -570,6 +558,7 @@
         "card_6": {
           "type": "card",
           "settings": {
+            "media": "none",
             "title": "Step-by-Step and 3D Instructions",
             "title_tag": "h3",
             "text": "A printed guide plus an online 3D instructional app."
@@ -578,6 +567,7 @@
         "card_7": {
           "type": "card",
           "settings": {
+            "media": "none",
             "title": "Engineering Diagrams",
             "title_tag": "h3",
             "text": "Structural layout, beam and joist sizes and post locations for your permit questions."
@@ -586,9 +576,23 @@
         "card_8": {
           "type": "card",
           "settings": {
+            "media": "none",
             "title": "Real Build Support",
             "title_tag": "h3",
             "text": "Deck specialists by phone and live chat from order to final board."
+          }
+        },
+        "make_it_yours": {
+          "type": "feature_panel",
+          "settings": {
+            "title": "Make It Yours: Steps, Railings and Custom Sizes",
+            "title_tag": "h3",
+            "text": "<p>Kits assemble 15–17 inches off the ground. Add steps, railings or a longer post kit with bracing for a raised deck, or ask about a size that isn’t listed. Our deck specialists will help you plan the right layout for your yard.</p>",
+            "button_label": "Shop Deck Kits",
+            "button_link": "shopify://collections/deck-kits",
+            "button_style": "primary",
+            "image": "shopify://shop_images/state-seo-permits-diagram.png",
+            "color_scheme": "white"
           }
         }
       },
@@ -600,7 +604,8 @@
         "card_5",
         "card_6",
         "card_7",
-        "card_8"
+        "card_8",
+        "make_it_yours"
       ]
     },
     "elevation": {
@@ -659,16 +664,22 @@
       "type": "cta-banner",
       "settings": {
         "style": "ink",
-        "heading": "{{ page.metafields.city_seo.cta_heading.value }}",
-        "heading_tag": "h2",
-        "text": "{{ page.metafields.city_seo.cta_text.value }}",
-        "button_label": "Explore Deck Kits",
-        "button_link": "shopify://collections/deck-kits",
-        "button_label_2": "Chat With a Design Consultant",
-        "button_link_2": "#chat",
         "anchor_id": "cta"
       },
       "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "{{ page.metafields.city_seo.cta_heading.value }}",
+            "heading_tag": "h2"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "{{ page.metafields.city_seo.cta_text.value }}"
+          }
+        },
         "feature": {
           "type": "card",
           "settings": {
@@ -695,13 +706,25 @@
           "settings": {
             "text": "Prefer to talk? Call our deck specialists at [phone]"
           }
+        },
+        "buttons": {
+          "type": "buttons",
+          "settings": {
+            "label_1": "Explore Deck Kits",
+            "link_1": "shopify://collections/deck-kits",
+            "label_2": "Chat With a Design Consultant",
+            "link_2": "#chat"
+          }
         }
       },
       "block_order": [
+        "heading",
+        "text",
         "feature",
         "card_1",
         "card_2",
-        "phone"
+        "phone",
+        "buttons"
       ]
     }
   },

@@ -4,16 +4,13 @@
   Colours: palette tokens only. Breakpoint: 749px.
 */
 
+/* Section surface comes from the scheme class (--scheme-bg / --scheme-body); the card is always white (review M-9) */
 .contact-form {
-  background: var(--c-white);
-  color: var(--c-text);
+  background: var(--scheme-bg);
+  color: var(--scheme-body);
   padding-top: var(--pad-top, 36px);
   padding-bottom: var(--pad-bottom, 36px);
 }
-.contact-form.scheme-surface { background: var(--c-surface); }
-.contact-form.scheme-brand-soft { background: var(--c-brand-soft); }
-.contact-form.scheme-brand { background: var(--c-brand); }
-.contact-form.scheme-ink { background: var(--c-ink); }
 
 .contact-form__frame {
   max-width: 1400px;
@@ -26,9 +23,20 @@
   margin: 0 auto;
   padding: 48px 40px;
   background: var(--c-white);
+  color: var(--c-text);
   border: 1px solid var(--c-line);
   border-radius: 4px;
+  /* White card on any scheme: keep the light-scheme focus colour inside it */
+  --focus-color: var(--c-brand);
 }
+
+.contact-form__required-note {
+  margin: 0 0 16px;
+  font-size: 13px;
+  line-height: 19.5px;
+  color: var(--c-muted);
+}
+.contact-form__req { color: var(--c-error); }
 
 .contact-form__heading {
   margin: 0 0 16px;
@@ -72,7 +80,8 @@
   display: block;
   width: 100%;
   padding: 12px 14px;
-  border: 1px solid var(--c-line);
+  /* --c-muted border: 3:1+ against the white card and the surface fill (WCAG 1.4.11, review M-7) */
+  border: 1px solid var(--c-muted);
   border-radius: 2px;
   background: var(--c-surface);
   color: var(--c-text);
@@ -87,7 +96,7 @@
 .contact-form__field input:focus,
 .contact-form__field textarea:focus { outline: none; border-color: var(--c-brand); }
 .contact-form__field input:focus-visible,
-.contact-form__field textarea:focus-visible { outline: 2px solid var(--c-brand); outline-offset: 2px; }
+.contact-form__field textarea:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
 
 .contact-form__field [aria-invalid="true"] { outline: 2px solid var(--c-error); outline-offset: 0; }
 .contact-form__field [aria-invalid="true"]:focus-visible { outline: 2px solid var(--c-error); outline-offset: 2px; }
@@ -111,7 +120,7 @@
 }
 .contact-form__submit:hover { background: var(--c-ink); }
 .contact-form__submit:active { transform: scale(0.98); filter: brightness(0.88); }
-.contact-form__submit:focus-visible { outline: 2px solid var(--c-brand); outline-offset: 2px; }
+.contact-form__submit:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
 
 .contact-form__message {
   margin: 10px 0;
