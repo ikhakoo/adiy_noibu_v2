@@ -10,6 +10,8 @@
   - logos: object with image settings keyed by source name (pass the section settings: logo_trustpilot, logo_google, logo_facebook)
   - read_more_label / read_less_label: button labels
   - play_label / mute_label: video labels
+  - screenshot_alt / photo_alt: alt patterns, [author] replaced with the author (or the title); screenshots always
+    use the pattern, photos only when the image has no alt of its own
   - index: position, section_id: calling section id (both used for unique ids)
 {% endcomment %}
 {%- liquid
@@ -22,6 +24,15 @@
   assign photos = review.photos.value
   assign first_photo = photos | first
   assign card_id = 'review-' | append: section_id | append: '-' | append: index
+  assign alt_name = author | default: headline | default: source | strip
+  assign shot_alt = screenshot_alt | default: 'Review screenshot from [author]' | replace: '[author]', alt_name
+  if alt_name == blank
+    assign shot_alt = shot_alt | replace: ' from ', ' ' | strip
+  endif
+  assign photo_alt_text = first_photo.alt
+  if photo_alt_text == blank and alt_name != blank
+    assign photo_alt_text = photo_alt | default: "Photo from [author]'s review" | replace: '[author]', alt_name
+  endif
 
   case source
     when 'Trustpilot'
@@ -59,7 +70,8 @@
             image: first_photo,
             widths: '311,622,720',
             sizes: '(min-width: 750px) 311px, 100vw',
-            class: 'review-card__shot-img'
+            class: 'review-card__shot-img',
+            alt: shot_alt
           -%}
         </div>
       </article>
@@ -71,7 +83,7 @@
         <div class="review-card__inner">
           <div class="review-card__head">
             {%- if author != blank -%}
-              <p class="review-card__author">{{ author }}</p>
+              <p class="review-card__author">{{ author | escape }}</p>
             {%- endif -%}
             {%- if source_logo != blank -%}
               <span class="review-card__source review-card__source--{{ source | handleize }}">
@@ -84,18 +96,18 @@
                 -%}
               </span>
             {%- elsif source != blank -%}
-              <span class="review-card__source-text">{{ source }}</span>
+              <span class="review-card__source-text">{{ source | escape }}</span>
             {%- endif -%}
           </div>
           {%- if rating != blank -%}
             <div class="review-card__stars">{% render 'stars', rating: rating, size: 18 %}</div>
           {%- endif -%}
           {%- if headline != blank -%}
-            <p class="review-card__title">{{ headline }}</p>
+            <p class="review-card__title">{{ headline | escape }}</p>
           {%- endif -%}
           {%- if body != blank -%}
             <div class="review-card__body">
-              <p class="review-card__text" id="{{ card_id }}-text">{{ body | newline_to_br }}</p>
+              <p class="review-card__text" id="{{ card_id }}-text">{{ body | escape | newline_to_br }}</p>
               <button
                 type="button"
                 class="review-card__more"
@@ -106,7 +118,7 @@
                 data-less-label="{{ read_less_label | escape }}"
                 hidden
               >
-                {{ read_more_label }}
+                {{ read_more_label | escape }}
               </button>
             </div>
           {%- endif -%}
@@ -117,7 +129,8 @@
               image: first_photo,
               widths: '279,558,720',
               sizes: '(min-width: 750px) 279px, calc(100vw - 64px)',
-              class: 'review-card__photo-img'
+              class: 'review-card__photo-img',
+              alt: photo_alt_text
             -%}
           </div>
         {%- endif -%}
