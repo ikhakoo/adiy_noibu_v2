@@ -12,7 +12,8 @@
 
   Phone drawer: the Shop row is an inline <details class="adiy-drawer__sub"> (accordion, as drawn). Dawn's
   MenuDrawer (global.js) would treat it as a sliding sub-panel and trap focus inside it, so clicks on its
-  <summary> are stopped in the capture phase at <header-drawer>; the native <details> toggle still runs.
+  <summary> are stopped in the capture phase at <header-drawer>; the native <details> toggle still runs. The
+  summary's aria-expanded follows the toggle event, and Esc inside the open row closes just that row.
 */
 (() => {
   if (customElements.get('adiy-mega-menu')) return;
@@ -111,6 +112,23 @@
         },
         true
       );
+      drawer.querySelectorAll('.adiy-drawer__sub').forEach((sub) => {
+        const summary = sub.querySelector(':scope > summary');
+        if (!summary) return;
+        // Dawn (global.js) gives every summary under #Details-menu-drawer-container aria-expanded="false" and updates
+        // it from a click listener that the guard above stops, so keep it in step with the native toggle.
+        const sync = () => summary.setAttribute('aria-expanded', sub.open ? 'true' : 'false');
+        sync();
+        sub.addEventListener('toggle', sync);
+        // Esc inside the open Shop row closes only that row and returns focus to its summary (Dawn would close
+        // the whole drawer).
+        sub.addEventListener('keyup', (event) => {
+          if (event.code?.toUpperCase() !== 'ESCAPE' || !sub.open) return;
+          event.stopPropagation();
+          sub.open = false;
+          summary.focus();
+        });
+      });
     });
   };
 
