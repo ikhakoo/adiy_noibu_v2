@@ -1,20 +1,22 @@
 {%- comment -%}
   order-hub (#44): the A-DIY Hub on /pages/tracking (page.tracking). Three views, one at a time (one H1 in the DOM):
-    search — logo, H1 "Track it. Plan it. Build it.", order number (+ email, setting), ACCESS MY HUB, support line.
+    search — logo, H1 "Track it. Plan it. Build it.", order number, ACCESS MY HUB, support line.
+             Owner decision: the order number is the only field (no email is asked for or sent). One H1 per page:
+             the search title is the H1; the found and live view titles are H2 (focus moves to them on switch).
     found  — "Welcome to your A-DIY Hub, [name]", order card (customer, email, phone, date, status, items; missing → N/A),
              per-item resource cards (installation guide PDF, footing plan PDF, video, 3D app; a card is left out when its
              link is missing, the block hides when none), View Live Progress, Back to Search.
     live   — step pill, heading, ETA chip, % + progress bar (role=progressbar), 4 stages (Manufacturing, QA, Packing,
              On the way), policy links, then the blocks of the current step (alerts, checklists, video, delivery, ask box).
   Data: the LIVE order tracker worker (setting `endpoint`, default https://adiy-order-tracker.a-diy.workers.dev/track,
-  `?order=N[&email=E]`), response {success, order{number,date,fulfillmentStatus}, customer{name,email,phone},
+  `?order=N`), response {success, order{number,date,fulfillmentStatus}, customer{name,email,phone},
   items[{productTitle,title,variantTitle,quantity,productManualsPdf,footingDiagramsPdf,videoLinks[],appLinks3d[]}]}.
   Progress (specs/interactions.md G, live tracking-widget logic): working days Mon–Fri from the order date to today,
   order day included. Step 1: day 1 → 22 %, day 2 → 45 %, day 3+ → 62 %. Step 2 (trigger = setting `step2_trigger`):
   stage-2 day d = working days − 3 → 71 / 85 / 95 / 100 %. FULFILLED → efwtrack.com/track/<digits> (`fulfilled_redirect`).
   The found and live views are <template>s filled by assets/order-hub.js (<order-hub> custom element).
   Privacy: the form is method=post with no input names and its button stays disabled until the script runs, so the
-  order number and email never reach the page URL; without JavaScript the `msg_no_js` line is shown. Lookups go to the
+  order number never reaches the page URL; without JavaScript the `msg_no_js` line is shown. Lookups go to the
   worker as GET (live API) or as a JSON POST body (`request_method`, only once the worker accepts POST), always with
   cache: no-store and no credentials. Resource links from the tracker are used only when they are https: URLs.
   Dependencies: section-style, responsive-image, icon, button, assets/section-order-hub.css, assets/order-hub.js.
@@ -33,9 +35,7 @@
   class="section oh scheme-{{ section.settings.color_scheme }}"
   {% if section.settings.anchor_id != blank %}id="{{ section.settings.anchor_id | handle }}"{% endif %}
   data-endpoint="{{ section.settings.endpoint | escape }}"
-  data-email-param="{{ section.settings.email_param | escape }}"
   data-method="{{ section.settings.request_method | default: 'get' }}"
-  data-require-email="{{ section.settings.require_email }}"
   data-step2-trigger="{{ section.settings.step2_trigger }}"
   data-redirect-base="{{ section.settings.efwtrack_base | escape }}"
   data-redirect-mode="{{ section.settings.fulfilled_redirect }}"
@@ -63,11 +63,6 @@
             <label class="visually-hidden" for="{{ oh_id }}-order">{{ section.settings.order_label | escape }}</label>
             <input class="oh-form__input" id="{{ oh_id }}-order" type="text" inputmode="text" autocomplete="off"
               placeholder="{{ section.settings.placeholder | escape }}" required aria-describedby="{{ oh_id }}-msg" data-hub-order>
-            {%- if section.settings.require_email -%}
-              <label class="visually-hidden" for="{{ oh_id }}-email">{{ section.settings.email_label | escape }}</label>
-              <input class="oh-form__input" id="{{ oh_id }}-email" type="email" autocomplete="email"
-                placeholder="{{ section.settings.email_placeholder | escape }}" required aria-describedby="{{ oh_id }}-msg" data-hub-email>
-            {%- endif -%}
             <button class="oh-form__btn" type="submit" disabled data-hub-submit>{{ section.settings.button_label | escape }}</button>
           </div>
           <p class="oh-form__msg" id="{{ oh_id }}-msg" role="alert" data-hub-msg hidden></p>
@@ -89,7 +84,7 @@
       {%- if section.settings.logo != blank -%}
         <div class="oh-search__logo">{%- render 'responsive-image', image: section.settings.logo, widths: '180,360', sizes: '180px', alt: section.settings.logo_alt, class: 'oh-search__logo-img' -%}</div>
       {%- endif -%}
-      <h1 class="oh-found__title" tabindex="-1" data-hub-focus data-tpl-text="welcome"></h1>
+      <h2 class="oh-found__title" tabindex="-1" data-hub-focus data-tpl-text="welcome"></h2>
       {%- if section.settings.found_text != blank -%}<p class="oh-found__text">{{ section.settings.found_text | escape }}</p>{%- endif -%}
       <div class="oh-order">
         <div class="oh-order__head">
@@ -141,7 +136,7 @@
     <div class="oh-live__inner">
       <button type="button" class="oh-back" data-hub-back>{%- render 'icon', name: 'arrow-left', size: 18 -%}{{ section.settings.back_label | escape }}</button>
       <span class="oh-pill" data-l="pill" data-step1="{{ lc.step1_pill | escape }}" data-step2="{{ lc.step2_pill | escape }}"></span>
-      <h1 class="oh-live__title" tabindex="-1" data-hub-focus data-l="heading" data-step1="{{ lc.step1_heading | escape }}" data-step2="{{ lc.step2_heading | escape }}"></h1>
+      <h2 class="oh-live__title" tabindex="-1" data-hub-focus data-l="heading" data-step1="{{ lc.step1_heading | escape }}" data-step2="{{ lc.step2_heading | escape }}"></h2>
       <p class="oh-live__sub" data-l="sub" data-step1="{{ lc.step1_sub | escape }}" data-step2="{{ lc.step2_sub | escape }}"></p>
       <span class="oh-eta" data-l="eta" data-step1="{{ lc.step1_eta | escape }}" data-step2="{{ lc.step2_eta | escape }}"></span>
 
@@ -244,14 +239,12 @@
     { "type": "textarea", "id": "text", "label": "Description", "default": "Enter your order number to access your A-DIY Hub. Live order tracking, footing plans, installation guides, build videos, and your interactive 3D guide, all in one place.", "info": "Under the heading." },
     { "type": "text", "id": "order_label", "label": "Order field label", "default": "Order number", "info": "Screen-reader label of the order field." },
     { "type": "text", "id": "placeholder", "label": "Order placeholder", "default": "ORDER NUMBER", "info": "Placeholder of the order field." },
-    { "type": "text", "id": "email_label", "visible_if": "{{ section.settings.require_email }}", "label": "Email field label", "default": "Email used for the order", "info": "Screen-reader label of the email field. ⚠ New field (privacy), not in the wireframe." },
-    { "type": "text", "id": "email_placeholder", "visible_if": "{{ section.settings.require_email }}", "label": "Email placeholder", "default": "EMAIL", "info": "Placeholder of the email field." },
     { "type": "text", "id": "button_label", "label": "Button", "default": "ACCESS MY HUB", "info": "Submit button." },
     { "type": "text", "id": "busy_label", "label": "Busy label", "default": "Searching...", "info": "Button text while the order is looked up." },
     { "type": "richtext", "id": "support_text", "label": "Support line", "default": "<p>For any questions, call <strong>A-DIY Support Team</strong> at <a href=\"tel:+15512209220\">(551) 220-9220</a> or email us at <a href=\"mailto:support@a-diy.com\">support@a-diy.com</a></p>", "info": "Small line under the form." },
     { "type": "header", "content": "Content: messages" },
     { "type": "text", "id": "msg_required", "label": "Empty field", "default": "Please fill out this field.", "info": "Shown when a required field is empty." },
-    { "type": "text", "id": "msg_not_found", "label": "Not found", "default": "Order not found. Please check your order number.", "info": "Also used when the email does not match the order (no hint which one is wrong)." },
+    { "type": "text", "id": "msg_not_found", "label": "Not found", "default": "Order not found. Please check your order number.", "info": "Shown when the tracker finds no order for that number." },
     { "type": "text", "id": "msg_failed", "label": "Network error", "default": "Failed to fetch order details. Please try again.", "info": "Shown when the tracker cannot be reached." },
     { "type": "text", "id": "msg_no_js", "label": "JavaScript required message", "default": "Please turn on JavaScript to look up your order.", "info": "Shown under the form when the browser runs no JavaScript (the lookup needs it)." },
     { "type": "header", "content": "Content: order found" },
@@ -267,10 +260,8 @@
     { "type": "text", "id": "na_label", "label": "Missing value", "default": "N/A", "info": "Shown on the order card when the tracker returns no value (and for [name] in the heading)." },
     { "type": "text", "id": "back_label", "label": "Back link", "default": "Back to Search", "info": "Returns to an empty search box." },
     { "type": "header", "content": "Data (order tracker)" },
-    { "type": "text", "id": "endpoint", "label": "Tracker endpoint", "default": "https://adiy-order-tracker.a-diy.workers.dev/track", "info": "The live order-tracker worker; called as ?order=N. Never put API keys here." },
-    { "type": "checkbox", "id": "require_email", "label": "Require email", "default": true, "info": "Asks for the order email too and sends it to the endpoint. The page only opens the order when the returned email matches. ⚠ Real protection needs the worker to check the email." },
-    { "type": "text", "id": "email_param", "visible_if": "{{ section.settings.require_email }}", "label": "Email parameter", "default": "email", "info": "Query parameter name used for the email." },
-    { "type": "select", "id": "request_method", "label": "Lookup request", "default": "get", "info": "GET = order/email in the query string (what the live worker accepts today). POST = JSON body {order, email}; switch only once the worker accepts POST.", "options": [
+    { "type": "text", "id": "endpoint", "label": "Tracker endpoint", "default": "https://adiy-order-tracker.a-diy.workers.dev/track", "info": "The live order-tracker worker; called with the order number only (?order=N). It must not return personal details for a guessed number (docs/LAUNCH.md). Never put API keys here." },
+    { "type": "select", "id": "request_method", "label": "Lookup request", "default": "get", "info": "GET = order number in the query string (what the live worker accepts today). POST = JSON body {order}; switch only once the worker accepts POST.", "options": [
       { "value": "get", "label": "GET (live worker)" },
       { "value": "post", "label": "POST JSON body" }
     ] },

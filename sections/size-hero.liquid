@@ -1,12 +1,13 @@
 {% comment %}
   size-hero (#36) — size page buy box (anchor #buy): image, eyebrow, H1, lede, colour select (composite),
-  regular price, promo line with copyable code, financing line, "See payment options" (5 options), footnote,
+  regular price, promo line with copyable code, Affirm's live "as low as" line (snippets/affirm-promo), "See payment options" (5 options), footnote,
   Add to cart and "Show more sizes". Renders the page H1 and Product JSON-LD.
   Template: collection.deck-size-master (collection.metafields.custom.deck_size → deck_size_page).
   Prices are never typed: the variant of deck_size_page.variants (else the product's first available variant);
   regular = variant custom.deck_price, else variant.price; promo = custom.discount_value (money or number) while
-  settings.promo_enabled is on and settings.promo_code is set (otherwise the *_regular financing line and footnote
-  show); monthly = ceil(price ÷ settings.financing_months) — all from snippets/deck-sale.
+  settings.promo_enabled is on and settings.promo_code is set (otherwise the *_regular footnote shows) — from
+  snippets/deck-sale. No monthly maths here: the Affirm amount is the price shown (sale while the promotion is on),
+  per colour variant on the select's options (data-affirm-amount, read by assets/adiy-affirm.js).
   Depends on: Dawn product-form.js (<product-form>), adiy-purchase.js (product build: <adiy-promo-copy>,
   <adiy-financing>), deck-sale, core snippets section-style, responsive-image, icon, loading-spinner, json-ld-product, json-ld-breadcrumbs;
   deck-tokens, material-context, deck-extra (eyebrow: deck_size_extra.eyebrow, then the section setting);
@@ -32,8 +33,8 @@
   endif
   assign product = variant.product | default: ds.product.value
 
-  # Regular price, sale and monthly from the shared rule (snippets/deck-sale): deck_price else variant.price,
-  # discount only while the promotion is on, monthly = ceil(price ÷ months) (review H-5).
+  # Regular price and sale from the shared rule (snippets/deck-sale): deck_price else variant.price,
+  # discount only while the promotion is on (review H-5).
   capture rec
     render 'deck-sale', variant: variant, use_deck_price: true
   endcapture
@@ -46,23 +47,11 @@
   else
     assign sale = price
   endif
-  assign months = settings.financing_months | default: 24
-  if months < 1
-    assign months = 24
-  endif
-  assign monthly_regular = rec[3] | plus: 0
-  assign monthly_sale = rec[4] | plus: 0
-  assign monthly = monthly_regular
-  if promo
-    assign monthly = monthly_sale
-  endif
 
   assign price_m = price | money
   assign sale_m = sale | money
   assign price_short = price | money_without_trailing_zeros
   assign sale_short = sale | money_without_trailing_zeros
-  assign monthly_m = monthly | money_without_trailing_zeros
-  assign monthly_regular_m = monthly_regular | money_without_trailing_zeros
   assign code = settings.promo_code
   assign deposit_m = settings.reserve_deposit | times: 100 | money_without_trailing_zeros
 
@@ -113,11 +102,21 @@
             {%- if variants.size > 1 -%}
               <div class="size-hero__option">
                 <label class="size-hero__option-label" for="SizeHeroVariant-{{ section.id }}">{{ ss.color_label | escape }}</label>
-                <select class="size-hero__select" id="SizeHeroVariant-{{ section.id }}" name="id">
+                <select class="size-hero__select" id="SizeHeroVariant-{{ section.id }}" name="id" data-affirm-for="SizeHeroAffirm-{{ section.id }}">
                   {%- for v in variants -%}
+                    {%- liquid
+                      capture v_rec
+                        render 'deck-sale', variant: v, use_deck_price: true
+                      endcapture
+                      assign v_rec = v_rec | strip | split: ','
+                      assign v_amount = v_rec[1] | plus: 0
+                      if v_amount <= 0
+                        assign v_amount = v_rec[0] | plus: 0
+                      endif
+                    -%}
                     {%- assign v_label = v.title -%}
                     {%- if v.options.size > 1 -%}{%- assign v_label = v.options | last -%}{%- endif -%}
-                    <option value="{{ v.id }}" {% if forloop.first %}selected{% endif %} {% unless v.available %}disabled{% endunless %}>{{ v_label | escape }}</option>
+                    <option value="{{ v.id }}" data-affirm-amount="{{ v_amount }}" {% if forloop.first %}selected{% endif %} {% unless v.available %}disabled{% endunless %}>{{ v_label | escape }}</option>
                   {%- endfor -%}
                 </select>
               </div>
@@ -141,16 +140,12 @@
                 </div>
               {%- endif -%}
 
-              {%- liquid
-                if promo
-                  assign fin = ss.financing_promo
-                else
-                  assign fin = ss.financing_regular
-                endif
-                assign fin = fin | replace: '[monthly]', monthly_m | replace: '[monthly_regular]', monthly_regular_m | replace: '[months]', months | replace: '[code]', code | replace: '[sale]', sale_short | replace: '[price]', price_short
-              -%}
-              {%- if fin != blank and price > 0 -%}
-                <p class="size-hero__financing">{{ fin | escape }}</p>
+              {%- if price > 0 -%}
+                {%- comment -%} Affirm's live message for the price shown (sale while the promotion is on); empty if Affirm does not load {%- endcomment -%}
+                {%- assign affirm_id = 'SizeHeroAffirm-' | append: section.id -%}
+                <p class="size-hero__financing">
+                  {%- render 'affirm-promo', amount: sale, id: affirm_id, before: ss.affirm_before -%}
+                </p>
               {%- endif -%}
             </div>
 
@@ -171,7 +166,7 @@
                 <div class="size-hero__pay-box" id="SizeHeroPay-{{ section.id }}" hidden>
                   <ul class="size-hero__pay-list" role="list">
                     {%- for block in options -%}
-                      {%- assign opt_text = block.settings.text | replace: '[monthly]', monthly_m | replace: '[monthly_regular]', monthly_regular_m | replace: '[months]', months | replace: '[deposit]', deposit_m -%}
+                      {%- assign opt_text = block.settings.text | replace: '[deposit]', deposit_m -%}
                       <li class="size-hero__pay-option" {{ block.shopify_attributes }}>
                         {%- if block.settings.logo != blank -%}
                           {% render 'responsive-image', image: block.settings.logo, widths: '88,176', sizes: '88px', class: 'size-hero__pay-logo', alt: block.settings.name %}
@@ -192,7 +187,7 @@
               else
                 assign note = ss.footnote_regular
               endif
-              assign note = note | replace: '[monthly]', monthly_m | replace: '[monthly_regular]', monthly_regular_m | replace: '[months]', months | replace: '[code]', code | replace: '[sale]', sale_short | replace: '[price]', price_short
+              assign note = note | replace: '[code]', code | replace: '[sale]', sale_short | replace: '[price]', price_short
             -%}
             {%- if note != blank and price > 0 -%}<p class="size-hero__footnote">{{ note | escape }}</p>{%- endif -%}
 
@@ -267,12 +262,11 @@
     { "type": "text", "id": "promo_middle", "label": "Promo text after price", "info": "Before the copyable code.", "default": "with code" },
     { "type": "text", "id": "copy_label", "label": "Copy button label", "info": "Screen-reader label. [code] = promo code.", "default": "Copy code [code]" },
     { "type": "text", "id": "copied_label", "label": "Copied message", "info": "Shown after copying.", "default": "Copied" },
-    { "type": "text", "id": "financing_promo", "label": "Financing line (promo)", "info": "Tokens: [monthly] (sale ÷ months), [monthly_regular], [months], [code], [sale], [price].", "default": "Starting at [monthly]/mo at 0% APR over [months] months if approved, with code [code]" },
-    { "type": "text", "id": "financing_regular", "label": "Financing line (no promo)", "info": "Tokens: [monthly], [months], [price].", "default": "Starting at [monthly]/mo at 0% APR over [months] months if approved" },
+    { "type": "text", "id": "affirm_before", "label": "Text before Affirm's message", "info": "Optional lead-in before Affirm's live \"as low as\" message (Affirm writes the amount, logo and terms; don't add rates or months here). The amount is the price shown, the sale price while the promotion is on." },
     { "type": "text", "id": "toggle_label", "label": "Payment options toggle", "info": "Closed state.", "default": "See payment options" },
     { "type": "text", "id": "toggle_label_open", "label": "Payment options toggle (open)", "info": "Open state.", "default": "Hide payment options" },
-    { "type": "textarea", "id": "footnote_promo", "label": "Footnote (promo)", "info": "Tokens: [sale], [price], [code], [months], [monthly_regular].", "default": "*Financing payment based on the [sale] sale price (code [code]) over [months] months at 0% APR; about [monthly_regular]/mo at the regular [price] price. Subject to eligibility check and approval; terms and conditions apply. Estimated payment excludes taxes and shipping." },
-    { "type": "textarea", "id": "footnote_regular", "label": "Footnote (no promo)", "info": "Tokens: [price], [months], [monthly].", "default": "*Financing payment based on the [price] price over [months] months at 0% APR. Subject to eligibility check and approval; terms and conditions apply. Estimated payment excludes taxes and shipping." },
+    { "type": "textarea", "id": "footnote_promo", "label": "Footnote (promo)", "info": "Small print under the payment options while the promotion is on. Tokens: [sale], [price], [code]. Don't state rates or terms: Affirm's message shows its own.", "default": "*Sale price [sale] with code [code] at checkout; regular price [price]. Monthly payment offers come from Affirm and depend on eligibility." },
+    { "type": "textarea", "id": "footnote_regular", "label": "Footnote (no promo)", "info": "Small print under the payment options. Tokens: [price]. Don't state rates or terms: Affirm's message shows its own.", "default": "*Monthly payment offers come from Affirm and depend on eligibility." },
     { "type": "text", "id": "atc_label", "label": "Add to cart label", "info": "[price] = regular price.", "default": "Add to cart · [price]" },
     { "type": "text", "id": "more_label", "label": "More sizes link", "info": "Links to the product with this size selected. Blank hides it.", "default": "Show more sizes" },
     { "type": "header", "content": "Layout" },
@@ -297,7 +291,7 @@
       "settings": [
         { "type": "image_picker", "id": "logo", "label": "Logo", "info": "Lender logo (88 px wide). Blank shows the name." },
         { "type": "text", "id": "name", "label": "Name", "info": "Lender or plan name (also the logo alt text).", "default": "Affirm" },
-        { "type": "text", "id": "text", "label": "Text", "info": "Tokens: [monthly], [monthly_regular], [months], [deposit] (reserve deposit from theme settings)." }
+        { "type": "text", "id": "text", "label": "Text", "info": "One line about this option. Token: [deposit] (reserve deposit from theme settings). Don't state rates or terms." }
       ]
     }
   ],

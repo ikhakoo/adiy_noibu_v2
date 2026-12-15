@@ -1,0 +1,38 @@
+{% comment %}
+  state-not-served — prints "true" when a US state is one A-DIY does not serve (no delivery, no page, no link;
+  owner decision for Alaska), else nothing.
+  The list is Theme settings > Cart and delivery > States not served (comma list of state names, default
+  "Alaska"); a city_seo_state metaobject with delivery_available = false counts too.
+  Matches a state name ("Alaska"), a handle ("alaska"), or a page URL / handle ("/pages/deck-builders-alaska").
+  Used by: sections/location-directory (tiles, search index, ItemList JSON-LD), sections/hero-split (popular
+  chips), sections/location-cities (nearby states).
+  Usage:
+    {%- capture off -%}{% render 'state-not-served', name: link.title, url: link.url %}{%- endcapture -%}
+    {%- if off == 'true' -%} skip {%- endif -%}
+  Params: name {string} state name or handle; url {string} page URL or handle (optional).
+{% endcomment %}
+{%- liquid
+  assign sns_list = settings.states_not_served | downcase | split: ','
+  assign sns_hit = false
+  assign sns_name = name | strip | handle
+  assign sns_url = url | split: '?' | first | split: '#' | first | split: '/' | last | remove_first: 'deck-builders-' | handle
+  for sns_item in sns_list
+    assign sns_key = sns_item | strip | handle
+    if sns_key == blank
+      continue
+    endif
+    if sns_key == sns_name or sns_key == sns_url
+      assign sns_hit = true
+      break
+    endif
+  endfor
+  if sns_hit == false and sns_name != blank
+    assign sns_entry = metaobjects.city_seo_state[sns_name]
+    if sns_entry != blank and sns_entry.delivery_available.value == false
+      assign sns_hit = true
+    endif
+  endif
+  if sns_hit
+    echo 'true'
+  endif
+-%}
