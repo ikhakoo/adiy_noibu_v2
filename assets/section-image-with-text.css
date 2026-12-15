@@ -391,6 +391,11 @@
   .iwt--card.iwt--ratio-natural .iwt__text--body p { font-size: 13px; line-height: 23.4px; }
   .iwt--ratio-natural .iwt__media { display: flex; justify-content: center; }
 }
+/* compact-banner CTA labels ("Shop pressure-treated deck kits", about 320px) were cut by the card at 320/360:
+   wrap below 390 (at 390 the label still fits inside the card, so that render is kept) */
+@media screen and (max-width: 389px) {
+  .iwt--compact-banner .iwt__buttons .iwt__btn { max-width: 100%; white-space: normal; text-align: center; }
+}
 
 /* finance band spacing (Main c180-c183 / MMain c171-c174): 10px eyebrow→heading, 15px heading→body */
 .iwt--card.iwt--ratio-natural .iwt__eyebrow + .iwt__heading { margin-top: 6px; }
@@ -643,3 +648,23 @@ p.iwt__icon-label, h3.iwt__icon-label, h4.iwt__icon-label { margin-top: 0; }
   .iwt--showcase .iwt__photo { aspect-ratio: 325 / 260; border-radius: 16px; }
 }
 
+/* Responsive (in-between widths only; 390 and 1440 render unchanged): split/card text column at 750-1399.
+   Two 264px buttons + 80px padding made the text column 618px wide, wider than its half of the card,
+   so the card's overflow:hidden cut the heading and buttons. Let the column shrink; buttons and icon items wrap. */
+@media screen and (min-width: 750px) and (max-width: 1399px) {
+  :is(.iwt--split, .iwt--card):not(.iwt--compact-banner) .iwt__content { min-width: 0; }
+  :is(.iwt--split, .iwt--card):not(.iwt--compact-banner) .iwt__icons { flex-wrap: wrap; }
+  :is(.iwt--split, .iwt--card):not(.iwt--compact-banner) .iwt__buttons { flex-wrap: wrap; align-self: stretch; }
+  :is(.iwt--split, .iwt--card):not(.iwt--compact-banner) .iwt__buttons .iwt__btn { width: auto; flex: 1 1 200px; max-width: 264px; }
+}
+/* compact banner at 750-767: the text column (353px) was 5px narrower than its nowrap CTA */
+@media screen and (min-width: 750px) and (max-width: 989px) {
+  .iwt--compact-banner .iwt__grid,
+  .iwt--compact-banner.iwt--media-right .iwt__grid { grid-template-columns: 295px minmax(0, 1fr); }
+  .iwt--compact-banner .iwt__buttons .iwt__btn { max-width: 100%; white-space: normal; text-align: center; }
+}
+
+/* very wide screens only (1440 unchanged): keep the edge-to-edge halves' text at the 1440 measure (about 620px) */
+@media screen and (min-width: 1600px) {
+  .iwt--halves .iwt__content > * { max-width: 640px; }
+}
