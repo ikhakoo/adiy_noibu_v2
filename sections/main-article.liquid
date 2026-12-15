@@ -3,16 +3,19 @@
   article.content with the shared A-DIY RTE typography (same as main-page), "Back to blog" link,
   optional breadcrumbs, Dawn comment form when the blog has comments enabled.
   Used by: templates/article.json (all 17 /blogs/news/* articles).
-  Dependencies: assets/section-content.css, assets/adiy-share.js; snippets section-style, responsive-image,
+  Dependencies: assets/adiy-rte.css + adiy-rte.js (shared RTE typography, table scroll regions), assets/section-content.css,
+  assets/adiy-share.js (only with the Share block); snippets section-style, responsive-image, button,
   icon, breadcrumbs, json-ld-article (foundation). Replaces Dawn's {{ article | structured_data }} with json-ld-article.
 {% endcomment %}
+{{ 'adiy-rte.css' | asset_url | stylesheet_tag }}
 {{ 'section-content.css' | asset_url | stylesheet_tag }}
-<script src="{{ 'adiy-share.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'adiy-rte.js' | asset_url }}" defer="defer"></script>
 {% render 'section-style', section: section %}
 
 <article class="adiy-article scheme-{{ section.settings.color_scheme }}">
   {%- if section.settings.show_breadcrumbs -%}
-    {%- capture bc_items -%}{{ section.settings.breadcrumb_home_label | escape }}::{{ routes.root_url }}||{{ blog.title }}::{{ blog.url }}||{{ article.title }}::{%- endcapture -%}
+    {%- comment -%} Home is added by the snippet; a '|' in a title would split the trail {%- endcomment -%}
+    {%- capture bc_items -%}{{ blog.title | replace: '|', '–' }}::{{ blog.url }}||{{ article.title | replace: '|', '–' }}::{%- endcapture -%}
     <div class="adiy-article__breadcrumbs">
       {% render 'breadcrumbs', items: bc_items %}
     </div>
@@ -48,6 +51,7 @@
 
       {%- when 'share' -%}
         {%- if block.settings.share_label != blank -%}
+          <script src="{{ 'adiy-share.js' | asset_url }}" defer="defer"></script>
           <div class="adiy-article__share" {{ block.shopify_attributes }}>
             <adiy-share
               class="adiy-share"
@@ -112,7 +116,7 @@
       {%- form 'new_comment', article -%}
         <h2>{{ 'blogs.article.comment_form_title' | t }}</h2>
         {%- if form.errors -%}
-          <ul class="adiy-form-error" role="alert">
+          <ul class="adiy-form-error" id="CommentForm-errors" role="alert">
             {%- for field in form.errors -%}
               <li>{{ form.errors.translated_fields[field] }} {{ form.errors.messages[field] }}</li>
             {%- endfor -%}
@@ -132,6 +136,9 @@
           name="comment[author]"
           id="CommentForm-author"
           autocomplete="name"
+          {% if form.errors contains 'author' %}
+            aria-invalid="true" aria-describedby="CommentForm-errors"
+          {% endif %}
           value="{{ form.author }}"
           required
         >
@@ -141,16 +148,27 @@
           name="comment[email]"
           id="CommentForm-email"
           autocomplete="email"
+          {% if form.errors contains 'email' %}
+            aria-invalid="true" aria-describedby="CommentForm-errors"
+          {% endif %}
           value="{{ form.email }}"
           required
         >
         <label for="CommentForm-body">{{ 'blogs.article.message' | t }}</label>
-        <textarea rows="5" name="comment[body]" id="CommentForm-body" required>{{ form.body }}</textarea>
+        <textarea
+          rows="5"
+          name="comment[body]"
+          id="CommentForm-body"
+          {% if form.errors contains 'body' %}
+            aria-invalid="true" aria-describedby="CommentForm-errors"
+          {% endif %}
+          required
+        >{{ form.body }}</textarea>
         {%- if blog.moderated? -%}
           <p>{{ 'blogs.article.moderated' | t }}</p>
         {%- endif -%}
         {%- assign post_label = 'blogs.article.post' | t -%}
-        {% render 'button', label: post_label, style: 'primary', attrs: 'type="submit"' %}
+        {% render 'button', label: post_label, style: 'primary', type: 'submit' %}
       {%- endform -%}
     </div>
   {%- endif -%}
@@ -162,7 +180,7 @@
 {
   "name": "Blog post",
   "tag": "section",
-  "class": "section section-main-article",
+  "class": "section-main-article",
   "blocks": [
     {
       "type": "@app"
@@ -178,6 +196,10 @@
       "limit": 1,
       "settings": [
         {
+          "type": "header",
+          "content": "Content"
+        },
+        {
           "type": "checkbox",
           "id": "show_date",
           "label": "Show date",
@@ -191,6 +213,10 @@
       "name": "Share",
       "limit": 1,
       "settings": [
+        {
+          "type": "header",
+          "content": "Content"
+        },
         {
           "type": "text",
           "id": "share_label",
@@ -233,13 +259,6 @@
       "default": true
     },
     {
-      "type": "text",
-      "id": "breadcrumb_home_label",
-      "label": "Breadcrumb home label",
-      "info": "Text of the first breadcrumb, which links to the home page.",
-      "default": "Home"
-    },
-    {
       "type": "header",
       "content": "Style"
     },
@@ -269,7 +288,7 @@
       "step": 4,
       "unit": "px",
       "label": "Top padding",
-      "info": "Space above the hero image on desktop; phones use 75% of this value.",
+      "info": "Space above the hero image on desktop; phones use 75% of this value (set by the section-style snippet).",
       "default": 0
     },
     {
@@ -280,7 +299,7 @@
       "step": 4,
       "unit": "px",
       "label": "Bottom padding",
-      "info": "Space under the back link on desktop; phones use 75% of this value.",
+      "info": "Space under the back link on desktop; phones use 75% of this value (set by the section-style snippet).",
       "default": 0
     }
   ]

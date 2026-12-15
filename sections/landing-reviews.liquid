@@ -1,0 +1,454 @@
+{% comment %}
+  landing-reviews (NEW, landing family): "Rated Excellent by Verified Buyers" on the two landing pages. Rating
+  summary (big rating, green stars, count line with an optional link, distribution bars, optional score badge),
+  a grid of review cards typed as blocks, an optional row of pills and a footer link.
+  Why blocks and not reviews-wall: these cards are the wireframe's own landing cards (title, quote, name, "Verified",
+  month), which are not the Review metaobject entries reviews-wall reads, and reviews-wall has no group filter.
+  Their source is wireframe/seed/reviews.json group "landing" (every entry "verify": true).
+  Typed review numbers: rating, count and pills keep the wireframe wording with the number typed in; when
+  Theme settings > Reviews has a value, the typed number ("Typed rating" / "Typed count") is swapped for the global
+  one (decision 8.5). Distribution percentages are typed per bar block. Verify all of them before launch.
+  No Review / AggregateRating structured data here (typed values must never reach JSON-LD).
+  Used by: templates/page.how-to-build-a-deck.json, page.why-customers-choose-adiy.json.
+  Dependencies: assets/section-landing.css; snippets section-style, section-heading, stars, button, icon.
+  Spec: specs/css-content.md HowTo / WhyCustomers "Rated Excellent by Verified Buyers" (1440 / 390).
+{% endcomment %}
+{{ 'section-landing.css' | asset_url | stylesheet_tag }}
+{%- render 'section-style', section: section -%}
+
+{%- liquid
+  assign s = section.settings
+  assign swap_rating = false
+  if s.typed_rating != blank and settings.rating_value != blank
+    assign swap_rating = true
+  endif
+  assign swap_count = false
+  if s.typed_count != blank and settings.rating_count != blank
+    assign swap_count = true
+  endif
+
+  assign rating_value = s.rating_text
+  if swap_rating
+    assign rating_value = rating_value | replace: s.typed_rating, settings.rating_value
+  endif
+  assign count_line = s.count_text
+  if swap_count
+    assign count_line = count_line | replace: s.typed_count, settings.rating_count
+  endif
+
+  assign heading_tag = s.heading_tag | default: 'h2'
+  case heading_tag
+    when 'h1'
+      assign card_tag = 'h2'
+    when 'h2'
+      assign card_tag = 'h3'
+    when 'h3'
+      assign card_tag = 'h4'
+    else
+      assign card_tag = 'p'
+  endcase
+
+  assign bars = section.blocks | where: 'type', 'bar'
+  assign reviews = section.blocks | where: 'type', 'review'
+  assign pills = section.blocks | where: 'type', 'pill'
+-%}
+
+<div class="adiy-lrev scheme-{{ s.color_scheme }}">
+  <div class="adiy-lrev__inner">
+    {% render 'section-heading', eyebrow: s.eyebrow, heading: s.heading, tag: heading_tag, class: 'adiy-lrev__head' %}
+
+    {%- if s.show_summary -%}
+      <div class="adiy-lrev__summary">
+        {%- if rating_value != blank -%}
+          <div class="adiy-lrev__score">
+            <p class="adiy-lrev__value">{{ rating_value | escape }}</p>
+            {%- assign star_value = rating_value | remove: ',' -%}
+            {%- render 'stars', rating: star_value, size: 28, class: 'adiy-lrev__stars' -%}
+            {%- if count_line != blank or s.count_link_label != blank -%}
+              <p class="adiy-lrev__count">
+                {{- count_line | escape -}}
+                {%- if s.count_link_label != blank -%}
+                  {%- if count_line != blank %} {% endif -%}
+                  {%- if s.count_link != blank -%}
+                    <a href="{{ s.count_link }}">{{ s.count_link_label | escape }}</a>
+                  {%- else -%}
+                    {{- s.count_link_label | escape -}}
+                  {%- endif -%}
+                {%- endif -%}
+              </p>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        {%- if bars.size > 0 -%}
+          <ul class="adiy-lrev__bars" role="list">
+            {%- for bar in bars -%}
+              {%- assign pct = bar.settings.percent | remove: '%' | strip | times: 1 | at_least: 0 | at_most: 100 -%}
+              <li class="adiy-lrev__bar" {{ bar.shopify_attributes }}>
+                <span class="adiy-lrev__bar-label">{{ bar.settings.label | escape }}</span>
+                <span class="adiy-lrev__track" aria-hidden="true"><span class="adiy-lrev__fill" style="--pct: {{ pct }}%;"></span></span>
+                <span class="adiy-lrev__bar-pct">{{ bar.settings.percent | escape }}</span>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+
+        {%- if s.badge_title != blank -%}
+          <p class="adiy-lrev__badge">
+            <span class="adiy-lrev__badge-title">{{ s.badge_title | escape }}</span>
+            {%- if s.badge_label != blank -%}
+              <span class="adiy-lrev__badge-label">{{ s.badge_label | escape }}</span>
+            {%- endif -%}
+          </p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if reviews.size > 0 -%}
+      <ul class="adiy-lrev__grid" role="list">
+        {%- for review in reviews -%}
+          {%- assign r = review.settings -%}
+          <li class="adiy-lrev__card" {{ review.shopify_attributes }}>
+            {%- render 'stars', rating: r.rating, size: 18, class: 'adiy-lrev__card-stars' -%}
+            {%- if r.title != blank -%}
+              <{{ card_tag }} class="adiy-lrev__card-title">{{ r.title | escape }}</{{ card_tag }}>
+            {%- endif -%}
+            {%- if r.quote != blank -%}
+              <blockquote class="adiy-lrev__quote"><p>{{ r.quote | escape }}</p></blockquote>
+            {%- endif -%}
+            <div class="adiy-lrev__by">
+              {%- if r.name != blank -%}<p class="adiy-lrev__name">{{ r.name | escape }}</p>{%- endif -%}
+              {%- if r.verified_label != blank -%}<p class="adiy-lrev__verified">{{ r.verified_label | escape }}</p>{%- endif -%}
+              {%- if r.date_text != blank -%}<p class="adiy-lrev__date">{{ r.date_text | escape }}</p>{%- endif -%}
+            </div>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    {%- if pills.size > 0 -%}
+      <ul class="adiy-lrev__pills" role="list">
+        {%- for pill in pills -%}
+          {%- liquid
+            assign pill_text = pill.settings.text
+            if swap_rating
+              assign pill_text = pill_text | replace: s.typed_rating, settings.rating_value
+            endif
+            if swap_count
+              assign pill_text = pill_text | replace: s.typed_count, settings.rating_count
+            endif
+          -%}
+          {%- if pill_text != blank -%}
+            <li class="adiy-lrev__pill" {{ pill.shopify_attributes }}>{{ pill_text | escape }}</li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    {%- if s.button_label != blank -%}
+      <div class="adiy-lrev__footer">
+        {%- if s.button_link != blank -%}
+          <a class="adiy-lrev__more" href="{{ s.button_link }}">{{ s.button_label | escape }}</a>
+        {%- else -%}
+          <p class="adiy-lrev__more">{{ s.button_label | escape }}</p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Landing reviews",
+  "tag": "section",
+  "class": "section-landing-reviews",
+  "enabled_on": {
+    "templates": ["page"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "info": "Small label above the heading.",
+      "default": "Verified reviews"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Section heading.",
+      "default": "Rated Excellent by Verified Buyers"
+    },
+    {
+      "type": "header",
+      "content": "Summary"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_summary",
+      "label": "Show rating summary",
+      "info": "Big rating, stars, count line, the Bar blocks and the badge.",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "rating_text",
+      "label": "Rating",
+      "info": "Big number next to the stars, e.g. 4.8. Typed number: verify before launch.",
+      "default": "4.8"
+    },
+    {
+      "type": "text",
+      "id": "count_text",
+      "label": "Count line",
+      "info": "e.g. Based on 1,865 verified reviews. Typed number: verify before launch.",
+      "default": "Based on 1,865 verified reviews"
+    },
+    {
+      "type": "text",
+      "id": "count_link_label",
+      "label": "Count link label",
+      "info": "Optional linked word after the count line, e.g. Trustpilot."
+    },
+    {
+      "type": "url",
+      "id": "count_link",
+      "label": "Count link",
+      "info": "Where the count link label goes."
+    },
+    {
+      "type": "text",
+      "id": "badge_title",
+      "label": "Badge title",
+      "info": "Optional green score badge, e.g. Excellent. Blank hides the badge."
+    },
+    {
+      "type": "text",
+      "id": "badge_label",
+      "label": "Badge label",
+      "info": "Small line under the badge title, e.g. TrustScore."
+    },
+    {
+      "type": "header",
+      "content": "Review numbers"
+    },
+    {
+      "type": "text",
+      "id": "typed_rating",
+      "label": "Typed rating",
+      "info": "The rating exactly as typed in the texts above and in the pills. Replaced by Theme settings > Reviews > Average rating when that is filled.",
+      "default": "4.8"
+    },
+    {
+      "type": "text",
+      "id": "typed_count",
+      "label": "Typed count",
+      "info": "The count exactly as typed in the texts above and in the pills. Replaced by Theme settings > Reviews > Review count when that is filled.",
+      "default": "1,865"
+    },
+    {
+      "type": "header",
+      "content": "Footer"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Footer link label",
+      "info": "Centred link under the cards. Blank hides it."
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Footer link",
+      "info": "Where the footer link goes (Reviews page)."
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "info": "Section background. Cards stay white with a line border.",
+      "options": [
+        { "value": "white", "label": "White" },
+        { "value": "surface", "label": "Surface (light grey)" },
+        { "value": "brand-soft", "label": "Brand soft (mint)" }
+      ],
+      "default": "surface"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding (desktop)",
+      "info": "Space above the section on screens 750px and wider.",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 88
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding (desktop)",
+      "info": "Space below the section on screens 750px and wider.",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 88
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top padding (phone)",
+      "info": "Space above the section on phones.",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom padding (phone)",
+      "info": "Space below the section on phones.",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "header",
+      "content": "SEO"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading tag",
+      "info": "HTML tag of the heading. Card titles are one level lower (H3 under H2).",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" },
+        { "value": "h4", "label": "H4" },
+        { "value": "p", "label": "Paragraph" }
+      ],
+      "default": "h2"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "bar",
+      "name": "Distribution bar",
+      "limit": 5,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Content"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "info": "e.g. 5 star.",
+          "default": "5 star"
+        },
+        {
+          "type": "text",
+          "id": "percent",
+          "label": "Percent",
+          "info": "Share of reviews with this rating, e.g. 84%. Typed number: verify before launch.",
+          "default": "0%"
+        }
+      ]
+    },
+    {
+      "type": "review",
+      "name": "Review card",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Content"
+        },
+        {
+          "type": "range",
+          "id": "rating",
+          "label": "Stars",
+          "info": "Star rating of this review.",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "info": "Bold line above the quote. Keep the customer's words as written."
+        },
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "Quote",
+          "info": "The review text, verbatim, with its quotation marks."
+        },
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Name",
+          "info": "Reviewer name as shown, e.g. Kayla Z."
+        },
+        {
+          "type": "text",
+          "id": "verified_label",
+          "label": "Verified label",
+          "info": "e.g. ✓ Verified or Verified buyer. Blank hides it.",
+          "default": "✓ Verified"
+        },
+        {
+          "type": "text",
+          "id": "date_text",
+          "label": "Date",
+          "info": "Month and year as shown, e.g. Oct 2025. Blank hides it."
+        }
+      ]
+    },
+    {
+      "type": "pill",
+      "name": "Pill",
+      "limit": 8,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Content"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "info": "Short proof point under the cards, e.g. 5,000+ decks built."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Landing reviews"
+    }
+  ]
+}
+{% endschema %}

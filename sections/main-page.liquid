@@ -3,9 +3,13 @@
   title_style "page": CompositeVsWood, BuildRight (templates/page.json).
   title_style "policy": the 8 /pages/*-policy pages incl. warranty, accessibility, $250 deposit, data sharing (templates/page.policy.json).
   Shopify's own /policies/* pages are not rendered here; they are styled by assets/policy.css.
-  Dependencies: assets/section-content.css, snippets section-style, breadcrumbs (foundation).
+  Dependencies: assets/adiy-rte.css (shared RTE typography), assets/adiy-rte.js (table scroll regions),
+  assets/section-content.css; snippets section-style, breadcrumbs (foundation).
+  Colours follow the colour scheme setting through the --scheme-* variables (assets/adiy-tokens.css).
 {% endcomment %}
+{{ 'adiy-rte.css' | asset_url | stylesheet_tag }}
 {{ 'section-content.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'adiy-rte.js' | asset_url }}" defer="defer"></script>
 {% render 'section-style', section: section %}
 
 {%- liquid
@@ -16,7 +20,8 @@
 <div class="adiy-page adiy-page--{{ section.settings.title_style }} scheme-{{ section.settings.color_scheme }}">
   <div class="adiy-page__inner">
     {%- if section.settings.show_breadcrumbs -%}
-      {%- capture bc_items -%}{{ section.settings.breadcrumb_home_label | escape }}::{{ routes.root_url }}||{{ page.title }}::{%- endcapture -%}
+      {%- comment -%} Home is added by the snippet; a '|' in the title would split the trail {%- endcomment -%}
+      {%- capture bc_items -%}{{ page.title | replace: '|', '–' }}::{%- endcapture -%}
       <div class="adiy-page__breadcrumbs">
         {% render 'breadcrumbs', items: bc_items %}
       </div>
@@ -38,7 +43,7 @@
 {
   "name": "Page content",
   "tag": "section",
-  "class": "section section-main-page",
+  "class": "section-main-page",
   "settings": [
     {
       "type": "header",
@@ -77,13 +82,6 @@
       "label": "Show breadcrumbs",
       "info": "Home › page title row above the title, with BreadcrumbList structured data (decision 8.11).",
       "default": false
-    },
-    {
-      "type": "text",
-      "id": "breadcrumb_home_label",
-      "label": "Breadcrumb home label",
-      "info": "Text of the first breadcrumb, which links to the home page.",
-      "default": "Home"
     },
     {
       "type": "header",
@@ -136,8 +134,8 @@
       "max": 120,
       "step": 4,
       "unit": "px",
-      "label": "Top padding",
-      "info": "Space above the title on desktop; phones use 75% of this value.",
+      "label": "Top padding (desktop)",
+      "info": "Space above the title on screens 750px and wider.",
       "default": 28
     },
     {
@@ -147,9 +145,31 @@
       "max": 120,
       "step": 4,
       "unit": "px",
-      "label": "Bottom padding",
-      "info": "Space below the content on desktop; phones use 75% of this value.",
+      "label": "Bottom padding (desktop)",
+      "info": "Space below the content on screens 750px and wider.",
       "default": 28
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding (phone)",
+      "info": "Space above the title on phones. Policy pages keep 28px as drawn (MPolicy).",
+      "default": 21
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding (phone)",
+      "info": "Space below the content on phones.",
+      "default": 21
     }
   ]
 }

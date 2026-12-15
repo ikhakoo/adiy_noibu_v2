@@ -1,15 +1,19 @@
 /*
-  policy.css — styles Shopify's own /policies/* pages (shipping, refund, privacy, terms). Shopify renders their markup
-  (.shopify-policy__container / __title / __body .rte); the theme can only style it. CSS only, no sections.
-  Loaded by: layout/theme.liquid when request.page_type == 'policy' (hook requested from the foundation agent).
-  Values match main-page title_style "policy" (specs/css-content.md #10 Policy / MPolicy) so /policies/* and
-  /pages/*-policy look the same. Colours: tokens only. Breakpoint 749px.
+  policy.css: layout of Shopify's own /policies/* pages (shipping, refund, privacy, terms). Shopify renders their
+  markup (.shopify-policy__container / __title / __body .rte); the theme can only style it. CSS only, no sections.
+  Loaded by: snippets/layout-head when request.page_type == 'policy'.
+  The body typography is NOT repeated here: it is the single rule set in assets/adiy-rte.css
+  (selector list `.adiy-rte, .shopify-policy__body .rte`), which layout-head must load on policy pages too
+  (request to the foundation). Values match main-page title_style "policy" (specs/css-content.md #10 Policy /
+  MPolicy): 1400px box inside a 20px gutter, 28px 70px padding, so the text column is 1260px at 1440, the same as
+  /pages/*-policy. Colours: tokens only. Breakpoint 749px.
 */
 .shopify-policy__container {
+  box-sizing: border-box;
+  width: calc(100% - 40px);
   max-width: 1400px;
   margin: 0 auto;
-  padding: 28px 90px;
-  box-sizing: border-box;
+  padding: 28px 70px;
 }
 .shopify-policy__title { margin: 0 0 40px; text-align: center; }
 .shopify-policy__title h1 {
@@ -20,62 +24,9 @@
   letter-spacing: 0.6px;
   color: var(--c-text);
 }
-.shopify-policy__body .rte {
-  font-size: 18px;
-  line-height: 32.4px;
-  overflow-wrap: break-word;
-}
-.shopify-policy__body .rte > :first-child { margin-top: 0; }
-.shopify-policy__body .rte > :last-child { margin-bottom: 0; }
-.shopify-policy__body .rte p { margin: 18px 0; }
-.shopify-policy__body .rte h2,
-.shopify-policy__body .rte h3,
-.shopify-policy__body .rte h4,
-.shopify-policy__body .rte h5,
-.shopify-policy__body .rte h6 { color: var(--c-text); letter-spacing: 0.6px; }
-.shopify-policy__body .rte h2 { font-size: 40px; line-height: 52px; font-weight: 600; margin: 33.2px 0; }
-.shopify-policy__body .rte h3 { font-size: 28px; line-height: 36.4px; font-weight: 500; margin: 28px 0; }
-.shopify-policy__body .rte h4 { font-size: 20px; line-height: 26px; font-weight: 400; margin: 26.6px 0; }
-.shopify-policy__body .rte h5,
-.shopify-policy__body .rte h6 { font-size: 18px; line-height: 23.4px; font-weight: 600; margin: 24px 0; }
-/* Empty <h2><br></h2> and empty paragraphs pasted into the policy bodies (Terms) collapse instead of adding gaps */
-.shopify-policy__body .rte h2:has(> br:only-child),
-.shopify-policy__body .rte p:empty { display: none; }
-.shopify-policy__body .rte ul,
-.shopify-policy__body .rte ol { margin: 18px 0; padding: 0 0 0 20px; list-style-position: outside; }
-.shopify-policy__body .rte ul { list-style-type: disc; }
-.shopify-policy__body .rte ol { list-style-type: decimal; }
-.shopify-policy__body .rte a {
-  color: var(--c-text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  transition: text-decoration-thickness 0.1s ease, color 0.1s ease;
-}
-.shopify-policy__body .rte a:hover { color: var(--c-brand); text-decoration-thickness: 2px; }
-.shopify-policy__body .rte a:focus-visible { outline: 2px solid var(--c-brand); outline-offset: 2px; }
-.shopify-policy__body .rte hr { height: 1px; border: 0; background: var(--c-line); margin: 70px 0; }
-.shopify-policy__body .rte table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-  line-height: 25.2px;
-  border: 1px solid var(--c-line);
-}
-.shopify-policy__body .rte th,
-.shopify-policy__body .rte td { border: 1px solid var(--c-line); padding: 14px 12px; text-align: left; vertical-align: top; }
-.shopify-policy__body .rte th { font-weight: 700; text-align: center; color: var(--c-text); }
 
 @media screen and (max-width: 749px) {
-  .shopify-policy__container { padding: 28px; }
+  .shopify-policy__container { width: auto; padding: 28px; }
   .shopify-policy__title { margin: 0 0 30px; }
   .shopify-policy__title h1 { font-size: 34px; line-height: 44.2px; }
-  .shopify-policy__body .rte h2 { font-size: 28px; line-height: 36.4px; margin: 23.24px 0; }
-  .shopify-policy__body .rte h3 { font-size: 22px; line-height: 28.6px; margin: 22px 0; }
-  .shopify-policy__body .rte h4 { font-size: 18px; line-height: 23.4px; margin: 23.94px 0; }
-  .shopify-policy__body .rte hr { margin: 50px 0; }
-  .shopify-policy__body .rte table { display: block; overflow-x: auto; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .shopify-policy__body .rte a { transition: none; }
 }
