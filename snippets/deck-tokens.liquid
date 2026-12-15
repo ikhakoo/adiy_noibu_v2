@@ -12,6 +12,7 @@
     [build]     "8–16 hrs"         ds.build_stat
     [material]  "Pressure-Treated" dm.short_name, else dm.name
     [material_lower] "pressure-treated"
+    [material_name_lower] "pressure-treated wood" / "composite"   dm.name, lower case (full material name)
     [deposit]   "$250"             settings.reserve_deposit (USD number)
 
   Usage:
@@ -34,11 +35,12 @@
     endif
     assign mat = dm.short_name.value | default: dm.name.value
     assign mat_lower = mat | downcase
+    assign mat_name_lower = dm.name.value | default: mat | downcase
     assign deposit = ''
     if settings.reserve_deposit != blank
       assign deposit = settings.reserve_deposit | times: 100 | money_without_trailing_zeros
     endif
-    assign out = out | replace: '[deposit]', deposit | replace: '[size]', size | replace: '[width]', w | replace: '[length]', l | replace: '[area]', area | replace: '[build]', ds.build_stat.value | replace: '[material_lower]', mat_lower | replace: '[material]', mat
+    assign out = out | replace: '[deposit]', deposit | replace: '[size]', size | replace: '[width]', w | replace: '[length]', l | replace: '[area]', area | replace: '[build]', ds.build_stat.value | replace: '[material_name_lower]', mat_name_lower | replace: '[material_lower]', mat_lower | replace: '[material]', mat
   endif
   echo out
 -%}
