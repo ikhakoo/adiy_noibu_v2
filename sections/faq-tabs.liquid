@@ -3,7 +3,7 @@
   One answer open at a time, all closed at load (I-48), tab switch fades the panel and closes open answers (I-47).
   Source: `faq_category` metaobject list (title, anchor, items -> state_seo_faq "FAQ item": question, answer);
   when the list is empty, every faq_category entry is used in admin order.
-  Optional FAQPage JSON-LD (off on Home; on where this section owns the page's FAQ list, e.g. product pages).
+  FAQPage JSON-LD (json_ld, on by default) from the answered items only; snippets/layout-content keeps one FAQPage per page.
   Templates: index. Later: products ×6, page.faq, page.free-design-consultation.
   Depends on: snippets/section-style, faq-item, icon, json-ld-faq; assets/section-faq-tabs.css, adiy-tabs.js, adiy-accordion.js.
 {% endcomment %}
@@ -17,7 +17,7 @@
   if s.categories != blank and s.categories.size > 0
     assign categories = s.categories
   else
-    assign categories = shop.metaobjects.faq_category.values
+    assign categories = metaobjects.faq_category.values
   endif
   assign all_items = '' | split: ''
   assign uid = section.id | handleize
@@ -133,7 +133,7 @@
       "options": [ { "value": "p", "label": "Paragraph" }, { "value": "h3", "label": "H3" } ],
       "default": "p"
     },
-    { "type": "checkbox", "id": "json_ld", "label": "Output FAQ structured data", "info": "FAQPage JSON-LD from these answers. Only one FAQ section per page should have this on (off on Home).", "default": false }
+    { "type": "checkbox", "id": "json_ld", "label": "Output FAQ structured data", "info": "FAQPage JSON-LD from the answered questions. If a page has two FAQ sections, only the first FAQPage is kept.", "default": true }
   ],
   "presets": [ { "name": "FAQ tabs" } ]
 }

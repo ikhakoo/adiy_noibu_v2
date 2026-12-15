@@ -36,10 +36,19 @@
             style="--animation-order: {{ forloop.index }};"
           {% endif %}
         >
+          {%- comment -%} Cards sit directly under the page H1 (h2 titles); the first row (3) loads eagerly. {%- endcomment -%}
+          {%- liquid
+            assign card_eager = false
+            if forloop.index <= 3 and paginate.current_page == 1
+              assign card_eager = true
+            endif
+          -%}
           {% render 'card-collection',
             card_collection: collection,
             media_aspect_ratio: section.settings.image_ratio,
-            columns: 3
+            columns: 3,
+            heading_tag: 'h2',
+            eager: card_eager
           %}
         </li>
       {%- endfor -%}

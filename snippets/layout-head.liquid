@@ -11,7 +11,27 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="{{ settings.color_brand }}">
-<link rel="canonical" href="{{ canonical_url }}">
+{%- comment -%}
+  Canonical: Shopify's canonical_url, unless the page sets an override in the page metafield seo.canonical_url
+  (or custom.canonical_url), e.g. when the same content lives at two page URLs (design consultation:
+  /pages/design-consultation and /pages/free-design-consultation). The value may be a full URL or a path
+  ("/pages/design-consultation"); a path is made absolute with request.origin. Also used for og:url.
+{%- endcomment -%}
+{%- liquid
+  assign seo_canonical = canonical_url
+  if request.page_type == 'page'
+    assign canonical_override = page.metafields.seo.canonical_url.value | default: page.metafields.seo.canonical_url | default: page.metafields.custom.canonical_url.value | default: page.metafields.custom.canonical_url | strip
+    if canonical_override != blank
+      assign override_first = canonical_override | slice: 0
+      if override_first == '/'
+        assign seo_canonical = request.origin | append: canonical_override
+      else
+        assign seo_canonical = canonical_override
+      endif
+    endif
+  endif
+-%}
+<link rel="canonical" href="{{ seo_canonical }}">
 
 {%- if settings.favicon != blank -%}
   <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
@@ -33,21 +53,72 @@
   unless seo_title contains shop.name
     assign seo_title = seo_title | append: ' &ndash; ' | append: shop.name
   endunless
-  assign seo_description = page_description | default: shop.description | default: settings.seo_org_name
+
+  comment
+    Meta description fallback chain (first non-blank wins; also used for og:/twitter:description):
+    1. page_description: the Admin "Search engine listing" description (Shopify already falls back to the
+       resource text where it can).
+    2. The resource's own text: product description, collection description, article excerpt (else content),
+       page content. HTML stripped, whitespace collapsed, truncated to 160 characters.
+    3. Page-level override for section-built pages (empty body): page metafield custom.meta_description.
+    4. shop.description (Admin > Preferences), then the organisation name setting.
+  endcomment
+  assign seo_description = page_description
+  if seo_description == blank
+    case request.page_type
+      when 'product'
+        assign seo_description = product.description
+      when 'collection'
+        assign seo_description = collection.description
+      when 'article'
+        assign seo_description = article.excerpt | default: article.content
+      when 'page'
+        assign seo_description = page.content
+    endcase
+    assign seo_description = seo_description | replace: '<', ' <' | strip_html | strip_newlines | split: ' ' | join: ' ' | truncate: 160
+  endif
+  if seo_description == blank
+    assign seo_description = page.metafields.custom.meta_description.value | default: page.metafields.custom.meta_description
+  endif
+  assign seo_description = seo_description | default: shop.description | default: settings.seo_org_name
+
+  comment
+    noindex: search, password, the consultation thank-you page (template suffix dc-ty-page), and any page,
+    product, collection or article whose Shopify SEO metafield seo.hidden = 1 (Admin: Search engine listing >
+    hide, or the metafield itself).
+  endcomment
+  assign seo_hidden = false
+  case request.page_type
+    when 'page'
+      if page.metafields.seo.hidden == 1
+        assign seo_hidden = true
+      endif
+    when 'product'
+      if product.metafields.seo.hidden == 1
+        assign seo_hidden = true
+      endif
+    when 'collection'
+      if collection.metafields.seo.hidden == 1
+        assign seo_hidden = true
+      endif
+    when 'article'
+      if article.metafields.seo.hidden == 1
+        assign seo_hidden = true
+      endif
+  endcase
+  if template.name == 'search' or template.name == 'password' or template.suffix == 'dc-ty-page'
+    assign seo_hidden = true
+  endif
 -%}
 <title>{{ seo_title }}</title>
 {%- if seo_description != blank %}
   <meta name="description" content="{{ seo_description | strip_html | strip_newlines | escape }}">
 {%- endif %}
-{%- comment -%}
-  noindex: search, password, the consultation thank-you page (template suffix dc-ty-page), and any page whose
-  Shopify SEO metafield seo.hidden = 1 (Admin: page > Search engine listing > hide, or the metafield itself).
-{%- endcomment -%}
-{%- if template.name == 'search' or template.name == 'password' or template.suffix == 'dc-ty-page' or page.metafields.seo.hidden == 1 %}
+{%- if seo_hidden %}
   <meta name="robots" content="noindex">
 {%- endif %}
 
-{% render 'meta-tags' %}
+{% render 'meta-tags', description: seo_description, canonical: seo_canonical %}
 {%- if page_image == blank and settings.seo_share_image != blank -%}
   {%- comment -%} meta-tags prints og:image only when the page has an image; fall back to the default share image. {%- endcomment -%}
   <meta property="og:image" content="http:{{ settings.seo_share_image | image_url: width: 1200 }}">

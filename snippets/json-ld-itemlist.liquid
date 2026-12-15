@@ -1,12 +1,16 @@
 {% comment %}
   json-ld-itemlist — schema.org ItemList of deck size pages (their collection URLs) or products.
-  Used by: sections/size-grid.liquid (card mode: By size hub, material pages). Integration may also use it from
-  product-cards (Deck kits, By material: 2 products). Not in the foundation list; owned by the collections build.
+  Used by: sections/size-grid.liquid (card mode: By size hub, material pages), product-cards (on collection pages:
+  Deck kits, By material) and main-collection-product-grid (collection.json, the products of the current page).
+  Not in the foundation list; owned by the collections build.
   Params:
     size_pages  list of deck_size_page metaobjects
     products    list of products (used when size_pages is blank)
+    blocks      list of section blocks whose `product` setting holds the product (product-cards `card` blocks;
+                used when size_pages and products are blank)
     name        list name (optional)
   Nothing is output when no item has a URL.
+  Once per page: the script carries `data-adiy-itemlist`; snippets/layout-content keeps only the first ItemList.
 {% endcomment %}
 {%- liquid
   assign position = 0
@@ -24,11 +28,21 @@
         assign item_name = item.name.value | default: item.collection.value.title
         echo '{"@type":"ListItem","position":' | append: position | append: ',"url":'
         echo request.origin | append: item_url | json
-        echo ',"name":' | append: item_name | json | append: '}'
+        echo ',"name":'
+        echo item_name | json
+        echo '}'
       endfor
     else
-      for p in products
-        if p.url == blank
+      assign entries = products
+      if entries == blank
+        assign entries = blocks
+      endif
+      for entry in entries
+        assign p = entry
+        if entry.settings
+          assign p = entry.settings.product
+        endif
+        if p == blank or p.url == blank
           continue
         endif
         assign position = position | plus: 1
@@ -37,13 +51,15 @@
         endif
         echo '{"@type":"ListItem","position":' | append: position | append: ',"url":'
         echo request.origin | append: p.url | json
-        echo ',"name":' | append: p.title | json | append: '}'
+        echo ',"name":'
+        echo p.title | json
+        echo '}'
       endfor
     endif
   endcapture
 -%}
 {%- if position > 0 -%}
-  <script type="application/ld+json">
+  <script type="application/ld+json" data-adiy-itemlist>
     {"@context":"https://schema.org","@type":"ItemList",{% if name != blank %}"name":{{ name | strip_html | json }},{% endif %}"numberOfItems":{{ position }},"itemListElement":[{{ list_json }}]}
   </script>
 {%- endif -%}
