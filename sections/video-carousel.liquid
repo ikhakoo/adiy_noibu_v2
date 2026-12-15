@@ -2,6 +2,7 @@
   video-carousel: "Every Deck Has a Story" - customer video cards in a horizontal slider with arrows.
   Source: a `customer_video` metaobject list (setting `videos`) or, when that is empty, `video` blocks.
   Each card: poster, play/pause, mute, progress (snippets/video-card, mode player); one video plays at a time.
+  hide_when_empty (default off): renders nothing outside the editor while there are no videos (page.deck-vs-patio).
   Accessibility: region_label names the carousel landmark (empty = no landmark); arrow, play and mute labels are settings.
   Templates: index, product, product.250-products, product.split-payments, page.free-design-consultation, page.why-a-diy, page.state-seo, page.city-seo,
   collection.deck-material, collection.deck-size-master, page.deck-vs-patio, page.modular-rv-deck.
@@ -19,7 +20,12 @@
   if s.videos != blank and s.videos.size > 0
     assign has_list = true
   endif
+  assign hide_section = false
+  if s.hide_when_empty and has_list == false and video_blocks.size == 0 and request.design_mode != true
+    assign hide_section = true
+  endif
 -%}
+{%- unless hide_section -%}
 <div
   class="video-carousel scheme-{{ s.color_scheme }}"
   {% if s.region_label != blank %}
@@ -88,6 +94,7 @@
     </ul>
   </adiy-carousel>
 </div>
+{%- endunless -%}
 
 {% schema %}
 {
@@ -103,6 +110,7 @@
     { "type": "text", "id": "heading", "label": "Heading", "info": "Section heading.", "default": "Every Deck Has a Story" },
     { "type": "textarea", "id": "text", "label": "Text", "info": "Line under the heading.", "default": "From the first piece coming together to your new favorite place, see the A-DIY experience through the people who’ve built it." },
     { "type": "metaobject_list", "id": "videos", "metaobject_type": "customer_video", "label": "Customer videos", "info": "Pick entries of the Customer video metaobject. When empty, the Video blocks below are used." },
+    { "type": "checkbox", "id": "hide_when_empty", "label": "Hide when there are no videos", "info": "On: the whole section stays hidden on the live page until videos are picked above or added as Video blocks. It still shows in the theme editor so you can add them.", "default": false },
     { "type": "checkbox", "id": "show_captions", "label": "Show captions", "info": "Shows each video's title and caption under the card.", "default": false },
     { "type": "header", "content": "Accessibility" },
     { "type": "text", "id": "region_label", "label": "Region label", "info": "Screen-reader name of the whole carousel (a landmark). Empty = no landmark.", "default": "Customer videos" },
