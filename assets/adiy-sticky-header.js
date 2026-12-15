@@ -7,6 +7,8 @@
   - scrollY <= threshold: class removed, rest state restored. Evaluated once on load (anchor/back navigation).
   - any downward scroll closes open mega menus (event "adiy:mega-close").
   - keeps --adiy-header-bottom (bar bottom in px) on <html> for the phone drawer position.
+  - keeps --adiy-ann-h (height of the fixed announcement section) on <html>, measured on load, resize and when the
+    bar's size changes (wrapping sale text, fonts). The Liquid value in announcement-bar.liquid is the first paint.
   Reduced motion: handled in CSS (transitions off).
 */
 (() => {
@@ -29,12 +31,28 @@
       // Dawn's drawer reads the position when it opens.
       this.querySelector('header-drawer summary')?.addEventListener('click', this.updateBottom);
 
+      this.updateAnnouncement = this.updateAnnouncement.bind(this);
+      this.announcement = document.querySelector('.announcement-bar-section:not(:has(.adiy-ann--landing))');
+      if (this.announcement && 'ResizeObserver' in window) {
+        this.annObserver = new ResizeObserver(this.updateAnnouncement);
+        this.annObserver.observe(this.announcement);
+      }
+      this.updateAnnouncement();
+
       this.apply(window.scrollY);
+    }
+
+    updateAnnouncement() {
+      if (!this.announcement) return;
+      const h = Math.round(this.announcement.offsetHeight);
+      if (h > 0) document.documentElement.style.setProperty('--adiy-ann-h', `${h}px`);
+      this.updateBottom();
     }
 
     disconnectedCallback() {
       window.removeEventListener('scroll', this.onScroll);
       window.removeEventListener('resize', this.updateBottom);
+      this.annObserver?.disconnect();
       document.documentElement.classList.remove('adiy-scrolled');
     }
 
