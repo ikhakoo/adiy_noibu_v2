@@ -115,20 +115,20 @@
           const box = this.box;
           if (reduceMotion()) {
             box.hidden = !open;
-            box.style.removeProperty('max-height');
+            box.style.removeProperty('--box-h');
             return;
           }
           if (open) {
             box.hidden = false;
-            box.style.maxHeight = '0px';
-            box.style.opacity = '0';
+            box.style.setProperty('--box-h', '0px');
+            box.style.setProperty('--box-o', '0');
             requestAnimationFrame(() => {
-              box.style.maxHeight = `${box.scrollHeight + 20}px`;
-              box.style.opacity = '1';
+              box.style.setProperty('--box-h', `${box.scrollHeight + 20}px`);
+              box.style.setProperty('--box-o', '1');
             });
           } else {
-            box.style.maxHeight = '0px';
-            box.style.opacity = '0';
+            box.style.setProperty('--box-h', '0px');
+            box.style.setProperty('--box-o', '0');
             box.addEventListener(
               'transitionend',
               () => {
