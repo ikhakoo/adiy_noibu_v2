@@ -12,6 +12,8 @@
   - subheading {string} intro paragraph (richtext HTML or plain text)
   - align {string} left (default) | center
   - class {string} extra classes on the wrapper
+  - size {string} the section's heading_size setting: standard (default) | display (56 px) | display_s (52 px)
+  - tone {string} the section's heading_color setting: text (default) | brand
 
   Usage: {% render 'section-heading', eyebrow: section.settings.eyebrow, heading: section.settings.heading, tag: section.settings.heading_tag, subheading: section.settings.text, align: 'center' %}
 {% endcomment %}
@@ -32,7 +34,7 @@
       endif
     endif
   -%}
-  <div class="section-heading section-heading--{{ align | default: 'left' }} {{ class }}">
+  <div class="section-heading section-heading--{{ align | default: 'left' }}{% if size == 'display' or size == 'display_s' %} section-heading--size-{{ size }}{% endif %}{% if tone == 'brand' %} section-heading--tone-brand{% endif %} {{ class }}">
     {%- if eyebrow != blank -%}
       <p class="eyebrow section-heading__eyebrow">{{ eyebrow }}</p>
     {%- endif -%}
