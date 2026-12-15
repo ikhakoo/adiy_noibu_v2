@@ -3,7 +3,9 @@
   Used by: sections/main-product.liquid (block payment_plans, purchase_mode "split",
   template product.split-payments).
   Dependencies: assets/adiy-purchase.js (keeps the chosen plan across variant changes and tells the
-  delivery estimate which plan is chosen), assets/section-product.css (.plans).
+  delivery estimate which plan is chosen), assets/section-product.css (.plans). The refresh target is the
+  caller's wrapper (main-product #Plans-{block.id}, always rendered, hidden without allocations), so a variant
+  without plans clears the cards and never posts a stale selling_plan (review M-3).
 
   Plans are created by the existing adiy-payment-plans app (selling plans can only be created by an
   app). The theme only renders product.selling_plan_groups for the selected variant and submits
@@ -53,7 +55,7 @@
   -%}
   <div class="plans" data-plans>
     {%- if step_label != blank -%}<p class="pdp-step__head" id="PlansHead-{{ id }}">{{ step_label }}</p>{%- endif -%}
-    <fieldset class="plans__grid" id="PaymentPlans-{{ id }}" data-adiy-refresh data-keep-checked="selling_plan" aria-labelledby="PlansHead-{{ id }}">
+    <fieldset class="plans__grid" id="PaymentPlans-{{ id }}" aria-labelledby="PlansHead-{{ id }}">
       <label class="plans__card">
         <input type="radio" class="plans__input" name="selling_plan" value="" form="{{ form_id }}" data-installments="1" data-plan-name="{{ opts.full_label | escape }}"{% if selected_id == blank %} checked{% endif %}>
         <span class="plans__title">{{ opts.full_label }}</span>

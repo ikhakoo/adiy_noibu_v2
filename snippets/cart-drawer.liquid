@@ -8,7 +8,7 @@
       <cart-remove-button>, #CartDrawer-Item-N, #Drawer-quantity-N, #CartDrawer-LineItemError-N, .loading__spinner,
       #CartDrawer-CartItems, #CartDrawer-CartErrors, #CartDrawer-LiveRegionText, #CartDrawer-LineItemStatus,
       .cart-drawer__footer, #CartDrawer-Checkout), global.js (<quantity-input>, trapFocus).
-    Snippets: kit-card, delivery-estimate, responsive-image, icon. CSS: assets/section-cart-drawer.css.
+    Snippets: kit-card, delivery-estimate, cart-line-property, responsive-image, icon. CSS: assets/section-cart-drawer.css.
   Params:
     drawer {section} the cart-drawer section; its settings hold every string (defaults from copy/header-group.json).
   Global settings read: promo_enabled, promo_code, promo_amount, free_shipping_threshold, delivery_min_days, delivery_max_days,
@@ -199,7 +199,7 @@
                         {%- unless item.product.has_only_default_variant -%}
                           {%- for option in item.options_with_values -%}
                             {%- unless forloop.first -%}<span aria-hidden="true">/</span>{%- endunless -%}
-                            <span>{{ option.value }}</span>
+                            <span>{{ option.value | escape }}</span>
                           {%- endfor -%}
                         {%- endunless -%}
                         {%- if item.selling_plan_allocation -%}
@@ -208,7 +208,7 @@
                         {%- endif -%}
                         {%- if item_reserve and s.reserve_property != blank and item.properties[s.reserve_property] != blank -%}
                           <span aria-hidden="true">/</span>
-                          <span>{{ s.reserve_option_prefix }} {{ item.properties[s.reserve_property] }}</span>
+                          <span>{{ s.reserve_option_prefix }} {% render 'cart-line-property', value: item.properties[s.reserve_property], month: true %}</span>
                         {%- endif -%}
                         {%- for property in item.properties -%}
                           {%- liquid
@@ -227,12 +227,8 @@
                           {%- unless p_hidden -%}
                             <span aria-hidden="true">/</span>
                             <span>
-                              {{- property.first }}:
-                              {% if property.last contains '/uploads/' -%}
-                                <a href="{{ property.last }}" target="_blank">{{ property.last | split: '/' | last }}</a>
-                              {%- else -%}
-                                {{ property.last }}
-                              {%- endif -%}
+                              {{- property.first | escape }}:
+                              {% render 'cart-line-property', value: property.last -%}
                             </span>
                           {%- endunless -%}
                         {%- endfor -%}
@@ -322,7 +318,7 @@
                     <p class="ct-promo__lead">
                       <strong>
                         {{- s.reserve_prefix }}
-                        {% if reserve_month != blank %}{{ reserve_month }}{% else %}{% render 'delivery-estimate', min: d_min, max: d_max %}{% endif -%}
+                        {% if reserve_month != blank %}{% render 'cart-line-property', value: reserve_month, month: true %}{% else %}{% render 'delivery-estimate', min: d_min, max: d_max %}{% endif -%}
                       </strong>
                     </p>
                     {%- if s.reserve_note != blank -%}<p class="ct-promo__small">{{ s.reserve_note }}</p>{%- endif -%}

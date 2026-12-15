@@ -2,7 +2,7 @@
   cart-notification-product (Dawn, retained) — the just-added line item(s) shown in the cart notification popup.
   Used by: no JSON template; re-rendered via the Section Rendering API by assets/cart-notification.js
   (only when theme setting cart_type = notification; container is snippets/cart-notification).
-  Dependencies: snippet cart-disclosure-indicator.
+  Dependencies: snippets cart-disclosure-indicator, cart-line-property.
 {%- endcomment -%}
 {%- if cart != empty -%}
   {%- for item in cart.items -%}
@@ -28,8 +28,8 @@
           {%- unless item.product.has_only_default_variant -%}
             {%- for option in item.options_with_values -%}
               <div class="product-option">
-                <dt>{{ option.name }}:</dt>
-                <dd>{{ option.value }}</dd>
+                <dt>{{ option.name | escape }}:</dt>
+                <dd>{{ option.value | escape }}</dd>
               </div>
             {%- endfor -%}
           {%- endunless -%}
@@ -37,15 +37,15 @@
             {%- assign property_first_char = property.first | slice: 0 -%}
             {%- if property.last != blank and property_first_char != '_' -%}
               <div class="product-option">
-                <dt>{{ property.first }}:</dt>
+                <dt>{{ property.first | escape }}:</dt>
                 <dd>
-                  {%- if property.last contains '/uploads/' -%}
-                    <a href="{{ property.last }}" class="link" target="_blank">
-                      {{ property.last | split: '/' | last }}
-                    </a>
-                  {%- else -%}
-                    {{ property.last }}
-                  {%- endif -%}
+                  {%- liquid
+                    assign is_month = false
+                    if property.first == 'Estimated Delivery Month'
+                      assign is_month = true
+                    endif
+                    render 'cart-line-property', value: property.last, month: is_month, link_class: 'link'
+                  -%}
                 </dd>
               </div>
             {%- endif -%}

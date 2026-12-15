@@ -42,7 +42,13 @@
 {%- endif -%}
 
 {%- if settings.social_twitter_link != blank -%}
-  <meta name="twitter:site" content="{{ settings.social_twitter_link | split: 'twitter.com/' | last | prepend: '@' }}">
+  {%- comment -%} Accepts https://x.com/handle, https://twitter.com/handle (www., query, trailing slash) or @handle (review L-7) {%- endcomment -%}
+  {%- liquid
+    assign twitter_handle = settings.social_twitter_link | strip | remove: 'https://' | remove: 'http://' | remove: 'www.' | remove: 'mobile.' | remove: 'twitter.com/' | remove: 'x.com/' | split: '?' | first | split: '/' | first | remove: '@'
+  -%}
+  {%- if twitter_handle != blank -%}
+    <meta name="twitter:site" content="@{{ twitter_handle | escape }}">
+  {%- endif -%}
 {%- endif -%}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ og_title | escape }}">

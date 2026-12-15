@@ -1,0 +1,54 @@
+{% comment %}
+  cart-line-property — prints one line-item property value safely (review L-2, M-4).
+  - Escaped: properties are shopper-controlled (any form or URL can post them).
+  - File uploads are linked only when the value contains /uploads/ and starts with https://, http:// or /
+    (so javascript:…//uploads/ stays plain text). The link text is the file name.
+  - The reserve delivery month (stored as YYYY-MM, read as is by operations and order exports) prints as a month
+    name, e.g. 2027-01 → January 2027. The stored property value is never changed.
+  Used by: snippets/cart-drawer, sections/main-cart-items, sections/cart-notification-product.
+  Params:
+  - value {string} the property value (property.last), required
+  - month {boolean} format a YYYY-MM value as "Month YYYY" (pass for the delivery month property)
+  - link_class {string} optional class on the upload link
+  Usage: {% render 'cart-line-property', value: property.last, month: is_month %}
+{% endcomment %}
+{%- liquid
+  assign raw = value | strip
+  assign out = ''
+  if month
+    assign parts = raw | split: '-'
+    if parts.size == 2 and parts[0].size == 4 and parts[1].size == 2
+      assign month_n = parts[1] | plus: 0
+      assign year_n = parts[0] | plus: 0
+      if month_n >= 1 and month_n <= 12 and year_n > 2000
+        # Mid-month day, so no timezone shift can move the date into the neighbouring month.
+        assign out = raw | append: '-15' | date: '%B %Y'
+      endif
+    endif
+  endif
+
+  assign is_link = false
+  if out == blank and raw contains '/uploads/'
+    assign raw_down = raw | downcase
+    assign first_char = raw | slice: 0
+    if raw_down contains 'https://' or raw_down contains 'http://'
+      assign scheme = raw_down | slice: 0, 8
+      if scheme == 'https://'
+        assign is_link = true
+      endif
+      assign scheme = raw_down | slice: 0, 7
+      if scheme == 'http://'
+        assign is_link = true
+      endif
+    elsif first_char == '/'
+      assign is_link = true
+    endif
+  endif
+-%}
+{%- if out != blank -%}
+  {{- out | escape -}}
+{%- elsif is_link -%}
+  <a href="{{ raw | escape }}"{% if link_class != blank %} class="{{ link_class }}"{% endif %} target="_blank">{{ raw | split: '/' | last | escape }}</a>
+{%- else -%}
+  {{- value | escape -}}
+{%- endif -%}

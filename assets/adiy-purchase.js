@@ -13,6 +13,9 @@
   <adiy-delivery-estimate> plan glue for the shared <delivery-estimate> (delivery-estimate.js): with a payment
                            plan of N payments the range starts N−1 months from today (I-27).
   <adiy-gallery-nav>       prev/next arrows over the Dawn media gallery, disabled at the ends (I-17).
+  select.size-hero__select size page colour menu: repaints price, promo sale, footnote and the button label /
+                           disabled state from the option's data-* (sections/size-hero.liquid, review H-1);
+                           Affirm's amount is updated by assets/adiy-affirm.js from the same change event.
 
   Reduced motion: no smooth scrolling, no height animation.
 */
@@ -40,7 +43,12 @@
         refresh(html) {
           this.querySelectorAll('[data-adiy-refresh][id]').forEach((current) => {
             const next = html.getElementById(current.id);
-            if (!next) return;
+            if (!next) {
+              // Gone in the new variant's HTML (e.g. no selling plans): clear it, so no stale input is posted.
+              current.innerHTML = '';
+              current.hidden = true;
+              return;
+            }
             const keepName = current.dataset.keepChecked;
             const kept = keepName ? current.querySelector(`input[name="${keepName}"]:checked`)?.value : null;
             current.innerHTML = next.innerHTML;
@@ -282,6 +290,55 @@
           if (plan) plan.hidden = n <= 1;
         }
       }
+    );
+  }
+
+  /* ---------- Size page colour menu (sections/size-hero.liquid) ---------- */
+  if (!window.adiySizeHeroBound) {
+    window.adiySizeHeroBound = true;
+    const paintSizeHero = (select) => {
+      const form = select.form;
+      const option = select.selectedOptions && select.selectedOptions[0];
+      if (!form || !option) return;
+      const data = option.dataset;
+      const available = data.available === 'true' && !option.disabled;
+      const text = (selector, value) => {
+        const el = form.querySelector(selector);
+        if (el && value !== undefined) el.textContent = value;
+        return el;
+      };
+      text('.size-hero__price-value', data.price);
+      const promo = form.querySelector('.size-hero__promo');
+      if (promo) {
+        promo.hidden = !data.sale;
+        if (data.sale) text('.size-hero__promo strong', data.sale);
+      }
+      const note = text('.size-hero__footnote', data.note);
+      if (note) note.hidden = !data.note;
+      const button = form.querySelector('.size-hero__atc');
+      if (button) {
+        button.disabled = !available;
+        if (data.label) {
+          button.dataset.label = data.label;
+          text('.size-hero__atc > span', data.label);
+        }
+      }
+    };
+    document.addEventListener('change', (event) => {
+      if (event.target.matches && event.target.matches('select.size-hero__select')) paintSizeHero(event.target);
+    });
+    // Never post a sold-out (disabled) colour: a disabled <option> is left out of FormData, so the post would have no id.
+    document.addEventListener(
+      'submit',
+      (event) => {
+        const select = event.target.querySelector && event.target.querySelector('select.size-hero__select');
+        const option = select && select.selectedOptions[0];
+        if (select && (!option || option.disabled)) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+      },
+      true
     );
   }
 

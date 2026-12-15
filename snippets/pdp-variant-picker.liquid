@@ -77,13 +77,18 @@
                   Series groups (Standard / Compact) come from the variant metafield smart.size_series,
                   exactly as the live theme. Without that metafield all sizes sit in one grid.
                 endcomment
+                # Exact-name match: the seen list is wrapped in '||' on both sides, so 'Standard' is not found
+                # inside 'Compact Standard' (review L-5). series_list keeps its 'A||B||' shape for the split below.
                 assign series_list = ''
+                assign series_seen = '||'
                 for v in product.variants
                   assign s = v.metafields.smart.size_series.value | default: v.metafields.smart.size_series
                   if s != blank
                     assign s_key = s | append: '||'
-                    unless series_list contains s_key
+                    assign s_seen_key = '||' | append: s_key
+                    unless series_seen contains s_seen_key
                       assign series_list = series_list | append: s_key
+                      assign series_seen = series_seen | append: s_key
                     endunless
                   endif
                 endfor
