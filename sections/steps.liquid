@@ -112,6 +112,12 @@
       <a class="steps__video" href="{{ ss.video_url | default: '#' }}" {% if ss.video_url != blank %}target="_blank" rel="noopener"{% endif %}>
         {% render 'responsive-image', image: ss.video_poster, widths: '680,1020,1360,2040', sizes: '(min-width: 1440px) 1360px, calc(100vw - 32px)', class: 'steps__video-img' %}
         <span class="steps__play">{% render 'icon', name: 'play', size: 28 %}<span class="visually-hidden">{{ ss.video_label | escape }}</span></span>
+        {%- if ss.video_kicker != blank or ss.video_title != blank -%}
+          <span class="steps__video-caption" aria-hidden="true">
+            {%- if ss.video_kicker != blank -%}<span class="steps__video-kicker">{{ ss.video_kicker | escape }}</span>{%- endif -%}
+            {%- if ss.video_title != blank -%}<span class="steps__video-title">{{ ss.video_title | escape }}</span>{%- endif -%}
+          </span>
+        {%- endif -%}
       </a>
     {%- endif -%}
 
@@ -144,6 +150,8 @@
     { "type": "image_picker", "id": "video_poster", "label": "Video poster", "info": "Cards row layout: optional wide video poster under the cards." },
     { "type": "url", "id": "video_url", "label": "Video link", "info": "Opens the video (YouTube or file URL)." },
     { "type": "text", "id": "video_label", "label": "Video button label", "info": "Screen-reader label of the play button.", "default": "Play video" },
+    { "type": "text", "id": "video_kicker", "label": "Video caption kicker", "info": "Cards row layout: small uppercase line on the video poster (e.g. WATCH). Blank hides it." },
+    { "type": "text", "id": "video_title", "label": "Video caption title", "info": "Cards row layout: title on the bottom-left of the video poster. Blank hides it." },
     { "type": "header", "content": "Layout" },
     { "type": "select", "id": "layout", "label": "Layout", "info": "Timeline (icon discs), cards row (numbered cards), image list (image + numbered list), two lists (Column blocks start each list).", "default": "timeline",
       "options": [ { "value": "timeline", "label": "Timeline" }, { "value": "cards-row", "label": "Cards row" }, { "value": "image-list", "label": "Image list" }, { "value": "two-lists", "label": "Two lists" } ] },

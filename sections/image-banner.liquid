@@ -6,6 +6,7 @@
   page.about-us, page.deck-vs-patio, page.city-seo (rounded card + gradient, city_seo.* via dynamic sources).
   Depends on: snippets/section-style, responsive-image, button, stars, breadcrumbs; assets/section-image-banner.css.
   Phone slides are a CSS scroll-snap strip (I-45), no JS.
+  Breadcrumb block: source "location" renders snippets/location-crumbs (city/state trail) through breadcrumbs.
 {% endcomment %}
 {{ 'section-image-banner.css' | asset_url | stylesheet_tag }}
 {%- render 'section-style', section: section -%}
@@ -107,7 +108,12 @@
           {%- case block.type -%}
             {%- when 'breadcrumb' -%}
               <div class="image-banner__breadcrumb" {{ block.shopify_attributes }}>
-                {%- render 'breadcrumbs' -%}
+                {%- if block.settings.source == 'location' -%}
+                  {%- capture ib_crumbs -%}{%- render 'location-crumbs' -%}{%- endcapture -%}
+                  {%- render 'breadcrumbs', items: ib_crumbs -%}
+                {%- else -%}
+                  {%- render 'breadcrumbs' -%}
+                {%- endif -%}
               </div>
             {%- when 'pill' -%}
               {%- if block.settings.text != blank -%}
@@ -224,7 +230,11 @@
   "blocks": [
     {
       "type": "breadcrumb", "name": "Breadcrumbs", "limit": 1,
-      "settings": [ { "type": "paragraph", "content": "Shows the visible breadcrumb trail (snippet breadcrumbs). Used on City pages." } ]
+      "settings": [
+        { "type": "paragraph", "content": "Shows the visible breadcrumb trail (snippet breadcrumbs). Used on City pages." },
+        { "type": "select", "id": "source", "label": "Trail", "info": "Location: Home › Deck Builders Near Me › state › city, from the page's city_seo data (snippets/location-crumbs), with matching BreadcrumbList data. Default: the snippet's own trail.", "default": "default",
+          "options": [ { "value": "default", "label": "Default" }, { "value": "location", "label": "Location page" } ] }
+      ]
     },
     {
       "type": "pill", "name": "Pill", "limit": 1,
