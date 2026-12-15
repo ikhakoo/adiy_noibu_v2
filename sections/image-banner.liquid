@@ -15,6 +15,7 @@
   #shopify-section-{{ section.id }} {
     --ib-height: {{ section.settings.height_desktop }}px;
     --ib-height-m: {{ section.settings.height_mobile }}px;
+    --ib-stack-h: {{ section.settings.stack_media_height_mobile | default: 320 }}px;
     --ib-overlay: {{ section.settings.overlay_opacity | divided_by: 100.0 }};
     --ib-h1: {{ section.settings.heading_size }}px;
     --ib-h1-m: {{ section.settings.heading_size_mobile }}px;
@@ -41,7 +42,7 @@
 -%}
 
 <div
-  class="image-banner image-banner--{{ s.layout }} image-banner--align-{{ s.text_align }} image-banner--v-{{ s.content_position }} scheme-{{ s.color_scheme }}{% if s.overlap_header %} image-banner--overlap{% elsif s.overlap_header_mobile %} image-banner--overlap-mobile{% endif %}{% if s.content_position_mobile != blank and s.content_position_mobile != 'inherit' %} image-banner--m-v-{{ s.content_position_mobile }}{% endif %}{% if has_phone_slides %} image-banner--has-slides{% endif %}{% if s.text_tone == 'dark' %} image-banner--dark-text{% endif %}{% if s.center_mobile %} image-banner--center-mobile{% endif %}{% if s.heading_underline %} image-banner--underline{% endif %}"
+  class="image-banner image-banner--{{ s.layout }} image-banner--align-{{ s.text_align }} image-banner--v-{{ s.content_position }} scheme-{{ s.color_scheme }}{% if s.overlap_header %} image-banner--overlap{% elsif s.overlap_header_mobile %} image-banner--overlap-mobile{% endif %}{% if s.content_position_mobile != blank and s.content_position_mobile != 'inherit' %} image-banner--m-v-{{ s.content_position_mobile }}{% endif %}{% if has_phone_slides %} image-banner--has-slides{% endif %}{% if s.text_tone == 'dark' %} image-banner--dark-text{% endif %}{% if s.center_mobile %} image-banner--center-mobile{% endif %}{% if s.heading_underline %} image-banner--underline{% endif %}{% if s.stack_mobile %} image-banner--stack-mobile{% endif %}"
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handleize }}"
   {% endif %}
@@ -230,19 +231,21 @@
               {%- endif -%}
             {%- when 'button' -%}
               {%- if block.settings.label != blank -%}
+                {%- assign btn_size_class = 'image-banner__button' -%}
+                {%- if block.settings.size == 'caps' -%}{%- assign btn_size_class = 'image-banner__button image-banner__button--caps' -%}{%- endif -%}
                 <div class="image-banner__buttons" {{ block.shopify_attributes }}>
                   {%- render 'button',
                     label: block.settings.label,
                     link: block.settings.link,
                     style: block.settings.style,
-                    class: 'image-banner__button'
+                    class: btn_size_class
                   -%}
                   {%- if block.settings.label_2 != blank -%}
                     {%- render 'button',
                       label: block.settings.label_2,
                       link: block.settings.link_2,
                       style: block.settings.style_2,
-                      class: 'image-banner__button'
+                      class: btn_size_class
                     -%}
                   {%- endif -%}
                 </div>
@@ -284,6 +287,8 @@
     { "type": "checkbox", "id": "overlap_header_mobile", "visible_if": "{{ section.settings.overlap_header == false }}", "label": "Slide under the header on phones only", "info": "Used when the option above is off: the hero sits below the header on desktop and slides under it on phones (Why A-DIY, Consultation).", "default": false },
     { "type": "range", "id": "height_desktop", "label": "Height (desktop)", "info": "Minimum hero height on screens 750px and wider.", "min": 400, "max": 900, "step": 5, "unit": "px", "default": 805 },
     { "type": "range", "id": "height_mobile", "label": "Height (phone)", "info": "Minimum hero height on phones.", "min": 400, "max": 800, "step": 4, "unit": "px", "default": 724 },
+    { "type": "checkbox", "id": "stack_mobile", "label": "Text above the photo on phones", "info": "Phones: the text sits on the section colour above the photo (or phone slides) instead of over it (Thank-you page). Height (phone) is then ignored.", "default": false },
+    { "type": "range", "id": "stack_media_height_mobile", "visible_if": "{{ section.settings.stack_mobile }}", "label": "Photo height when stacked (phone)", "info": "Height of the photo strip under the text on phones.", "min": 200, "max": 600, "step": 10, "unit": "px", "default": 320 },
     {
       "type": "select", "id": "content_position", "label": "Content position", "info": "Vertical position of the text block.",
       "options": [ { "value": "top", "label": "Top" }, { "value": "center", "label": "Center" }, { "value": "bottom", "label": "Bottom" } ],
@@ -397,6 +402,11 @@
           "type": "select", "id": "style_2", "label": "Second button style", "info": "Snippet button style.",
           "options": [ { "value": "light", "label": "Light (white)" }, { "value": "primary", "label": "Primary" }, { "value": "secondary", "label": "Secondary" }, { "value": "outline", "label": "Outline" } ],
           "default": "outline"
+        },
+        {
+          "type": "select", "id": "size", "label": "Button size", "info": "Default theme button, or Caps: 48px, 15px uppercase-style label with 1px letter spacing (Consultation hero).",
+          "options": [ { "value": "default", "label": "Default" }, { "value": "caps", "label": "Caps" } ],
+          "default": "default"
         }
       ]
     },

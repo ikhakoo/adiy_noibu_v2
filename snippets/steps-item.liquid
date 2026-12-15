@@ -1,6 +1,6 @@
 {% comment %}
   steps-item — one step of sections/steps.liquid.
-  Params: n (number), label (custom number text), title, text (HTML), icon (icon name), icon_image (file, content_card icon), phase (chip text),
+  Params: n (number), label (custom number text), title, text (HTML), icon (icon name), icon_image (file, content_card icon), phase (chip text; skipped when it repeats the step label), phase_style (soft | neutral | brand),
   ss (section.settings: layout, step_label), item_tag (h3|p), attrs (block.shopify_attributes).
 {% endcomment %}
 {%- assign step_label = ss.step_label | replace: '[n]', n -%}
@@ -19,7 +19,7 @@
   </span>
   <div class="steps__copy">
     {%- if ss.layout == 'timeline' and step_label != blank -%}<span class="steps__label">{{ step_label | escape }}</span>{%- endif -%}
-    {%- if phase != blank -%}<span class="steps__phase">{{ phase | escape }}</span>{%- endif -%}
+    {%- if phase != blank and phase != step_label -%}<span class="steps__phase steps__phase--{{ phase_style | default: 'soft' }}">{{ phase | escape }}</span>{%- endif -%}
     {%- if title != blank -%}<{{ item_tag }} class="steps__title">{{ title | escape }}</{{ item_tag }}>{%- endif -%}
     {%- if text != blank -%}<div class="steps__desc">{{ text }}</div>{%- endif -%}
   </div>

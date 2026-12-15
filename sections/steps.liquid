@@ -1,7 +1,7 @@
 {% comment %}
   steps (#31) — numbered process.
   Layouts: timeline (Material/Size "How to build", icon discs + "Step n"), cards (State/City "How it works" 6 cards
-  with phase chip and optional video poster; Financing 5 cards; DvP kit), image-list (WhyADIY: image + numbered list).
+  with phase chip and optional video poster; Financing 5 cards; DvP kit), image-list (WhyADIY: image + numbered list), image-split (DvP kit: heading + numbered list left, image right).
   Data: source "material" = the material's deck_size_extra.timeline (snippet deck-extra; content_card: title, text,
   icon, eyebrow), else the planned deck_material.timeline, else `step` blocks. Intro (use_page_intro): the size's
   deck_size_extra.timeline_intro, then the material's, then the old deck_size_page keys, then the Intro setting.
@@ -80,11 +80,11 @@
     {%- endif -%}
 
     <div class="steps__body">
-      {%- if layout == 'image-list' and ss.image != blank -%}
+      {%- if layout == 'image-list' or layout == 'image-split' -%}{%- if ss.image != blank -%}
         <div class="steps__media">
-          {% render 'responsive-image', image: ss.image, widths: '400,610,800,1220', sizes: '(min-width: 750px) 610px, calc(100vw - 32px)', class: 'steps__img' %}
+          {% render 'responsive-image', image: ss.image, widths: '400,632,800,1264', sizes: '(min-width: 750px) 632px, calc(100vw - 40px)', class: 'steps__img' %}
         </div>
-      {%- endif -%}
+      {%- endif -%}{%- endif -%}
 
       {%- if cards.size > 0 -%}
         <ol class="steps__list" role="list">
@@ -130,7 +130,7 @@
             -%}
             {%- capture t -%}{%- render 'deck-tokens', text: t, ds: ds, dm: dm -%}{%- endcapture -%}
             {%- capture title -%}{%- render 'deck-tokens', text: block.settings.title, ds: ds, dm: dm -%}{%- endcapture -%}
-            {%- render 'steps-item', n: n, label: block.settings.label, title: title, text: t, icon: block.settings.icon, phase: block.settings.phase, ss: ss, item_tag: tag, attrs: block.shopify_attributes -%}
+            {%- render 'steps-item', n: n, label: block.settings.label, title: title, text: t, icon: block.settings.icon, phase: block.settings.phase, phase_style: block.settings.phase_style, ss: ss, item_tag: tag, attrs: block.shopify_attributes -%}
           {%- endif -%}
         {%- endfor -%}
         {%- if open_list -%}{{ '</ol></div>' }}{%- endif -%}
@@ -177,20 +177,20 @@
     { "type": "select", "id": "source", "label": "Steps source", "info": "Material: the deck material's timeline cards; else the Step blocks.", "default": "blocks",
       "options": [ { "value": "material", "label": "Deck material timeline" }, { "value": "blocks", "label": "Step blocks" } ] },
     { "type": "header", "content": "Media" },
-    { "type": "image_picker", "id": "image", "visible_if": "{{ section.settings.layout == 'image-list' }}", "label": "Image", "info": "Image-list layout only (square, 610 px)." },
+    { "type": "image_picker", "id": "image", "visible_if": "{{ section.settings.layout == 'image-list' or section.settings.layout == 'image-split' }}", "label": "Image", "info": "Image list (square, left) and Text and image (632 × 613, right) layouts." },
     { "type": "image_picker", "id": "video_poster", "visible_if": "{{ section.settings.layout == 'cards-row' }}", "label": "Video poster", "info": "Cards row layout: optional wide video poster under the cards." },
     { "type": "video_url", "id": "video_url", "visible_if": "{{ section.settings.layout == 'cards-row' }}", "label": "Video link", "accept": ["youtube", "vimeo"], "info": "YouTube or Vimeo link; opens in a new tab." },
     { "type": "text", "id": "video_label", "visible_if": "{{ section.settings.layout == 'cards-row' }}", "label": "Video button label", "info": "Screen-reader label of the play button.", "default": "Play video" },
     { "type": "text", "id": "video_kicker", "visible_if": "{{ section.settings.layout == 'cards-row' }}", "label": "Video caption kicker", "info": "Cards row layout: small uppercase line on the video poster (e.g. WATCH). Blank hides it." },
     { "type": "text", "id": "video_title", "visible_if": "{{ section.settings.layout == 'cards-row' }}", "label": "Video caption title", "info": "Cards row layout: title on the bottom-left of the video poster. Blank hides it." },
     { "type": "header", "content": "Layout" },
-    { "type": "select", "id": "layout", "label": "Layout", "info": "Timeline (icon discs), cards row (numbered cards), image list (image + numbered list), two lists (Column blocks start each list).", "default": "timeline",
-      "options": [ { "value": "timeline", "label": "Timeline" }, { "value": "cards-row", "label": "Cards row" }, { "value": "image-list", "label": "Image list" }, { "value": "two-lists", "label": "Two lists" } ] },
+    { "type": "select", "id": "layout", "label": "Layout", "info": "Timeline (icon discs), cards row (numbered cards), image list (image + numbered list), text and image (heading and numbered list left, image right; DeckVsPatio), two lists (Column blocks start each list).", "default": "timeline",
+      "options": [ { "value": "timeline", "label": "Timeline" }, { "value": "cards-row", "label": "Cards row" }, { "value": "image-list", "label": "Image list" }, { "value": "image-split", "label": "Text and image" }, { "value": "two-lists", "label": "Two lists" } ] },
     { "type": "select", "id": "align", "label": "Alignment", "info": "Centred heading and steps, or a left heading (State/City 'How Does A-DIY Work?'). With the cards row, left also puts the numbers on a line above the cards.", "default": "center",
       "options": [ { "value": "center", "label": "Centred" }, { "value": "left", "label": "Left" } ] },
     { "type": "checkbox", "id": "boxed", "label": "Boxed", "info": "Puts the section content in a rounded card.", "default": false },
-    { "type": "select", "id": "type_scale", "label": "Type scale", "info": "Compact uses smaller headings.", "default": "default",
-      "options": [ { "value": "default", "label": "Default" }, { "value": "compact", "label": "Compact" } ] },
+    { "type": "select", "id": "type_scale", "label": "Type scale", "info": "Compact uses smaller headings. Large: 52 px heading with left-aligned 21 px step cards (Financing).", "default": "default",
+      "options": [ { "value": "default", "label": "Default" }, { "value": "compact", "label": "Compact" }, { "value": "large", "label": "Large" } ] },
     { "type": "range", "id": "columns", "visible_if": "{{ section.settings.layout == 'timeline' or section.settings.layout == 'cards-row' }}", "label": "Columns (desktop)", "info": "Timeline and cards layouts.", "min": 2, "max": 6, "step": 1, "default": 4 },
     { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id for in-page links." },
     { "type": "header", "content": "Style" },
@@ -214,6 +214,8 @@
           "options": [ { "value": "cart", "label": "Cart" }, { "value": "truck", "label": "Truck" }, { "value": "tool", "label": "Tool" }, { "value": "shield", "label": "Shield" }, { "value": "check", "label": "Check" }, { "value": "chat", "label": "Chat" }, { "value": "phone", "label": "Phone" } ] },
         { "type": "text", "id": "label", "label": "Number label", "info": "Optional: replaces the automatic number (e.g. 01)." },
         { "type": "text", "id": "phase", "visible_if": "{{ section.settings.layout == 'cards-row' }}", "label": "Phase chip", "info": "Cards row layout: small chip. Optional." },
+        { "type": "select", "id": "phase_style", "visible_if": "{{ section.settings.layout == 'cards-row' }}", "label": "Phase chip colour", "info": "Cards row layout: light green (plan), grey (deliver) or brand green with white text (build).", "default": "soft",
+          "options": [ { "value": "soft", "label": "Light green" }, { "value": "neutral", "label": "Grey" }, { "value": "brand", "label": "Brand green" } ] },
         { "type": "text", "id": "title", "label": "Title", "info": "Step title. Tokens: [size], [material].", "default": "Choose your deck" },
         { "type": "select", "id": "title_tag", "label": "Title tag", "info": "H3 under an H2 section heading.", "default": "h3",
           "options": [ { "value": "h3", "label": "H3" }, { "value": "h4", "label": "H4" }, { "value": "p", "label": "Paragraph" } ] },
