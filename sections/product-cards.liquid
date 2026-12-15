@@ -7,6 +7,8 @@
   - compact  : material selection compact - selection without the checklist.
   - overlay  : ByMaterial split cards (12c) - full-bleed image, gradient, chip, title, subtitle, white pill button.
   - material : material choice (About, Why A-DIY) - open cards, badge bottom-left on the image, price beside the title.
+  - showcase : RV "Wood or Composite for a Camper Deck?" (RV c131-c144 / MRV c112-c127) - centred heading, bordered white
+    cards (photo above, title + button below, no price or text), the header link centred under the cards.
   Blocks: `card` (product ref -> title, price_min "From", url, image; every text overridable) and `feature`
   (icon, title, text) attached to the card before it. Phone: horizontal scroller with a scroll thumb (adiy-carousel).
   Templates: index, page.faq, page.dc-ty-page, page.deck-vs-patio, collection.deck-kits, collection.deck-material-hub,
@@ -58,7 +60,7 @@
           {%- endif -%}
           {%- if s.text != blank -%}<div class="product-cards__text rte">{{ s.text }}</div>{%- endif -%}
         </div>
-        {%- if s.link_label != blank -%}
+        {%- if s.link_label != blank and style != 'showcase' -%}
           <a class="product-cards__link" href="{{ s.link | default: routes.all_products_collection_url }}">{{ s.link_label | escape }}</a>
         {%- endif -%}
       </div>
@@ -152,13 +154,13 @@
                   {%- if sizes_text != blank %} · {{ sizes_text | escape }}{%- endif -%}
                 </p>
               {%- endif -%}
-              {%- if style != 'overlay' and bs.show_price and price_text != blank -%}
+              {%- if style != 'overlay' and style != 'showcase' and bs.show_price and price_text != blank -%}
                 <p class="pc-card__price">
                   {%- if bs.price_prefix != blank -%}<span class="pc-card__from">{{ bs.price_prefix | escape }}</span> {% endif -%}
                   <span class="pc-card__amount">{{ price_text }}</span>
                 </p>
               {%- endif -%}
-              {%- if card_text != blank -%}
+              {%- if card_text != blank and style != 'showcase' -%}
                 <div class="pc-card__text">{{ card_text }}</div>
               {%- endif -%}
 
@@ -224,6 +226,8 @@
                         assign btn_style = 'card'
                         if style == 'overlay'
                           assign btn_style = 'pill'
+                        elsif style == 'showcase'
+                          assign btn_style = 'primary'
                         elsif style == 'selection' or style == 'compact'
                           assign btn_style = 'outline'
                         endif
@@ -247,6 +251,11 @@
         <div class="product-cards__bar" data-thumb-bar aria-hidden="true"><span class="product-cards__thumb" data-thumb></span></div>
       {%- endif -%}
     </adiy-carousel>
+    {%- if style == 'showcase' and s.link_label != blank and s.show_heading -%}
+      <p class="product-cards__footer">
+        <a class="product-cards__link" href="{{ s.link | default: routes.all_products_collection_url }}">{{ s.link_label | escape }}</a>
+      </p>
+    {%- endif -%}
   </div>
 </div>
 
@@ -271,18 +280,19 @@
     { "type": "text", "id": "eyebrow", "visible_if": "{{ section.settings.show_heading }}", "label": "Eyebrow", "info": "Optional small line above the heading." },
     { "type": "text", "id": "heading", "visible_if": "{{ section.settings.show_heading }}", "label": "Heading", "info": "Section heading.", "default": "A real deck, engineered to come together." },
     { "type": "richtext", "id": "text", "visible_if": "{{ section.settings.show_heading }}", "label": "Intro", "info": "Optional text under the heading." },
-    { "type": "text", "id": "link_label", "visible_if": "{{ section.settings.show_heading }}", "label": "Header link label", "info": "Text link next to the heading (desktop) / under it (phone).", "default": "In-Depth Deck Comparison →" },
+    { "type": "text", "id": "link_label", "visible_if": "{{ section.settings.show_heading }}", "label": "Header link label", "info": "Text link next to the heading (desktop) / under it (phone). Showcase style: centred under the cards.", "default": "In-Depth Deck Comparison →" },
     { "type": "url", "id": "link", "visible_if": "{{ section.settings.show_heading }}", "label": "Header link", "info": "Usually the deck kits collection." },
     { "type": "header", "content": "Layout" },
     {
-      "type": "select", "id": "card_style", "label": "Card style", "info": "feature = Home; detailed = deck kits comparison; selection / compact = material choice in framed cards; material choice = open cards, badge bottom-left on the image, price beside the title (About, Why A-DIY, deck materials); overlay = image cards.",
+      "type": "select", "id": "card_style", "label": "Card style", "info": "feature = Home; detailed = deck kits comparison; selection / compact = material choice in framed cards; material choice = open cards, badge bottom-left on the image, price beside the title (About, Why A-DIY, deck materials); overlay = image cards; showcase = bordered photo cards with title and button only, link centred under the cards (RV).",
       "options": [
         { "value": "feature", "label": "Feature (Home)" },
         { "value": "detailed", "label": "Detailed" },
         { "value": "selection", "label": "Selection" },
         { "value": "compact", "label": "Compact" },
         { "value": "overlay", "label": "Overlay" },
-        { "value": "material", "label": "Material choice" }
+        { "value": "material", "label": "Material choice" },
+        { "value": "showcase", "label": "Showcase" }
       ],
       "default": "feature"
     },
@@ -338,11 +348,11 @@
           "options": [ { "value": "light", "label": "Light" }, { "value": "brand", "label": "Brand green" } ], "default": "light" },
         { "type": "checkbox", "id": "hide_badge", "visible_if": "{{ section.settings.card_style == 'feature' or section.settings.card_style == 'detailed' }}", "label": "Hide badge row", "info": "Removes the badge line instead of keeping its space.", "default": false },
         { "type": "text", "id": "badge_placeholder", "visible_if": "{{ block.settings.hide_badge == false }}", "label": "Hidden badge spacer", "info": "Invisible text used to keep the badge height when the badge is empty." },
-        { "type": "checkbox", "id": "show_price", "label": "Show price", "info": "Shows the product's lowest price.", "default": true },
+        { "type": "checkbox", "id": "show_price", "label": "Show price", "info": "Shows the product's lowest price (not in the showcase style).", "default": true },
         { "type": "text", "id": "price_prefix", "label": "Price prefix", "info": "Shown before the price.", "default": "From" },
         { "type": "text", "id": "price_text", "label": "Price override", "info": "Leave empty to use the product price." },
         { "type": "text", "id": "sizes_label", "visible_if": "{{ section.settings.card_style == 'overlay' }}", "label": "Size count label", "info": "Overlay cards: shown after the price, e.g. \"[count] sizes\". [count] = number of values in the product's Size option. Leave blank to hide." },
-        { "type": "richtext", "id": "text", "label": "Text", "info": "Overrides the product short description." },
+        { "type": "richtext", "id": "text", "label": "Text", "info": "Overrides the product short description (not shown in the showcase style)." },
         { "type": "text", "id": "button_label", "label": "Button label", "info": "Main button.", "default": "Shop Now →" },
         { "type": "url", "id": "button_link", "label": "Button link", "info": "Defaults to the product page." },
         {

@@ -4,7 +4,8 @@
     consultant — ink band with an outlined ink card, heading + text left, button right (footer-group, every page;
                  wireframe consultant_cta_banner_qfpJDQ). Client choice: dark banner = --c-ink.
     brand      — brand-green band (Directory `cta`, Partners final CTA).
-    ink        — ink band, centred, optional 3 cards + phone line (State / City `cta`).
+    ink        — ink band, centred, optional 3 cards + phone line (State / City `cta`). Layout "center_rule" adds the
+                 City look (rule under the heading, framed cards with the icon beside the text on phones).
     landing    — brand-green slim band (landing "cta band"); with layout "centred" it is the landing final CTA.
   Setting inset_on: page handles / template names where the card gets the policy-page inset (wireframe Policy c72 / MPolicy c124).
     Handles, not page.policy: the wireframe draws a-diy-warranty, 250-deck-deposite-terms-conditions and
@@ -16,7 +17,7 @@
   `#chat` links open the chat (adiy-chat.js; the button snippet adds data-chat).
   Used by: sections/footer-group.json (consultant, once); page.deck-builders-near-me, page.state-seo, page.city-seo,
   page.partners, page.how-to-build-a-deck, page.why-customers-choose-adiy.
-  Dependencies: snippets section-css, button, token-replace, section-style, icon, metafield-source, editor-note; settings partner_apply_url / partner_login_url / phone_tel (buttons source); assets/section-cta-banner.css, adiy-chat.js.
+  Dependencies: snippets section-css, button, token-replace, location-context, section-style, icon, metafield-source, editor-note; settings partner_apply_url / partner_login_url / phone_tel (buttons source); assets/section-cta-banner.css, adiy-chat.js.
   Spec: specs/css-commerce.md §7 (consultant), specs/css-content.md "#15 cta-banner" (brand/ink/landing).
 {% endcomment %}
 {%- liquid
@@ -41,6 +42,9 @@
   if style == 'consultant'
     assign layout = 'split'
   endif
+  if layout == 'center_rule'
+    assign layout = 'center adiy-cta--ruled'
+  endif
   assign cards = section.blocks | where: 'type', 'card'
   assign heading_block = section.blocks | where: 'type', 'heading' | first
   comment
@@ -58,6 +62,16 @@
   if style == 'consultant'
     assign btn_class = 'adiy-cta__btn btn--expert'
   endif
+  comment
+    Location tokens ([city], [state], [abbr]) in a template band (State/City pages: "Delivered to [city]"); the footer-group band has none.
+  endcomment
+  assign loc = ''
+  if section.location == 'template'
+    capture loc
+      render 'location-context'
+    endcapture
+  endif
+  assign loc = loc | split: '~~'
   assign heading_id = 'CtaHeading-' | append: section.id
   assign cta_heading_done = false
 -%}
@@ -73,7 +87,7 @@
         {%- for block in section.blocks -%}
           {%- case block.type -%}
             {%- when 'eyebrow' -%}
-              {%- capture t %}{% render 'token-replace', text: block.settings.text %}{% endcapture -%}
+              {%- capture t %}{% render 'token-replace', text: block.settings.text, state: loc[0], city: loc[1], abbr: loc[2] %}{% endcapture -%}
               <p class="adiy-cta__eyebrow" {{ block.shopify_attributes }}>{{ t | strip | escape }}</p>
             {%- when 'heading' -%}
               {%- liquid
@@ -84,14 +98,14 @@
                   endcapture
                 endif
               -%}
-              {%- capture t %}{% render 'token-replace', text: cta_heading_src %}{% endcapture -%}
+              {%- capture t %}{% render 'token-replace', text: cta_heading_src, state: loc[0], city: loc[1], abbr: loc[2] %}{% endcapture -%}
               {%- assign tag = block.settings.heading_tag | default: 'h2' -%}
               <{{ tag }} class="adiy-cta__heading"{% unless cta_heading_done %} id="{{ heading_id }}"{% endunless %} {{ block.shopify_attributes }}>
                 {{- t | strip | escape | newline_to_br -}}
               </{{ tag }}>
               {%- assign cta_heading_done = true -%}
             {%- when 'text' -%}
-              {%- capture t %}{% render 'token-replace', text: block.settings.text %}{% endcapture -%}
+              {%- capture t %}{% render 'token-replace', text: block.settings.text, state: loc[0], city: loc[1], abbr: loc[2] %}{% endcapture -%}
               <div class="adiy-cta__text" {{ block.shopify_attributes }}>{{ t | strip }}</div>
           {%- endcase -%}
         {%- endfor -%}
@@ -104,9 +118,9 @@
               {%- if block.settings.icon != blank and block.settings.icon != 'none' -%}
                 <span class="adiy-cta__item-icon" aria-hidden="true">{%- render 'icon', name: block.settings.icon, size: 26 -%}</span>
               {%- endif -%}
-              {%- capture t %}{% render 'token-replace', text: block.settings.title %}{% endcapture -%}
+              {%- capture t %}{% render 'token-replace', text: block.settings.title, state: loc[0], city: loc[1], abbr: loc[2] %}{% endcapture -%}
               {%- if block.settings.title != blank -%}<p class="adiy-cta__item-title">{{ t | strip | escape }}</p>{%- endif -%}
-              {%- capture t %}{% render 'token-replace', text: block.settings.text %}{% endcapture -%}
+              {%- capture t %}{% render 'token-replace', text: block.settings.text, state: loc[0], city: loc[1], abbr: loc[2] %}{% endcapture -%}
               {%- if block.settings.text != blank -%}<p class="adiy-cta__item-text">{{ t | strip | escape }}</p>{%- endif -%}
             </div>
           {%- endfor -%}
@@ -175,7 +189,7 @@
               {%- endif -%}
             </p>
           {%- when 'note' -%}
-            {%- capture t %}{% render 'token-replace', text: block.settings.text %}{% endcapture -%}
+            {%- capture t %}{% render 'token-replace', text: block.settings.text, state: loc[0], city: loc[1], abbr: loc[2] %}{% endcapture -%}
             <p class="adiy-cta__note" {{ block.shopify_attributes }}>{{ t | strip | escape }}</p>
         {%- endcase -%}
       {%- endfor -%}
@@ -233,10 +247,11 @@
       "id": "layout",
       "visible_if": "{{ section.settings.style != 'consultant' }}",
       "label": "Layout",
-      "info": "Split = text left, buttons right. Centred = stacked and centred. Consultant always uses split.",
+      "info": "Split = text left, buttons right. Centred = stacked and centred (State page). Centred with rule = short line under the heading and framed cards (City page). Consultant always uses split.",
       "options": [
         { "value": "split", "label": "Split" },
-        { "value": "center", "label": "Centred" }
+        { "value": "center", "label": "Centred" },
+        { "value": "center_rule", "label": "Centred with rule" }
       ],
       "default": "split"
     },
@@ -269,6 +284,18 @@
       "step": 4,
       "unit": "px",
       "default": 36
+    },
+    {
+      "type": "number",
+      "id": "padding_top_mobile",
+      "label": "Top padding (phone)",
+      "info": "Phone px. Leave empty to use 75% of the top padding. Used by the centred dark band (State and City pages)."
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom padding (phone)",
+      "info": "Phone px. Leave empty to use 75% of the bottom padding. Used by the centred dark band (State and City pages)."
     },
     {
       "type": "text",
@@ -359,7 +386,11 @@
             { "value": "shield", "label": "Shield" },
             { "value": "chat", "label": "Chat" },
             { "value": "phone", "label": "Phone" },
-            { "value": "check", "label": "Check" }
+            { "value": "check", "label": "Check" },
+            { "value": "scissors", "label": "Scissors" },
+            { "value": "compass", "label": "Compass" },
+            { "value": "lightbulb", "label": "Light bulb" },
+            { "value": "cube", "label": "Cube" }
           ],
           "default": "none"
         },
