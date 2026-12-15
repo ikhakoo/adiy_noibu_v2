@@ -3,17 +3,16 @@
   What: the A-DIY price block. Every amount comes from variant data through money filters:
     - price            variant.price
     - compare-at       variant.compare_at_price (only when higher than the price)
-    - sale (WINTER)    price − variant.metafields.custom.discount_value, only while the promotion is on
-                       (settings.promo_enabled checked and settings.promo_code set). Falls back to settings.promo_amount when the metafield is blank,
-                       only for products in settings.promo_products.
-    - "Save $X"        the discount_value
-    - monthly          ceil(sale-or-price ÷ settings.financing_months), e.g. "$205"
+    - sale (WINTER)    price − discount while the promotion is on — rules in snippets/deck-sale
+                       (settings.promo_enabled, promo code, discount_value / promo_products fallback).
+    - "Save $X"        the discount
+    - monthly          ceil(regular price ÷ settings.financing_months), e.g. "$205" (deck-sale)
     - reserve mode     variant.metafields.custom.deck_price (full deck price on the $250 deposit variant),
                        minus the discount while the promotion is on, next to the deposit (variant.price)
     - free-shipping badge when the price ≥ settings.free_shipping_threshold (dollars)
   custom.discount_value / custom.deck_price may be money or number (dollars) metafields; both are handled.
   Used by: main-product (price block), size-hero, size-grid, product-cards, kit-card (style 'feature').
-  Depends: assets/snippet-deck-price.css (loaded here).
+  Depends: snippets/deck-sale, assets/snippet-deck-price.css (loaded here).
   Params:
     product        {product}  required
     variant        {variant}  default product.selected_or_first_available_variant
@@ -45,47 +44,27 @@
     assign compare = v.compare_at_price
   endif
 
-  # Promotion on/off: Theme settings > Promotion > Promotion on (settings.promo_enabled) plus a promo code.
-  assign promo_live = false
-  if settings.promo_enabled and settings.promo_code != blank
-    assign promo_live = true
+  # Regular / sale / monthly come from the shared rule in snippets/deck-sale (promo toggle, eligibility, H-5 monthly).
+  assign use_deck = false
+  if mode == 'reserve'
+    assign use_deck = true
   endif
-
-  assign discount = 0
-  assign dv = v.metafields.custom.discount_value.value
-  if dv != blank
-    if dv.amount != blank
-      assign discount = dv.amount | times: 100 | round
-    else
-      assign discount = dv | times: 100 | round
-    endif
-  elsif promo_live and settings.promo_amount != blank
-    # Fallback only for products listed in Theme settings > Promotion > Promo products (checkout honours the code there).
-    for pp in settings.promo_products
-      if pp.id == v.product.id
-        assign discount = settings.promo_amount | times: 100 | round
-        break
-      endif
-    endfor
-  endif
-
-  assign base = price
+  capture rec
+    render 'deck-sale', variant: v, use_deck_price: use_deck, deck_only: use_deck
+  endcapture
+  assign rec = rec | strip | split: ','
+  assign base = rec[0] | plus: 0
   assign deck_full = 0
   if mode == 'reserve'
-    assign dp = v.metafields.custom.deck_price.value
-    if dp != blank
-      if dp.amount != blank
-        assign deck_full = dp.amount | times: 100 | round
-      else
-        assign deck_full = dp | times: 100 | round
-      endif
-      assign base = deck_full
-    endif
+    assign deck_full = base
   endif
-
+  if base == 0
+    assign base = price
+  endif
+  assign discount = rec[2] | plus: 0
   assign sale = 0
-  if sale_on and promo_live and discount > 0 and discount < base
-    assign sale = base | minus: discount
+  if sale_on
+    assign sale = rec[1] | plus: 0
   endif
 
   assign pay_amount = base
@@ -94,8 +73,8 @@
   endif
 
   assign monthly = 0
-  if show_monthly and settings.financing_months > 0
-    assign monthly = pay_amount | divided_by: 100.0 | divided_by: settings.financing_months | ceil | times: 100
+  if show_monthly
+    assign monthly = rec[3] | plus: 0
   endif
 
   assign badge = false

@@ -10,8 +10,8 @@
   <adiy-financing>         "Show more" / "Hide" lender box, max-height transition (I-24).
   <adiy-reserve-form>      month radios built from today (YYYY-MM values, same as the live theme), blocks
                            submit with no month: error + red border + scroll + focus (I-26).
-  <adiy-delivery-estimate> "Get it delivered by" business-day range; with a payment plan of N payments the
-                           range starts N−1 months from today (I-27).
+  <adiy-delivery-estimate> plan glue for the shared <delivery-estimate> (delivery-estimate.js): with a payment
+                           plan of N payments the range starts N−1 months from today (I-27).
   <adiy-gallery-nav>       prev/next arrows over the Dawn media gallery, disabled at the ends (I-17).
 
   Reduced motion: no smooth scrolling, no height animation.
@@ -165,13 +165,14 @@
 
         build() {
           const ahead = Math.max(1, parseInt(this.dataset.monthsAhead, 10) || 12);
-          const startOffset = this.dataset.includeCurrent === 'true' ? 0 : 1;
+          // First month = the month of today + 30 days (live rule: delivery at least 30 days out, I-26).
           const today = new Date();
+          const first = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 30);
           const name = this.dataset.inputName;
           const formId = this.dataset.formId;
           const years = new Map();
           for (let i = 0; i < ahead; i += 1) {
-            const d = new Date(today.getFullYear(), today.getMonth() + startOffset + i, 1);
+            const d = new Date(first.getFullYear(), first.getMonth() + i, 1);
             if (!years.has(d.getFullYear())) years.set(d.getFullYear(), []);
             years.get(d.getFullYear()).push(d.getMonth());
           }
@@ -195,6 +196,7 @@
               input.name = name;
               input.value = `${year}-${String(month + 1).padStart(2, '0')}`;
               if (formId) input.setAttribute('form', formId);
+              if (!grid.childElementCount && !fragment.childElementCount) input.required = true;
               input.setAttribute('aria-label', `${MONTHS_SHORT[month]} ${year}`);
               const text = document.createElement('span');
               text.textContent = MONTHS_SHORT[month];
@@ -222,33 +224,18 @@
         setError(on) {
           if (this.error) this.error.hidden = !on;
           this.card?.classList.toggle('is-invalid', on);
+          this.querySelectorAll('input[type="radio"]').forEach((radio) => {
+            if (on) radio.setAttribute('aria-invalid', 'true');
+            else radio.removeAttribute('aria-invalid');
+          });
         }
       }
     );
   }
 
-  /* ---------- Delivery estimate (business days; split plans ship after the last payment) ---------- */
-  const addBusinessDays = (start, days) => {
-    const d = new Date(start.getTime());
-    let left = days;
-    while (left > 0) {
-      d.setDate(d.getDate() + 1);
-      const day = d.getDay();
-      if (day !== 0 && day !== 6) left -= 1;
-    }
-    return d;
-  };
-
-  const formatRange = (from, to) => {
-    const month = (d) => d.toLocaleString('en-US', { month: 'long' });
-    const thisYear = new Date().getFullYear();
-    const yearSuffix = to.getFullYear() !== thisYear ? `, ${to.getFullYear()}` : '';
-    if (from.getMonth() === to.getMonth() && from.getFullYear() === to.getFullYear()) {
-      return `${month(from)} ${from.getDate()}–${to.getDate()}${yearSuffix}`;
-    }
-    return `${month(from)} ${from.getDate()} – ${month(to)} ${to.getDate()}${yearSuffix}`;
-  };
-
+  /* ---------- Delivery estimate: split-plan glue around the shared <delivery-estimate> ---------- */
+  /* The range itself comes from snippets/delivery-estimate + assets/delivery-estimate.js. This element only
+     tells it to start N−1 months later for an N-payment plan (or to show the typed ETA) and swaps sub-lines. */
   if (!customElements.get('adiy-delivery-estimate')) {
     customElements.define(
       'adiy-delivery-estimate',
@@ -270,14 +257,8 @@
           return document.querySelector(`input[name="selling_plan"][form="${formId}"]:checked`);
         }
 
-        installments() {
-          const checked = this.checkedPlan();
-          return checked ? parseInt(checked.dataset.installments, 10) || 1 : 1;
-        }
-
         /* Theme setting split_eta_text: one "Plan name: text" per line, passed as |~|name|:|text pairs. */
-        typedEta() {
-          const checked = this.checkedPlan();
+        typedEta(checked) {
           if (!checked || !this.dataset.eta) return '';
           const name = (checked.dataset.planName || '').trim().toLowerCase();
           const pair = this.dataset.eta
@@ -288,14 +269,13 @@
         }
 
         render() {
-          const min = parseInt(this.dataset.min, 10) || 10;
-          const max = parseInt(this.dataset.max, 10) || 14;
-          const n = this.installments();
-          const today = new Date();
-          const start = n > 1 ? new Date(today.getFullYear(), today.getMonth() + n - 1, today.getDate()) : today;
-          const target = this.querySelector('[data-delivery-date]');
-          const typed = this.typedEta();
-          if (target) target.textContent = typed || formatRange(addBusinessDays(start, min), addBusinessDays(start, max));
+          const checked = this.checkedPlan();
+          const n = checked ? parseInt(checked.dataset.installments, 10) || 1 : 1;
+          const estimate = this.querySelector('delivery-estimate');
+          if (estimate) {
+            estimate.dataset.fixedText = this.typedEta(checked);
+            estimate.dataset.offsetMonths = String(Math.max(0, n - 1));
+          }
           const stock = this.querySelector('[data-delivery-sub="stock"]');
           const plan = this.querySelector('[data-delivery-sub="plan"]');
           if (stock) stock.hidden = n > 1;

@@ -4,7 +4,7 @@
   collection.deck-size-master).
   Depends on: metaobject deck_size_page (fields width, length, area_sqft, build_label, card_image, hero_image,
   variants, product, collection, deck_material), variant metafields custom.deck_price / custom.discount_value,
-  global settings promo_enabled, promo_code, snippets responsive-image (core) and icon (core).
+  snippet deck-sale, global settings promo_code, snippets responsive-image (core) and icon (core).
 
   Params:
     ds            deck_size_page metaobject (required)
@@ -56,31 +56,19 @@
 
   comment
     Prices: never typed. Regular = custom.deck_price (deposit variants) else variant.price.
-    Discount = custom.discount_value (money or number); blank, or settings.promo_enabled off → no promo.
+    Discount/sale from snippets/deck-sale (custom.discount_value, promo toggle, promo_products fallback).
   endcomment
-  assign price = variant.price
-  assign deck_price = variant.metafields.custom.deck_price.value
-  if deck_price != blank
-    if deck_price.amount != blank
-      assign price = deck_price.amount | times: 100 | round
-    else
-      assign price = deck_price | times: 100 | round
-    endif
-  endif
-  assign disc = 0
-  assign disc_raw = variant.metafields.custom.discount_value.value
-  if disc_raw != blank
-    if disc_raw.amount != blank
-      assign disc = disc_raw.amount | times: 100 | round
-    else
-      assign disc = disc_raw | times: 100 | round
-    endif
-  endif
+  capture rec
+    render 'deck-sale', variant: variant, use_deck_price: true
+  endcapture
+  assign rec = rec | strip | split: ','
+  assign price = rec[0] | plus: 0
+  assign sale = rec[1] | plus: 0
+  assign disc = rec[2] | plus: 0
   assign promo = false
-  if settings.promo_enabled and disc > 0 and settings.promo_code != blank
+  if sale > 0
     assign promo = true
   endif
-  assign sale = price | minus: disc
 
   assign url = ds.collection.value.url
   if tile_link == 'product' or url == blank
