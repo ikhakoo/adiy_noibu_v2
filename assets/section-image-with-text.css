@@ -245,7 +245,9 @@
   margin-top: 40px;
 }
 
-.iwt__buttons .iwt__btn { min-width: 167px; padding-left: 8px; padding-right: 8px; justify-content: center; white-space: nowrap; }
+.iwt__buttons .iwt__btn { min-width: 167px; justify-content: center; white-space: nowrap; }
+/* layout paddings/widths below are for the standard size; a section Button size preset (.btn--sized) keeps its own box */
+.iwt__buttons .iwt__btn:not(.btn--sized) { padding-left: 8px; padding-right: 8px; }
 .iwt--align-left .iwt__buttons { align-items: flex-start; }
 
 /* compact banner (11c) */
@@ -264,7 +266,8 @@
 .iwt--compact-banner .iwt__buttons { margin: 0; }
 .iwt--compact-banner .iwt__heading { font-size: 24px; line-height: 28.8px; font-weight: 500; }
 .iwt--compact-banner .iwt__text { font-size: 15px; line-height: 21px; }
-.iwt--compact-banner .iwt__buttons .iwt__btn { width: auto; padding-left: 30px; padding-right: 30px; }
+.iwt--compact-banner .iwt__buttons .iwt__btn { width: auto; }
+.iwt--compact-banner .iwt__buttons .iwt__btn:not(.btn--sized) { padding-left: 30px; padding-right: 30px; }
 
 /* rows (WhyADIY "Why Choose A-DIY?"): media + white text card per row, icon items inside the card.
    Wireframe c86-c125: column gap 25px; row gap 20px; media 640x695 (360x435 phone) radius 16px;
@@ -350,7 +353,8 @@
     align-items: center;
   }
 
-  .iwt__buttons .iwt__btn { width: 264px; min-width: 0; padding-left: 30px; padding-right: 30px; }
+  .iwt__buttons .iwt__btn { min-width: 0; }
+  .iwt__buttons .iwt__btn:not(.btn--sized) { width: 264px; padding-left: 30px; padding-right: 30px; }
 
   /* finance band style: natural media on a card (11b); body 16/28.8, 15px under the heading (Main c183) */
   .iwt--card.iwt--ratio-natural .iwt__card { padding: 30px 40px; border-radius: 8px; }
@@ -655,7 +659,7 @@ p.iwt__icon-label, h3.iwt__icon-label, h4.iwt__icon-label { margin-top: 0; }
   :is(.iwt--split, .iwt--card):not(.iwt--compact-banner) .iwt__content { min-width: 0; }
   :is(.iwt--split, .iwt--card):not(.iwt--compact-banner) .iwt__icons { flex-wrap: wrap; }
   :is(.iwt--split, .iwt--card):not(.iwt--compact-banner) .iwt__buttons { flex-wrap: wrap; align-self: stretch; }
-  :is(.iwt--split, .iwt--card):not(.iwt--compact-banner) .iwt__buttons .iwt__btn { width: auto; flex: 1 1 200px; max-width: 264px; }
+  :is(.iwt--split, .iwt--card):not(.iwt--compact-banner) .iwt__buttons .iwt__btn:not(.btn--sized) { width: auto; flex: 1 1 200px; max-width: 264px; }
 }
 /* compact banner at 750-767: the text column (353px) was 5px narrower than its nowrap CTA */
 @media screen and (min-width: 750px) and (max-width: 989px) {
@@ -744,6 +748,12 @@ p.iwt__icon-label, h3.iwt__icon-label, h4.iwt__icon-label { margin-top: 0; }
 .iwt--mw-47 .iwt__text + .iwt__text:has(p) { margin-top: 24px; }
 .iwt--mw-47 .iwt__text:has(p) + .iwt__text:has(p) { margin-top: 0; }
 .iwt--mw-47 .iwt__text:has(strong) + .iwt__text { margin-top: 0; }
+/* MState c240-c245: list lines are nowrap, so "Overall dimensions and structural layout" runs into the 20px gutter
+   instead of wrapping (347px line in a 326px item at 390). Only from 390px up: narrower phones wrap as normal so no
+   text is cut by the body's overflow-x clip. */
+@media screen and (min-width: 390px) and (max-width: 749px) {
+  .iwt--mw-47 .iwt__text li { white-space: nowrap; }
+}
 @media screen and (min-width: 750px) {
   .iwt--head-above.iwt--mw-47 .iwt__head .iwt__heading { font-size: 40px; line-height: 48px; }
   .iwt--head-above.iwt--mw-47 .iwt__grid { gap: 40px; align-items: center; }

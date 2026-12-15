@@ -14,6 +14,10 @@
   - type {string} button type when link is blank, default 'button'
   - icon {string} icon name rendered after the label (e.g. 'arrow')
   - new_tab {boolean} open the link in a new tab (adds the "opens in a new window" hint)
+  - button_size {string} size preset (base.css .btn--size-*): caps | caps_spaced | caps_square | caps_square_s | pill_l | pill_l_caps |
+                  pill_xl | pill_m | text_l | text_s | wide. Blank = the calling section's "Button size" setting
+                  (button_size), applied to primary / secondary / light / outline / pill only; text links, card,
+                  load-more, see-more and Add to cart keep their own size. No setting = standard 47 px button.
 
   States: hover (pointer devices) brand -> ink with glow and 2px lift; pressed scale(.98) brightness(.88);
   focus-visible 2px ring; disabled / aria-disabled greyed.
@@ -23,6 +27,18 @@
 {%- if label != blank -%}
   {%- liquid
     assign btn_style = style | default: 'primary'
+    assign btn_size = button_size
+    if btn_size == blank
+      case btn_style
+        when 'primary', 'secondary', 'light', 'outline', 'pill'
+          assign btn_size = section.settings.button_size
+      endcase
+    endif
+    assign btn_size = btn_size | default: 'default'
+    assign size_class = ''
+    if btn_size != 'default'
+      assign size_class = ' btn--sized btn--size-' | append: btn_size
+    endif
     assign chat_href = settings.chat_selector | default: '#chat'
     assign is_chat = false
     if link == chat_href or link == '#chat'
@@ -36,7 +52,7 @@
   {%- if link != blank -%}
     <a
       href="{{ link }}"
-      class="btn btn--{{ btn_style }} {{ class }}"
+      class="btn btn--{{ btn_style }}{{ size_class }} {{ class }}"
       {% if is_chat %}data-chat{% endif %}
       {% if new_tab %}target="_blank" rel="noopener" aria-describedby="a11y-new-window-message"{% endif %}
       {{ attrs }}
@@ -46,7 +62,7 @@
   {%- else -%}
     <button
       type="{{ type | default: 'button' }}"
-      class="btn btn--{{ btn_style }} {{ class }}"
+      class="btn btn--{{ btn_style }}{{ size_class }} {{ class }}"
       {% if is_chat %}data-chat{% endif %}
       {{ attrs }}
     >
