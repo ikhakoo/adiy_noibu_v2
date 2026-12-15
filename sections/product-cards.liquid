@@ -97,6 +97,7 @@
             assign feature_start = forloop.index
           -%}
           <article class="pc-card pc-card--{{ bs.tone }}" {{ block.shopify_attributes }}>
+            {%- capture media_html -%}
             <div class="pc-card__media">
               {%- if card_image != blank -%}
                 {%- render 'responsive-image', image: card_image, widths: '338,450,640,900,1280', sizes: card_sizes, class: 'pc-card__img', alt: card_alt -%}
@@ -110,6 +111,9 @@
                 <p class="pc-card__overlay-title">{{ bs.overlay_title | escape }}</p>
               {%- endif -%}
             </div>
+            {%- endcapture -%}
+            {%- comment -%} Detailed cards (wireframe 12b): text and button on top, the image full card width under the button, then the features. {%- endcomment -%}
+            {%- unless style == 'detailed' -%}{{ media_html }}{%- endunless -%}
             <div class="pc-card__body">
               {%- if style == 'feature' or style == 'detailed' -%}{%- unless bs.hide_badge -%}
                 <span class="pc-card__badge{% if bs.badge == blank %} pc-card__badge--empty{% endif %}"{% if bs.badge == blank %} aria-hidden="true"{% endif %}>
@@ -179,7 +183,23 @@
               {%- endcapture -%}
               {%- assign features = features | strip -%}
 
-              {%- if style == 'feature' -%}
+              {%- if style == 'detailed' -%}
+                {%- if bs.button_label != blank and card_link != blank -%}
+                  <div class="pc-card__actions">
+                    {%- liquid
+                      assign btn_style = 'card'
+                      if bs.button_style != blank and bs.button_style != 'auto'
+                        assign btn_style = bs.button_style
+                      endif
+                    -%}
+                    {%- render 'button', label: bs.button_label, link: card_link, style: btn_style, class: 'pc-card__btn' -%}
+                  </div>
+                {%- endif -%}
+                {{ media_html }}
+                {%- if features != blank -%}
+                  <ul class="pc-card__features" role="list">{{ features }}</ul>
+                {%- endif -%}
+              {%- elsif style == 'feature' -%}
                 {%- if bs.button_label != blank and card_link != blank -%}
                   <div class="pc-card__actions">
                     {%- render 'button', label: bs.button_label, link: card_link, style: 'card', class: 'pc-card__btn' -%}
@@ -324,8 +344,8 @@
         { "type": "text", "id": "overlay_title", "label": "Title on image", "info": "Selection / compact styles: short title on the photo's bottom gradient, e.g. Authentic Wood Kit (About)." },
         { "type": "header", "content": "Style" },
         {
-          "type": "select", "id": "tone", "label": "Card background", "info": "White, or surface grey with a line border (composite card).",
-          "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface grey" } ],
+          "type": "select", "id": "tone", "label": "Card background", "info": "White, surface grey with a line border, or line grey (detailed composite card).",
+          "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface grey" }, { "value": "line", "label": "Line grey" } ],
           "default": "white"
         }
       ]
