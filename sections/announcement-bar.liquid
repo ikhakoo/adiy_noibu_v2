@@ -1,6 +1,8 @@
 {% comment %}
   announcement-bar (DAWN-A, rewritten in place; library #1).
   Top bar above the header: rating link (left), sale message (middle), "Message Us" chat trigger and phone (right).
+  The sale message (block setting promo_only, default on) only shows while Theme settings > Promotion on
+  (settings.promo_enabled) is checked; otherwise the optional "Message when the promotion is off" shows, if set.
   Used by: sections/header-group.json (every page) and the theme.landing group (style "landing", HowTo/WhyCustomers).
   Looks: normal (light bar), home (dark bar on the home page, desktop only), landing (dark, static, no sticky header).
   Behaviour: fades out past 60px scroll (assets/adiy-sticky-header.js toggles html.adiy-scrolled).
@@ -40,8 +42,8 @@
         {%- if block.type == 'rating' -%}
           {%- liquid
             comment
-              Numbers come from Theme settings > Reviews when filled: the typed rating/count in the text are replaced
-              by rating_value / rating_count (the wireframe wording stays the pattern), the stars use rating_value.
+              Numbers come from Theme settings > Reviews: [rating] / [count] in the text (snippet review-tokens) and,
+              for older copy, the typed rating/count are replaced by rating_value / rating_count; the stars use rating_value.
             endcomment
             assign b = block.settings
             assign rating_stars = settings.rating_value | default: b.rating
@@ -54,6 +56,7 @@
             endif
             assign rating_link = b.link | default: settings.reviews_page.url
           -%}
+          {%- capture rating_line -%}{%- render 'review-tokens', text: rating_line -%}{%- endcapture -%}
           {%- capture rating_inner -%}
             <span class="adiy-ann__stars">{%- render 'stars', rating: rating_stars, size: 18 -%}</span>
             <span class="adiy-ann__text">{{ rating_line | escape }}</span>
@@ -70,9 +73,14 @@
     <div class="adiy-ann__middle">
       {%- for block in section.blocks -%}
         {%- if block.type == 'message' -%}
-          {%- assign ann_message = block.settings.text | default: settings.announcement_text -%}
-          {%- if ann_message != blank -%}
-            <div class="adiy-ann__message" {{ block.shopify_attributes }}>{{ ann_message }}</div>
+          {%- liquid
+            assign ann_text = block.settings.text | default: settings.announcement_text
+            if block.settings.promo_only and settings.promo_enabled != true
+              assign ann_text = block.settings.text_regular
+            endif
+          -%}
+          {%- if ann_text != blank -%}
+            <div class="adiy-ann__message" {{ block.shopify_attributes }}>{{ ann_text }}</div>
           {%- endif -%}
         {%- endif -%}
       {%- endfor -%}
@@ -101,7 +109,7 @@
               <a
                 class="adiy-ann__phone"
                 href="tel:{{ phone_tel | default: phone_display | remove: ' ' | remove: '(' | remove: ')' | remove: '-' }}"
-                aria-label="{{ block.settings.a11y_label | default: phone_display | escape }}"
+                aria-label="{{ block.settings.a11y_label | replace: '[phone]', phone_display | default: phone_display | escape }}"
                 {{ block.shopify_attributes }}
               >
                 <span class="adiy-ann__avatar" aria-hidden="true">
@@ -191,22 +199,20 @@
           "type": "text",
           "id": "text",
           "label": "Text",
-          "info": "Shown after the stars. The typed rating and count below are swapped for Theme settings > Reviews when those are filled.",
-          "default": "4.8/5 Stars 1,865 Reviews"
+          "info": "Shown after the stars. [rating] and [count] are replaced by Theme settings > Reviews summary (Average rating, Review count).",
+          "default": "[rating]/5 Stars [count] Reviews"
         },
         {
           "type": "text",
           "id": "typed_rating",
           "label": "Typed rating",
-          "info": "The rating exactly as typed in the text. Replaced by Theme settings > Reviews > Average rating when that is filled.",
-          "default": "4.8"
+          "info": "Only for text with the rating typed in instead of [rating]: that number is replaced by Theme settings > Reviews > Average rating. Leave empty when the text uses [rating]."
         },
         {
           "type": "text",
           "id": "typed_count",
           "label": "Typed count",
-          "info": "The count exactly as typed in the text. Replaced by Theme settings > Reviews > Review count when that is filled.",
-          "default": "1,865"
+          "info": "Only for text with the count typed in instead of [count]: that number is replaced by Theme settings > Reviews > Review count. Leave empty when the text uses [count]."
         },
         {
           "type": "url",
@@ -230,6 +236,19 @@
           "id": "text",
           "label": "Message",
           "info": "Centre text (no link). Empty = Theme settings > Promotion > Announcement sale text. Hidden on phones."
+        },
+        {
+          "type": "checkbox",
+          "id": "promo_only",
+          "label": "Sale message",
+          "info": "Show the message only while Theme settings > Promotion on is checked.",
+          "default": true
+        },
+        {
+          "type": "inline_richtext",
+          "id": "text_regular",
+          "label": "Message when the promotion is off",
+          "info": "Optional centre text while the promotion is off. Empty leaves the middle of the bar blank."
         }
       ]
     },
@@ -264,22 +283,20 @@
           "type": "text",
           "id": "phone_display",
           "label": "Phone (shown)",
-          "info": "Visible number. Empty = global Contact phone.",
-          "default": "+1 (786) 358-2872"
+          "info": "Visible number. Leave empty to use Theme settings > Contact and chat > Phone (display), so every phone on the site matches."
         },
         {
           "type": "text",
           "id": "phone_tel",
           "label": "Phone (dialled)",
-          "info": "Number for the tel: link, digits with country code. Empty = global Contact phone.",
-          "default": "+17863582872"
+          "info": "Number for the tel: link, digits with country code. Leave empty to use Theme settings > Contact and chat > Phone (dial)."
         },
         {
           "type": "text",
           "id": "a11y_label",
           "label": "Accessible label",
-          "info": "Screen-reader name of the link (the icon-only phone version needs it).",
-          "default": "Call +1 (786) 358-2872"
+          "info": "Screen-reader name of the link (the icon-only phone version needs it). [phone] is replaced by the number shown.",
+          "default": "Call [phone]"
         },
         {
           "type": "header",

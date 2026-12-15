@@ -2,7 +2,7 @@
   main-product (DAWN-A, rewritten in place) — product gallery + buy box for every A-DIY deck kit.
   One section, three purchase modes set by `purchase_mode` (never copied per template):
   - standard → templates/product.json (Wood, Composite)
-  - reserve  → templates/product.250-products.json ($250 reservation: reserve_form, no price/promo/financing/timer)
+  - reserve  → templates/product.250-products.json ($250 reservation: reserve_form, no price/promo/financing)
   - split    → templates/product.split-payments.json (payment_plans from product.selling_plan_groups)
   Blocks that do not belong to the chosen mode are skipped, so one block list works for all three.
 
@@ -11,11 +11,14 @@
     product-form.js (add to cart, spinner, error, cart drawer), media-gallery.js + product-modal.js
     (gallery + lightbox), global.js (<variant-selects>, pubsub).
   - assets/adiy-purchase.js (promo copy chip, financing toggle, reserve month picker + validation,
-    split plan memory + plan ETA, delivery estimate, sale countdown, gallery arrows, refresh of the
+    split plan memory + plan ETA, delivery estimate, gallery arrows, refresh of the
     [data-adiy-refresh] parts after a variant change).
+  Promotion: sale prices and the promo line only show while Theme settings > Promotion > Promotion on
+  (settings.promo_enabled) is checked; otherwise every price is the regular variant / deck price.
   - CSS: assets/section-product.css (this section); Dawn assets/section-main-product.css is still
     loaded only for the gallery/lightbox plumbing it contains.
-  - Snippets: product-media-gallery, product-media-modal, loading-spinner (Dawn); promo-line,
+  - Snippets: product-media-gallery, product-media-modal, loading-spinner (Dawn); pdp-material-switch,
+    pdp-variant-picker, delivery-estimate, deck-sale, promo-line,
     payment-options, reserve-form, payment-plans, help-card (this build); responsive-image, icon,
     stars, section-style, json-ld-product, json-ld-breadcrumbs (foundation).
   Data: variant price, custom.discount_value, custom.deck_price, custom.variant_image, smart.size_series;
@@ -92,7 +95,7 @@
 
       {%- if product.media.size > 0 -%}
         <div class="pdp-gallery">
-          {% render 'product-media-gallery', variant_images: variant_images %}
+          {% render 'product-media-gallery', variant_images: variant_images, image_sizes: '(min-width: 1440px) 780px, (min-width: 990px) 55vw, calc(100vw - 30px)' %}
           {%- if product.media.size > 1 -%}
             <adiy-gallery-nav class="pdp-gallery__nav" data-gallery="MediaGallery-{{ section.id }}">
               <button type="button" class="pdp-gallery__arrow pdp-gallery__arrow--prev" data-dir="-1" aria-label="{{ section.settings.prev_label | escape }}" disabled>
@@ -116,7 +119,7 @@
           case block.type
             when 'trust_badges'
               assign skip = true
-            when 'price', 'promo_code', 'financing', 'affirm_line', 'sale_timer', 'delivery_estimate'
+            when 'price', 'promo_code', 'financing', 'affirm_line', 'delivery_estimate'
               if mode == 'reserve'
                 assign skip = true
               endif
@@ -131,7 +134,7 @@
           endcase
           if mode == 'split'
             case block.type
-              when 'promo_code', 'financing', 'affirm_line', 'sale_timer'
+              when 'promo_code', 'financing', 'affirm_line'
                 assign skip = true
             endcase
           endif
@@ -196,6 +199,7 @@
 
           {%- when 'promo_code' -%}
             <div id="Promo-{{ block.id }}" data-adiy-refresh {{ block.shopify_attributes }}>
+              {%- comment -%} promo-line outputs nothing while settings.promo_enabled is off {%- endcomment -%}
               {%- render 'promo-line',
                 variant: variant,
                 code: block.settings.code,
@@ -217,207 +221,32 @@
 
           {%- when 'material_switch' -%}
             {%- liquid
-              assign mat_1 = block.settings.product_1 | default: product
               assign mat_2 = block.settings.product_2 | default: product.metafields.custom.material_sibling.value
+              if mat_2 != blank
+                assign step = step | plus: 1
+              endif
             -%}
-            {%- if mat_2 != blank -%}
-              {%- assign step = step | plus: 1 -%}
-              <nav class="pdp-step pdp-material" aria-labelledby="MaterialHead-{{ block.id }}" {{ block.shopify_attributes }}>
-                <p class="pdp-step__head" id="MaterialHead-{{ block.id }}">{{ block.settings.heading | replace: '[n]', step }}</p>
-                <div class="pdp-material__grid">
-                  {%- for i in (1..2) -%}
-                    {%- liquid
-                      if i == 1
-                        assign mat = mat_1
-                        assign mat_label = block.settings.title_1
-                        assign mat_image = block.settings.image_1
-                      else
-                        assign mat = mat_2
-                        assign mat_label = block.settings.title_2
-                        assign mat_image = block.settings.image_2
-                      endif
-                      assign mat_label = mat_label | default: mat.metafields.smart.short_name.value | default: mat.title
-                      assign mat_image = mat_image | default: mat.featured_image
-                      assign mat_variant = mat.selected_or_first_available_variant
-                      assign is_current = false
-                      if mat.id == product.id
-                        assign is_current = true
-                      endif
-                    -%}
-                    <a class="pdp-material__card{% if is_current %} is-active{% endif %}" href="{{ mat.url }}"{% if is_current %} aria-current="page"{% endif %}>
-                      {%- if mat_image != blank -%}
-                        {%- render 'responsive-image', image: mat_image, widths: '100,200', sizes: '50px', class: 'pdp-material__img', alt: '' -%}
-                      {%- endif -%}
-                      <span class="pdp-material__label">{{ mat_label | escape }}</span>
-                      {%- if block.settings.show_price -%}
-                        {%- liquid
-                          assign mat_deck = mat_variant.metafields.custom.deck_price.value | default: 0 | times: 100 | round
-                          assign mat_disc = mat_variant.metafields.custom.discount_value.value | default: 0 | times: 100 | round
-                          assign mat_price = mat_deck | minus: mat_disc
-                          if mat_deck == 0
-                            assign mat_price = mat_variant.price
-                          endif
-                        -%}
-                        <span class="pdp-material__price">{{ mat_price | money }}</span>
-                        <span class="pdp-material__variant">{{ mat_variant.title | escape }}</span>
-                      {%- endif -%}
-                    </a>
-                  {%- endfor -%}
-                </div>
-              </nav>
-            {%- elsif request.design_mode -%}
-              <p class="pdp-placeholder" {{ block.shopify_attributes }}>[To be supplied] Material sibling product (block setting or custom.material_sibling)</p>
-            {%- endif -%}
+            {%- render 'pdp-material-switch', block: block, product: product, step: step -%}
 
           {%- when 'variant_picker' -%}
-            {%- unless product.has_only_default_variant -%}
-              <variant-selects
-                id="variant-selects-{{ section.id }}"
-                class="pdp-options"
-                data-section="{{ section.id }}"
-                data-product-handle="{{ product.handle }}"
-                data-product-title="{{ product.title | escape }}"
-                data-product-id="{{ product.id }}"
-                data-currency-code="{{ cart.currency.iso_code }}"
-                data-selected-price-amount="{{ variant.price | default: 0 | money_amount | escape }}"
-                {{ block.shopify_attributes }}
-              >
-                {%- for option in product.options_with_values -%}
-                  {%- liquid
-                    assign opt_index = forloop.index0
-                    assign is_color = false
-                    assign opt_lower = option.name | downcase
-                    if opt_lower == color_name
-                      assign is_color = true
-                    endif
-                    assign single_value = false
-                    if option.values.size < 2
-                      assign single_value = true
-                    else
-                      assign step = step | plus: 1
-                    endif
-                    assign opt_label = block.settings.label | replace: '[n]', step | replace: '[option]', option.name
-                  -%}
-                  <fieldset class="js product-form__input pdp-step pdp-opt{% if is_color %} pdp-opt--color{% else %} pdp-opt--size{% endif %}"{% if single_value %} hidden{% endif %}>
-                    <legend class="pdp-step__head">{{ opt_label | escape }}</legend>
-                    {%- if is_color -%}
-                      <div class="pdp-color__grid">
-                        {%- for value in option.values -%}
-                          {%- liquid
-                            assign swatch_image = value.swatch.image
-                            if swatch_image == blank
-                              for v in product.variants
-                                if v.options[opt_index] == value.name
-                                  assign swatch_image = v.metafields.custom.variant_image.value | default: v.featured_image
-                                  break
-                                endif
-                              endfor
-                            endif
-                          -%}
-                          <input
-                            type="radio"
-                            class="pdp-card__input{% unless value.available %} is-unavailable{% endunless %}"
-                            id="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}"
-                            name="{{ option.name | escape }}-{{ option.position }}"
-                            value="{{ value | escape }}"
-                            form="{{ product_form_id }}"
-                            data-product-url="{{ value.product_url }}"
-                            data-option-value-id="{{ value.id }}"
-                            data-option-name="{{ option.name | escape }}"
-                            {% if value.selected %}checked{% endif %}
-                          >
-                          <label class="pdp-color" for="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}">
-                            {%- if swatch_image != blank -%}
-                              {%- render 'responsive-image', image: swatch_image, widths: '120,240', sizes: '60px', class: 'pdp-color__img', alt: '' -%}
-                            {%- endif -%}
-                            <span class="pdp-color__name">{{ value | escape }}</span>
-                          </label>
-                        {%- endfor -%}
-                      </div>
-                    {%- else -%}
-                      {%- liquid
-                        comment
-                          Series groups (Standard / Compact) come from the variant metafield smart.size_series,
-                          exactly as the live theme. Without that metafield all sizes sit in one grid.
-                        endcomment
-                        assign series_list = ''
-                        for v in product.variants
-                          assign s = v.metafields.smart.size_series.value | default: v.metafields.smart.size_series
-                          if s != blank
-                            assign s_key = s | append: '||'
-                            unless series_list contains s_key
-                              assign series_list = series_list | append: s_key
-                            endunless
-                          endif
-                        endfor
-                        assign series_array = series_list | split: '||'
-                        if series_array.size == 0
-                          assign series_array = '__all__' | split: '||'
-                        endif
-                      -%}
-                      <div class="pdp-series-list">
-                        {%- for series in series_array -%}
-                          {%- capture series_cards -%}
-                            {%- assign series_has_selected = false -%}
-                            {%- for value in option.values -%}
-                              {%- liquid
-                                assign card_variant = null
-                                for v in product.variants
-                                  if v.options[opt_index] == value.name
-                                    assign v_series = v.metafields.smart.size_series.value | default: v.metafields.smart.size_series
-                                    if series == '__all__' or v_series == series
-                                      assign card_variant = v
-                                    endif
-                                    break
-                                  endif
-                                endfor
-                              -%}
-                              {%- if card_variant != null -%}
-                                {%- if value.selected -%}{%- assign series_has_selected = true -%}{%- endif -%}
-                                {%- assign card_image = card_variant.metafields.custom.variant_image.value | default: card_variant.featured_image -%}
-                                <input
-                                  type="radio"
-                                  class="pdp-card__input{% unless value.available %} is-unavailable{% endunless %}"
-                                  id="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}"
-                                  name="{{ option.name | escape }}-{{ option.position }}"
-                                  value="{{ value | escape }}"
-                                  form="{{ product_form_id }}"
-                                  data-product-url="{{ value.product_url }}"
-                                  data-option-value-id="{{ value.id }}"
-                                  data-option-name="{{ option.name | escape }}"
-                                  {% if value.selected %}checked{% endif %}
-                                >
-                                <label class="pdp-card" for="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}">
-                                  {%- if card_image != blank -%}
-                                    {%- render 'responsive-image', image: card_image, widths: '140,280', sizes: '132px', class: 'pdp-card__img', alt: '' -%}
-                                  {%- endif -%}
-                                  <span class="pdp-card__title">{{ value | escape }}</span>
-                                  {%- unless value.available -%}<span class="visually-hidden">{{ block.settings.sold_out_label }}</span>{%- endunless -%}
-                                </label>
-                              {%- endif -%}
-                            {%- endfor -%}
-                          {%- endcapture -%}
-                          {%- if series == '__all__' -%}
-                            <div class="pdp-series__grid">{{ series_cards }}</div>
-                          {%- else -%}
-                            <details class="pdp-series"{% if forloop.first or series_has_selected %} open{% endif %}>
-                              <summary class="pdp-series__head">
-                                <span>{{ series | escape }}</span>
-                                <svg class="pdp-series__chev" aria-hidden="true" focusable="false" width="10" height="7" viewBox="0 0 12 7" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 5.7L6 1l5 4.7"/></svg>
-                              </summary>
-                              <div class="pdp-series__grid">{{ series_cards }}</div>
-                            </details>
-                          {%- endif -%}
-                        {%- endfor -%}
-                      </div>
-                    {%- endif -%}
-                  </fieldset>
-                {%- endfor -%}
-                <script type="application/json" data-selected-variant>
-                  {{ variant | json }}
-                </script>
-              </variant-selects>
-            {%- endunless -%}
+            {%- liquid
+              assign vp_step = step
+              unless product.has_only_default_variant
+                for option in product.options_with_values
+                  if option.values.size > 1
+                    assign step = step | plus: 1
+                  endif
+                endfor
+              endunless
+            -%}
+            {%- render 'pdp-variant-picker',
+              block: block,
+              product: product,
+              variant: variant,
+              product_form_id: product_form_id,
+              color_name: color_name,
+              step: vp_step
+            -%}
 
           {%- when 'reserve_form' -%}
             <div class="pdp-reserve" {{ block.shopify_attributes }}>
@@ -463,7 +292,7 @@
               data-form-id="{{ product_form_id }}"
               {{ block.shopify_attributes }}
             >
-              <p class="pdp-delivery__head">{{ block.settings.heading }} <span class="pdp-delivery__date" data-delivery-date></span></p>
+              <p class="pdp-delivery__head">{{ block.settings.heading }} {% render 'delivery-estimate', min: min_days, max: max_days, class: 'pdp-delivery__date' %}</p>
               <p class="pdp-delivery__sub" data-delivery-sub="stock"{% if start_plan %} hidden{% endif %}>
                 <span class="pdp-delivery__stock">{{ block.settings.stock_label }}</span>
                 {{ range_text }}
@@ -504,7 +333,7 @@
                       {%- endif -%}
                       {%- render 'loading-spinner' -%}
                     </button>
-                    {%- if block.settings.show_dynamic_checkout -%}
+                    {%- if block.settings.show_dynamic_checkout and mode != 'reserve' -%}
                       <div class="pdp-buy__dynamic">{{ form | payment_button }}</div>
                     {%- endif -%}
                   </div>
@@ -519,29 +348,6 @@
             <div class="pdp-affirm" {{ block.shopify_attributes }}>
               {%- render 'payment-options', price: variant.price, opts: block.settings, id: block.id, compact: true -%}
             </div>
-
-          {%- when 'sale_timer' -%}
-            {%- assign sale_end = block.settings.end | default: settings.sale_end -%}
-            {%- if sale_end != blank -%}
-              <adiy-sale-timer
-                class="pdp-timer"
-                data-end="{{ sale_end | escape }}"
-                data-tz="{{ settings.sale_timezone | default: 'America/New_York' | escape }}"
-                hidden
-                {{ block.shopify_attributes }}
-              >
-                <span class="pdp-timer__lead">
-                  {%- if block.settings.badge != blank -%}<span class="pdp-timer__badge" aria-hidden="true">{{ block.settings.badge }}</span>{%- endif -%}
-                  <span class="pdp-timer__label">{{ block.settings.label | default: settings.sale_countdown_label }}</span>
-                </span>
-                <span class="pdp-timer__clock" aria-hidden="true">
-                  <span data-unit="d"></span> : <span data-unit="h"></span> : <span data-unit="m"></span> : <span data-unit="s"></span>
-                </span>
-                <span class="visually-hidden">{{ block.settings.a11y_text | default: sale_end }}</span>
-              </adiy-sale-timer>
-            {%- elsif request.design_mode -%}
-              <p class="pdp-placeholder" {{ block.shopify_attributes }}>[To be supplied] Sale end date</p>
-            {%- endif -%}
 
           {%- when 'help_card' -%}
             <div class="pdp-help" {{ block.shopify_attributes }}>
@@ -595,7 +401,7 @@
 
 {%- liquid
   if mode == 'reserve'
-    render 'json-ld-product', product: product, use_deck_price: true
+    render 'json-ld-product', product: product, use_deck_price: true, use_sale: true
   else
     render 'json-ld-product', product: product
   endif
@@ -1094,7 +900,7 @@
       "settings": [
         {
           "type": "paragraph",
-          "content": "Sale price = variant price − variant metafield custom.discount_value. Hidden for variants without a discount, and in Reserve/Split modes."
+          "content": "Sale price = variant price − variant metafield custom.discount_value. Hidden while Theme settings > Promotion on is off, for variants without a discount, and in Reserve/Split modes."
         },
         {
           "type": "header",
@@ -1340,7 +1146,7 @@
           "type": "checkbox",
           "id": "show_price",
           "label": "Show price under each card",
-          "info": "Reserve template: deck price − discount and the first size of each product.",
+          "info": "Reserve template: deck price (minus the discount while the promotion is on) and the first size of each product.",
           "default": false
         }
       ]
@@ -1381,7 +1187,7 @@
       "settings": [
         {
           "type": "paragraph",
-          "content": "Reserve mode only. Deck price = variant metafield custom.deck_price − custom.discount_value; Due Today = variant price."
+          "content": "Reserve mode only. Deck price = variant metafield custom.deck_price, minus custom.discount_value while Theme settings > Promotion on is checked; Due Today = variant price."
         },
         {
           "type": "header",
@@ -1447,17 +1253,6 @@
           "id": "terms_link",
           "label": "Terms link",
           "info": "Deposit terms page. Empty uses the theme setting Reserve terms page."
-        },
-        {
-          "type": "header",
-          "content": "Layout"
-        },
-        {
-          "type": "checkbox",
-          "id": "include_current_month",
-          "label": "Start with the current month",
-          "info": "Off = the first month is next month. Number of months: theme setting Reserve months ahead.",
-          "default": true
         }
       ]
     },
@@ -1614,7 +1409,7 @@
           "type": "checkbox",
           "id": "show_dynamic_checkout",
           "label": "Show \"More payment options\"",
-          "info": "Shopify's dynamic checkout link under the button (Reserve template).",
+          "info": "Shopify's dynamic checkout link under the button. Never shown in Reserve mode (it would skip the delivery-month check).",
           "default": false
         }
       ]
@@ -1683,46 +1478,6 @@
       ]
     },
     {
-      "type": "sale_timer",
-      "name": "Sale countdown",
-      "limit": 1,
-      "settings": [
-        {
-          "type": "paragraph",
-          "content": "Counts down every second and hides itself when the date has passed. Hidden in Reserve/Split modes."
-        },
-        {
-          "type": "header",
-          "content": "Content"
-        },
-        {
-          "type": "text",
-          "id": "badge",
-          "label": "Badge",
-          "info": "Round badge at the start of the bar.",
-          "default": "%"
-        },
-        {
-          "type": "text",
-          "id": "label",
-          "label": "Label",
-          "info": "Empty uses the theme setting Sale countdown label (Winter Sale Ends in:)."
-        },
-        {
-          "type": "text",
-          "id": "end",
-          "label": "End date and time",
-          "info": "Format YYYY-MM-DD HH:MM in the sale time zone. Empty uses the theme setting Sale end."
-        },
-        {
-          "type": "text",
-          "id": "a11y_text",
-          "label": "Screen-reader text",
-          "info": "Read by screen readers instead of the ticking clock, e.g. Sale ends 20 December 2026, 11:59 pm ET. Empty reads the end date."
-        }
-      ]
-    },
-    {
       "type": "help_card",
       "name": "Help card",
       "limit": 1,
@@ -1749,8 +1504,7 @@
           "type": "text",
           "id": "phone_label",
           "label": "Phone button text",
-          "info": "Blank = theme setting Phone (display).",
-          "default": "+1 (786) 358-2872"
+          "info": "Leave empty to use Theme settings > Contact and chat > Phone (display), so every phone on the site matches."
         },
         {
           "type": "text",

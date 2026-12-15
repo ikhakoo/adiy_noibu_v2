@@ -74,10 +74,9 @@
     phone: { display: {{ settings.phone_display | json }}, tel: {{ settings.phone_tel | json }} },
     delivery: { minDays: {{ settings.delivery_min_days | default: 10 }}, maxDays: {{ settings.delivery_max_days | default: 14 }} },
     promo: {
-      code: {{ settings.promo_code | json }},
-      amount: {{ settings.promo_amount | default: 0 }},
-      saleEnd: {{ settings.sale_end | json }},
-      saleTimezone: {{ settings.sale_timezone | default: 'America/New_York' | json }},
+      enabled: {{ settings.promo_enabled | json }},
+      code: {% if settings.promo_enabled %}{{ settings.promo_code | json }}{% else %}""{% endif %},
+      amount: {% if settings.promo_enabled %}{{ settings.promo_amount | default: 0 }}{% else %}0{% endif %},
       freeShippingThreshold: {{ settings.free_shipping_threshold | default: 0 }},
     },
     financingMonths: {{ settings.financing_months | default: 24 }},

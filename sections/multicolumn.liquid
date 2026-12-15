@@ -12,11 +12,22 @@
           card (media image / video / icon / number, eyebrow, title, rating, text, list, tags, chip, note, button,
           meters x3, tone), feature (compact text item, e.g. ✗/✓ pain points under a card title),
           feature_panel (full-row panel with image), quote (full-row quote, e.g. size-page review).
-  Videos in cards are Shopify-hosted (video setting), muted + looped + playsinline, preload none (nothing downloads
-  at load); poster is the video's preview image. "Autoplay video" plays while the card is on screen
-  (assets/adiy-inview-video.js, skipped under prefers-reduced-motion).
+  Videos in cards are Shopify-hosted (video setting), muted + looped + playsinline; the card setting autoplay
+  wraps the video in <adiy-video-card data-mode="inview"> (assets/adiy-video-card.js: plays only in view, never
+  under prefers-reduced-motion); poster is the video's preview image.
 {% endcomment %}
 {% render 'section-css', file: 'section-multicolumn.css', section: section %}
+{%- liquid
+  assign mc_autoplay = false
+  for blk in section.blocks
+    if blk.settings.autoplay and blk.settings.video != blank
+      assign mc_autoplay = true
+      break
+    endif
+  endfor
+-%}
+{%- if mc_autoplay -%}<script src="{{ 'adiy-video-card.js' | asset_url }}" defer="defer"></script>{%- endif -%}
+{%- if mc_autoplay -%}<script src="{{ 'adiy-video-toggle.js' | asset_url }}" defer="defer"></script>{%- endif -%}
 {% render 'section-style', section: section %}
 
 {%- liquid
@@ -25,13 +36,9 @@
   assign cols_d = s.columns_desktop | default: 3
   assign cols_m = s.columns_mobile | default: 1
   assign cards_count = 0
-  assign has_inview_video = false
   for block in section.blocks
     if block.type == 'card'
       assign cards_count = cards_count | plus: 1
-      if block.settings.media == 'video' and block.settings.autoplay and block.settings.video != blank
-        assign has_inview_video = true
-      endif
     endif
   endfor
   case s.media_ratio
@@ -42,9 +49,6 @@
   endcase
   assign card_number = 0
 -%}
-{%- if has_inview_video -%}
-  <script src="{{ 'adiy-inview-video.js' | asset_url }}" defer="defer"></script>
-{%- endif -%}
 
 <div
   class="section multicolumn scheme-{{ scheme }} multicolumn--{{ s.card_style }} multicolumn--{{ s.container }} multicolumn--m{{ cols_m }} multicolumn--{{ s.type_scale | default: 'default' }}{% if s.boxed %} multicolumn--boxed{% endif %}{% if s.card_border %} multicolumn--bordered{% endif %}{% if s.side_image %} multicolumn--side-image{% endif %}{% if s.mobile_scroll %} multicolumn--scroll{% endif %}"
@@ -63,7 +67,7 @@
       class: 'multicolumn__heading'
     %}
 
-    {%- if section.blocks.size > 0 or s.cards != blank -%}
+    {%- if section.blocks.size > 0 or s.cards != blank or s.use_cases != blank -%}
       <ul
         class="multicolumn__grid list-unstyled multicolumn__grid--{{ s.media_ratio }} multicolumn__grid--{{ s.text_align }}"
         role="list"
@@ -83,6 +87,20 @@
               {%- if entry.eyebrow != blank -%}<p class="mc-card__eyebrow">{{ entry.eyebrow }}</p>{%- endif -%}
               {%- if entry.title != blank -%}<h3 class="mc-card__title">{{ entry.title }}</h3>{%- endif -%}
               {%- if entry.text != blank -%}<div class="mc-card__text rte"><p>{{ entry.text | newline_to_br }}</p></div>{%- endif -%}
+            </div>
+          </li>
+        {%- endfor -%}
+        {%- comment -%} Cards from the live deck_use_case list (size pages: deck_size_page.use_cases: title, text, image, image_alt) {%- endcomment -%}
+        {%- for entry in s.use_cases.value -%}
+          <li class="mc-card{% if entry.image != blank %} mc-card--has-image{% endif %}">
+            {%- if entry.image != blank -%}
+              <div class="mc-card__media">
+                {% render 'responsive-image', image: entry.image.value, sizes: img_sizes, class: 'mc-card__img', alt: entry.image_alt.value %}
+              </div>
+            {%- endif -%}
+            <div class="mc-card__body">
+              {%- if entry.title != blank -%}<h3 class="mc-card__title">{{ entry.title }}</h3>{%- endif -%}
+              {%- if entry.text != blank -%}<div class="mc-card__text rte"><p>{{ entry.text | escape | newline_to_br }}</p></div>{%- endif -%}
             </div>
           </li>
         {%- endfor -%}
@@ -125,11 +143,10 @@
                     <div class="mc-card__media mc-card__media--video">
                       {%- if b.video != blank -%}
                         {%- comment -%}
-                          Never autoplay at load: preload none + poster. "Autoplay video" cards are wrapped in
-                          <adiy-inview-video> (assets/adiy-inview-video.js), which plays them while on screen and
-                          not at all under prefers-reduced-motion.
+                          Autoplay goes through <adiy-video-card data-mode="inview"> (assets/adiy-video-card.js): plays muted
+                          only while in view and never under prefers-reduced-motion, so the tag itself never autoplays.
                         {%- endcomment -%}
-                        {%- if b.autoplay -%}<adiy-inview-video class="mc-card__inview">{%- endif -%}
+                        {%- if b.autoplay -%}<adiy-video-card class="mc-card__video-wrap" data-mode="inview">{%- endif -%}
                         {{
                           b.video
                           | video_tag:
@@ -137,12 +154,33 @@
                             muted: true,
                             loop: true,
                             playsinline: true,
+                            autoplay: false,
                             controls: b.show_controls,
-                            preload: 'none',
+                            preload: 'metadata',
                             class: 'mc-card__video',
                             aria-label: b.title
                         }}
-                        {%- if b.autoplay -%}</adiy-inview-video>{%- endif -%}
+                        {%- if b.autoplay -%}</adiy-video-card>{%- endif -%}
+                        {%- if b.autoplay -%}
+                          {%- liquid
+                            assign pause_label = b.video_pause_label | default: 'Pause video'
+                            if b.title != blank
+                              assign pause_label = pause_label | append: ': ' | append: b.title
+                            endif
+                          -%}
+                          {%- comment -%} Pause/play (WCAG 2.2.2): hidden until adiy-video-toggle.js runs, and stays hidden under reduced motion (no autoplay then). Pressed = paused. {%- endcomment -%}
+                          <button
+                            type="button"
+                            class="mc-card__video-toggle"
+                            data-video-toggle
+                            aria-pressed="false"
+                            aria-label="{{ pause_label | strip_html | escape }}"
+                            hidden
+                          >
+                            <span class="mc-card__video-icon mc-card__video-icon--pause" aria-hidden="true">{% render 'icon', name: 'pause', size: 16 %}</span>
+                            <span class="mc-card__video-icon mc-card__video-icon--play" aria-hidden="true">{% render 'icon', name: 'play', size: 16 %}</span>
+                          </button>
+                        {%- endif -%}
                       {%- elsif request.design_mode -%}
                         {{ 'lifestyle-1' | placeholder_svg_tag: 'mc-card__img placeholder-svg' }}
                       {%- endif -%}
@@ -333,6 +371,25 @@
               {%- endif -%}
             </figure>
           </li>
+        {%- elsif s.quote_text != blank -%}
+          {%- comment -%} Live size pages: deck_size_page quote_text / quote_name / quote_cite (plain text). {%- endcomment -%}
+          {%- liquid
+            assign q_caption = s.quote_name | strip
+            if s.quote_cite != blank
+              if q_caption != blank
+                assign q_caption = q_caption | append: ', '
+              endif
+              assign q_caption = q_caption | append: s.quote_cite
+            endif
+          -%}
+          <li class="mc-quote">
+            <figure class="mc-quote__figure">
+              <blockquote class="mc-quote__text">{{ s.quote_text | escape | newline_to_br }}</blockquote>
+              {%- if q_caption != blank -%}
+                <figcaption class="mc-quote__caption">{{ q_caption | escape }}</figcaption>
+              {%- endif -%}
+            </figure>
+          </li>
         {%- endif -%}
       </ul>
     {%- endif -%}
@@ -458,6 +515,31 @@
       "metaobject_type": "review",
       "label": "Quote review",
       "info": "Optional review shown as a full-row quote after the cards (size pages: deck_size_page quote_review)."
+    },
+    {
+      "type": "metaobject_list",
+      "id": "use_cases",
+      "metaobject_type": "deck_use_case",
+      "label": "Use-case cards",
+      "info": "Optional deck_use_case entries shown before the card blocks (size pages: deck_size_page use_cases via a dynamic source)."
+    },
+    {
+      "type": "textarea",
+      "id": "quote_text",
+      "label": "Quote text",
+      "info": "Plain-text quote after the cards when no quote review is set (size pages: deck_size_page quote_text)."
+    },
+    {
+      "type": "text",
+      "id": "quote_name",
+      "label": "Quote name",
+      "info": "Who said the quote (size pages: deck_size_page quote_name)."
+    },
+    {
+      "type": "text",
+      "id": "quote_cite",
+      "label": "Quote context",
+      "info": "Shown after the name, e.g. the deck size (size pages: deck_size_page quote_cite)."
     },
     {
       "type": "header",
@@ -805,7 +887,14 @@
           "id": "autoplay",
           "label": "Autoplay video",
           "default": true,
-          "info": "Starts the muted video automatically."
+          "info": "Starts the muted video automatically while the card is on screen (never with reduced motion). A pause/play button is added on the video."
+        },
+        {
+          "type": "text",
+          "id": "video_pause_label",
+          "label": "Pause button label",
+          "info": "Screen-reader name of the pause/play button on an autoplaying video (pressed = paused). The card title is added after it.",
+          "default": "Pause video"
         },
         {
           "type": "checkbox",

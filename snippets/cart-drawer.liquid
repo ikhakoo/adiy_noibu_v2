@@ -11,11 +11,12 @@
     Snippets: kit-card, delivery-estimate, responsive-image, icon. CSS: assets/section-cart-drawer.css.
   Params:
     drawer {section} the cart-drawer section; its settings hold every string (defaults from copy/header-group.json).
-  Global settings read: promo_code, promo_amount, free_shipping_threshold, delivery_min_days, delivery_max_days,
+  Global settings read: promo_enabled, promo_code, promo_amount, free_shipping_threshold, delivery_min_days, delivery_max_days,
     reserve_products, phone_tel, show_cart_note.
   States:
     empty → strip, header "(0)", heading, text, 2 kit cards, Shop All (no promo, total or checkout).
-    lines → items; promo box "$500 OFF with code WINTER (+ Free Shipping when ≥ threshold)" + delivery range;
+    lines → items; promo box "$500 OFF with code WINTER (+ Free Shipping when ≥ threshold)" + delivery range
+    (promotion line only while settings.promo_enabled is on; otherwise "Free Shipping" alone when ≥ threshold);
     reserve line present (property `_Order Type` = Deposit, product in settings.reserve_products, or product tag
     = reserve_tag; never by handle) → promo hidden, "Get it delivered by {month}" + "Estimated Pre-order Delivery".
     busy → spinner replaces that line's price (cart.js unhides .loading__spinner); error → red box (cart.js).
@@ -326,14 +327,15 @@
                     </p>
                     {%- if s.reserve_note != blank -%}<p class="ct-promo__small">{{ s.reserve_note }}</p>{%- endif -%}
                   {%- else -%}
-                    {%- if settings.promo_code != blank and settings.promo_amount != blank and s.promo_text != blank -%}
+                    {%- if settings.promo_enabled and settings.promo_code != blank and settings.promo_amount != blank and s.promo_text != blank -%}
                       {%- assign promo_amount = settings.promo_amount | times: 100 | money_without_trailing_zeros -%}
                       <p class="ct-promo__lead">
                         {{- s.promo_text | replace: '[amount]', promo_amount | replace: '[code]', settings.promo_code -}}
                         {%- if free_shipping and s.free_shipping_text != blank %} {{ s.free_shipping_text }}{% endif -%}
                       </p>
                     {%- elsif free_shipping and s.free_shipping_text != blank -%}
-                      <p class="ct-promo__lead">{{ s.free_shipping_text }}</p>
+                      {%- comment -%} Without the promotion line the leading "+" of "+ Free Shipping" is dropped {%- endcomment -%}
+                      <p class="ct-promo__lead">{{ s.free_shipping_text | remove_first: '+' | strip }}</p>
                     {%- endif -%}
                     <p class="ct-promo__small">
                       {{- s.delivery_prefix }}

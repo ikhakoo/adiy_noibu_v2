@@ -2,18 +2,22 @@
   deck-tokens — prints a text with the shop-page tokens replaced by deck data.
   Used by: size-grid, size-hero, stat-band, steps, deck-layers, faq-accordion, rich-text
   (templates collection.deck-sizes, collection.deck-material, collection.deck-size-master).
-  Depends on: metaobjects deck_size_page (ds) and deck_material (dm); settings.reserve_deposit.
+  Depends on: metaobjects deck_size_page (ds) and the material entry (dm, from snippet material-context: deck_material
+  or the live deck_size_page wood-material / composite-material); settings.reserve_deposit.
 
   Tokens (all optional; a token with no data is replaced by an empty string):
     [size]      "12×12"            ds.width × ds.length
     [width]     "12"               ds.width
     [length]    "12"               ds.length
     [area]      "144"              ds.area_sqft, else width × length
-    [build]     "8–16 hrs"         ds.build_stat
-    [material]  "Pressure-Treated" dm.short_name, else dm.name
+    [build]     "8–16 hrs"         ds.build_stat, else ds.build_value (live)
+    [material]  "Pressure-Treated" dm.short_name, else dm.name (a live material entry's name "Pressure-Treated Wood
+                                   Deck Kits" is shortened to "Pressure-Treated Wood" by dropping " Deck Kit(s)")
     [material_lower] "pressure-treated"
     [material_name_lower] "pressure-treated wood" / "composite"   dm.name, lower case (full material name)
     [deposit]   "$250"             settings.reserve_deposit (USD number)
+    [twin_price] "$5,700"          regular price of ds.twin's first variant (custom.deck_price, else variant price);
+                                   live deck_size_page.xl_text uses it
 
   Usage:
     {% render 'deck-tokens', text: section.settings.heading, ds: ds, dm: dm %}
@@ -33,14 +37,39 @@
     if area == blank and w != blank and l != blank
       assign area = w | times: l
     endif
-    assign mat = dm.short_name.value | default: dm.name.value
+    assign mat_name = dm.name.value
+    if dm.system.type == 'deck_size_page'
+      assign mat_name = mat_name | remove: ' Deck Kits' | remove: ' Deck Kit' | strip
+    endif
+    assign mat = dm.short_name.value | default: mat_name
     assign mat_lower = mat | downcase
-    assign mat_name_lower = dm.name.value | default: mat | downcase
+    assign mat_name_lower = mat_name | default: mat | downcase
+    assign build = ds.build_stat.value | default: ds.build_value.value
     assign deposit = ''
     if settings.reserve_deposit != blank
       assign deposit = settings.reserve_deposit | times: 100 | money_without_trailing_zeros
     endif
-    assign out = out | replace: '[deposit]', deposit | replace: '[size]', size | replace: '[width]', w | replace: '[length]', l | replace: '[area]', area | replace: '[build]', ds.build_stat.value | replace: '[material_name_lower]', mat_name_lower | replace: '[material_lower]', mat_lower | replace: '[material]', mat
+    assign twin_price = ''
+    if out contains '[twin_price]'
+      assign tw = ds.twin.value
+      assign tv = tw.variants.value | first
+      if tv == blank
+        assign tv = tw.product.value.selected_or_first_available_variant
+      endif
+      if tv != blank
+        assign tp = tv.price
+        assign tdp = tv.metafields.custom.deck_price.value
+        if tdp != blank
+          if tdp.amount != blank
+            assign tp = tdp.amount | times: 100 | round
+          else
+            assign tp = tdp | times: 100 | round
+          endif
+        endif
+        assign twin_price = tp | money_without_trailing_zeros
+      endif
+    endif
+    assign out = out | replace: '[twin_price]', twin_price | replace: '[deposit]', deposit | replace: '[size]', size | replace: '[width]', w | replace: '[length]', l | replace: '[area]', area | replace: '[build]', build | replace: '[material_name_lower]', mat_name_lower | replace: '[material_lower]', mat_lower | replace: '[material]', mat
   endif
   echo out
 -%}

@@ -14,9 +14,16 @@
 {%- liquid
   assign ss = section.settings
   assign ds = collection.metafields.custom.deck_size.value
-  assign dm = collection.metafields.custom.deck_material.value
-  if dm == blank and ds != blank
-    assign dm = ds.deck_material.value
+  capture dm_ref
+    render 'material-context', source: collection, ds: ds
+  endcapture
+  assign dm_ref = dm_ref | strip | split: '/'
+  assign dm = metaobjects[dm_ref[0]][dm_ref[1]]
+  comment
+    Live material collections point custom.deck_size at their material entry (no width): that entry is dm, not a size.
+  endcomment
+  if ds.width.value == blank
+    assign ds = null
   endif
   assign cards = null
   if ss.source == 'material' and dm != blank and dm.layers.value != blank

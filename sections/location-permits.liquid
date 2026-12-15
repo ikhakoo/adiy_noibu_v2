@@ -6,7 +6,8 @@
   layout = state (page.state-seo `permits`): settings are bound in the template to the live page metafields
     state_seo.permits_heading / permits_lead (rt) / permits_body (rt) / permits_callout / permits_card_heading /
     permits_questions (rt, one per line) / permits_city_heading / permits_city_text (rt).
-    Shown when lead or body has text. Layout: copy + callout | framed diagram figure; questions card (surface,
+    Plus (live, read directly) state_seo.permits_official_url / permits_official_label / permits_reviewed_date
+    as a source line under the callout. Shown when lead or body has text. Layout: copy + callout | framed diagram figure; questions card (surface,
     2-col list) + optional brand card (city exception, e.g. "New York City") when its heading is filled.
 
   layout = city (page.city-seo `permits`): read in Liquid from page.metafields.city_seo (live keys):
@@ -63,7 +64,19 @@
     if lp_lead != blank or lp_body != blank
       assign lp_show = true
     endif
-    assign lp_qs_raw = section.settings.questions | replace: '<br />', '%%' | replace: '<br/>', '%%' | replace: '<br>', '%%' | replace: '</p>', '%%' | replace: '</li>', '%%' | strip_html
+    comment
+      Live state_seo.permits_lead is multi_line text (plain): wrap it in <p> when the bound value carries no markup.
+      Official source + review date: live page metafields state_seo.permits_official_url / permits_official_label /
+      permits_reviewed_date (NY; no definitions, read directly).
+    endcomment
+    assign lp_lead_html = section.settings.lead
+    unless lp_lead_html contains '<p'
+      assign lp_lead_html = lp_lead_html | strip | newline_to_br | prepend: '<p>' | append: '</p>'
+    endunless
+    assign lp_off_url = page.metafields.state_seo.permits_official_url.value
+    assign lp_off_label = page.metafields.state_seo.permits_official_label.value | default: lp_off_url
+    assign lp_reviewed = page.metafields.state_seo.permits_reviewed_date.value
+    assign lp_qs_raw = section.settings.questions | newline_to_br | replace: '<br />', '%%' | replace: '<br/>', '%%' | replace: '<br>', '%%' | replace: '</p>', '%%' | replace: '</li>', '%%' | strip_html
   endif
 
   if lp_layout == 'city'
@@ -90,10 +103,22 @@
         <div class="lp__top">
           <div class="lp__copy">
             <{{ lp_tag }} class="lp__title">{{ lp_heading | strip_html | escape }}</{{ lp_tag }}>
-            {%- if lp_lead != blank -%}<div class="lp__lead">{{ section.settings.lead }}</div>{%- endif -%}
+            {%- if lp_lead != blank -%}<div class="lp__lead">{{ lp_lead_html }}</div>{%- endif -%}
             {%- if lp_body != blank -%}<div class="lp__body">{{ section.settings.body }}</div>{%- endif -%}
             {%- if section.settings.callout != blank -%}
               <p class="lp-note">{%- render 'icon', name: 'info', size: 26 -%}<span>{{ section.settings.callout | escape }}</span></p>
+            {%- endif -%}
+            {%- if lp_off_url != blank or lp_reviewed != blank -%}
+              <p class="lp__source">
+                {%- if lp_off_url != blank -%}
+                  {%- if section.settings.official_label != blank -%}<span>{{ section.settings.official_label | escape }} </span>{%- endif -%}
+                  <a href="{{ lp_off_url | escape }}" target="_blank" rel="noopener">{{ lp_off_label | escape }}</a>
+                {%- endif -%}
+                {%- if lp_reviewed != blank and section.settings.reviewed_label != blank -%}
+                  {%- assign lp_reviewed_text = lp_reviewed | date: '%B %-d, %Y' -%}
+                  <span class="lp__reviewed">{{ section.settings.reviewed_label | replace: '[date]', lp_reviewed_text | escape }}</span>
+                {%- endif -%}
+              </p>
             {%- endif -%}
           </div>
           {%- if section.settings.image != blank -%}
@@ -324,6 +349,8 @@
     { "type": "text", "id": "callout", "label": "Callout", "info": "Bind to State SEO · Permits callout. Mint note under the body; empty hides it." },
     { "type": "image_picker", "id": "image", "label": "Diagram image", "info": "Framed figure to the right (607 × 406, contained). Empty hides the figure." },
     { "type": "text", "id": "image_alt", "label": "Diagram alt text", "default": "Exploded engineering diagram of an A-DIY deck kit showing decking, joists, beams and footings", "info": "Describes the diagram for screen readers." },
+    { "type": "text", "id": "official_label", "label": "Official source label", "default": "Official source:", "info": "State layout: before the link from the page metafield state_seo.permits_official_url / _label. Hidden without a URL." },
+    { "type": "text", "id": "reviewed_label", "label": "Reviewed date text", "default": "Last reviewed [date]", "info": "State layout: [date] = page metafield state_seo.permits_reviewed_date. Empty hides it." },
     { "type": "text", "id": "card_heading", "label": "Questions card heading", "default": "Questions to Ask the Building Department", "info": "Bind to State SEO · Permits card heading." },
     { "type": "richtext", "id": "questions", "label": "Questions (one per line)", "default": "<p>Does the proposed deck require a permit?<br>Is zoning approval, a site plan or a survey required?<br>What setbacks apply?<br>Are stamped plans required?<br>What footing information must be submitted?<br>What inspections are required?<br>Are stairs or railings required at the proposed height?<br>Can the homeowner perform the work?</p>", "info": "Bind to State SEO · Permits questions. One question per line." },
     { "type": "text", "id": "city_heading", "label": "City card heading", "info": "Bind to State SEO · Permits city heading (e.g. a city with its own code). Empty hides the green card." },

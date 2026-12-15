@@ -5,12 +5,13 @@
   Why blocks and not reviews-wall: these cards are the wireframe's own landing cards (title, quote, name, "Verified",
   month), which are not the Review metaobject entries reviews-wall reads, and reviews-wall has no group filter.
   Their source is wireframe/seed/reviews.json group "landing" (every entry "verify": true).
-  Typed review numbers: rating, count and pills keep the wireframe wording with the number typed in; when
-  Theme settings > Reviews has a value, the typed number ("Typed rating" / "Typed count") is swapped for the global
-  one (decision 8.5). Distribution percentages are typed per bar block. Verify all of them before launch.
+  Review numbers: rating, count, pills and the footer link keep the wireframe wording with [rating] / [count] in
+  place of the number (snippet review-tokens, Theme settings > Reviews). Older copy with the number typed in still
+  works through "Typed rating" / "Typed count" (decision 8.5). A bar block with an empty Percent takes its share
+  from Theme settings > Reviews > Distribution by position (first bar = 5 stars, fifth = 1 star).
   No Review / AggregateRating structured data here (typed values must never reach JSON-LD).
   Used by: templates/page.how-to-build-a-deck.json, page.why-customers-choose-adiy.json.
-  Dependencies: assets/section-landing.css; snippets section-style, section-heading, stars, button, icon.
+  Dependencies: assets/section-landing.css; snippets section-style, section-heading, stars, button, icon, review-tokens.
   Spec: specs/css-content.md HowTo / WhyCustomers "Rated Excellent by Verified Buyers" (1440 / 390).
 {% endcomment %}
 {% render 'section-css', file: 'section-landing.css', section: section %}
@@ -35,6 +36,12 @@
   if swap_count
     assign count_line = count_line | replace: s.typed_count, settings.rating_count
   endif
+-%}
+{%- capture rating_value -%}{%- render 'review-tokens', text: rating_value -%}{%- endcapture -%}
+{%- capture count_line -%}{%- render 'review-tokens', text: count_line -%}{%- endcapture -%}
+{%- capture button_label -%}{%- render 'review-tokens', text: s.button_label -%}{%- endcapture -%}
+{%- liquid
+  assign dist = settings.rating_distribution | split: ','
 
   assign heading_tag = s.heading_tag | default: 'h2'
   case heading_tag
@@ -83,11 +90,22 @@
         {%- if bars.size > 0 -%}
           <ul class="adiy-lrev__bars" role="list">
             {%- for bar in bars -%}
-              {%- assign pct = bar.settings.percent | remove: '%' | strip | times: 1 | at_least: 0 | at_most: 100 -%}
+              {%- liquid
+                assign pct_text = bar.settings.percent
+                if pct_text == blank
+                  assign dist_i = forloop.index0
+                  assign dist_v = dist[dist_i] | strip
+                  if dist_v != blank
+                    assign pct_text = dist_v | append: '%'
+                  endif
+                endif
+              -%}
+              {%- if pct_text == blank and request.design_mode != true -%}{%- continue -%}{%- endif -%}
+              {%- assign pct = pct_text | remove: '%' | strip | times: 1 | at_least: 0 | at_most: 100 -%}
               <li class="adiy-lrev__bar" {{ bar.shopify_attributes }}>
                 <span class="adiy-lrev__bar-label">{{ bar.settings.label | escape }}</span>
                 <span class="adiy-lrev__track" aria-hidden="true"><span class="adiy-lrev__fill" style="--pct: {{ pct }}%;"></span></span>
-                <span class="adiy-lrev__bar-pct">{{ bar.settings.percent | escape }}</span>
+                <span class="adiy-lrev__bar-pct">{{ pct_text | default: '[To be supplied]' | escape }}</span>
               </li>
             {%- endfor -%}
           </ul>
@@ -138,6 +156,7 @@
               assign pill_text = pill_text | replace: s.typed_count, settings.rating_count
             endif
           -%}
+          {%- capture pill_text -%}{%- render 'review-tokens', text: pill_text -%}{%- endcapture -%}
           {%- if pill_text != blank -%}
             <li class="adiy-lrev__pill" {{ pill.shopify_attributes }}>{{ pill_text | escape }}</li>
           {%- endif -%}
@@ -145,12 +164,12 @@
       </ul>
     {%- endif -%}
 
-    {%- if s.button_label != blank -%}
+    {%- if button_label != blank -%}
       <div class="adiy-lrev__footer">
         {%- if s.button_link != blank -%}
-          <a class="adiy-lrev__more" href="{{ s.button_link }}">{{ s.button_label | escape }}</a>
+          <a class="adiy-lrev__more" href="{{ s.button_link }}">{{ button_label | escape }}</a>
         {%- else -%}
-          <p class="adiy-lrev__more">{{ s.button_label | escape }}</p>
+          <p class="adiy-lrev__more">{{ button_label | escape }}</p>
         {%- endif -%}
       </div>
     {%- endif -%}
@@ -199,15 +218,15 @@
       "type": "text",
       "id": "rating_text",
       "label": "Rating",
-      "info": "Big number next to the stars, e.g. 4.8. Typed number: verify before launch.",
-      "default": "4.8"
+      "info": "Big number next to the stars. [rating] is replaced by Theme settings > Reviews > Average rating.",
+      "default": "[rating]"
     },
     {
       "type": "text",
       "id": "count_text",
       "label": "Count line",
-      "info": "e.g. Based on 1,865 verified reviews. Typed number: verify before launch.",
-      "default": "Based on 1,865 verified reviews"
+      "info": "e.g. Based on [count] verified reviews. [count] is replaced by Theme settings > Reviews > Review count.",
+      "default": "Based on [count] verified reviews"
     },
     {
       "type": "text",
@@ -241,15 +260,13 @@
       "type": "text",
       "id": "typed_rating",
       "label": "Typed rating",
-      "info": "The rating exactly as typed in the texts above and in the pills. Replaced by Theme settings > Reviews > Average rating when that is filled.",
-      "default": "4.8"
+      "info": "Only for text with the rating typed in instead of [rating]: that number is replaced by Theme settings > Reviews > Average rating. Leave empty when the text uses [rating]."
     },
     {
       "type": "text",
       "id": "typed_count",
       "label": "Typed count",
-      "info": "The count exactly as typed in the texts above and in the pills. Replaced by Theme settings > Reviews > Review count when that is filled.",
-      "default": "1,865"
+      "info": "Only for text with the count typed in instead of [count]: that number is replaced by Theme settings > Reviews > Review count. Leave empty when the text uses [count]."
     },
     {
       "type": "header",
@@ -259,7 +276,7 @@
       "type": "text",
       "id": "button_label",
       "label": "Footer link label",
-      "info": "Centred link under the cards. Blank hides it."
+      "info": "Centred link under the cards. Blank hides it. [rating] and [count] are replaced by Theme settings > Reviews."
     },
     {
       "type": "url",
@@ -371,8 +388,7 @@
           "type": "text",
           "id": "percent",
           "label": "Percent",
-          "info": "Share of reviews with this rating, e.g. 84%. Typed number: verify before launch.",
-          "default": "0%"
+          "info": "Share of reviews with this rating, e.g. 91%. Leave empty to use Theme settings > Reviews > Distribution (first bar = 5 stars, fifth = 1 star)."
         }
       ]
     },
@@ -440,7 +456,7 @@
           "type": "text",
           "id": "text",
           "label": "Text",
-          "info": "Short proof point under the cards, e.g. 5,000+ decks built."
+          "info": "Short proof point under the cards, e.g. 5,000+ decks built. [rating] and [count] are replaced by Theme settings > Reviews."
         }
       ]
     }

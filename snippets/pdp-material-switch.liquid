@@ -1,0 +1,58 @@
+{% comment %}
+  pdp-material-switch — "Step [n]: Choose material" cards (Wood / Composite) of main-product block material_switch.
+  Used by: sections/main-product.liquid (split out for LiquidComplexity, review M-10).
+  Params: block (material_switch block), product, step {number} the step number of this step (already counted).
+  Card price: snippets/deck-sale (deck price, minus the discount while the promotion is on).
+  Depends on: snippets responsive-image, deck-sale; assets/section-product.css (.pdp-material).
+{% endcomment %}
+    {%- liquid
+      assign mat_1 = block.settings.product_1 | default: product
+      assign mat_2 = block.settings.product_2 | default: product.metafields.custom.material_sibling.value
+    -%}
+    {%- if mat_2 != blank -%}
+      <nav class="pdp-step pdp-material" aria-labelledby="MaterialHead-{{ block.id }}" {{ block.shopify_attributes }}>
+        <p class="pdp-step__head" id="MaterialHead-{{ block.id }}">{{ block.settings.heading | replace: '[n]', step }}</p>
+        <div class="pdp-material__grid">
+          {%- for i in (1..2) -%}
+            {%- liquid
+              if i == 1
+                assign mat = mat_1
+                assign mat_label = block.settings.title_1
+                assign mat_image = block.settings.image_1
+              else
+                assign mat = mat_2
+                assign mat_label = block.settings.title_2
+                assign mat_image = block.settings.image_2
+              endif
+              assign mat_label = mat_label | default: mat.metafields.smart.short_name.value | default: mat.title
+              assign mat_image = mat_image | default: mat.featured_image
+              assign mat_variant = mat.selected_or_first_available_variant
+              assign is_current = false
+              if mat.id == product.id
+                assign is_current = true
+              endif
+            -%}
+            <a class="pdp-material__card{% if is_current %} is-active{% endif %}" href="{{ mat.url }}"{% if is_current %} aria-current="page"{% endif %}>
+              {%- if mat_image != blank -%}
+                {%- render 'responsive-image', image: mat_image, widths: '100,200', sizes: '50px', class: 'pdp-material__img', alt: '' -%}
+              {%- endif -%}
+              <span class="pdp-material__label">{{ mat_label | escape }}</span>
+              {%- if block.settings.show_price -%}
+                {%- capture mat_rec -%}{% render 'deck-sale', variant: mat_variant, use_deck_price: true %}{%- endcapture -%}
+                {%- liquid
+                  assign mat_rec = mat_rec | strip | split: ','
+                  assign mat_price = mat_rec[1] | plus: 0
+                  if mat_price == 0
+                    assign mat_price = mat_rec[0] | plus: 0
+                  endif
+                -%}
+                <span class="pdp-material__price">{{ mat_price | money }}</span>
+                <span class="pdp-material__variant">{{ mat_variant.title | escape }}</span>
+              {%- endif -%}
+            </a>
+          {%- endfor -%}
+        </div>
+      </nav>
+    {%- elsif request.design_mode -%}
+      <p class="pdp-placeholder" {{ block.shopify_attributes }}>[To be supplied] Material sibling product (block setting or custom.material_sibling)</p>
+    {%- endif -%}

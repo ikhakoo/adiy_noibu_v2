@@ -2,9 +2,9 @@
   size-card — one deck size, as a shop card (card mode) or a footprint tile (tile mode).
   Used by: sections/size-grid.liquid (templates collection.deck-sizes, collection.deck-material,
   collection.deck-size-master).
-  Depends on: metaobject deck_size_page (fields width, length, area_sqft, build_label, card_image, hero_image,
-  variants, product, collection, deck_material), variant metafields custom.deck_price / custom.discount_value,
-  global settings promo_code, snippets responsive-image (core) and icon (core).
+  Depends on: metaobject deck_size_page (fields width, length, area_sqft, build_value, card_image, hero_image,
+  variants, product, collection, material), snippet material-context, variant metafields custom.deck_price / custom.discount_value,
+  snippet deck-sale, global settings promo_code, snippets responsive-image (core) and icon (core).
 
   Params:
     ds            deck_size_page metaobject (required)
@@ -13,7 +13,7 @@
     tile_link     'page' (size collection) | 'product' (product with the size selected)
     title_tag     heading tag of the card title (h2 default; h3 when the grid has an H2)
     s             section.settings of size-grid (copy: label_wood/label_composite, title_wood/title_composite,
-                  badge_pattern, compact_label, code_label, area_pattern, current_label, swatch_label;
+                  badge_pattern, compact_label, code_label, area_pattern, build_pattern, current_label, swatch_label;
                   tokens [size], [area], [amount])
     index         position in the source list (featured sort)
 {% endcomment %}
@@ -34,7 +34,11 @@
   endif
   assign product = variant.product | default: ds.product.value
 
-  assign dm = ds.deck_material.value
+  capture dm_ref
+    render 'material-context', ds: ds
+  endcapture
+  assign dm_ref = dm_ref | strip | split: '/'
+  assign dm = metaobjects[dm_ref[0]][dm_ref[1]]
   assign material_key = 'wood'
   assign mat_text = ds.material.value | append: ' ' | append: dm.name.value | append: ' ' | append: product.title | downcase
   if mat_text contains 'compos'
@@ -56,31 +60,19 @@
 
   comment
     Prices: never typed. Regular = custom.deck_price (deposit variants) else variant.price.
-    Discount = custom.discount_value (money or number); blank → no promo.
+    Discount/sale from snippets/deck-sale (custom.discount_value, promo toggle, promo_products fallback).
   endcomment
-  assign price = variant.price
-  assign deck_price = variant.metafields.custom.deck_price.value
-  if deck_price != blank
-    if deck_price.amount != blank
-      assign price = deck_price.amount | times: 100 | round
-    else
-      assign price = deck_price | times: 100 | round
-    endif
-  endif
-  assign disc = 0
-  assign disc_raw = variant.metafields.custom.discount_value.value
-  if disc_raw != blank
-    if disc_raw.amount != blank
-      assign disc = disc_raw.amount | times: 100 | round
-    else
-      assign disc = disc_raw | times: 100 | round
-    endif
-  endif
+  capture rec
+    render 'deck-sale', variant: variant, use_deck_price: true
+  endcapture
+  assign rec = rec | strip | split: ','
+  assign price = rec[0] | plus: 0
+  assign sale = rec[1] | plus: 0
+  assign disc = rec[2] | plus: 0
   assign promo = false
-  if disc > 0 and settings.promo_code != blank
+  if sale > 0
     assign promo = true
   endif
-  assign sale = price | minus: disc
 
   assign url = ds.collection.value.url
   if tile_link == 'product' or url == blank
@@ -188,10 +180,14 @@
           <svg class="size-card__spec-area" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><rect x="1" y="{{ iy }}" width="24" height="{{ ih }}" rx="1.5"></rect></svg>
           {{ area_text }}
         </li>
-        {%- if ds.build_label.value != blank -%}
+        {%- comment -%}
+          Card build text from the live build time (deck_size_page.build_value, e.g. "8–16 hrs") through the grid's
+          build_pattern. build_label is NOT read here: live it holds the stat-band label ("Typical build, one weekend").
+        {%- endcomment -%}
+        {%- if ds.build_value.value != blank -%}
           <li>
             <svg class="size-card__spec-time" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>
-            {{ ds.build_label.value | escape }}
+            {{ s.build_pattern | default: 'Builds in [build]' | replace: '[build]', ds.build_value.value | escape }}
           </li>
         {%- endif -%}
       </ul>

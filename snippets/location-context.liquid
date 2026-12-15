@@ -5,7 +5,8 @@
     {%- capture loc -%}{%- render 'location-context' -%}{%- endcapture -%}
     {%- assign loc = loc | split: '~~' -%}  → loc[0] state, loc[1] city, loc[2] abbr, loc[3] state page url, loc[4] handle
   Sources (live definitions, reused):
-    City pages  (page.city-seo):  page.metafields.city_seo.city_name, city_seo.state → city_seo_state (name, abbreviation, page)
+    City pages  (page.city-seo):  page.metafields.city_seo.city_name, city_seo.state → city_seo_state (name, abbreviation, page;
+                                   live has name + cities → city_seo_city only: abbr then comes from the city handles)
     State pages (page.state-seo): page.metafields.state_seo.region_name ("New York, …" → first part),
                                    city_seo_state entry whose handle = page handle without "deck-builders-"
   Used by: location-cities, location-permits, location-climate, deck-elevation (templates page.state-seo, page.city-seo).
@@ -37,6 +38,16 @@
     assign lc_page = lc_entry.page.value
     if lc_page != blank
       assign lc_url = lc_page.url
+    endif
+    comment
+      Live city_seo_state has no abbreviation field: take it from its city_seo_city entries, whose handles are
+      "<abbr>-<slug>" (e.g. ny-buffalo → NY).
+    endcomment
+    if lc_abbr == blank
+      assign lc_first_city = lc_entry.cities.value | first
+      if lc_first_city.system.type == 'city_seo_city'
+        assign lc_abbr = lc_first_city.system.handle | split: '-' | first | upcase
+      endif
     endif
   endif
 

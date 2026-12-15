@@ -5,7 +5,7 @@
   warranty (deck_material.warranty_stat / _label). Area and build fall back to the typed value. Warranty never does:
   the warranty differs per material, so with no deck_material.warranty_stat the stat is hidden (editor placeholder only).
   Templates: collection.deck-size-master; page.why-customers-choose-adiy, page.how-to-build-a-deck (content build).
-  Depends on: section-style (core), deck-tokens; assets/section-stat-band.css.
+  Depends on: section-style (core), deck-tokens, review-tokens ([rating] / [count]); assets/section-stat-band.css.
 {% endcomment %}
 {% render 'section-css', file: 'section-stat-band.css', section: section %}
 {%- render 'section-style', section: section -%}
@@ -13,9 +13,16 @@
 {%- liquid
   assign ss = section.settings
   assign ds = collection.metafields.custom.deck_size.value
-  assign dm = collection.metafields.custom.deck_material.value
-  if dm == blank and ds != blank
-    assign dm = ds.deck_material.value
+  capture dm_ref
+    render 'material-context', source: collection, ds: ds
+  endcapture
+  assign dm_ref = dm_ref | strip | split: '/'
+  assign dm = metaobjects[dm_ref[0]][dm_ref[1]]
+  comment
+    Live material collections point custom.deck_size at their material entry (no width): that entry is dm, not a size.
+  endcomment
+  if ds.width.value == blank
+    assign ds = null
   endif
 -%}
 
@@ -40,11 +47,14 @@
                 assign value = block.settings.value | default: '[area] sq ft'
               endif
             when 'build'
-              if ds.build_stat.value != blank
-                assign value = ds.build_stat.value
+              # Planned build_stat / build_stat_label, else the live keys build_value ("8–16 hrs") / build_label.
+              assign b_value = ds.build_stat.value | default: ds.build_value.value
+              assign b_label = ds.build_stat_label.value | default: ds.build_label.value
+              if b_value != blank
+                assign value = b_value
               endif
-              if ds.build_stat_label.value != blank
-                assign label = ds.build_stat_label.value
+              if b_label != blank
+                assign label = b_label
               endif
             when 'warranty'
               # No typed fallback: a typed "5 years" would be wrong for composite. Missing data hides the stat.
@@ -55,6 +65,8 @@
           endcase
         -%}
         {%- capture value -%}{%- render 'deck-tokens', text: value, ds: ds, dm: dm -%}{%- endcapture -%}
+        {%- capture value -%}{%- render 'review-tokens', text: value -%}{%- endcapture -%}
+        {%- capture label -%}{%- render 'review-tokens', text: label -%}{%- endcapture -%}
         {%- capture label -%}{%- render 'deck-tokens', text: label, ds: ds, dm: dm -%}{%- endcapture -%}
         {%- assign value = value | strip -%}
         {%- if value != blank -%}
@@ -103,8 +115,8 @@
       "settings": [
         { "type": "select", "id": "source", "label": "Value source", "info": "Size pages: area uses [area]; build reads the size page and falls back to the fields below. Warranty reads deck material warranty_stat only and hides the stat when it is blank.", "default": "static",
           "options": [ { "value": "static", "label": "Typed below" }, { "value": "area", "label": "Deck area" }, { "value": "build", "label": "Build time" }, { "value": "warranty", "label": "Warranty" } ] },
-        { "type": "text", "id": "value", "label": "Value", "info": "Big number. Tokens: [area], [size], [build]. Facts only; leave blank rather than invent." },
-        { "type": "text", "id": "label", "label": "Label", "info": "Line under the number." },
+        { "type": "text", "id": "value", "label": "Value", "info": "Big number. Tokens: [area], [size], [build]; [rating] / [count] from Theme settings > Reviews. Facts only; leave blank rather than invent." },
+        { "type": "text", "id": "label", "label": "Label", "info": "Line under the number. [rating] and [count] are replaced by Theme settings > Reviews." },
         { "type": "textarea", "id": "text", "label": "Text", "info": "Optional sentence under the label." }
       ]
     }
