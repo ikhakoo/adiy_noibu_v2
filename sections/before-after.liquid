@@ -53,15 +53,18 @@
             {%- for block in section.blocks -%}
               {%- if block.type == 'tile' and block.settings.panel == panel_key -%}
                 <li class="adiy-ba__tile" {{ block.shopify_attributes }}>
-                  <div class="adiy-ba__tile-media">
-                    {% render 'responsive-image',
-                      image: block.settings.image,
-                      widths: '375,750,1100',
-                      sizes: '(min-width: 750px) 300px, calc(100vw - 80px)',
-                      eager: false,
-                      class: 'adiy-ba__tile-img'
-                    %}
-                  </div>
+                  {%- comment -%} No image: no grey box on the storefront (the editor shows the placeholder) {%- endcomment -%}
+                  {%- if block.settings.image != blank or request.design_mode -%}
+                    <div class="adiy-ba__tile-media">
+                      {% render 'responsive-image',
+                        image: block.settings.image,
+                        widths: '375,750,1100',
+                        sizes: '(min-width: 750px) 300px, calc(100vw - 80px)',
+                        eager: false,
+                        class: 'adiy-ba__tile-img'
+                      %}
+                    </div>
+                  {%- endif -%}
                   <div class="adiy-ba__tile-body">
                     {%- if block.settings.title != blank -%}
                       <{{ block.settings.title_tag }} class="adiy-ba__tile-title">{{ block.settings.title | escape }}</{{ block.settings.title_tag }}>
@@ -87,7 +90,7 @@
               widths: '750,1100,1500',
               sizes: '(min-width: 1440px) 1360px, 100vw',
               eager: false,
-              alt: ''
+              decorative: true
             %}
           </div>
         {%- endif -%}
@@ -125,7 +128,7 @@
 {
   "name": "Before and after",
   "tag": "section",
-  "class": "section section-before-after",
+  "class": "section-before-after",
   "settings": [
     {
       "type": "header",
@@ -317,6 +320,10 @@
       "type": "tile",
       "name": "Tile",
       "settings": [
+        {
+          "type": "header",
+          "content": "Content"
+        },
         {
           "type": "select",
           "id": "panel",
