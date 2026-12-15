@@ -30,7 +30,7 @@
 -%}
 
 <div
-  class="rich-text rich-text--{{ ss.container }} rich-text--w{{ ss.width }} rich-text--{{ ss.align }}{% if ss.boxed and ss.container == 'plain' %} rich-text--boxed{% endif %} scheme-{{ ss.color_scheme }}"
+  class="rich-text rich-text--{{ ss.container }} rich-text--w{{ ss.width }} rich-text--{{ ss.align }}{% if ss.text_style != blank and ss.text_style != 'default' %} rich-text--{{ ss.text_style }}{% endif %}{% if ss.boxed and ss.container == 'plain' %} rich-text--boxed{% endif %} scheme-{{ ss.color_scheme }}"
   {% if ss.anchor_id != blank %}id="{{ ss.anchor_id | handle }}"{% endif %}
 >
   <div class="rich-text__inner">
@@ -131,6 +131,8 @@
       "options": [ { "value": "780", "label": "780 px" }, { "value": "900", "label": "900 px" }, { "value": "1152", "label": "1152 px (quotes)" } ] },
     { "type": "select", "id": "align", "visible_if": "{{ section.settings.container == 'plain' }}", "label": "Alignment", "info": "Text alignment (the brand panel is always left-aligned).", "default": "center",
       "options": [ { "value": "center", "label": "Centre" }, { "value": "left", "label": "Left" } ] },
+    { "type": "select", "id": "text_style", "visible_if": "{{ section.settings.container == 'plain' }}", "label": "Text style", "info": "Page intro and CTA band = Contact and FAQ (Contact c59–c66, c105–c114): no letter-spacing, 320 px text column on phones. CTA band also spaces heading, text and button 40 px apart (20 px on phones) and keeps the text to 585 px.", "default": "default",
+      "options": [ { "value": "default", "label": "Standard" }, { "value": "intro", "label": "Page intro" }, { "value": "cta", "label": "CTA band" } ] },
     { "type": "checkbox", "id": "boxed", "visible_if": "{{ section.settings.container == 'plain' }}", "label": "Boxed band", "info": "The colour fills a box inside the page width (1300 px, 15 px from the phone edges) and the text keeps 40 px inside it: 280 px text column on phones (deck-type pages).", "default": false },
     { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id for in-page links." },
     { "type": "header", "content": "Style" },
