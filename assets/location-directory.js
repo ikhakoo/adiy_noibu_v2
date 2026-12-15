@@ -1,14 +1,15 @@
 /*
   location-directory.js — location pages behaviour (specs/interactions.md F: I-53 … I-58).
   - <location-directory> (#38, page.deck-builders-near-me): region tabs (aria-pressed filter), "Only states with
-    city guides" toggle, and the hero "Find my guide" search: any form[data-location-search] or form inside [data-location-search] (hero-split `search` block)
-    (hero-split `search` block). Search follows the PROTOTYPE boards (DiSearch / DiNone): submit, then jump to the
-    matching state tile (outline), with the message injected after the form. SpecMedia's "filter as you type"
+    city guides" toggle, and the hero "Find my guide" search: any form[data-location-search] or form inside
+    [data-location-search] (hero-split `search` block), through one delegated document submit listener. Search
+    follows the PROTOTYPE boards (DiSearch / DiNone): submit, then jump to the matching state tile (outline), with the message injected after the form. SpecMedia's "filter as you type"
     is NOT implemented (spec conflict, see report). City names are searched too (JSON index from city_seo_state).
   - <location-load-more> (#39 location-cities, state mode): reveals the hidden city cards, then removes itself.
   Respects prefers-reduced-motion (no smooth scroll). No dependencies.
 */
 (() => {
+  const SEARCH_FORMS = 'form[data-location-search], [data-location-search] form';
   const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const norm = (s) => (s || '').toString().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
 
@@ -28,7 +29,6 @@
         }
         this.tabs.forEach((tab) => tab.addEventListener('click', () => this.setRegion(tab.dataset.ldTab)));
         if (this.toggle) this.toggle.addEventListener('change', () => this.apply());
-        document.querySelectorAll('form[data-location-search], [data-location-search] form').forEach((form) => this.bindSearch(form));
       }
 
       setRegion(key) {
@@ -101,51 +101,49 @@
         });
       }
 
-      bindSearch(form) {
-        form.addEventListener('submit', (event) => {
-          event.preventDefault();
-          const input = form.querySelector('input[type="search"], input[type="text"], input[name="q"]');
-          const value = input ? input.value : '';
-          const msg = this.message(form);
-          // Tie the field to its message (3.3.1): aria-describedby always, aria-invalid on empty / no match only.
-          if (!msg.id) msg.id = `LdSearchMsg-${Math.random().toString(36).slice(2, 8)}`;
-          const invalid = (on) => {
-            if (!input) return;
-            const ids = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
-            if (!ids.includes(msg.id)) input.setAttribute('aria-describedby', ids.concat(msg.id).join(' '));
-            if (on) input.setAttribute('aria-invalid', 'true');
-            else input.removeAttribute('aria-invalid');
-          };
-          this.querySelectorAll('.ld-tile.is-found').forEach((t) => t.classList.remove('is-found'));
-          if (!value.trim()) {
-            this.say(msg, 'error', (m) => (m.textContent = (form.dataset.msgEmpty || this.dataset.msgEmpty) || ''));
-            invalid(true);
-            if (input) input.focus();
-            return;
-          }
-          const hit = this.find(value);
-          if (!hit) {
-            this.say(msg, 'error', (m) => (m.textContent = (form.dataset.msgNone || this.dataset.msgNone) || ''));
-            invalid(true);
-            return;
-          }
-          invalid(false);
-          if (hit.off || !hit.url) {
-            // No-delivery states (Alaska, Hawaii) have no guide page: say so, without a link.
-            this.say(msg, 'error', (m) => (m.textContent = `${hit.name}: ${this.dataset.msgOff || ''}`));
-            this.jump(hit.state.h);
-            return;
-          }
-          this.say(msg, 'ok', (m) => {
-            const text = ((form.dataset.msgFound || this.dataset.msgFound) || '[name]').split('[name]');
-            m.append(document.createTextNode(text[0] || ''));
-            const link = document.createElement('a');
-            link.href = hit.url;
-            link.textContent = hit.name;
-            m.append(link, document.createTextNode(text.slice(1).join(hit.name) || ''));
-          });
+      search(form, event) {
+        event.preventDefault();
+        const input = form.querySelector('input[type="search"], input[type="text"], input[name="q"]');
+        const value = input ? input.value : '';
+        const msg = this.message(form);
+        // Tie the field to its message (3.3.1): aria-describedby always, aria-invalid on empty / no match only.
+        if (!msg.id) msg.id = `LdSearchMsg-${Math.random().toString(36).slice(2, 8)}`;
+        const invalid = (on) => {
+          if (!input) return;
+          const ids = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+          if (!ids.includes(msg.id)) input.setAttribute('aria-describedby', ids.concat(msg.id).join(' '));
+          if (on) input.setAttribute('aria-invalid', 'true');
+          else input.removeAttribute('aria-invalid');
+        };
+        this.querySelectorAll('.ld-tile.is-found').forEach((t) => t.classList.remove('is-found'));
+        if (!value.trim()) {
+          this.say(msg, 'error', (m) => (m.textContent = (form.dataset.msgEmpty || this.dataset.msgEmpty) || ''));
+          invalid(true);
+          if (input) input.focus();
+          return;
+        }
+        const hit = this.find(value);
+        if (!hit) {
+          this.say(msg, 'error', (m) => (m.textContent = (form.dataset.msgNone || this.dataset.msgNone) || ''));
+          invalid(true);
+          return;
+        }
+        invalid(false);
+        if (hit.off || !hit.url) {
+          // No-delivery states (Alaska, Hawaii) have no guide page: say so, without a link.
+          this.say(msg, 'error', (m) => (m.textContent = `${hit.name}: ${this.dataset.msgOff || ''}`));
           this.jump(hit.state.h);
+          return;
+        }
+        this.say(msg, 'ok', (m) => {
+          const text = ((form.dataset.msgFound || this.dataset.msgFound) || '[name]').split('[name]');
+          m.append(document.createTextNode(text[0] || ''));
+          const link = document.createElement('a');
+          link.href = hit.url;
+          link.textContent = hit.name;
+          m.append(link, document.createTextNode(text.slice(1).join(hit.name) || ''));
         });
+        this.jump(hit.state.h);
       }
 
       jump(handle) {
@@ -167,6 +165,16 @@
       }
     }
     customElements.define('location-directory', LocationDirectory);
+
+    // One delegated listener (added once) instead of a listener per form bound when the directory connects: a
+    // search form re-rendered by a theme-editor section reload keeps working, and a reloaded directory does not
+    // add a second handler to the hero form. Same behaviour as before on the storefront.
+    document.addEventListener('submit', (event) => {
+      const form = event.target;
+      if (!(form instanceof HTMLFormElement) || !form.matches(SEARCH_FORMS)) return;
+      const directory = document.querySelector('location-directory');
+      if (directory && typeof directory.search === 'function') directory.search(form, event);
+    });
   }
 
   if (!customElements.get('location-load-more')) {

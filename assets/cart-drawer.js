@@ -13,11 +13,15 @@ class CartDrawer extends HTMLElement {
 
     cartLink.setAttribute('role', 'button');
     cartLink.setAttribute('aria-haspopup', 'dialog');
+    // isConnected: a drawer replaced by a theme-editor section reload leaves these listeners on the header link;
+    // the new drawer binds its own (constructor), so the old one does nothing. Always true on the storefront.
     cartLink.addEventListener('click', (event) => {
+      if (!this.isConnected) return;
       event.preventDefault();
       this.open(cartLink);
     });
     cartLink.addEventListener('keydown', (event) => {
+      if (!this.isConnected) return;
       if (event.code.toUpperCase() === 'SPACE') {
         event.preventDefault();
         this.open(cartLink);

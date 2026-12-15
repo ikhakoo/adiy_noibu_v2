@@ -36,6 +36,10 @@
       this.spy();
     }
 
+    disconnectedCallback() {
+      if (this.spyObserver) this.spyObserver.disconnect();
+    }
+
     filter() {
       const q = norm(this.input ? this.input.value : '');
       let total = 0;
@@ -84,11 +88,11 @@
     spy() {
       if (!this.groups.length || !this.links.length || !('IntersectionObserver' in window)) return;
       const visible = new Map();
-      const observer = new IntersectionObserver((entries) => {
+      const observer = (this.spyObserver = new IntersectionObserver((entries) => {
         entries.forEach((entry) => visible.set(entry.target.id, entry.isIntersecting));
         const current = this.groups.find((g) => !g.hidden && visible.get(g.id));
         if (current) this.activate(current.id);
-      }, { rootMargin: `-${this.offset()}px 0px -55% 0px` });
+      }, { rootMargin: `-${this.offset()}px 0px -55% 0px` }));
       this.groups.forEach((group) => observer.observe(group));
     }
   }

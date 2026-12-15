@@ -1,7 +1,7 @@
 {% comment %}
   layout-scripts: end-of-body globals for Dawn JS (routes, strings) and the A-DIY settings object
   read by assets/adiy-*.js modules (chat, delivery estimate, promo, reserve). Loads assets/adiy-chat.js, adiy-video-card.js and
-  adiy-carousel.js (once per page) and the Dawn cart drawer script.
+  adiy-carousel.js (once per page), the Dawn cart drawer script and, in the theme editor only, adiy-editor.js.
   Used by: layout/theme.liquid, layout/theme.landing.liquid.
   Depends on: settings (Contact and chat, Promotion, Cart and delivery, Reserve), locales/en.default.json.
 {% endcomment %}
@@ -108,4 +108,12 @@
 
 {%- if settings.cart_type == 'drawer' -%}
   <script src="{{ 'cart-drawer.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+
+{%- comment -%}
+  Theme editor only (never on the storefront): block/section select handling for the interactive components
+  (open the selected FAQ item or tab, scroll carousels, pause marquees, open the mega menu / cart drawer).
+{%- endcomment -%}
+{%- if request.design_mode -%}
+  <script src="{{ 'adiy-editor.js' | asset_url }}" defer="defer"></script>
 {%- endif -%}
