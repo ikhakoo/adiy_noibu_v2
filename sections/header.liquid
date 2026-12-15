@@ -30,6 +30,15 @@
   assign drawer_phone_tel = section.settings.drawer_phone_tel | default: settings.phone_tel
   assign drawer_phone_display = section.settings.drawer_phone_display | default: settings.phone_display
   assign logo_alt = section.settings.logo_alt | default: settings.logo.alt | default: shop.name
+  # Shopify allows one link_list setting per section: the right and phone menus are menu handles (text settings).
+  assign menu_right = nil
+  if section.settings.menu_right != blank
+    assign menu_right = linklists[section.settings.menu_right]
+  endif
+  assign menu_mobile = nil
+  if section.settings.menu_mobile != blank
+    assign menu_mobile = linklists[section.settings.menu_mobile]
+  endif
 -%}
 
 {%- comment -%} Width cap of the announcement + header stack (wireframe .hwr max-width) {%- endcomment -%}
@@ -70,14 +79,14 @@
                     Shop, Why A-DIY, Reviews, Design Consultation, Track Your Order). Empty: left + right menus.
                   endcomment
                   assign drawer_menus = '' | split: ''
-                  if section.settings.menu_mobile != blank
-                    assign drawer_menus = section.settings.menu_mobile.links
+                  if menu_mobile.links.size > 0
+                    assign drawer_menus = menu_mobile.links
                   else
                     if section.settings.menu_left != blank
                       assign drawer_menus = drawer_menus | concat: section.settings.menu_left.links
                     endif
-                    if section.settings.menu_right != blank
-                      assign drawer_menus = drawer_menus | concat: section.settings.menu_right.links
+                    if menu_right.links.size > 0
+                      assign drawer_menus = drawer_menus | concat: menu_right.links
                     endif
                   endif
                 -%}
@@ -166,7 +175,7 @@
 
     {%- comment -%} Desktop left menu {%- endcomment -%}
     <nav class="adiy-header__nav adiy-header__nav--left" aria-label="{{ section.settings.nav_label | escape }}">
-      {%- if section.settings.menu_right != blank -%}
+      {%- if menu_right.links.size > 0 -%}
         {%- render 'header-nav-list',
           menu: section.settings.menu_left,
           mega_handle: mega_handle,
@@ -203,9 +212,9 @@
 
     <div class="adiy-header__icons">
       <nav class="adiy-header__nav adiy-header__nav--right" aria-label="{{ section.settings.nav_label_2 | escape }}">
-        {%- if section.settings.menu_right != blank -%}
+        {%- if menu_right.links.size > 0 -%}
           {%- render 'header-nav-list',
-            menu: section.settings.menu_right,
+            menu: menu_right,
             mega_handle: mega_handle,
             mega_blocks: mega_blocks,
             section_id: section.id,
@@ -294,10 +303,10 @@
       "default": "main-menu"
     },
     {
-      "type": "link_list",
+      "type": "text",
       "id": "menu_right",
-      "label": "Right menu",
-      "info": "Optional. Desktop: links right of the logo (Reviews, Design Consultation). Phone: next drawer items. Empty = split the left menu (setting below)."
+      "label": "Right menu (handle)",
+      "info": "Optional. Handle of a menu from Online Store > Navigation, e.g. a-diy-header-right. Desktop: links right of the logo (Reviews, Design Consultation). Phone: next drawer items. Empty = split the left menu (setting below). A handle, not a menu picker: Shopify allows one menu picker per section."
     },
     {
       "type": "range",
@@ -310,10 +319,10 @@
       "default": 2
     },
     {
-      "type": "link_list",
+      "type": "text",
       "id": "menu_mobile",
-      "label": "Phone menu",
-      "info": "Phone drawer menu (Shop, Why A-DIY, Reviews, Design Consultation, Track Your Order). When set, the drawer shows only this menu; empty = left + right menus."
+      "label": "Phone menu (handle)",
+      "info": "Optional. Handle of a menu from Online Store > Navigation, e.g. a-diy-header-mobile: the phone drawer menu (Shop, Why A-DIY, Reviews, Design Consultation, Track Your Order). When set, the drawer shows only this menu; empty = left + right menus."
     },
     {
       "type": "text",
