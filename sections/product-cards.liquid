@@ -21,6 +21,8 @@
 {%- liquid
   assign s = section.settings
   assign style = s.card_style
+  # Title on image prints only in the styles whose editor shows the setting (its visible_if)
+  assign overlay_title_styles = 'selection,compact,material' | split: ','
   assign cards = section.blocks | where: 'type', 'card'
   assign heading_tag = s.heading_tag | default: 'h2'
   case s.title_tag
@@ -114,7 +116,8 @@
               {%- if style == 'overlay' or style == 'selection' or style == 'compact' or style == 'material' -%}
                 {%- if bs.badge != blank -%}<span class="pc-card__chip pc-card__chip--{{ bs.badge_tone | default: 'light' }}">{{ bs.badge | escape }}</span>{%- endif -%}
               {%- endif -%}
-              {%- if bs.overlay_title != blank and style != 'overlay' -%}
+              {%- comment -%} Same styles as the setting's visible_if: a value saved under another style stays hidden {%- endcomment -%}
+              {%- if bs.overlay_title != blank and overlay_title_styles contains style -%}
                 <p class="pc-card__overlay-title">{{ bs.overlay_title | escape }}</p>
               {%- endif -%}
             </div>

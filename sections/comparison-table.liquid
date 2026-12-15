@@ -12,6 +12,8 @@
     Table layout: a column's own price_product fills [price] in its cells (lowest variant price); a column button_link
     turns its header into a link.
   - visual: two columns face to face with a VS badge; caption_label heads the row labels.
+    Phone layout One card (phone_layout, Deck vs Patio): phones only, the same markup restyled as one white card with photo
+    column heads (column image), a label band per row (row icon) and check / dot marks; the takeaway becomes a green box.
   Width: content_width page / narrow (landing). Phones (table layout): the table keeps table_min_width_mobile and scrolls
   sideways inside its frame (0 = squeeze it to the screen).
   Used by (exact): collection.deck-material-hub, page.deck-financing, page.deck-vs-patio, page.free-design-consultation,
@@ -29,6 +31,11 @@
   assign columns = section.blocks | where: 'type', 'column'
   assign rows = section.blocks | where: 'type', 'row'
   assign column_count = columns.size
+  # Phone layout "One card" (visual layout only, MDeckVsPatio c88-c149): desktop markup unchanged, phones restyle it
+  assign phone_cards = false
+  if layout == 'visual' and s.phone_layout == 'cards'
+    assign phone_cards = true
+  endif
 
   assign price_variant = ''
   if s.price_product != blank
@@ -44,7 +51,7 @@
 -%}
 
 <div
-  class="section cmp scheme-{{ s.color_scheme | default: 'white' }} cmp--{{ layout }} cmp--{{ s.type_scale | default: 'default' }} cmp--head-{{ s.header_style | default: 'plain' }} cmp--width-{{ s.content_width | default: 'page' }}{% if s.boxed %} cmp--boxed{% endif %}"
+  class="section cmp scheme-{{ s.color_scheme | default: 'white' }} cmp--{{ layout }} cmp--{{ s.type_scale | default: 'default' }} cmp--head-{{ s.header_style | default: 'plain' }} cmp--width-{{ s.content_width | default: 'page' }}{% if s.boxed %} cmp--boxed{% endif %}{% if phone_cards %} cmp--phone-cards{% endif %}"
   {% if layout == 'table' and s.table_min_width_mobile > 0 %}style="--cmp-min-w-m: {{ s.table_min_width_mobile }}px"{% endif %}
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handle }}"
@@ -67,10 +74,16 @@
     {%- endif -%}
 
     {%- liquid
+      # Takeaway "In the table" needs a highlighted column to hold its button; without one the takeaway shows below as usual
       assign tk = section.blocks | where: 'type', 'takeaway' | first
       assign tk_in_table = false
       if layout == 'table' and tk.settings.placement == 'table_row' and tk.settings.button_label != blank
-        assign tk_in_table = true
+        for col in columns
+          if col.settings.highlight
+            assign tk_in_table = true
+            break
+          endif
+        endfor
       endif
     -%}
     {%- case layout -%}
@@ -164,6 +177,10 @@
             {%- for col in columns limit: 2 -%}
               {%- assign c = col.settings -%}
               <div class="cmp-vs__col{% if c.highlight %} cmp-vs__col--highlight{% endif %}" {{ col.shopify_attributes }}>
+                {%- if phone_cards and c.image != blank -%}
+                  {%- assign photo_alt = c.image.alt | default: c.title -%}
+                  {% render 'responsive-image', image: c.image, widths: '375,550,750', sizes: '50vw', class: 'cmp-vs__photo', alt: photo_alt %}
+                {%- endif -%}
                 {%- if c.tag != blank -%}<span class="cmp-vs__tag">{{ c.tag }}</span>{%- endif -%}
                 <{{ c.title_tag | default: 'h3' }} class="cmp-vs__title">{{ c.title }}</{{ c.title_tag | default: 'h3' }}>
                 {%- if c.subtitle != blank -%}<p class="cmp-vs__sub">{{ c.subtitle }}</p>{%- endif -%}
@@ -180,11 +197,23 @@
             {%- for row in rows -%}
               {%- assign r = row.settings -%}
               <div class="cmp-vs__row" {{ row.shopify_attributes }}>
-                <dt class="cmp-vs__label">{{ r.label }}</dt>
-                <dd class="cmp-vs__cell cmp-vs__cell--a">
+                <dt class="cmp-vs__label">
+                  {%- if phone_cards and r.icon != blank and r.icon != 'none' -%}
+                    <span class="cmp-vs__icon">{% render 'icon', name: r.icon, size: 20 %}</span>
+                  {%- endif -%}
+                  {{- r.label -}}
+                </dt>
+                {%- comment -%} Phone cards: a check mark in the highlighted column's cell, a dot in the other {%- endcomment -%}
+                <dd class="cmp-vs__cell cmp-vs__cell--a{% if phone_cards and columns[0].settings.highlight %} cmp-vs__cell--hl{% endif %}">
+                  {%- if phone_cards -%}
+                    {%- if columns[0].settings.highlight -%}<span class="cmp-vs__mark">{% render 'icon', name: 'check', size: 14 %}</span>{%- else -%}<span class="cmp-vs__mark cmp-vs__mark--dot" aria-hidden="true"></span>{%- endif -%}
+                  {%- endif %}
                   <span class="visually-hidden">{{ columns[0].settings.title }}: </span>{{ r.cell | default: r.cell_1 }}
                 </dd>
-                <dd class="cmp-vs__cell cmp-vs__cell--b">
+                <dd class="cmp-vs__cell cmp-vs__cell--b{% if phone_cards and columns[1].settings.highlight %} cmp-vs__cell--hl{% endif %}">
+                  {%- if phone_cards -%}
+                    {%- if columns[1].settings.highlight -%}<span class="cmp-vs__mark">{% render 'icon', name: 'check', size: 14 %}</span>{%- else -%}<span class="cmp-vs__mark cmp-vs__mark--dot" aria-hidden="true"></span>{%- endif -%}
+                  {%- endif %}
                   <span class="visually-hidden">{{ columns[1].settings.title }}: </span>{{ r.cell_2 }}
                 </dd>
               </div>
@@ -268,8 +297,11 @@
       <div class="cmp__side-note rte">{{ s.side_note }}</div>
     {%- endif -%}
 
+    {%- assign tk_skip = tk_in_table -%}
     {%- for block in section.blocks -%}
-      {%- if block.type == 'takeaway' and tk_in_table == false -%}
+      {%- if block.type == 'takeaway' -%}
+        {%- comment -%} Only the takeaway placed in the table (tk = the first takeaway block) is left out here {%- endcomment -%}
+        {%- if tk_skip -%}{%- assign tk_skip = false -%}{%- continue -%}{%- endif -%}
         {%- assign t = block.settings -%}
         <div class="cmp__takeaway" {{ block.shopify_attributes }}>
           {%- if t.eyebrow != blank -%}<p class="eyebrow cmp__takeaway-eyebrow">{{ t.eyebrow }}</p>{%- endif -%}
@@ -336,6 +368,12 @@
       ],
       "default": "columns",
       "info": "Column cards = product pages. Table: the first column only heads the row labels. Cells: cell = 1st data column, cell 2 = 2nd …"
+    },
+    {
+      "type": "select", "id": "phone_layout", "visible_if": "{{ section.settings.layout == 'visual' }}", "label": "Phone layout",
+      "options": [ { "value": "same", "label": "Same as desktop" }, { "value": "cards", "label": "One card, rows stacked" } ],
+      "default": "same",
+      "info": "Two columns face to face, phones only; desktop is not affected. One card = Deck vs Patio: light grey background, the column heads on their photos, each row as a full-width label band with its icon over the two cells (check mark under the highlighted column), the takeaway in a green box with full-width buttons. Set each column's Photo and each row's Icon."
     },
     {
       "type": "select", "id": "type_scale", "label": "Text size",
@@ -406,6 +444,7 @@
         { "type": "header", "content": "Media" },
         { "type": "checkbox", "id": "show_logo", "label": "Show logo", "default": false, "info": "Shows the store logo instead of the title (white footer logo on a highlighted column)." },
         { "type": "image_picker", "id": "logo", "label": "Custom logo", "info": "Overrides the store logo for this column." },
+        { "type": "image_picker", "id": "image", "visible_if": "{{ section.settings.layout == 'visual' and section.settings.phone_layout == 'cards' }}", "label": "Photo (phones)", "info": "Phone layout One card: photo behind the column head (200 px tall, darkened at the bottom so the white text reads). Empty = grey box. Not shown on desktop." },
         { "type": "header", "content": "Style" },
         { "type": "checkbox", "id": "highlight", "label": "Highlight column", "default": false, "info": "Green column for the recommended option (A-DIY)." },
         { "type": "checkbox", "id": "computed_price", "visible_if": "{{ section.settings.layout == 'table' }}", "label": "Computed price", "default": false, "info": "Table layout: cells show the Price product's price minus each row's discount %." },
@@ -423,6 +462,28 @@
         { "type": "text", "id": "cell_3", "label": "Cell 3", "info": "Value for the 3rd data column." },
         { "type": "text", "id": "cell_4", "label": "Cell 4", "info": "Value for the 4th data column." },
         { "type": "text", "id": "cell_5", "label": "Cell 5", "info": "Value for the 5th data column." },
+        {
+          "type": "select", "id": "icon", "visible_if": "{{ section.settings.layout == 'visual' and section.settings.phone_layout == 'cards' }}", "label": "Icon (phones)",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "terrain", "label": "Yard / slope" },
+            { "value": "arrow-up", "label": "Height" },
+            { "value": "droplet", "label": "Rain / water" },
+            { "value": "layers", "label": "Layers / surface" },
+            { "value": "home", "label": "Build / house" },
+            { "value": "sparkle", "label": "Upkeep / clean" },
+            { "value": "clock", "label": "Time / lifespan" },
+            { "value": "plus-square", "label": "Add on" },
+            { "value": "trend-up", "label": "Value / resale" },
+            { "value": "pencil", "label": "Do it yourself" },
+            { "value": "tool", "label": "Tool" },
+            { "value": "ruler", "label": "Ruler" },
+            { "value": "calendar", "label": "Calendar" },
+            { "value": "shield", "label": "Shield" }
+          ],
+          "default": "none",
+          "info": "Phone layout One card: icon in front of the row label. Not shown on desktop."
+        },
         { "type": "number", "id": "discount_percent", "visible_if": "{{ section.settings.layout == 'table' }}", "label": "Discount %", "info": "Table layout with a Computed price column: discount for this row." }
       ]
     },
@@ -434,7 +495,7 @@
         { "type": "header", "content": "Content" },
         { "type": "text", "id": "eyebrow", "label": "Eyebrow", "info": "Small label above the text, e.g. The takeaway." },
         { "type": "richtext", "id": "text", "label": "Text", "info": "Short conclusion under the comparison." },
-        { "type": "select", "id": "placement", "label": "Button placement", "options": [ { "value": "below", "label": "Below the comparison" }, { "value": "table_row", "label": "In the table, under the highlighted column" } ], "default": "below", "info": "Table layout only. In the table = the first button sits in an extra last row under the highlighted (A-DIY) column, full cell width (State pages); eyebrow, text and second button are then not shown. Other layouts always show it below." },
+        { "type": "select", "id": "placement", "label": "Button placement", "options": [ { "value": "below", "label": "Below the comparison" }, { "value": "table_row", "label": "In the table, under the highlighted column" } ], "default": "below", "info": "Table layout only. In the table = the first button sits in an extra last row under the highlighted (A-DIY) column, full cell width (State pages); eyebrow, text and second button are then not shown. With no highlighted column it shows below. Other layouts always show it below." },
         { "type": "text", "id": "button_label", "label": "Button label", "info": "Leave blank to hide." },
         { "type": "url", "id": "button_link", "label": "Button link", "info": "Where the button goes." },
         { "type": "text", "id": "button_label_2", "label": "Second button label", "info": "Leave blank to hide." },

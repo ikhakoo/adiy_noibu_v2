@@ -121,14 +121,33 @@ function trapFocus(container, elementToFocus = container) {
   document.addEventListener('focusout', trapFocusHandlers.focusout);
   document.addEventListener('focusin', trapFocusHandlers.focusin);
 
-  elementToFocus.focus();
+  const focusTarget = () => {
+    elementToFocus.focus();
 
-  if (
-    elementToFocus.tagName === 'INPUT' &&
-    ['search', 'text', 'email', 'url'].includes(elementToFocus.type) &&
-    elementToFocus.value
-  ) {
-    elementToFocus.setSelectionRange(0, elementToFocus.value.length);
+    if (
+      elementToFocus.tagName === 'INPUT' &&
+      ['search', 'text', 'email', 'url'].includes(elementToFocus.type) &&
+      elementToFocus.value
+    ) {
+      elementToFocus.setSelectionRange(0, elementToFocus.value.length);
+    }
+  };
+  focusTarget();
+
+  // A-DIY: with prefers-reduced-motion, base.css shortens every transition to 0.01ms instead of removing it, so a
+  // container that was just opened (visibility: hidden -> visible) is still hidden for this frame and focus() is
+  // ignored: Esc and the Tab trap then never see focus inside it. Retry once the 0.01ms transition has ended
+  // (two frames), unless focus has moved somewhere else in the meantime.
+  if (document.activeElement !== elementToFocus) {
+    const previous = document.activeElement;
+    const token = (trapFocusHandlers.retry = {});
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (trapFocusHandlers.retry !== token) return; // another trapFocus / removeTrapFocus came after this one
+        trapFocusHandlers.retry = null;
+        if (document.activeElement === previous || document.activeElement === document.body) focusTarget();
+      })
+    );
   }
 }
 
@@ -198,6 +217,7 @@ function removeTrapFocus(elementToFocus = null) {
   document.removeEventListener('focusin', trapFocusHandlers.focusin);
   document.removeEventListener('focusout', trapFocusHandlers.focusout);
   document.removeEventListener('keydown', trapFocusHandlers.keydown);
+  trapFocusHandlers.retry = null; // cancels a pending reduced-motion focus retry from trapFocus
 
   if (elementToFocus) elementToFocus.focus();
 }
