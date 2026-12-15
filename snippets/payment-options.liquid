@@ -1,53 +1,37 @@
 {% comment %}
-  payment-options — financing line "Starting at $205/mo or 0% APR with [Affirm]." plus the
-  "Show more" box (Affirm, Klarna, Shop Pay rows). `compact: true` renders only the line with a
-  "See if you qualify" link (the line under the Add to cart button).
+  payment-options — the financing line: Affirm's live "as low as" message (snippets/affirm-promo; owner decision,
+  no theme-side monthly maths and no APR/terms in theme copy), plus the "Show more" box (Affirm, Klarna, Shop Pay
+  rows). `compact: true` renders only the line, with an optional link (the line under the Add to cart button).
   Used by: sections/main-product.liquid (blocks financing, affirm_line).
-  Dependencies: assets/adiy-purchase.js (<adiy-financing>: toggle, aria-expanded, label swap),
-  assets/section-product.css (.pay-opts), snippet 'responsive-image'.
+  Dependencies: snippets/affirm-promo (+ assets/adiy-affirm.js), assets/adiy-purchase.js (<adiy-financing>: toggle,
+  aria-expanded, label swap), assets/section-product.css (.pay-opts), snippet 'responsive-image'.
 
-  The monthly amount is computed, never typed: ceil(price ÷ months), months from the block setting
-  `months`, then the global settings.financing_months, then 24.
+  The amount is the selected variant's price in cents; adiy-affirm.js updates it on variant change (the element id
+  is stable per block). If Affirm's script does not load the line stays empty at its reserved height.
 
   Params:
   - price {number} variant price in cents (required)
-  - opts {object} block settings (pass block.settings) with these ids: months, prefix, suffix, logo, toggle_label,
-    toggle_label_open, row_1_logo, row_1_text, row_1_link … row_3_*, button_label, qualify_label,
-    qualify_link
+  - opts {object} block settings (pass block.settings) with these ids: prefix, toggle_label, toggle_label_open,
+    row_1_logo, row_1_text, row_1_link … row_3_*, button_label, qualify_label, qualify_link
   - id {string} unique id (block.id)
-  - compact {boolean} line + qualify link only
+  - compact {boolean} line + optional link only
 {% endcomment %}
-{%- liquid
-  assign months = opts.months | default: settings.financing_months | default: 24
-  if months < 1
-    assign months = 24
-  endif
-  assign cents_per_month = months | times: 100.0
-  assign monthly = price | divided_by: cents_per_month | ceil | times: 100
--%}
+{%- assign affirm_id = 'AffirmPromo-' | append: id -%}
 {%- capture line -%}
-  <span class="pay-opts__prefix">{{ opts.prefix }}</span>
-  <span class="pay-opts__amount" data-adiy-refresh id="PayOptsAmount-{{ id }}">{{ monthly | money_without_trailing_zeros }}</span>
-  <span class="pay-opts__suffix">{{ opts.suffix }}</span>
-  {%- if opts.logo != blank -%}
-    {%- comment -%} The logo completes the sentence ("... /mo with [logo]"), so it is never silent: the file's alt, else Affirm. {%- endcomment -%}
-    {%- assign pay_logo_alt = opts.logo.alt | default: 'Affirm' -%}
-    {%- render 'responsive-image', image: opts.logo, widths: '88,176', sizes: '44px', class: 'pay-opts__logo', alt: pay_logo_alt -%}
-  {%- endif -%}
-  <span class="pay-opts__dot">.</span>
+  {%- render 'affirm-promo', amount: price, id: affirm_id, before: opts.prefix -%}
 {%- endcapture -%}
 
 {%- if compact -%}
-  <p class="pay-opts pay-opts--compact">
+  <div class="pay-opts pay-opts--compact">
     {{ line }}
-    {%- if opts.qualify_label != blank -%}
-      <a class="pay-opts__qualify" href="{{ opts.qualify_link | default: '#' }}">{{ opts.qualify_label }}</a>
+    {%- if opts.qualify_label != blank and opts.qualify_link != blank -%}
+      <a class="pay-opts__qualify" href="{{ opts.qualify_link }}">{{ opts.qualify_label | escape }}</a>
     {%- endif -%}
-  </p>
+  </div>
 {%- else -%}
   <adiy-financing class="pay-opts">
     <div class="pay-opts__row">
-      <p class="pay-opts__line">{{ line }}</p>
+      <div class="pay-opts__line">{{ line }}</div>
       <span class="pay-opts__sep" aria-hidden="true">|</span>
       <button
         type="button"

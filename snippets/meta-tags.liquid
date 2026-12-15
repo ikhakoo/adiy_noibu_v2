@@ -2,13 +2,14 @@
   Renders Open Graph and Twitter metadata for the current page.
 
   @param {string} [canonical] - Canonical URL resolved by layout-head (page override); defaults to canonical_url.
+  @param {string} [title] - Plain-text title resolved by layout-head (entities decoded); defaults to page_title.
   @param {string} [description] - Description already resolved by layout-head (its fallback chain); defaults to page_description.
 
   @example
   {% render 'meta-tags' %}
 {%- enddoc -%}
 {%- liquid
-  assign og_title = page_title | default: shop.name
+  assign og_title = title | default: page_title | default: shop.name
   assign og_url = canonical | default: canonical_url | default: request.origin
   assign og_type = 'website'
   assign og_description = description | default: page_description | default: shop.description | default: shop.name

@@ -16,7 +16,9 @@
 
 {%- liquid
   assign ld_regions = section.settings.states | strip_newlines | split: ';'
-  assign ld_off = section.settings.unavailable | downcase | split: ','
+  # Not served: this section's list (no kit delivery), plus Theme settings > States not served (Alaska: owner
+  # decision, no page and no link anywhere); a metaobject with delivery_available = false counts too.
+  assign ld_off = section.settings.unavailable | append: ',' | append: settings.states_not_served | downcase | split: ','
   assign ld_off_key = '|'
   for o in ld_off
     assign ld_off_key = ld_off_key | append: o | strip | handle | append: '|'
@@ -137,6 +139,11 @@
           endif
 
           assign ld_city_json = ld_city_json | remove_last: ','
+          # Not-served states carry no URL and no cities in the search index either (no link anywhere).
+          if ld_kind == 'off'
+            assign ld_url = ''
+            assign ld_city_json = ''
+          endif
           assign j_n = ld_name | json
           assign j_a = ld_abbr | json
           assign j_h = ld_handle | json
@@ -288,7 +295,7 @@
     { "type": "text", "id": "msg_none", "label": "Not found message", "default": "We could not find that place. Try the full state name.", "info": "Shown when nothing matches." },
     { "type": "header", "content": "Data" },
     { "type": "textarea", "id": "states", "label": "States by region", "default": "Northeast=Connecticut:CT,Maine:ME,Massachusetts:MA,New Hampshire:NH,New Jersey:NJ,New York:NY,Pennsylvania:PA,Rhode Island:RI,Vermont:VT;Midwest=Illinois:IL,Indiana:IN,Iowa:IA,Kansas:KS,Michigan:MI,Minnesota:MN,Missouri:MO,Nebraska:NE,North Dakota:ND,Ohio:OH,South Dakota:SD,Wisconsin:WI;South=Alabama:AL,Arkansas:AR,Delaware:DE,Florida:FL,Georgia:GA,Kentucky:KY,Louisiana:LA,Maryland:MD,Mississippi:MS,North Carolina:NC,Oklahoma:OK,South Carolina:SC,Tennessee:TN,Texas:TX,Virginia:VA,West Virginia:WV;West=Alaska:AK,Arizona:AZ,California:CA,Colorado:CO,Hawaii:HI,Idaho:ID,Montana:MT,Nevada:NV,New Mexico:NM,Oregon:OR,Utah:UT,Washington:WA,Wyoming:WY", "info": "Region=State:AB,… separated by ;. Order = tab and tile order. City guides, links and teasers come from the City SEO · State metaobject." },
-    { "type": "text", "id": "unavailable", "label": "States without kit delivery", "default": "Alaska, Hawaii", "info": "Comma list. Also set by delivery_available = false on the state's metaobject." },
+    { "type": "text", "id": "unavailable", "label": "States without kit delivery", "default": "Alaska, Hawaii", "info": "Comma list; shown as a tile without a link. Theme settings > States not served (Alaska) are always added, and delivery_available = false on the state's metaobject counts too." },
     { "type": "text", "id": "url_pattern", "label": "State page URL pattern", "default": "/pages/deck-builders-[handle]", "info": "Used when the metaobject has no page reference. [handle] = state handle." },
     { "type": "header", "content": "SEO" },
     { "type": "checkbox", "id": "emit_itemlist", "label": "Output ItemList schema", "default": true, "info": "JSON-LD list of the state guides on this page." },

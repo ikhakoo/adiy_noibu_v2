@@ -193,6 +193,9 @@
           <ul class="lc__chips" role="list">
             {%- for np in lc_nearby -%}
               {%- assign np_name = np.metafields.state_seo.region_name.value | split: ',' | first | strip | default: np.title -%}
+              {%- comment -%} States not served (Theme settings; Alaska) are never linked {%- endcomment -%}
+              {%- capture np_off -%}{%- render 'state-not-served', name: np_name, url: np.handle -%}{%- endcapture -%}
+              {%- if np_off == 'true' -%}{%- continue -%}{%- endif -%}
               <li><a class="lc__chip" href="{{ np.url }}">{{ np_name | escape }}</a></li>
             {%- endfor -%}
           </ul>

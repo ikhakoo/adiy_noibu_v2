@@ -76,9 +76,14 @@ Mapping (from `wireframe/import/file-renames.md`, 2026-12-15). "UNSAFE" means un
 
 ## 6. Order tracker worker (security, outside the theme)
 
-- [ ] **The worker owner must fix this before launch.** `https://adiy-order-tracker.a-diy.workers.dev/track?order=N` returns the customer's name, email, phone, items and PDFs for **any** order number. The A-DIY Hub (`order-hub`) asks for the email and only opens the order when it matches, but that check runs in the browser. Anyone can call the worker directly and step through order numbers.
-- Needed on the worker: check the email server-side, rate-limit, restrict CORS, and accept POST.
-- After the worker accepts POST, set the `order-hub` setting **Lookup request** (`request_method`) to POST, so the email leaves the URL.
+- [ ] **The worker owner must fix this before launch.** The A-DIY Hub (`order-hub`, /pages/tracking) now asks for the **order number only** (owner decision: no order email is asked for, sent or checked anywhere, not even in the browser). `https://adiy-order-tracker.a-diy.workers.dev/track?order=N` currently returns the customer's name, email, phone, items and PDFs for **any** order number, so anyone can step through order numbers and read other customers' details.
+- Needed on the worker: never return personal details (name, email, phone, address) for a number that could be guessed (return only order status, dates, items and resource links, or require a server-side secret such as Shopify's order status token), rate-limit, restrict CORS to a-diy.com, and accept POST.
+- After the worker accepts POST, set the `order-hub` setting **Lookup request** (`request_method`) to POST, so the order number leaves the URL query string.
+
+## 6b. Alaska (owner follow-up, store data)
+
+- [ ] A-DIY does not ship to or offer anything in Alaska (owner decision). The theme shows Alaska as "not served" with no link anywhere (state directory tile and search index, popular-state chips, nearby-state chips, ItemList JSON-LD). No template expects an Alaska page.
+- The live page `deck-builders-alaska` (/pages/deck-builders-alaska) still exists in the store. Unpublishing it or redirecting it (Online Store > Navigation > URL redirects, e.g. to /pages/deck-builders-near-me) is the owner's call; the theme does not touch store data. Also remove Alaska from the `popular-states` menu and from any `state_seo.nearby_states` page metafield if it is listed there (the theme already hides it).
 
 ## 7. Test checkouts on the preview theme
 
