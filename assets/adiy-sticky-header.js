@@ -9,6 +9,7 @@
   - keeps --adiy-header-bottom (bar bottom in px) on <html> for the phone drawer position.
   - keeps --adiy-ann-h (height of the fixed announcement section) on <html>, measured on load, resize and when the
     bar's size changes (wrapping sale text, fonts). The Liquid value in announcement-bar.liquid is the first paint.
+    observeAnnouncement() re-finds the bar; assets/adiy-editor.js calls it on shopify:section:load (theme editor only).
   Reduced motion: handled in CSS (transitions off).
 */
 (() => {
@@ -32,14 +33,21 @@
       this.querySelector('header-drawer summary')?.addEventListener('click', this.updateBottom);
 
       this.updateAnnouncement = this.updateAnnouncement.bind(this);
+      this.observeAnnouncement();
+
+      this.apply(window.scrollY);
+    }
+
+    // Also called by adiy-editor.js after the announcement section is reloaded in the theme editor (new element).
+    observeAnnouncement() {
+      this.annObserver?.disconnect();
+      this.annObserver = null;
       this.announcement = document.querySelector('.announcement-bar-section:not(:has(.adiy-ann--landing))');
       if (this.announcement && 'ResizeObserver' in window) {
         this.annObserver = new ResizeObserver(this.updateAnnouncement);
         this.annObserver.observe(this.announcement);
       }
       this.updateAnnouncement();
-
-      this.apply(window.scrollY);
     }
 
     updateAnnouncement() {

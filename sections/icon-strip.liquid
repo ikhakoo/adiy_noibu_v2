@@ -16,9 +16,21 @@
   assign s = section.settings
   assign items = section.blocks | where: 'type', 'item'
 -%}
-{%- capture item_list -%}
+{%- comment -%}
+  The marquee clone repeats the list. In the theme editor the list is captured a second time without the block
+  attributes, so the editor outlines and scrolls to the visible item, not its aria-hidden copy. On the storefront
+  shopify_attributes is empty, so the clone is the same capture (rendered once).
+{%- endcomment -%}
+{%- liquid
+  assign passes = 1
+  if request.design_mode and s.layout != 'row'
+    assign passes = 2
+  endif
+-%}
+{%- for pass in (1..passes) -%}
+{%- capture list_html -%}
   {%- for block in items -%}
-    <li class="icon-strip__item" {{ block.shopify_attributes }}>
+    <li class="icon-strip__item"{% if pass == 1 %} {{ block.shopify_attributes }}{% endif %}>
       {%- if block.settings.icon != blank -%}
         {%- render 'responsive-image',
           image: block.settings.icon,
@@ -45,6 +57,13 @@
     </li>
   {%- endfor -%}
 {%- endcapture -%}
+{%- if pass == 1 -%}
+  {%- assign item_list = list_html -%}
+  {%- assign clone_list = list_html -%}
+{%- else -%}
+  {%- assign clone_list = list_html -%}
+{%- endif -%}
+{%- endfor -%}
 
 {%- if items.size > 0 -%}
   <div
@@ -64,7 +83,7 @@
           </ul>
           {%- if s.layout != 'row' -%}
             <ul class="icon-strip__group icon-strip__group--clone" role="list" aria-hidden="true">
-              {{- item_list -}}
+              {{- clone_list -}}
             </ul>
           {%- endif -%}
         </div>

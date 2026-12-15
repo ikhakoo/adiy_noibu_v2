@@ -39,6 +39,9 @@
 
       disconnectedCallback() {
         if (this.resizeObserver) this.resizeObserver.disconnect();
+        // Drag listeners live on window: remove them when the section is reloaded or removed (theme editor).
+        if (this.onDragMove) window.removeEventListener('pointermove', this.onDragMove);
+        if (this.onDragEnd) window.removeEventListener('pointerup', this.onDragEnd);
       }
 
       behavior() {
@@ -119,15 +122,15 @@
           startX = event.clientX;
           startLeft = this.track.scrollLeft;
         });
-        window.addEventListener('pointermove', (event) => {
+        this.onDragMove = (event) => {
           if (!dragging) return;
           const delta = event.clientX - startX;
           if (!moved && Math.abs(delta) < 4) return;
           moved = true;
           this.track.classList.add('is-dragging');
           this.track.scrollLeft = startLeft - delta;
-        });
-        window.addEventListener('pointerup', (event) => {
+        };
+        this.onDragEnd = (event) => {
           if (!dragging) return;
           dragging = false;
           this.track.classList.remove('is-dragging');
@@ -144,7 +147,9 @@
           };
           this.track.addEventListener('click', swallow, { capture: true, once: true });
           setTimeout(() => this.track.removeEventListener('click', swallow, { capture: true }), 80);
-        });
+        };
+        window.addEventListener('pointermove', this.onDragMove);
+        window.addEventListener('pointerup', this.onDragEnd);
       }
     }
     customElements.define('adiy-carousel', AdiyCarousel);

@@ -73,6 +73,7 @@ locales/      en.default.json, en.default.schema.json (nothing else)
 | `component-*.css`, `snippet-*.css` | Shared component styles; `snippet-deck-price.css` and `snippet-kit-card.css` are loaded by their snippet |
 | `policy.css` | Shopify's own `/policies/*` pages (loaded only when `request.page_type == 'policy'`) |
 | `adiy-*.js` | One custom element per job, loaded with `defer` by the section that needs it: accordion, carousel, chat, consultation-form, contact-form, gallery, mega-menu, purchase, reviews-wall, rte, share, sticky-header, tabs, video-card, video-toggle |
+| `adiy-editor.js` | Theme editor only (loaded by `layout-scripts` when `request.design_mode`): on block/section select it opens the selected FAQ item, product tab or filter tab, scrolls carousels to the card, pauses the logo rotator and icon-strip marquee, reveals hidden gallery groups, opens the mega menu panel and the cart drawer; on `section:load` it re-attaches the header cart icon and the sticky header's announcement observer |
 | Other A-DIY JS | `comparison-table.js`, `deck-layers.js`, `delivery-estimate.js`, `faq-filter.js`, `location-directory.js`, `order-hub.js`, `size-grid.js` |
 | Dawn JS kept | `global.js`, `cart.js`, `cart-drawer.js`, `product-form.js`, `product-info.js`, `media-gallery.js`, `predictive-search.js`, `facets.js` and the other Dawn scripts that cart, product and search still need |
 
