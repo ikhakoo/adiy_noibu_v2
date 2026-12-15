@@ -11,14 +11,30 @@
   Items whose question or answer is blank, or whose answer is a "[... to be supplied]" placeholder, are skipped;
   nothing is output when no item qualifies.
 
+  - ds, dm {metaobject} optional: when given, [size]/[material]/... tokens in block question/answer settings are
+      replaced through deck-tokens, so the JSON-LD matches the visible (token-replaced) text.
+
+  One FAQPage per page: the script carries `data-adiy-faqpage`; snippets/layout-content (used by every layout
+  that renders content_for_layout) keeps the first one and neutralises any later one, so two FAQ sections on a
+  page (faq-tabs + faq-accordion, article-faq + an FAQ in the article body) can never emit two FAQPage blocks.
+
   Usage: {% render 'json-ld-faq', items: section.settings.faqs.value %}  /  {% render 'json-ld-faq', items: section.blocks %}
 {% endcomment %}
 {%- liquid
   assign faq_json = ''
   for item in items
     if item.settings
-      assign q = item.settings.question
-      assign a = item.settings.answer
+      if ds != blank or dm != blank
+        capture q
+          render 'deck-tokens', text: item.settings.question, ds: ds, dm: dm
+        endcapture
+        capture a
+          render 'deck-tokens', text: item.settings.answer, ds: ds, dm: dm
+        endcapture
+      else
+        assign q = item.settings.question
+        assign a = item.settings.answer
+      endif
     else
       assign q = item.question.value | default: item.question
       if item.answer.type
@@ -47,7 +63,7 @@
   endfor
 -%}
 {%- if faq_json != blank -%}
-  <script type="application/ld+json">
+  <script type="application/ld+json" data-adiy-faqpage>
     {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{{ faq_json }}]}
   </script>
 {%- endif -%}
