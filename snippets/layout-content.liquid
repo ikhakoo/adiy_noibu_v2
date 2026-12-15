@@ -1,27 +1,25 @@
 {% comment %}
-  layout-content: prints the rendered template (content_for_layout) with at most ONE FAQPage JSON-LD block.
-  Every FAQ JSON-LD comes from snippets/json-ld-faq, whose <script> carries `data-adiy-faqpage`. Sections cannot
-  see each other, so this layout-level pass is the guard: the first FAQPage block is kept, later ones are turned
-  into inert `type="text/plain"` scripts (ignored by search engines).
+  layout-content: prints the rendered template (content_for_layout) with at most ONE FAQPage and ONE ItemList
+  JSON-LD block. FAQPage comes only from snippets/json-ld-faq (`data-adiy-faqpage`), ItemList only from
+  snippets/json-ld-itemlist (`data-adiy-itemlist`). Sections cannot see each other, so this layout-level pass is
+  the guard: the first block of each kind is kept, later ones become inert `type="text/plain"` scripts
+  (ignored by search engines).
   Used by: layout/theme.liquid, layout/theme.landing.liquid.
-  Depends on: snippets/json-ld-faq (marker attribute).
+  Depends on: snippets/json-ld-faq, snippets/json-ld-itemlist (marker attributes).
 
   Usage: {% render 'layout-content', html: content_for_layout %}
 {% endcomment %}
 {%- liquid
-  assign faq_open = '<script type="application/ld+json" data-adiy-faqpage>'
-  assign parts = html | split: faq_open
-  if parts.size > 2
-    assign dup_open = '<script type="text/plain" data-adiy-faqpage-duplicate>'
-    for part in parts
-      if forloop.index == 2
-        echo faq_open
-      elsif forloop.index > 2
-        echo dup_open
-      endif
-      echo part
-    endfor
-  else
-    echo html
-  endif
+  assign out = html
+  assign markers = 'faqpage,itemlist' | split: ','
+  for marker in markers
+    assign ld_open = '<script type="application/ld+json" data-adiy-' | append: marker | append: '>'
+    assign parts = out | split: ld_open
+    if parts.size > 2
+      assign dup_open = '<script type="text/plain" data-adiy-' | append: marker | append: '-duplicate>'
+      assign out = parts | join: dup_open
+      assign out = out | replace_first: dup_open, ld_open
+    endif
+  endfor
+  echo out
 -%}

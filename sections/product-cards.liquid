@@ -9,7 +9,8 @@
   (icon, title, text) attached to the card before it. Phone: horizontal scroller with a scroll thumb (adiy-carousel).
   Templates: index. Later: page.faq, page.thank-you, page.deck-vs-patio, collection.deck-kits, page.state-seo,
   page.city-seo, page.about-us, page.why-a-diy, page.by-material, page.modular-rv-deck.
-  Depends on: snippets/section-style, responsive-image, button, icon; assets/section-product-cards.css, assets/adiy-carousel.js.
+  On collection pages it also outputs ItemList JSON-LD of the card products (json-ld-itemlist).
+  Depends on: snippets/section-style, responsive-image, button, icon, json-ld-itemlist; assets/section-product-cards.css, assets/adiy-carousel.js.
 {% endcomment %}
 {{ 'section-product-cards.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'adiy-carousel.js' | asset_url }}" defer="defer"></script>
@@ -173,6 +174,12 @@
     </adiy-carousel>
   </div>
 </div>
+
+{%- comment -%} ItemList of the card products on collection templates (Deck kits, By material); once per page via layout-content. {%- endcomment -%}
+{%- if request.page_type == 'collection' and cards.size > 0 -%}
+  {%- assign list_name = s.heading | default: collection.title -%}
+  {%- render 'json-ld-itemlist', blocks: cards, name: list_name -%}
+{%- endif -%}
 
 {% schema %}
 {
