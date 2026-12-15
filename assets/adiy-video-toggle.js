@@ -1,7 +1,7 @@
 /*
   adiy-video-toggle.js — pause/play button for autoplaying (muted, looping) card videos (WCAG 2.2.2).
   Markup: <button data-video-toggle aria-pressed="false" hidden> placed next to the <video> inside the same media box
-  (multicolumn .mc-card__media). Independent of the element that starts the video in view: it only talks to the
+  (snippets/video-toggle; multicolumn .mc-card__media, image-with-text .iwt__media). Independent of the element that starts the video in view: it only talks to the
   <video> itself, so any in-view wrapper works.
   - Shown only when JS runs and motion is allowed (no autoplay under prefers-reduced-motion, so no button then).
   - Pressed = paused. A video the visitor paused stays paused: a later play() from the in-view code is undone.

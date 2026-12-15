@@ -9,8 +9,8 @@
   Templates: index (video split + finance band). Later: product ×3, page.free-design-consultation, page.about-us,
   page.why-a-diy, collection.deck-material, collection.deck-size-master, page.deck-vs-patio, page.modular-rv-deck,
   page.state-seo, landing pages.
-  Depends on: snippets/section-style, responsive-image, icon, button, video-card, deck-tokens (deck pages' [twin_price]); assets/section-image-with-text.css,
-  assets/adiy-video-card.js (video), Dawn global.js deferred-media (URL video).
+  Depends on: snippets/section-style, responsive-image, icon, button, video-card, video-toggle, deck-tokens (deck pages' [twin_price]); assets/section-image-with-text.css,
+  assets/adiy-video-card.js + adiy-video-toggle.js (video, pause control WCAG 2.2.2), Dawn global.js deferred-media (URL video).
 {% endcomment %}
 {{ 'section-image-with-text.css' | asset_url | stylesheet_tag }}
 {%- render 'section-style', section: section -%}
@@ -39,6 +39,7 @@
 {%- if s.media_type == 'video' or rows.size > 0 -%}
   {{ 'component-video-card.css' | asset_url | stylesheet_tag }}
   <script src="{{ 'adiy-video-card.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'adiy-video-toggle.js' | asset_url }}" defer="defer"></script>
 {%- endif -%}
 
 {%- capture media_html -%}
@@ -46,6 +47,7 @@
     {%- when 'video' -%}
       {%- if s.video != blank -%}
         {%- render 'video-card', video: s.video, poster: s.image, mode: 'inview', sizes: media_sizes, class: 'iwt__video' -%}
+        {%- render 'video-toggle', label: s.video_pause_label -%}
       {%- endif -%}
     {%- when 'video_url' -%}
       {%- if s.video_url != blank -%}
@@ -121,7 +123,8 @@
           <div class="iwt__text iwt__text--{{ block.settings.size }} rte" {{ block.shopify_attributes }}>{{ iwt_text }}</div>
         {%- endif -%}
       {%- when 'icon_item' -%}
-        {%- if prev_type != 'icon_item' -%}
+        {%- comment -%} Rows layout: icon items belong to the row block above them and render inside that row. {%- endcomment -%}
+        {%- if prev_type != 'icon_item' and s.layout != 'rows' -%}
           <div class="iwt__icons">
             {%- for ib in section.blocks offset: forloop.index0 -%}
               {%- if ib.type != 'icon_item' -%}{%- break -%}{%- endif -%}
@@ -216,31 +219,49 @@
           <div class="iwt__intro">{{ content_html }}</div>
         {%- endif -%}
         <div class="iwt__rows">
-          {%- for row in rows -%}
+          {%- assign row_n = 0 -%}
+          {%- for row in section.blocks -%}
+            {%- if row.type != 'row' -%}{%- continue -%}{%- endif -%}
             {%- liquid
               assign row_side = 'right'
-              assign mod = forloop.index0 | modulo: 2
+              assign mod = row_n | modulo: 2
               if s.media_side == 'left' and mod == 0
                 assign row_side = 'left'
               elsif s.media_side == 'right' and mod == 1
                 assign row_side = 'left'
               endif
+              assign row_n = row_n | plus: 1
+              assign items_from = forloop.index
             -%}
             <div class="iwt__grid iwt__row iwt__row--media-{{ row_side }}" {{ row.shopify_attributes }}>
-              <div class="iwt__media">
+              <div class="iwt__media{% if row.settings.video == blank and row.settings.image == blank and request.design_mode %} iwt__media--empty{% endif %}">
                 {%- if row.settings.video != blank -%}
                   {%- render 'video-card', video: row.settings.video, poster: row.settings.image, mode: 'inview', sizes: media_sizes, class: 'iwt__video' -%}
+                  {%- render 'video-toggle', label: s.video_pause_label -%}
                 {%- elsif row.settings.image != blank -%}
                   {%- render 'responsive-image', image: row.settings.image, widths: '375,550,750,1100', sizes: media_sizes, class: 'iwt__img' -%}
                 {%- endif -%}
               </div>
-              <div class="iwt__content">
+              <div class="iwt__content iwt__row-card">
+                {%- if row.settings.icon != blank -%}
+                  {%- render 'responsive-image', image: row.settings.icon, widths: '25,50,75', sizes: '25px', class: 'iwt__row-icon', alt: '' -%}
+                {%- endif -%}
                 {%- if row.settings.eyebrow != blank -%}<p class="iwt__eyebrow iwt__eyebrow--sm">{{ row.settings.eyebrow }}</p>{%- endif -%}
                 {%- if row.settings.title != blank -%}
                   {%- assign rtag = row.settings.title_tag | default: 'h3' -%}
-                  <{{ rtag }} class="iwt__heading iwt__heading--md">{{ row.settings.title | escape }}</{{ rtag }}>
+                  <{{ rtag }} class="iwt__heading iwt__row-title">{{ row.settings.title | escape }}</{{ rtag }}>
                 {%- endif -%}
-                {%- if row.settings.text != blank -%}<div class="iwt__text rte">{{ row.settings.text }}</div>{%- endif -%}
+                {%- if row.settings.text != blank -%}<div class="iwt__text iwt__row-text rte">{{ row.settings.text }}</div>{%- endif -%}
+                {%- for ib in section.blocks offset: items_from -%}
+                  {%- if ib.type != 'icon_item' -%}{%- break -%}{%- endif -%}
+                  <div class="iwt__row-item" {{ ib.shopify_attributes }}>
+                    {%- if ib.settings.title != blank -%}
+                      {%- assign itag = ib.settings.title_tag | default: 'p' -%}
+                      <{{ itag }} class="iwt__row-item-title">{{ ib.settings.title | escape }}</{{ itag }}>
+                    {%- endif -%}
+                    {%- if ib.settings.text != blank -%}<p class="iwt__row-item-text">{{ ib.settings.text | escape }}</p>{%- endif -%}
+                  </div>
+                {%- endfor -%}
                 {%- if row.settings.button_label != blank -%}
                   <div class="iwt__buttons">
                     {%- render 'button', label: row.settings.button_label, link: row.settings.button_link, style: 'primary', class: 'iwt__btn' -%}
@@ -304,6 +325,7 @@
     { "type": "video", "id": "video", "label": "Video", "info": "Shopify-hosted video; plays muted on loop while in view (paused under reduced motion)." },
     { "type": "video_url", "id": "video_url", "label": "Video link", "accept": [ "youtube", "vimeo" ], "info": "YouTube or Vimeo URL, loaded only after a click." },
     { "type": "text", "id": "video_label", "label": "Video name", "info": "Accessible name of the play button / iframe.", "default": "Play video" },
+    { "type": "text", "id": "video_pause_label", "label": "Pause button label", "info": "Accessible name of the pause/play button on muted looping videos (section and row videos).", "default": "Pause video" },
     { "type": "header", "content": "Layout" },
     {
       "type": "select", "id": "layout", "label": "Layout", "info": "Split (open), card (framed), compact banner (crosslink row) or alternating rows (row blocks).",
@@ -464,6 +486,8 @@
         { "type": "image_picker", "id": "image", "label": "Image / poster", "info": "Row image, or poster for the row video." },
         { "type": "video", "id": "video", "label": "Video", "info": "Optional muted loop instead of the image." },
         { "type": "header", "content": "Content" },
+        { "type": "paragraph", "content": "Icon item blocks placed directly below this row render inside the row card (title + short text)." },
+        { "type": "image_picker", "id": "icon", "label": "Icon", "info": "Optional 25×25 icon at the top of the row card. Decorative." },
         { "type": "text", "id": "eyebrow", "label": "Eyebrow", "info": "Small line above the row heading." },
         { "type": "text", "id": "title", "label": "Title", "info": "Row heading." },
         { "type": "richtext", "id": "text", "label": "Text", "info": "Row body copy." },

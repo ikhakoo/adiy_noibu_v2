@@ -1,0 +1,22 @@
+{% comment %}
+  video-toggle: pause/play button for an autoplaying (muted, looping) background or card video (WCAG 2.2.2).
+  Place it inside the positioned media box that holds the <video>, as a sibling of the video (or of its
+  aria-hidden <adiy-video-card>): assets/adiy-video-toggle.js looks for the video in the button's parent.
+  Hidden until the script runs, and stays hidden under reduced motion (no autoplay then). Pressed = paused.
+  Used by: sections/multicolumn (autoplay video cards), sections/image-with-text (in-view background videos).
+  Depends on: assets/adiy-video-toggle.js (load it from the section), base.css (.video-toggle), snippets/icon.
+  Params:
+  - label {string} accessible name, default 'Pause video'
+  - class {string} extra classes
+{% endcomment %}
+<button
+  type="button"
+  class="video-toggle {{ class }}"
+  data-video-toggle
+  aria-pressed="false"
+  aria-label="{{ label | default: 'Pause video' | strip_html | escape }}"
+  hidden
+>
+  <span class="video-toggle__icon video-toggle__icon--pause" aria-hidden="true">{% render 'icon', name: 'pause', size: 16 %}</span>
+  <span class="video-toggle__icon video-toggle__icon--play" aria-hidden="true">{% render 'icon', name: 'play', size: 16 %}</span>
+</button>
