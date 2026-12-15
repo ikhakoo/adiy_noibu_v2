@@ -5,7 +5,17 @@
   Colour mapping (palette tokens only): bar #194636 → --c-brand; bar edge #2b4f42 → --c-brand; home bar #292a29 →
   --c-ink; mega image bg #f4f4f4 + drawer buttons #f5f5f5 → --c-surface; dividers #e0e0e0/#eee → --c-line;
   #000/#121212/#1a1a1a/#222/#333 text → --c-text; #555 → --c-muted; chat pill gradient → --c-brand-soft, dot #b5cc18 → --c-brand.
-  One breakpoint: 749px.
+  Breakpoints: ≤989px the bar shows the drawer toggle + logo + cart (Dawn's "tablet", the drawer's
+  data-breakpoint; the two desktop menus no longer fit on one row below ~990px); ≤749px phone spacing.
+
+  Desktop alignment rule (on the bar's own grid, not the measured wireframe offsets, see qa/reports/nav):
+  - Content box = 2px border + 20px padding, the same 20px inner inset as the announcement bar above.
+  - Logo centred on the bar (equal 1fr columns). The two menus mirror around it: the gap from the logo box to the
+    nearest nav label is the same on both sides (--adiy-nav-logo-gap), so the group reads as one centred cluster.
+  - Labels, not hit areas, sit on the grid: the 12px link padding (tap target) bleeds outside the menu edges.
+  - Equal label gaps in both menus: 30px list gap + 2 × 12px padding = 54px (Shop's chevron button included).
+  - Cart sits on the right content edge (no negative margin), so its label lines up under the phone number in
+    the announcement bar. Mega panel: max 1180px, centred on the bar, never wider than the bar.
 */
 
 /* ---------- Sticky stack (I-01) ---------- */
@@ -35,11 +45,12 @@
 /* ---------- Bar ---------- */
 .adiy-header__bar {
   position: relative;
+  /* nav-to-logo gap: 32px at 990px, ~94px at 1440px (wireframe average), capped there */
+  --adiy-nav-logo-gap: clamp(32px, calc(13.8vw - 105px), 94px);
   display: grid;
-  grid-template-columns: minmax(0, 534px) auto minmax(0, 534px);
-  justify-content: space-between;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  column-gap: 20px;
+  column-gap: var(--adiy-nav-logo-gap);
   min-height: 58px;
   padding: 5px 20px;
   border: 2px solid var(--c-brand);
@@ -61,9 +72,21 @@
 .adiy-header__icons {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 40px;
-  padding-right: 8px;
+}
+
+/* the right menu hugs the logo; search/account/apps/cart are pushed to the right content edge */
+.adiy-header__nav--right {
+  margin-right: auto;
+}
+
+/* the outer link padding (12px tap area) bleeds past each menu edge, so the labels sit on the grid */
+.adiy-header__nav--left > .adiy-nav {
+  margin-right: -12px;
+}
+
+.adiy-header__nav--right > .adiy-nav {
+  margin-left: -12px;
 }
 
 /* ---------- Desktop menus ---------- */
@@ -174,10 +197,11 @@
 .adiy-mega__panel {
   position: absolute;
   top: 100%;
-  left: 0;
-  right: 0;
+  /* bar outer edges (the containing block is the bar's padding box, inside its 2px border) */
+  left: -2px;
+  right: -2px;
   z-index: 2;
-  width: min(1180px, calc(100vw - 40px));
+  max-width: 1180px;
   margin: 10px auto 0;
   opacity: 0;
   visibility: hidden;
@@ -391,7 +415,6 @@
   justify-content: center;
   gap: 10px;
   min-height: 44px;
-  margin-right: -12px;
   color: var(--c-white);
   text-decoration: none;
   cursor: pointer;
@@ -465,7 +488,7 @@
   }
 }
 
-@media screen and (min-width: 750px) and (max-width: 1099px) {
+@media screen and (min-width: 990px) and (max-width: 1099px) {
   .adiy-nav {
     gap: 6px;
   }
@@ -479,14 +502,17 @@
   }
 }
 
-/* ---------- Phone (≤749px) ---------- */
+/* ---------- Phone spacing (≤749px) ---------- */
 @media screen and (max-width: 749px) {
-  .overflow-hidden-tablet {
-    overflow: hidden;
-  }
-
   .adiy-header {
     padding: 0 10px;
+  }
+}
+
+/* ---------- Drawer layout: phone + tablet (≤989px) ---------- */
+@media screen and (max-width: 989px) {
+  .overflow-hidden-tablet {
+    overflow: hidden;
   }
 
   .adiy-header__bar {
@@ -506,10 +532,16 @@
     flex: 0 0 98px;
   }
 
+  /* phone spec §2: icons pad 0 8px 0 0, cart mar 0 -12px 0 0 (unchanged on phones) */
   .adiy-header__icons {
     flex: 0 0 98px;
     justify-content: flex-end;
     gap: 10px;
+    padding-right: 8px;
+  }
+
+  .adiy-cart-link {
+    margin-right: -12px;
   }
 
   .adiy-header__menu-toggle {
