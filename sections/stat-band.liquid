@@ -13,9 +13,16 @@
 {%- liquid
   assign ss = section.settings
   assign ds = collection.metafields.custom.deck_size.value
-  assign dm = collection.metafields.custom.deck_material.value
-  if dm == blank and ds != blank
-    assign dm = ds.deck_material.value
+  capture dm_ref
+    render 'material-context', source: collection, ds: ds
+  endcapture
+  assign dm_ref = dm_ref | strip | split: '/'
+  assign dm = metaobjects[dm_ref[0]][dm_ref[1]]
+  comment
+    Live material collections point custom.deck_size at their material entry (no width): that entry is dm, not a size.
+  endcomment
+  if ds.width.value == blank
+    assign ds = null
   endif
 -%}
 
@@ -40,11 +47,14 @@
                 assign value = block.settings.value | default: '[area] sq ft'
               endif
             when 'build'
-              if ds.build_stat.value != blank
-                assign value = ds.build_stat.value
+              # Planned build_stat / build_stat_label, else the live keys build_value ("8–16 hrs") / build_label.
+              assign b_value = ds.build_stat.value | default: ds.build_value.value
+              assign b_label = ds.build_stat_label.value | default: ds.build_label.value
+              if b_value != blank
+                assign value = b_value
               endif
-              if ds.build_stat_label.value != blank
-                assign label = ds.build_stat_label.value
+              if b_label != blank
+                assign label = b_label
               endif
             when 'warranty'
               # No typed fallback: a typed "5 years" would be wrong for composite. Missing data hides the stat.

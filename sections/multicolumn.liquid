@@ -55,7 +55,7 @@
       class: 'multicolumn__heading'
     %}
 
-    {%- if section.blocks.size > 0 or s.cards != blank -%}
+    {%- if section.blocks.size > 0 or s.cards != blank or s.use_cases != blank -%}
       <ul
         class="multicolumn__grid list-unstyled multicolumn__grid--{{ s.media_ratio }} multicolumn__grid--{{ s.text_align }}"
         role="list"
@@ -75,6 +75,20 @@
               {%- if entry.eyebrow != blank -%}<p class="mc-card__eyebrow">{{ entry.eyebrow }}</p>{%- endif -%}
               {%- if entry.title != blank -%}<h3 class="mc-card__title">{{ entry.title }}</h3>{%- endif -%}
               {%- if entry.text != blank -%}<div class="mc-card__text rte"><p>{{ entry.text | newline_to_br }}</p></div>{%- endif -%}
+            </div>
+          </li>
+        {%- endfor -%}
+        {%- comment -%} Cards from the live deck_use_case list (size pages: deck_size_page.use_cases: title, text, image, image_alt) {%- endcomment -%}
+        {%- for entry in s.use_cases.value -%}
+          <li class="mc-card{% if entry.image != blank %} mc-card--has-image{% endif %}">
+            {%- if entry.image != blank -%}
+              <div class="mc-card__media">
+                {% render 'responsive-image', image: entry.image.value, sizes: img_sizes, class: 'mc-card__img', alt: entry.image_alt.value %}
+              </div>
+            {%- endif -%}
+            <div class="mc-card__body">
+              {%- if entry.title != blank -%}<h3 class="mc-card__title">{{ entry.title }}</h3>{%- endif -%}
+              {%- if entry.text != blank -%}<div class="mc-card__text rte"><p>{{ entry.text | escape | newline_to_br }}</p></div>{%- endif -%}
             </div>
           </li>
         {%- endfor -%}
@@ -319,6 +333,25 @@
               {%- endif -%}
             </figure>
           </li>
+        {%- elsif s.quote_text != blank -%}
+          {%- comment -%} Live size pages: deck_size_page quote_text / quote_name / quote_cite (plain text). {%- endcomment -%}
+          {%- liquid
+            assign q_caption = s.quote_name | strip
+            if s.quote_cite != blank
+              if q_caption != blank
+                assign q_caption = q_caption | append: ', '
+              endif
+              assign q_caption = q_caption | append: s.quote_cite
+            endif
+          -%}
+          <li class="mc-quote">
+            <figure class="mc-quote__figure">
+              <blockquote class="mc-quote__text">{{ s.quote_text | escape | newline_to_br }}</blockquote>
+              {%- if q_caption != blank -%}
+                <figcaption class="mc-quote__caption">{{ q_caption | escape }}</figcaption>
+              {%- endif -%}
+            </figure>
+          </li>
         {%- endif -%}
       </ul>
     {%- endif -%}
@@ -444,6 +477,31 @@
       "metaobject_type": "review",
       "label": "Quote review",
       "info": "Optional review shown as a full-row quote after the cards (size pages: deck_size_page quote_review)."
+    },
+    {
+      "type": "metaobject_list",
+      "id": "use_cases",
+      "metaobject_type": "deck_use_case",
+      "label": "Use-case cards",
+      "info": "Optional deck_use_case entries shown before the card blocks (size pages: deck_size_page use_cases via a dynamic source)."
+    },
+    {
+      "type": "textarea",
+      "id": "quote_text",
+      "label": "Quote text",
+      "info": "Plain-text quote after the cards when no quote review is set (size pages: deck_size_page quote_text)."
+    },
+    {
+      "type": "text",
+      "id": "quote_name",
+      "label": "Quote name",
+      "info": "Who said the quote (size pages: deck_size_page quote_name)."
+    },
+    {
+      "type": "text",
+      "id": "quote_cite",
+      "label": "Quote context",
+      "info": "Shown after the name, e.g. the deck size (size pages: deck_size_page quote_cite)."
     },
     {
       "type": "header",

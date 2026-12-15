@@ -9,7 +9,7 @@
   Templates: index (video split + finance band). Later: product ×3, page.free-design-consultation, page.about-us,
   page.why-a-diy, collection.deck-material, collection.deck-size-master, page.deck-vs-patio, page.modular-rv-deck,
   page.state-seo, landing pages.
-  Depends on: snippets/section-style, responsive-image, button, video-card; assets/section-image-with-text.css,
+  Depends on: snippets/section-style, responsive-image, button, video-card, deck-tokens (deck pages' [twin_price]); assets/section-image-with-text.css,
   assets/adiy-video-card.js (video), Dawn global.js deferred-media (URL video).
 {% endcomment %}
 {{ 'section-image-with-text.css' | asset_url | stylesheet_tag }}
@@ -107,7 +107,18 @@
         {%- endif -%}
       {%- when 'text' -%}
         {%- if block.settings.text != blank -%}
-          <div class="iwt__text iwt__text--{{ block.settings.size }} rte" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
+          {%- liquid
+            comment
+              Deck pages: live deck_size_page.xl_text carries a [twin_price] token (and may carry [size] etc.).
+            endcomment
+            assign iwt_text = block.settings.text
+            if iwt_text contains '[' and collection.metafields.custom.deck_size.value != blank
+              capture iwt_text
+                render 'deck-tokens', text: iwt_text, ds: collection.metafields.custom.deck_size.value
+              endcapture
+            endif
+          -%}
+          <div class="iwt__text iwt__text--{{ block.settings.size }} rte" {{ block.shopify_attributes }}>{{ iwt_text }}</div>
         {%- endif -%}
       {%- when 'icon_item' -%}
         {%- if prev_type != 'icon_item' -%}

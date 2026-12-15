@@ -5,11 +5,13 @@
                (city_seo_state entry whose handle = page handle without "deck-builders-", field "cities",
                each linked to /pages/<page_handle>), then the "City cards" metaobject list (bind to the page
                metafield state_seo.cities → state_seo_city: name, link, image, image_alt), skipping names
-               already shown. The first "Cards before Load more" are visible; the rest are revealed by
+               already shown (by name or page handle); the list is read straight from the page metafield (not
+               capped at 50 like the setting; NY has 67). The first "Cards before Load more" are visible; the rest are revealed by
                <location-load-more> (assets/location-directory.js). Button only when there are more.
     siblings — page.city-seo "Service area": every city page of the same state except this one
                (city_seo.state → city_seo_state.cities), else city_seo.service_cities (state_seo_city list).
                Heading/intro: city_seo.service_heading / city_seo.service_intro, else the settings.
+  State mode also shows the live state_seo.nearby_states page links as chips under the footnote.
   Empty data → the section renders nothing on the storefront (editor shows a "[To be supplied]" note).
   [state] / [city] tokens are replaced via token-replace.
   Templates: page.state-seo, page.city-seo.
@@ -46,7 +48,14 @@
         assign lc_linked = lc_entry.cities.value
       endif
     endif
-    assign lc_list = section.settings.cities
+    comment
+      Read the page metafield list directly: a metaobject_list setting is capped at 50 entries, the live NY
+      state_seo.cities list has 67 (state_seo_city: name, link, image, image_alt). The setting is the fallback.
+    endcomment
+    assign lc_list = page.metafields.state_seo.cities.value
+    if lc_list == blank or lc_list.size == 0
+      assign lc_list = section.settings.cities
+    endif
     assign lc_heading_src = section.settings.heading
     assign lc_intro_src = section.settings.text
   endif
@@ -116,6 +125,9 @@
                 assign lc_name = c.name.value | default: c.name
                 assign lc_key = lc_name | downcase | strip
                 assign lc_names = lc_names | append: lc_key | append: '|'
+                if lc_ph != blank
+                  assign lc_names = lc_names | append: lc_ph | append: '|'
+                endif
                 assign lc_alt = c.image_alt.value | default: c.image_alt
                 assign lc_ph = c.page_handle.value | default: c.page_handle
                 assign lc_url = c.page.value.url
@@ -136,6 +148,16 @@
                 assign lc_key = '|' | append: lc_name | downcase | strip | append: '|'
                 if lc_names contains lc_key
                   continue
+                endif
+                comment
+                  Same city under another name (e.g. state_seo_city "NYC" vs city page "New York City"): skip by link handle.
+                endcomment
+                assign lc_lh = c.link.value | split: '?' | first | split: '/' | last
+                if lc_lh != blank
+                  assign lc_lh_key = '|' | append: lc_lh | append: '|'
+                  if lc_names contains lc_lh_key
+                    continue
+                  endif
                 endif
                 assign lc_index = lc_index | plus: 1
                 assign lc_hide = false
@@ -161,6 +183,20 @@
       {%- if section.settings.footnote != blank -%}
         {%- capture lc_foot -%}{%- render 'token-replace', text: section.settings.footnote, state: loc[0], city: loc[1], abbr: loc[2] -%}{%- endcapture -%}
         <p class="lc__foot">{{ lc_foot | strip_html | escape }}</p>
+      {%- endif -%}
+
+      {%- comment -%} State mode: live page metafield state_seo.nearby_states (list of state pages, read directly). {%- endcomment -%}
+      {%- assign lc_nearby = page.metafields.state_seo.nearby_states.value -%}
+      {%- if lc_mode == 'state' and section.settings.show_nearby and lc_nearby != blank and lc_nearby.size > 0 -%}
+        <nav class="lc__nearby" aria-label="{{ section.settings.nearby_label | default: 'Nearby states' | escape }}">
+          {%- if section.settings.nearby_label != blank -%}<p class="lc__nearby-label">{{ section.settings.nearby_label | escape }}</p>{%- endif -%}
+          <ul class="lc__chips" role="list">
+            {%- for np in lc_nearby -%}
+              {%- assign np_name = np.metafields.state_seo.region_name.value | split: ',' | first | strip | default: np.title -%}
+              <li><a class="lc__chip" href="{{ np.url }}">{{ np_name | escape }}</a></li>
+            {%- endfor -%}
+          </ul>
+        </nav>
       {%- endif -%}
     </div>
   </div>
@@ -188,6 +224,8 @@
     { "type": "range", "id": "initial_count", "label": "Cards before Load more", "min": 5, "max": 50, "step": 5, "default": 10, "info": "State mode: further cards are revealed by the button." },
     { "type": "text", "id": "more_label", "label": "Load more label", "default": "Load more cities", "info": "Shown only when more cards exist." },
     { "type": "text", "id": "footnote", "label": "Footnote", "default": "Don’t see your community? A-DIY can still deliver to your area.", "info": "Bind to State SEO · Cities footnote. Leave empty to hide." },
+    { "type": "checkbox", "id": "show_nearby", "label": "Show nearby states", "default": true, "info": "State mode: links from the page metafield state_seo.nearby_states (state pages), under the cards." },
+    { "type": "text", "id": "nearby_label", "label": "Nearby states label", "default": "Nearby states", "info": "Label above the nearby-state links." },
     { "type": "header", "content": "Style" },
     { "type": "select", "id": "color_scheme", "label": "Colour scheme", "default": "surface", "info": "Section background (State: surface, City: white).", "options": [
       { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface (light grey)" }, { "value": "brand-soft", "label": "Brand soft" }

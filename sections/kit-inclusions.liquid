@@ -5,10 +5,11 @@
     "What's Included" cards (48px image, title, text).
   - material (material + size pages, spec §24a): image + eyebrow/heading/intro/button, "In the crate" cards,
     specifications <dl> panel.
-  Data: product layout reads product.metafields.custom.specs / custom.included (lists of content_card metaobjects:
-  title, text, image) when filled, else the section's blocks. Material layout reads the collection's deck_material
-  metaobject (custom.deck_material → crate_items, spec_rows content_card lists; size pages via
-  custom.deck_size → material) when filled, else blocks.
+  Data: product layout reads product.metafields.custom.spec_cards (custom.specs only if it is a reference list) /
+  custom.included (lists of content_card metaobjects: title, text, image) when filled, else the section's blocks.
+  Material layout: spec rows = live deck_size_page.specs ("Label | Value" strings; the size page's, else the
+  material entry's), else the material's spec_rows; crate cards = the material's crate_items (material entry from
+  snippet material-context); else blocks.
   Depends on: assets/section-kit-inclusions.css, snippets section-style, section-heading, responsive-image, button.
 {% endcomment %}
 {{ 'section-kit-inclusions.css' | asset_url | stylesheet_tag }}
@@ -22,17 +23,41 @@
   assign included_list = ''
   assign rows_list = ''
   if layout == 'product' and product != blank and s.use_metafields
-    assign specs_list = product.metafields.custom.specs.value
+    # custom.spec_cards (content_card list, new key); live custom.specs is list.single_line_text_field, read only if it becomes a reference list.
+    assign specs_list = product.metafields.custom.spec_cards.value
+    if specs_list == blank and product.metafields.custom.specs.type contains 'metaobject'
+      assign specs_list = product.metafields.custom.specs.value
+    endif
     assign included_list = product.metafields.custom.included.value
   elsif layout == 'material' and s.use_metafields and collection != blank
-    assign material = collection.metafields.custom.deck_material.value
-    if material == blank
-      assign material = collection.metafields.custom.deck_size.value.material.value
+    assign ds = collection.metafields.custom.deck_size.value
+    capture dm_ref
+      render 'material-context', source: collection, ds: ds
+    endcapture
+    assign dm_ref = dm_ref | strip | split: '/'
+    assign material = metaobjects[dm_ref[0]][dm_ref[1]]
+    # Spec rows: live deck_size_page.specs ("Label | Value" strings: the size's own, else the material entry's), else planned spec_rows.
+    assign rows_list = ds.specs.value
+    if rows_list == blank
+      assign rows_list = material.spec_rows.value | default: material.specs.value
     endif
     if material != blank
       assign included_list = material.crate_items.value
-      assign rows_list = material.spec_rows.value
     endif
+  endif
+  # Material layout headings accept deck tokens ([material], [size]) so they read the live material entry.
+  assign k_heading = s.heading
+  assign k_specs_heading = s.specs_heading
+  if layout == 'material'
+    if ds.width.value == blank
+      assign ds = null
+    endif
+    capture k_heading
+      render 'deck-tokens', text: s.heading, ds: ds, dm: material
+    endcapture
+    capture k_specs_heading
+      render 'deck-tokens', text: s.specs_heading, ds: ds, dm: material
+    endcapture
   endif
 
   assign spec_blocks = section.blocks | where: 'type', 'spec'
@@ -132,7 +157,7 @@
         <div class="kit__intro-copy">
           {% render 'section-heading',
             eyebrow: s.eyebrow,
-            heading: s.heading,
+            heading: k_heading,
             tag: s.heading_tag,
             subheading: s.text,
             class: 'kit__heading'
@@ -182,15 +207,23 @@
 
       {%- if rows_list != blank or row_blocks.size > 0 -%}
         <div class="kit__table">
-          {%- if s.specs_heading != blank -%}
-            <h3 class="kit__label"><span>{{ s.specs_heading }}</span></h3>
+          {%- if k_specs_heading != blank -%}
+            <h3 class="kit__label"><span>{{ k_specs_heading }}</span></h3>
           {%- endif -%}
           <dl class="kit__dl">
             {%- if rows_list != blank -%}
               {%- for item in rows_list -%}
+                {%- liquid
+                  assign r_title = item.title
+                  assign r_value = item.value | default: item.text | strip_html
+                  if r_title == blank
+                    assign r_title = item | split: '|' | first | strip
+                    assign r_value = item | split: '|' | slice: 1, 20 | join: '|' | strip
+                  endif
+                -%}
                 <div class="kit__row">
-                  <dt>{{ item.title }}</dt>
-                  <dd>{{ item.value | default: item.text | strip_html }}</dd>
+                  <dt>{{ r_title }}</dt>
+                  <dd>{{ r_value }}</dd>
                 </div>
               {%- endfor -%}
             {%- else -%}

@@ -1,0 +1,45 @@
+{% comment %}
+  material-context — resolves the deck MATERIAL entry of a page and prints its reference as "<type>/<handle>"
+  (nothing when there is none). Liquid snippets cannot return objects, so capture the output and look it up:
+
+    {%- liquid
+      capture dm_ref
+        render 'material-context', source: collection, ds: ds
+      endcapture
+      assign dm_ref = dm_ref | strip | split: '/'
+      assign dm = metaobjects[dm_ref[0]][dm_ref[1]]
+    -%}
+
+  Params: source (optional) = the collection whose custom.deck_material reference wins when set;
+          ds (optional) = the page's deck_size_page entry (collection custom.deck_size, or a size card's entry).
+  Resolution order (live data model first, planned fields still honoured):
+    1. source.metafields.custom.deck_material (a deck_material entry, if that type/field is ever created);
+    2. ds.deck_material (same, if a reference field is ever added to deck_size_page);
+    3. ds itself when it is a material entry (no width: live `wood-material` / `composite-material`, which the
+       material collections reference through custom.deck_size);
+    4. metaobjects.deck_size_page["<ds.material>-material"] — the live material entry of a size page
+       (deck_size_page.material is the text choice "wood" / "composite").
+  Used by: faq-accordion, deck-layers, size-hero, size-grid, steps, rich-text, stat-band, kit-inclusions, size-card.
+  Field names differ between deck_material (planned) and deck_size_page (live); callers read the planned key
+  with the live key as default (e.g. dm.h1 | default: dm.hero_heading).
+{% endcomment %}
+{%- liquid
+  assign mc_ref = null
+  if source != blank
+    assign mc_ref = source.metafields.custom.deck_material.value
+  endif
+  if mc_ref == blank and ds != blank
+    assign mc_ref = ds.deck_material.value
+    if mc_ref == blank
+      if ds.width.value == blank and ds.system.handle contains '-material'
+        assign mc_ref = ds
+      elsif ds.material.value != blank
+        assign mc_handle = ds.material.value | downcase | append: '-material'
+        assign mc_ref = metaobjects.deck_size_page[mc_handle]
+      endif
+    endif
+  endif
+  if mc_ref != blank and mc_ref.system.type != blank
+    echo mc_ref.system.type | append: '/' | append: mc_ref.system.handle
+  endif
+-%}

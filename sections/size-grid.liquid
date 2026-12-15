@@ -14,9 +14,16 @@
 {%- liquid
   assign ss = section.settings
   assign ds = collection.metafields.custom.deck_size.value
-  assign dm = collection.metafields.custom.deck_material.value
-  if dm == blank and ds != blank
-    assign dm = ds.deck_material.value
+  capture dm_ref
+    render 'material-context', source: collection, ds: ds
+  endcapture
+  assign dm_ref = dm_ref | strip | split: '/'
+  assign dm = metaobjects[dm_ref[0]][dm_ref[1]]
+  comment
+    Live material collections point custom.deck_size at their material entry (no width): that entry is dm, not a size.
+  endcomment
+  if ds.width.value == blank
+    assign ds = null
   endif
 
   assign items = ss.size_pages
@@ -59,6 +66,48 @@
     endif
   endif
 
+  comment
+    Live data model: no deck_material.sizes list exists. With no list from above, use the live deck_size_page entries
+    that have a width (the size entries; skips wood-material / composite-material), limited to the page's material
+    on material and size pages ("auto"), all materials otherwise. Order: wood, then composite; width, then length.
+  endcomment
+  if items == blank and ss.source != 'list'
+    assign want_mat = ''
+    if ss.source == 'auto' and dm != blank
+      assign want_mat = dm.material.value | default: ds.material.value | downcase
+    endif
+    assign all_vals = metaobjects.deck_size_page.values
+    assign sort_keys = ''
+    for e in all_vals
+      if e.width.value == blank or e.length.value == blank
+        continue
+      endif
+      assign e_mat = e.material.value | downcase
+      if want_mat != blank and e_mat != want_mat
+        continue
+      endif
+      assign e_rank = '1'
+      if e_mat contains 'compos'
+        assign e_rank = '2'
+      endif
+      assign e_w = e.width.value | plus: 1000
+      assign e_l = e.length.value | plus: 1000
+      assign sort_keys = sort_keys | append: e_rank | append: e_w | append: e_l | append: ':' | append: forloop.index0 | append: ','
+    endfor
+    assign sort_keys = sort_keys | split: ',' | sort
+    if sort_keys.size > 0
+      assign items = '' | split: ''
+      for k in sort_keys
+        assign k_idx = k | split: ':' | last | plus: 0
+        assign one = all_vals | slice: k_idx, 1
+        assign items = items | concat: one
+      endfor
+      if want_mat == blank
+        assign all_mode = true
+      endif
+    endif
+  endif
+
   assign mode = ss.card_style
   assign heading_tag = ss.heading_tag | default: 'h2'
   assign title_tag = 'h3'
@@ -69,11 +118,16 @@
   assign heading = ss.heading
   assign intro = ss.text
   if ss.use_page_data and dm != blank and ds == blank and mode == 'card'
-    if dm.h1.value != blank
-      assign heading = dm.h1.value
+    comment
+      deck_material (planned) h1 / intro; live material entries (deck_size_page) hero_heading / hero_lede.
+    endcomment
+    assign dm_h = dm.h1.value | default: dm.hero_heading.value
+    if dm_h != blank
+      assign heading = dm_h
     endif
-    if dm.intro.value != blank
-      assign intro = dm.intro.value
+    assign dm_i = dm.intro.value | default: dm.hero_lede.value
+    if dm_i != blank
+      assign intro = dm_i | newline_to_br | prepend: '<p>' | append: '</p>'
     endif
   endif
 
@@ -83,7 +137,7 @@
   assign n_compact = 0
   for item in items
     assign total = total | plus: 1
-    assign mt = item.material.value | append: ' ' | append: item.deck_material.value.name.value | append: ' ' | append: item.product.value.title | downcase
+    assign mt = item.material.value | append: ' ' | append: item.product.value.title | downcase
     if mt contains 'compos'
       assign n_composite = n_composite | plus: 1
     else
@@ -212,7 +266,7 @@
             {%- liquid
               assign show = true
               if pass != 'list'
-                assign it_mt = item.material.value | append: ' ' | append: item.deck_material.value.name.value | append: ' ' | append: item.product.value.title | downcase
+                assign it_mt = item.material.value | append: ' ' | append: item.product.value.title | downcase
                 assign it_compact = false
                 if item.width.value < 12
                   assign it_compact = true
@@ -347,6 +401,7 @@
     { "type": "text", "id": "compact_label", "label": "Compact badge", "info": "Badge on compact-series cards.", "default": "Compact" },
     { "type": "text", "id": "code_label", "label": "Promo code text", "info": "Shown before the promo code from theme settings.", "default": "with code" },
     { "type": "text", "id": "area_pattern", "label": "Area text", "info": "[area] = square feet.", "default": "[area] sq ft" },
+    { "type": "text", "id": "build_pattern", "label": "Build time text", "info": "Card build line. [build] = the size page's build_value (e.g. 8–16 hrs).", "default": "Builds in [build]" },
     { "type": "text", "id": "swatch_label", "label": "Colour swatches label", "info": "Screen-reader label of the composite color swatches.", "default": "Color" },
     { "type": "paragraph", "content": "Toolbar text" },
     { "type": "text", "id": "filter_label", "label": "Filter group label", "info": "Screen-reader label of the tabs.", "default": "Filter deck kits" },
