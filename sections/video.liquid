@@ -49,6 +49,16 @@
               class: 'video-block__img',
               decorative: true
             %}
+          {%- elsif s.video == blank and s.video_url.type == 'youtube' -%}
+            {%- comment -%} No cover picked: YouTube's own thumbnail for this video (owner decision), 480×360 {%- endcomment -%}
+            <img
+              src="https://i.ytimg.com/vi/{{ s.video_url.id }}/hqdefault.jpg"
+              class="video-block__img"
+              alt=""
+              width="480"
+              height="360"
+              loading="lazy"
+            >
           {%- elsif request.design_mode -%}
             {{ 'hero-apparel-3' | placeholder_svg_tag: 'video-block__img placeholder-svg' }}
           {%- endif -%}
@@ -181,7 +191,7 @@
       "type": "image_picker",
       "id": "cover_image",
       "label": "Poster image",
-      "info": "Shown until the visitor presses play. Defaults to the video's preview image."
+      "info": "Shown until the visitor presses play. Defaults to the uploaded video's preview image, or YouTube's own thumbnail for a YouTube link."
     },
     {
       "type": "text",
