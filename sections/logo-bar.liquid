@@ -3,6 +3,8 @@
   Templates: index (Home).
   Depends on: snippets/section-style, responsive-image; assets/adiy-carousel.js (<adiy-rotator>), section-logo-bar.css.
   Each logo block may carry its own quote; empty = the section quote.
+  Pause/play button (WCAG 2.2.2): rendered hidden, shown by adiy-rotator only while autoplay can run
+  (not under reduced motion, not with fewer than 2 logos); also pauses on hover and keyboard focus.
 {% endcomment %}
 {{ 'section-logo-bar.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'adiy-carousel.js' | asset_url }}" defer="defer"></script>
@@ -22,8 +24,21 @@
       <adiy-rotator class="logo-bar__card" data-interval="{{ s.interval | times: 1000 }}">
         {%- if s.quote != blank -%}
           <div class="logo-bar__quote-wrap">
-            <blockquote class="logo-bar__quote" data-quote>{{ s.quote }}</blockquote>
+            <blockquote class="logo-bar__quote" data-quote>{{ s.quote | escape }}</blockquote>
           </div>
+        {%- endif -%}
+        {%- if logos.size > 1 -%}
+          <button
+            type="button"
+            class="logo-bar__toggle"
+            data-rotator-toggle
+            aria-pressed="false"
+            aria-label="{{ s.pause_label | default: 'Pause logo rotation' | escape }}"
+            hidden
+          >
+            <span class="logo-bar__toggle-icon logo-bar__toggle-icon--pause" aria-hidden="true">{% render 'icon', name: 'pause', size: 16 %}</span>
+            <span class="logo-bar__toggle-icon logo-bar__toggle-icon--play" aria-hidden="true">{% render 'icon', name: 'play', size: 16 %}</span>
+          </button>
         {%- endif -%}
         <div class="logo-bar__viewport">
           <div class="logo-bar__rail" data-rail>
@@ -45,7 +60,9 @@
                   data-item
                   data-quote="{{ item_quote | escape }}"
                   aria-label="{{ block.settings.name | escape }}"
-                  aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                  {% if forloop.first %}
+                    aria-current="true"
+                  {% endif %}
                   {{ block.shopify_attributes }}
                 >
               {%- endif -%}
@@ -58,9 +75,9 @@
                   alt: logo_alt
                 -%}
               {%- elsif request.design_mode -%}
-                <span class="logo-bar__logo logo-bar__logo--empty">{% if block.settings.name != blank %}{{ block.settings.name }}{% else %}{{ 'adiy.general.to_be_supplied' | t }}{% endif %}</span>
+                <span class="logo-bar__logo logo-bar__logo--empty">{% if block.settings.name != blank %}{{ block.settings.name | escape }}{% else %}{{ 'adiy.general.to_be_supplied' | t }}{% endif %}</span>
               {%- else -%}
-                <span class="logo-bar__name">{{ block.settings.name }}</span>
+                <span class="logo-bar__name">{{ block.settings.name | escape }}</span>
               {%- endif -%}
               {%- if block.settings.link != blank -%}
                 </a>
@@ -85,6 +102,7 @@
     { "type": "header", "content": "Content" },
     { "type": "textarea", "id": "quote", "label": "Quote", "info": "Press quote shown above the logos (each logo can override it).", "default": "\"American ingenuity has always challenged the old way. A-DIY is doing it again.\"" },
     { "type": "range", "id": "interval", "label": "Autoplay interval", "info": "Seconds each logo stays highlighted. Autoplay stops on hover, focus and reduced motion.", "min": 2, "max": 10, "step": 1, "unit": "s", "default": 3 },
+    { "type": "text", "id": "pause_label", "label": "Pause button label", "info": "Screen-reader name of the small pause/play button in the logo card's corner (pressed = paused).", "default": "Pause logo rotation" },
     { "type": "header", "content": "Layout" },
     { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "info": "Space above the card on screens 750px and wider.", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 35 },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "info": "Space below the card on screens 750px and wider.", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 35 },
