@@ -1,0 +1,43 @@
+{% comment %}
+  json-ld-article: BlogPosting structured data for an article page.
+  Used by: sections/main-article (render once per article page).
+  Depends on: settings.seo_org_name, settings.seo_org_logo / settings.logo (publisher logo), json-ld-organization @id.
+
+  Accepts:
+  - article {article} required
+  The author is the Organization (decision in 00 §6); visible author names stay in the article body.
+
+  Usage: {% render 'json-ld-article', article: article %}
+{% endcomment %}
+{%- if article -%}
+  {%- liquid
+    assign org_logo = settings.seo_org_logo | default: settings.logo
+    assign article_image = article.image | default: settings.seo_share_image
+    assign article_url = request.origin | append: article.url
+    assign article_description = article.excerpt_or_content | replace: '<', ' <' | strip_html | replace: '&amp;', '&' | replace: '&nbsp;', ' ' | replace: '&quot;', '"' | replace: '&#39;', "'" | strip_newlines | split: ' ' | join: ' ' | truncate: 300
+  -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "mainEntityOfPage": { "@type": "WebPage", "@id": {{ article_url | json }} },
+      "url": {{ article_url | json }},
+      "headline": {{ article.title | strip_html | truncate: 110 | json }},
+      "description": {{ article_description | json }},
+      {%- if article_image != blank %}
+      "image": [{{ article_image | image_url: width: 1200 | prepend: 'https:' | json }}],
+      {%- endif %}
+      "datePublished": {{ article.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+      "dateModified": {{ article.updated_at | default: article.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+      "author": { "@type": "Organization", "@id": {{ request.origin | append: '/#organization' | json }}, "name": {{ settings.seo_org_name | default: shop.name | json }} },
+      "publisher": {
+        "@type": "Organization",
+        "@id": {{ request.origin | append: '/#organization' | json }},
+        "name": {{ settings.seo_org_name | default: shop.name | json }}
+        {%- if org_logo != blank -%},
+        "logo": { "@type": "ImageObject", "url": {{ org_logo | image_url: width: 600 | prepend: 'https:' | json }} }
+        {%- endif %}
+      }
+    }
+  </script>
+{%- endif -%}

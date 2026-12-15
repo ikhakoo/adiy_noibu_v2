@@ -1,0 +1,54 @@
+{% comment %}
+  section-style: prints a section's padding as CSS variables scoped to its Shopify wrapper.
+  Used by: every A-DIY section, as the first line inside the section file.
+  Depends on: base.css (.section uses --pad-top / --pad-bottom), assets/adiy-tokens.css (--pad-* presets, scheme classes).
+
+  Reads these section settings when present:
+  - padding_top, padding_bottom {range px} desktop padding (default: token --pad-s, 36px)
+  - padding_top_mobile, padding_bottom_mobile {range px} optional; otherwise mobile = 75% of desktop (wireframe ratio 36/27)
+  - color_scheme {select} white | surface | brand-soft | brand | ink: NOT printed here. The scheme variables live in
+    assets/adiy-tokens.css as classes; the section root carries `scheme-{{ section.settings.color_scheme }}`
+    (see README "Section conventions"), so nested elements can switch scheme too.
+
+  Accepts:
+  - section {section} required
+
+  Usage (top of a section):
+    {% render 'section-style', section: section %}
+    <div class="section scheme-{{ section.settings.color_scheme | default: 'white' }}"> ... </div>
+{% endcomment %}
+{%- liquid
+  assign s = section.settings
+  assign has_top = false
+  if s.padding_top != nil
+    assign has_top = true
+  endif
+  assign has_bottom = false
+  if s.padding_bottom != nil
+    assign has_bottom = true
+  endif
+  if s.padding_top_mobile != nil
+    assign top_mobile = s.padding_top_mobile
+  elsif has_top
+    assign top_mobile = s.padding_top | times: 0.75 | round
+  endif
+  if s.padding_bottom_mobile != nil
+    assign bottom_mobile = s.padding_bottom_mobile
+  elsif has_bottom
+    assign bottom_mobile = s.padding_bottom | times: 0.75 | round
+  endif
+-%}
+{%- if has_top or has_bottom -%}
+  {%- style -%}
+    #shopify-section-{{ section.id }} {
+      {%- if has_top %} --pad-top: {{ s.padding_top }}px;{% endif -%}
+      {%- if has_bottom %} --pad-bottom: {{ s.padding_bottom }}px;{% endif %}
+    }
+    @media screen and (max-width: 749px) {
+      #shopify-section-{{ section.id }} {
+        {%- if has_top %} --pad-top: {{ top_mobile }}px;{% endif -%}
+        {%- if has_bottom %} --pad-bottom: {{ bottom_mobile }}px;{% endif %}
+      }
+    }
+  {%- endstyle -%}
+{%- endif -%}

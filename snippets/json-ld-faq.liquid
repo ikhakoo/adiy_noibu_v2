@@ -1,0 +1,53 @@
+{% comment %}
+  json-ld-faq: FAQPage structured data built from the SAME list the page shows (one FAQPage per page).
+  Used by: faq-tabs, faq-accordion, location FAQ sections (only the section that owns the page's FAQ list renders it).
+  Not used on HowTo / WhyCustomers until real answers exist; never on Reviews, cart, search, 404, tracking.
+  Depends on: nothing.
+
+  Accepts:
+  - items {array} any mix of:
+      FAQ item metaobjects (state_seo_faq: fields `question`, `answer`), or
+      section blocks with settings `question` and `answer` (richtext/text)
+  Items whose question or answer is blank, or whose answer is a "[... to be supplied]" placeholder, are skipped;
+  nothing is output when no item qualifies.
+
+  Usage: {% render 'json-ld-faq', items: section.settings.faqs.value %}  /  {% render 'json-ld-faq', items: section.blocks %}
+{% endcomment %}
+{%- liquid
+  assign faq_json = ''
+  for item in items
+    if item.settings
+      assign q = item.settings.question
+      assign a = item.settings.answer
+    else
+      assign q = item.question.value | default: item.question
+      if item.answer.type
+        assign a = item.answer | metafield_text
+      else
+        assign a = item.answer.value | default: item.answer
+      endif
+    endif
+    assign q = q | replace: '<', ' <' | strip_html | replace: '&amp;', '&' | replace: '&nbsp;', ' ' | replace: '&quot;', '"' | replace: '&#39;', "'" | strip_newlines | split: ' ' | join: ' '
+    assign a = a | replace: '<', ' <' | strip_html | replace: '&amp;', '&' | replace: '&nbsp;', ' ' | replace: '&quot;', '"' | replace: '&#39;', "'" | strip_newlines | split: ' ' | join: ' '
+    assign a_lower = a | downcase
+    if q == blank or a == blank or a_lower contains 'to be supplied'
+      continue
+    endif
+    capture entry
+      echo '{"@type":"Question","name":'
+      echo q | json
+      echo ',"acceptedAnswer":{"@type":"Answer","text":'
+      echo a | json
+      echo '}}'
+    endcapture
+    if faq_json != blank
+      assign faq_json = faq_json | append: ','
+    endif
+    assign faq_json = faq_json | append: entry
+  endfor
+-%}
+{%- if faq_json != blank -%}
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{{ faq_json }}]}
+  </script>
+{%- endif -%}

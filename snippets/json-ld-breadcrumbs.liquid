@@ -1,0 +1,72 @@
+{% comment %}
+  json-ld-breadcrumbs: BreadcrumbList structured data (Home + items).
+  Used by: snippets/breadcrumbs (automatically), or directly by templates that need the markup without a visible trail.
+  Depends on: nothing. Same `items` formats as snippets/breadcrumbs (A 'Label|URL::Current' or B 'Home::/||Label::URL||Current::'):
+  - items {string} 'Label|URL::Label|URL::Current label' (Home is added first; last URL defaults to canonical_url).
+    Relative URLs are made absolute with request.origin.
+
+  Usage: {% render 'json-ld-breadcrumbs', items: 'Blog|/blogs/news::Article title' %}
+{% endcomment %}
+{%- liquid
+  # Accept both formats: 'Label|/url::Current' (Home implicit) and 'Home::/||Label::/url||Current::' (Home explicit).
+  assign crumb_source = items
+  if items contains '||'
+    assign crumb_source = ''
+    assign raw_entries = items | split: '||'
+    for raw in raw_entries
+      assign raw_parts = raw | split: '::'
+      assign raw_label = raw_parts[0] | strip
+      assign raw_url = raw_parts[1] | strip
+      if forloop.first and raw_url == routes.root_url
+        continue
+      endif
+      if raw_label == blank
+        continue
+      endif
+      if crumb_source != blank
+        assign crumb_source = crumb_source | append: '::'
+      endif
+      assign crumb_source = crumb_source | append: raw_label | append: '|' | append: raw_url
+    endfor
+  endif
+-%}
+{%- if crumb_source != blank -%}
+  {%- assign crumb_list = crumb_source | split: '::' -%}
+  {%- assign position = 1 -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": {{ 'adiy.breadcrumbs.home' | t | json }},
+          "item": {{ request.origin | append: routes.root_url | json }}
+        }
+        {%- for crumb in crumb_list -%}
+          {%- assign parts = crumb | split: '|' -%}
+          {%- assign crumb_label = parts[0] | strip -%}
+          {%- assign crumb_url = parts[1] | strip -%}
+          {%- if crumb_label != blank -%}
+            {%- if forloop.last and crumb_url == blank -%}
+              {%- assign crumb_url = canonical_url -%}
+            {%- endif -%}
+            {%- assign first_char = crumb_url | slice: 0 -%}
+            {%- if first_char == '/' -%}
+              {%- assign crumb_url = request.origin | append: crumb_url -%}
+            {%- endif -%}
+            {%- assign position = position | plus: 1 -%}
+            ,{
+              "@type": "ListItem",
+              "position": {{ position }},
+              "name": {{ crumb_label | strip_html | json }}
+              {%- if crumb_url != blank -%},
+              "item": {{ crumb_url | json }}{%- endif %}
+            }
+          {%- endif -%}
+        {%- endfor %}
+      ]
+    }
+  </script>
+{%- endif -%}
