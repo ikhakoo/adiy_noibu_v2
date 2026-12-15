@@ -6,6 +6,17 @@
  * themselves entirely). Media references are the live theme's shop_images.
  * Sections owned by other build agents use the 00 setting ids where 00 names them and the copy JSON keys otherwise;
  * the integration pass reconciles them with the final schemas (see build/location report, "assumptions").
+ *
+ * Integration pass (build/integrate-location): setting ids reconciled with the final section schemas.
+ * Not bound, kept here verbatim (no matching setting; see integration report):
+ *   which_deck typed prices "$3,699.00" / "$5,700.00" — prices now come from the linked products (BUILD_CONTRACT).
+ *   engineering video (Shopify CDN file, not a YouTube/Vimeo URL, so not valid for image-with-text video_url):
+ *     https://cdn.shopify.com/videos/c/o/v/8da1c0c9e7844c41b194c3f72f5bba72.mp4
+ *     — upload/pick it in the section's Video setting (media type "Shopify video") once the file reference is known.
+ *   engineering warranty second link label "→" (same link as "Review warranty"; the textlink style draws it).
+ *   how_it_works poster alt "A homeowner assembling A-DIY deck joists beside a travel trailer" (set it on the file).
+ *   video_carousel source "customer_video" (the section reads its customer_video list / video blocks).
+ *   which_deck_icons alt texts duplicated the labels (icons are decorative).
  */
 {
   "sections": {
@@ -17,7 +28,8 @@
           "settings": {
             "parent_label": "Deck Builders Near Me",
             "parent_link": "/pages/deck-builders-near-me",
-            "current_label": "Deck Builders in [state]"
+            "current_label": "Deck Builders in [state]",
+            "source": "location"
           }
         },
         "heading": {
@@ -55,6 +67,7 @@
         "style": "state",
         "media": "image",
         "image": "{{ page.metafields.state_seo.hero_image.value }}",
+        "image_alt": "{{ page.metafields.state_seo.hero_image_alt.value }}",
         "color_scheme": "white",
         "anchor_id": "top"
       }
@@ -78,8 +91,8 @@
           "settings": {
             "media": "number",
             "number": "1",
-            "heading": "{{ page.metafields.state_seo.way_1_title.value }}",
-            "heading_tag": "h3",
+            "title": "{{ page.metafields.state_seo.way_1_title.value }}",
+            "title_tag": "h3",
             "text": "{{ page.metafields.state_seo.way_1_text | metafield_tag }}"
           }
         },
@@ -88,8 +101,8 @@
           "settings": {
             "media": "number",
             "number": "2",
-            "heading": "{{ page.metafields.state_seo.way_2_title.value }}",
-            "heading_tag": "h3",
+            "title": "{{ page.metafields.state_seo.way_2_title.value }}",
+            "title_tag": "h3",
             "text": "{{ page.metafields.state_seo.way_2_text | metafield_tag }}"
           }
         },
@@ -98,8 +111,8 @@
           "settings": {
             "media": "number",
             "number": "3",
-            "heading": "{{ page.metafields.state_seo.way_3_title.value }}",
-            "heading_tag": "h3",
+            "title": "{{ page.metafields.state_seo.way_3_title.value }}",
+            "title_tag": "h3",
             "text": "{{ page.metafields.state_seo.way_3_text | metafield_tag }}"
           }
         }
@@ -116,9 +129,8 @@
         "heading": "Every Deck Has a Story",
         "heading_tag": "h2",
         "text": "From the first piece coming together to your new favorite place, see the A-DIY experience through the people who’ve built it.",
-        "a11y_label": "Previous slide",
-        "a11y_label_2": "Next slide",
-        "source": "customer_video",
+        "prev_label": "Previous slide",
+        "next_label": "Next slide",
         "color_scheme": "white",
         "anchor_id": "stories"
       }
@@ -128,91 +140,112 @@
       "settings": {
         "heading": "There’s the old way. And there’s A-DIY.",
         "heading_tag": "h2",
-        "column_heading": "FEATURE",
-        "image_alt": "A-DIY logo",
-        "column_heading_2": "Traditional DIY",
-        "column_heading_3": "Contractor",
-        "layout": "columns",
-        "column_2_image": "shopify://shop_images/logotype.png",
-        "button_link": "shopify://pages/why-a-diy",
+        "layout": "table",
         "color_scheme": "white",
         "anchor_id": "compare"
       },
       "blocks": {
+        "col_feature": {
+          "type": "column",
+          "settings": {
+            "title": "FEATURE"
+          }
+        },
+        "col_adiy": {
+          "type": "column",
+          "settings": {
+            "title": "A-DIY logo",
+            "show_logo": true,
+            "logo": "shopify://shop_images/logotype.png",
+            "highlight": true
+          }
+        },
+        "col_diy": {
+          "type": "column",
+          "settings": {
+            "title": "Traditional DIY"
+          }
+        },
+        "col_contractor": {
+          "type": "column",
+          "settings": {
+            "title": "Contractor"
+          }
+        },
         "row_1": {
           "type": "row",
           "settings": {
-            "cell": "Price",
-            "cell_2": "30-50% less",
-            "cell_3": "Costs vary, often higher than expected",
-            "cell_4": "Paying premium for time and labor"
+            "label": "Price",
+            "cell": "30-50% less",
+            "cell_2": "Costs vary, often higher than expected",
+            "cell_3": "Paying premium for time and labor"
           }
         },
         "row_2": {
           "type": "row",
           "settings": {
-            "cell": "Time to Build",
-            "cell_2": "Few Hours",
-            "cell_3": "Endless weekends, losing precious time",
-            "cell_4": "Weeks of waiting and delays"
+            "label": "Time to Build",
+            "cell": "Few Hours",
+            "cell_2": "Endless weekends, losing precious time",
+            "cell_3": "Weeks of waiting and delays"
           }
         },
         "row_3": {
           "type": "row",
           "settings": {
-            "cell": "Family Time",
-            "cell_2": "More time to create memories",
-            "cell_3": "Missed moments with loved ones",
-            "cell_4": "Time spent coordinating and stressing"
+            "label": "Family Time",
+            "cell": "More time to create memories",
+            "cell_2": "Missed moments with loved ones",
+            "cell_3": "Time spent coordinating and stressing"
           }
         },
         "row_4": {
           "type": "row",
           "settings": {
-            "cell": "Ease & Convenience",
-            "cell_2": "Like LEGO for adults",
-            "cell_3": "Frustrating and overwhelming",
-            "cell_4": "Stressful scheduling and oversight"
+            "label": "Ease & Convenience",
+            "cell": "Like LEGO for adults",
+            "cell_2": "Frustrating and overwhelming",
+            "cell_3": "Stressful scheduling and oversight"
           }
         },
         "row_5": {
           "type": "row",
           "settings": {
-            "cell": "Fulfillment",
-            "cell_2": "Instant gratification",
-            "cell_3": "Frustrating trial and error",
-            "cell_4": "Watching someone else do it"
+            "label": "Fulfillment",
+            "cell": "Instant gratification",
+            "cell_2": "Frustrating trial and error",
+            "cell_3": "Watching someone else do it"
           }
         },
         "row_6": {
           "type": "row",
           "settings": {
-            "cell": "Customization",
-            "cell_2": "Tailored to your dreams",
-            "cell_3": "Depends on skill and time",
-            "cell_4": "Limited by budget and contractor"
+            "label": "Customization",
+            "cell": "Tailored to your dreams",
+            "cell_2": "Depends on skill and time",
+            "cell_3": "Limited by budget and contractor"
           }
         },
         "row_7": {
           "type": "row",
           "settings": {
-            "cell": "Stress Level",
-            "cell_2": "Low — focus on what matters",
-            "cell_3": "High — unexpected complications",
-            "cell_4": "High — unforeseen challenges"
+            "label": "Stress Level",
+            "cell": "Low — focus on what matters",
+            "cell_2": "High — unexpected complications",
+            "cell_3": "High — unforeseen challenges"
           }
         },
         "row_8": {
           "type": "row",
           "settings": {
-            "cell": "Memories",
-            "cell_2": "Building together, bonding",
-            "cell_3": "Struggling, less time to enjoy",
-            "cell_4": "Waiting, watching, worrying"
+            "label": "Memories",
+            "cell": "Building together, bonding",
+            "cell_2": "Struggling, less time to enjoy",
+            "cell_3": "Waiting, watching, worrying"
           }
         },
         "row_9": {
-          "type": "row",
+          "type": "takeaway",
           "settings": {
             "button_label": "Learn more",
             "button_link": "shopify://pages/why-a-diy"
@@ -220,6 +253,10 @@
         }
       },
       "block_order": [
+        "col_feature",
+        "col_adiy",
+        "col_diy",
+        "col_contractor",
         "row_1",
         "row_2",
         "row_3",
@@ -241,14 +278,16 @@
         "columns_mobile": 1,
         "card_style": "tint",
         "color_scheme": "white",
-        "anchor_id": "hire"
+        "anchor_id": "hire",
+        "button_label": ""
       },
       "blocks": {
         "panel_1": {
           "type": "card",
           "settings": {
-            "heading": "{{ page.metafields.state_seo.panel_1_title.value }}",
-            "heading_tag": "h3",
+            "media": "none",
+            "title": "{{ page.metafields.state_seo.panel_1_title.value }}",
+            "title_tag": "h3",
             "list": "{{ page.metafields.state_seo.panel_1_items | metafield_tag }}",
             "text": "{{ page.metafields.state_seo.panel_1_note | metafield_tag }}"
           }
@@ -256,8 +295,9 @@
         "panel_2": {
           "type": "card",
           "settings": {
-            "heading": "{{ page.metafields.state_seo.panel_2_title.value }}",
-            "heading_tag": "h3",
+            "media": "none",
+            "title": "{{ page.metafields.state_seo.panel_2_title.value }}",
+            "title_tag": "h3",
             "list": "{{ page.metafields.state_seo.panel_2_items | metafield_tag }}",
             "text": "{{ page.metafields.state_seo.panel_2_note | metafield_tag }}"
           }
@@ -265,8 +305,9 @@
         "panel_3": {
           "type": "card",
           "settings": {
-            "heading": "{{ page.metafields.state_seo.panel_3_title.value }}",
-            "heading_tag": "h3",
+            "media": "none",
+            "title": "{{ page.metafields.state_seo.panel_3_title.value }}",
+            "title_tag": "h3",
             "list": "{{ page.metafields.state_seo.panel_3_items | metafield_tag }}",
             "text": "{{ page.metafields.state_seo.panel_3_note | metafield_tag }}"
           }
@@ -286,10 +327,24 @@
         "columns_desktop": 2,
         "columns_mobile": 1,
         "card_style": "list-row",
-        "list": "{{ page.metafields.state_seo.questions_items | metafield_tag }}",
         "color_scheme": "surface",
-        "anchor_id": "questions"
-      }
+        "anchor_id": "questions",
+        "button_label": ""
+      },
+      "blocks": {
+        "questions_list": {
+          "type": "card",
+          "settings": {
+            "media": "none",
+            "title": "",
+            "list": "{{ page.metafields.state_seo.questions_items | metafield_tag }}",
+            "list_icon": "none"
+          }
+        }
+      },
+      "block_order": [
+        "questions_list"
+      ]
     },
     "permits": {
       "type": "location-permits",
@@ -318,59 +373,36 @@
         "heading": "What Do A-DIY Engineering Diagrams Show?",
         "heading_tag": "h2",
         "image_alt": "Pressure-treated A-DIY deck sections stacked before assembly",
-        "text": "Diagrams for an applicable A-DIY configuration may show:",
-        "text_2": "The building department may still request property specific information, such as a survey, site plan, setbacks, foundation details, stairs, railings, attachment details or professionally stamped documents.",
-        "text_3": "Requirements vary by municipality, and the local building department has final authority. A-DIY diagrams can support a permit application but do not guarantee approval.",
+        "text": "<p>Diagrams for an applicable A-DIY configuration may show:</p>",
         "layout": "split",
         "image": "shopify://shop_images/state-seo-engineering-diagrams.png",
         "color_scheme": "surface",
         "anchor_id": "diagrams"
       },
       "blocks": {
-        "row_1": {
-          "type": "row",
+        "list": {
+          "type": "text",
           "settings": {
-            "list_item": "Overall dimensions and structural layout"
+            "text": "<ul><li>Overall dimensions and structural layout</li><li>Beam and joist locations</li><li>Post locations</li><li>Lumber dimensions and type</li><li>Major connections</li><li>Assembly configuration</li></ul>"
           }
         },
-        "row_2": {
-          "type": "row",
+        "note_1": {
+          "type": "text",
           "settings": {
-            "list_item": "Beam and joist locations"
+            "text": "<p>The building department may still request property specific information, such as a survey, site plan, setbacks, foundation details, stairs, railings, attachment details or professionally stamped documents.</p>"
           }
         },
-        "row_3": {
-          "type": "row",
+        "note_2": {
+          "type": "text",
           "settings": {
-            "list_item": "Post locations"
-          }
-        },
-        "row_4": {
-          "type": "row",
-          "settings": {
-            "list_item": "Lumber dimensions and type"
-          }
-        },
-        "row_5": {
-          "type": "row",
-          "settings": {
-            "list_item": "Major connections"
-          }
-        },
-        "row_6": {
-          "type": "row",
-          "settings": {
-            "list_item": "Assembly configuration"
+            "text": "<p>Requirements vary by municipality, and the local building department has final authority. A-DIY diagrams can support a permit application but do not guarantee approval.</p>"
           }
         }
       },
       "block_order": [
-        "row_1",
-        "row_2",
-        "row_3",
-        "row_4",
-        "row_5",
-        "row_6"
+        "list",
+        "note_1",
+        "note_2"
       ]
     },
     "quote": {
@@ -385,7 +417,7 @@
         "quote": {
           "type": "quote",
           "settings": {
-            "text": "{{ page.metafields.state_seo.quote_text | metafield_tag }}",
+            "quote": "{{ page.metafields.state_seo.quote_text | metafield_tag }}",
             "cite": "{{ page.metafields.state_seo.quote_attribution.value }}"
           }
         }
@@ -397,15 +429,37 @@
     "which_deck_intro": {
       "type": "rich-text",
       "settings": {
-        "heading": "Which deck is right for you?",
-        "heading_tag": "h2",
-        "text": "Wood or composite. Two ways to make it yours. One remarkably simple way to build it.",
-        "heading_2": "Every A-DIY deck includes:",
-        "heading_2_tag": "h2",
         "container": "plain",
         "color_scheme": "white",
         "anchor_id": "which-deck"
-      }
+      },
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Which deck is right for you?",
+            "heading_tag": "h2"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Wood or composite. Two ways to make it yours. One remarkably simple way to build it.</p>"
+          }
+        },
+        "heading_2": {
+          "type": "heading",
+          "settings": {
+            "heading": "Every A-DIY deck includes:",
+            "heading_tag": "h2"
+          }
+        }
+      },
+      "block_order": [
+        "heading",
+        "text",
+        "heading_2"
+      ]
     },
     "which_deck_icons": {
       "type": "icon-strip",
@@ -417,41 +471,36 @@
         "item_1": {
           "type": "item",
           "settings": {
-            "image_alt": "Engineered for",
-            "label": "Engineered for",
-            "label_2": "15,000+ lbs"
+            "line_1": "Engineered for",
+            "line_2": "15,000+ lbs"
           }
         },
         "item_2": {
           "type": "item",
           "settings": {
-            "image_alt": "Assembles in a",
-            "label": "Assembles in a",
-            "label_2": "few hours"
+            "line_1": "Assembles in a",
+            "line_2": "few hours"
           }
         },
         "item_3": {
           "type": "item",
           "settings": {
-            "image_alt": "Grade 1 Treated &",
-            "label": "Grade 1 Treated &",
-            "label_2": "Kiln-Dried Lumber"
+            "line_1": "Grade 1 Treated &",
+            "line_2": "Kiln-Dried Lumber"
           }
         },
         "item_4": {
           "type": "item",
           "settings": {
-            "image_alt": "Professional-grade",
-            "label": "Professional-grade",
-            "label_2": "structural system"
+            "line_1": "Professional-grade",
+            "line_2": "structural system"
           }
         },
         "item_5": {
           "type": "item",
           "settings": {
-            "image_alt": "5-year structural",
-            "label": "5-year structural",
-            "label_2": "warranty"
+            "line_1": "5-year structural",
+            "line_2": "warranty"
           }
         }
       },
@@ -466,126 +515,135 @@
     "which_deck": {
       "type": "product-cards",
       "settings": {
-        "eyebrow": "Best Selling",
-        "subheading": "Wood Deck Kit",
-        "subheading_tag": "h3",
-        "label": "From",
-        "label_2": "$3,699.00",
-        "text": "Grade 1 Southern Yellow Pine. Pressure Treated and Kiln Dried.",
-        "button_label": "SHOP NOW →",
-        "button_link": "shopify://products/pressure-treated-kiln-dried-wood-deck-kit",
-        "image_alt": "Wood Deck Kit",
-        "subheading_2": "Lower upfront investment",
-        "subheading_2_tag": "h4",
-        "text_2": "A more budget-friendly way to get a professional-grade deck system.",
-        "label_3": "LOW MAINTENANCE",
-        "subheading_3": "Composite Deck Kit",
-        "subheading_3_tag": "h3",
-        "label_4": "From",
-        "label_5": "$5,700.00",
-        "label_6": "Engineered For Lasting Beauty.",
-        "button_label_2": "SHOP NOW →",
-        "button_link_2": "shopify://products/a-diy-composite-deck-kit",
-        "image_alt_2": "Composite Deck Kit",
+        "heading": "",
+        "link_label": "",
         "card_style": "detailed",
         "color_scheme": "white"
       },
       "blocks": {
-        "card_1": {
+        "kit_wood": {
           "type": "card",
           "settings": {
-            "title": "Real wood beauty",
-            "title_tag": "h4",
-            "text": "Authentic Southern Yellow Pine with the warmth, texture, and character only real wood can offer."
+            "product": "pressure-treated-kiln-dried-wood-deck-kit",
+            "badge_placeholder": "Best Selling",
+            "title": "Wood Deck Kit",
+            "title_tag": "h3",
+            "price_prefix": "From",
+            "text": "<p>Grade 1 Southern Yellow Pine. Pressure Treated and Kiln Dried.</p>",
+            "button_label": "SHOP NOW →",
+            "button_link": "shopify://products/pressure-treated-kiln-dried-wood-deck-kit",
+            "image_alt": "Wood Deck Kit"
+          }
+        },
+        "card_1": {
+          "type": "feature",
+          "settings": {
+            "label": "Real wood beauty",
+            "text": "<p>Authentic Southern Yellow Pine with the warmth, texture, and character only real wood can offer.</p>"
           }
         },
         "card_2": {
-          "type": "card",
+          "type": "feature",
           "settings": {
-            "title": "Kiln-dried, pressure-treated lumber",
-            "title_tag": "h4",
-            "text": "Grade 1 lumber engineered to help reduce warping, twisting, and shrinking over time."
+            "label": "Kiln-dried, pressure-treated lumber",
+            "text": "<p>Grade 1 lumber engineered to help reduce warping, twisting, and shrinking over time.</p>"
           }
         },
         "card_3": {
-          "type": "card",
+          "type": "feature",
           "settings": {
-            "title": "Finish it your way",
-            "title_tag": "h4",
-            "text": "Can be stained or sealed to match your home, your backyard, and your style."
+            "label": "Finish it your way",
+            "text": "<p>Can be stained or sealed to match your home, your backyard, and your style.</p>"
+          }
+        },
+        "feature_lower_cost": {
+          "type": "feature",
+          "settings": {
+            "label": "Lower upfront investment",
+            "text": "<p>A more budget-friendly way to get a professional-grade deck system.</p>"
           }
         },
         "card_4": {
-          "type": "card",
+          "type": "feature",
           "settings": {
-            "title": "Ongoing maintenance required",
-            "title_tag": "h4",
-            "text": "Best for homeowners who don’t mind occasional sealing, staining, and upkeep."
+            "label": "Ongoing maintenance required",
+            "text": "<p>Best for homeowners who don’t mind occasional sealing, staining, and upkeep.</p>"
           }
         },
         "card_5": {
+          "type": "feature",
+          "settings": {
+            "label": "Best for:",
+            "text": "<p>Homeowners who want the natural look of real wood and more flexibility at a lower starting price.</p>"
+          }
+        },
+        "kit_composite": {
           "type": "card",
           "settings": {
-            "title": "Best for:",
-            "title_tag": "h4",
-            "text": "Homeowners who want the natural look of real wood and more flexibility at a lower starting price."
+            "product": "a-diy-composite-deck-kit",
+            "badge": "LOW MAINTENANCE",
+            "title": "Composite Deck Kit",
+            "title_tag": "h3",
+            "price_prefix": "From",
+            "text": "<p>Engineered For Lasting Beauty.</p>",
+            "button_label": "SHOP NOW →",
+            "button_link": "shopify://products/a-diy-composite-deck-kit",
+            "image_alt": "Composite Deck Kit",
+            "tone": "surface"
           }
         },
         "card_6": {
-          "type": "card",
+          "type": "feature",
           "settings": {
-            "title": "Premium wood-inspired finish",
-            "title_tag": "h4",
-            "text": "Rich, natural-looking colors designed to deliver the look of wood with a more refined finish."
+            "label": "Premium wood-inspired finish",
+            "text": "<p>Rich, natural-looking colors designed to deliver the look of wood with a more refined finish.</p>"
           }
         },
         "card_7": {
-          "type": "card",
+          "type": "feature",
           "settings": {
-            "title": "Low-maintenance surface",
-            "title_tag": "h4",
-            "text": "No sanding, staining, or sealing required"
+            "label": "Low-maintenance surface",
+            "text": "<p>No sanding, staining, or sealing required</p>"
           }
         },
         "card_8": {
-          "type": "card",
+          "type": "feature",
           "settings": {
-            "title": "Fade and splinter resistant",
-            "title_tag": "h4",
-            "text": "Built to stay beautiful season after season with less upkeep."
+            "label": "Fade and splinter resistant",
+            "text": "<p>Built to stay beautiful season after season with less upkeep.</p>"
           }
         },
         "card_9": {
-          "type": "card",
+          "type": "feature",
           "settings": {
-            "title": "25-Year Warranty",
-            "title_tag": "h4",
-            "text": "Structural, stain & fade warranty on composite boards."
+            "label": "25-Year Warranty",
+            "text": "<p>Structural, stain & fade warranty on composite boards.</p>"
           }
         },
         "card_10": {
-          "type": "card",
+          "type": "feature",
           "settings": {
-            "title": "Premium long-term ownership",
-            "title_tag": "h4",
-            "text": "A higher-end option for homeowners who want less maintenance and more convenience."
+            "label": "Premium long-term ownership",
+            "text": "<p>A higher-end option for homeowners who want less maintenance and more convenience.</p>"
           }
         },
         "card_11": {
-          "type": "card",
+          "type": "feature",
           "settings": {
-            "title": "Best for:",
-            "title_tag": "h4",
-            "text": "Homeowners who want the look of wood without the regular upkeep."
+            "label": "Best for:",
+            "text": "<p>Homeowners who want the look of wood without the regular upkeep.</p>"
           }
         }
       },
       "block_order": [
+        "kit_wood",
         "card_1",
         "card_2",
         "card_3",
+        "feature_lower_cost",
         "card_4",
         "card_5",
+        "kit_composite",
         "card_6",
         "card_7",
         "card_8",
@@ -615,13 +673,14 @@
       "settings": {
         "heading": "How Does A-DIY Work?",
         "heading_tag": "h2",
-        "image_alt": "A homeowner assembling A-DIY deck joists beside a travel trailer",
-        "a11y_label": "Play: How Does A-DIY Work",
-        "label": "WATCH",
-        "label_2": "How Does A-DIY Work",
-        "layout": "image-list",
+        "eyebrow": "",
+        "video_label": "Play: How Does A-DIY Work",
+        "video_kicker": "WATCH",
+        "video_title": "How Does A-DIY Work",
+        "layout": "cards-row",
+        "columns": 6,
         "video_url": "https://www.youtube.com/watch?v=X3tNt4ZaIwY",
-        "poster": "shopify://shop_images/state-seo-how-it-works-poster.png",
+        "video_poster": "shopify://shop_images/state-seo-how-it-works-poster.png",
         "color_scheme": "surface",
         "anchor_id": "how-it-works"
       },
@@ -630,7 +689,7 @@
           "type": "step",
           "settings": {
             "label": "01",
-            "label_2": "PLAN",
+            "phase": "PLAN",
             "title": "Choose the Size and Material",
             "title_tag": "h3",
             "text": "Select an available deck size, pressure treated or composite surface and applicable options."
@@ -640,7 +699,7 @@
           "type": "step",
           "settings": {
             "label": "02",
-            "label_2": "PLAN",
+            "phase": "PLAN",
             "title": "Review the Property",
             "title_tag": "h3",
             "text": "Confirm the available space, ground conditions, slope, proposed height, drainage and delivery access."
@@ -650,7 +709,7 @@
           "type": "step",
           "settings": {
             "label": "03",
-            "label_2": "PLAN",
+            "phase": "PLAN",
             "title": "Confirm Permits and Foundations",
             "title_tag": "h3",
             "text": "Contact the local building department and select a suitable foundation system for the property."
@@ -660,7 +719,7 @@
           "type": "step",
           "settings": {
             "label": "04",
-            "label_2": "DELIVER",
+            "phase": "DELIVER",
             "title": "Receive the Deck Kit",
             "title_tag": "h3",
             "text": "The coordinated components are delivered to the property."
@@ -670,7 +729,7 @@
           "type": "step",
           "settings": {
             "label": "05",
-            "label_2": "BUILD",
+            "phase": "BUILD",
             "title": "Assemble It or Hire Local Help",
             "title_tag": "h3",
             "text": "Complete the assembly yourself or hire a local handyman."
@@ -680,7 +739,7 @@
           "type": "step",
           "settings": {
             "label": "06",
-            "label_2": "BUILD",
+            "phase": "BUILD",
             "title": "Complete Required Inspections",
             "title_tag": "h3",
             "text": "Arrange any inspections or final approvals required by the municipality."
@@ -701,44 +760,47 @@
       "settings": {
         "heading": "Engineering, Strength and Warranty",
         "heading_tag": "h2",
-        "text": "A-DIY deck configurations are professionally engineered.",
+        "text": "<p>A-DIY deck configurations are professionally engineered.</p>",
+        "media_type": "image",
+        "image": "shopify://shop_images/state-seo-load-test-poster.png",
         "image_alt": "A pickup truck parked on an A-DIY deck during a load test",
-        "a11y_label": "Play: Engineering, Strength and Warranty",
+        "video_label": "Play: Engineering, Strength and Warranty",
         "layout": "split",
-        "video_url": "https://cdn.shopify.com/videos/c/o/v/8da1c0c9e7844c41b194c3f72f5bba72.mp4",
-        "poster": "shopify://shop_images/state-seo-load-test-poster.png",
         "color_scheme": "white",
         "anchor_id": "engineering"
       },
       "blocks": {
-        "row_1": {
-          "type": "row",
+        "rating": {
+          "type": "inset_box",
           "settings": {
-            "label": "STRUCTURAL RATING",
-            "title": "Verified Structural Rating",
-            "title_tag": "h3",
-            "text": "Applicable A-DIY deck configurations are engineered to hold up to 15,000 pounds when properly assembled, supported and installed according to the applicable specifications.",
-            "text_2": "Structural performance depends on correct assembly, the selected configuration, suitable foundations, footing installation, site conditions, post height, bracing, connections and compliance with applicable engineering information."
+            "eyebrow": "STRUCTURAL RATING",
+            "heading": "Verified Structural Rating",
+            "heading_tag": "h3",
+            "text": "<p>Applicable A-DIY deck configurations are engineered to hold up to 15,000 pounds when properly assembled, supported and installed according to the applicable specifications.</p><p>Structural performance depends on correct assembly, the selected configuration, suitable foundations, footing installation, site conditions, post height, bracing, connections and compliance with applicable engineering information.</p>"
           }
         },
-        "row_2": {
-          "type": "row",
+        "warranty": {
+          "type": "inset_box",
           "settings": {
-            "label": "WARRANTY",
-            "title": "Five-Year Structural Warranty",
-            "title_tag": "h3",
-            "text": "A-DIY deck systems include a five-year structural warranty, subject to the written terms, approved uses, correct installation, limitations and exclusions.",
-            "text_2": "Composite surface boards come with a 25 years manufacturer warranty.",
+            "eyebrow": "WARRANTY",
+            "heading": "Five-Year Structural Warranty",
+            "heading_tag": "h3",
+            "text": "<p>A-DIY deck systems include a five-year structural warranty, subject to the written terms, approved uses, correct installation, limitations and exclusions.</p><p>Composite surface boards come with a 25 years manufacturer warranty.</p>"
+          }
+        },
+        "warranty_link": {
+          "type": "buttons",
+          "settings": {
             "button_label": "Review warranty",
             "button_link": "shopify://pages/a-diy-warranty",
-            "button_label_2": "→",
-            "button_link_2": "shopify://pages/a-diy-warranty"
+            "button_style": "textlink"
           }
         }
       },
       "block_order": [
-        "row_1",
-        "row_2"
+        "rating",
+        "warranty",
+        "warranty_link"
       ]
     },
     "cities": {
@@ -776,16 +838,22 @@
       "type": "cta-banner",
       "settings": {
         "style": "ink",
-        "heading": "{{ page.metafields.state_seo.cta_heading.value }}",
-        "heading_tag": "h2",
-        "text": "{{ page.metafields.state_seo.cta_text | metafield_tag }}",
-        "button_label": "Explore Deck Kits",
-        "button_link": "shopify://collections/deck-kits",
-        "button_label_2": "Chat With a Design Consultant",
-        "button_link_2": "#chat",
         "anchor_id": "cta"
       },
       "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "{{ page.metafields.state_seo.cta_heading.value }}",
+            "heading_tag": "h2"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "{{ page.metafields.state_seo.cta_text | metafield_tag }}"
+          }
+        },
         "card_1": {
           "type": "card",
           "settings": {
@@ -806,12 +874,24 @@
             "title": "No guesswork",
             "text": "3D instructional app, guiding you step by step for a seamless build."
           }
+        },
+        "buttons": {
+          "type": "buttons",
+          "settings": {
+            "label_1": "Explore Deck Kits",
+            "link_1": "shopify://collections/deck-kits",
+            "label_2": "Chat With a Design Consultant",
+            "link_2": "#chat"
+          }
         }
       },
       "block_order": [
+        "heading",
+        "text",
         "card_1",
         "card_2",
-        "card_3"
+        "card_3",
+        "buttons"
       ]
     }
   },
