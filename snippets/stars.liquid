@@ -1,0 +1,42 @@
+{% comment %}
+  stars: 5-star rating row in brand green (Trustpilot-like), with partial fill for decimals.
+  Used by: announcement-bar, reviews-wall, review-card, review-summary, product rating, size cards.
+  Depends on: base.css (.stars), tokens --stars-on (brand) / --stars-off (line).
+
+  Accepts:
+  - rating {number|string} 0-5, e.g. 4.8 or a rating metafield value's .rating; blank renders nothing
+    (and "[To be supplied]" in the theme editor)
+  - size {number} star size in px, default 16
+  - class {string} extra classes
+
+  Output is one element with role="img" and the accessible name "Rated X out of 5".
+
+  Usage: {% render 'stars', rating: settings.rating_value, size: 14 %}
+{% endcomment %}
+{%- assign rating_text = rating | append: '' | strip | remove: ',' -%}
+{%- if rating_text != blank -%}
+  {%- liquid
+    assign rating_num = rating_text | times: 1.0 | at_least: 0 | at_most: 5
+    assign rating_pct = rating_num | times: 20 | round: 1
+    assign star_size = size | default: 16
+    assign rating_label = rating_num | round: 1
+  -%}
+  <span
+    class="stars {{ class }}"
+    role="img"
+    aria-label="{{ 'adiy.stars.rated' | t: rating: rating_label }}"
+    style="--stars-pct: {{ rating_pct }}%;"
+  >
+    {%- capture star_row -%}
+      <svg class="stars__svg" width="{{ star_size | times: 128 | divided_by: 24.0 | round: 1 }}" height="{{ star_size }}" viewBox="0 0 128 24" fill="currentColor" aria-hidden="true" focusable="false">
+        {%- for i in (0..4) -%}
+          <path transform="translate({{ i | times: 26 }} 0)" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/>
+        {%- endfor -%}
+      </svg>
+    {%- endcapture -%}
+    <span class="stars__row stars__row--off" aria-hidden="true">{{ star_row }}</span>
+    <span class="stars__row stars__row--on" aria-hidden="true">{{ star_row }}</span>
+  </span>
+{%- elsif request.design_mode -%}
+  <span class="placeholder-text {{ class }}">{{ 'adiy.general.to_be_supplied' | t }}</span>
+{%- endif -%}

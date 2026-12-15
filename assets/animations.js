@@ -1,22 +1,42 @@
+/*
+  animations.js (Dawn, retuned for A-DIY — interactions I-67 "Section fade-in-and-rise").
+  Loaded by snippets/layout-head when Theme settings > Layout > Reveal sections on scroll is on.
+  Elements with .scroll-trigger.animate--slide-in / .animate--fade-in:
+  - visible when set up: left alone (never animate);
+  - below the viewport: hidden with --offscreen, then revealed once (--revealed) when they enter
+    (rootMargin 0 0 -50px 0). Timing comes from base.css / tokens (600ms cubic-bezier(0,0,.3,1), 20px).
+  - No stagger. Skipped entirely under prefers-reduced-motion or without IntersectionObserver.
+  - Theme editor: everything is shown (design mode).
+  Also keeps Dawn's scroll zoom (.animate--zoom-in) used by kept Dawn sections.
+*/
 const SCROLL_ANIMATION_TRIGGER_CLASSNAME = 'scroll-trigger';
 const SCROLL_ANIMATION_OFFSCREEN_CLASSNAME = 'scroll-trigger--offscreen';
+const SCROLL_ANIMATION_REVEALED_CLASSNAME = 'scroll-trigger--revealed';
 const SCROLL_ZOOM_IN_TRIGGER_CLASSNAME = 'animate--zoom-in';
 const SCROLL_ANIMATION_CANCEL_CLASSNAME = 'scroll-trigger--cancel';
 
-// Scroll in animation logic
-function onIntersection(elements, observer) {
-  elements.forEach((element, index) => {
-    if (element.isIntersecting) {
-      const elementTarget = element.target;
-      if (elementTarget.classList.contains(SCROLL_ANIMATION_OFFSCREEN_CLASSNAME)) {
-        elementTarget.classList.remove(SCROLL_ANIMATION_OFFSCREEN_CLASSNAME);
-        if (elementTarget.hasAttribute('data-cascade'))
-          elementTarget.setAttribute('style', `--animation-order: ${index};`);
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function onIntersection(entries, observer) {
+  entries.forEach((entry) => {
+    const element = entry.target;
+    const firstCheck = !element.dataset.revealChecked;
+    element.dataset.revealChecked = 'true';
+
+    if (entry.isIntersecting) {
+      if (element.classList.contains(SCROLL_ANIMATION_OFFSCREEN_CLASSNAME)) {
+        element.classList.remove(SCROLL_ANIMATION_OFFSCREEN_CLASSNAME);
+        element.classList.add(SCROLL_ANIMATION_REVEALED_CLASSNAME);
       }
-      observer.unobserve(elementTarget);
-    } else {
-      element.target.classList.add(SCROLL_ANIMATION_OFFSCREEN_CLASSNAME);
-      element.target.classList.remove(SCROLL_ANIMATION_CANCEL_CLASSNAME);
+      observer.unobserve(element);
+      return;
+    }
+
+    // Only hide elements that start below the viewport; anything above it (already scrolled past) stays visible.
+    if (firstCheck && entry.boundingClientRect.top > 0) {
+      element.classList.add(SCROLL_ANIMATION_OFFSCREEN_CLASSNAME);
+    } else if (firstCheck) {
+      observer.unobserve(element);
     }
   });
 }
@@ -25,10 +45,15 @@ function initializeScrollAnimationTrigger(rootEl = document, isDesignModeEvent =
   const animationTriggerElements = Array.from(rootEl.getElementsByClassName(SCROLL_ANIMATION_TRIGGER_CLASSNAME));
   if (animationTriggerElements.length === 0) return;
 
-  if (isDesignModeEvent) {
+  if (isDesignModeEvent || window.Shopify?.designMode) {
     animationTriggerElements.forEach((element) => {
       element.classList.add('scroll-trigger--design-mode');
     });
+    return;
+  }
+
+  if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
+    animationTriggerElements.forEach((element) => element.classList.add(SCROLL_ANIMATION_CANCEL_CLASSNAME));
     return;
   }
 
@@ -38,9 +63,9 @@ function initializeScrollAnimationTrigger(rootEl = document, isDesignModeEvent =
   animationTriggerElements.forEach((element) => observer.observe(element));
 }
 
-// Zoom in animation logic
+// Zoom in animation logic (Dawn)
 function initializeScrollZoomAnimationTrigger() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (prefersReducedMotion()) return;
 
   const animationTriggerElements = Array.from(document.getElementsByClassName(SCROLL_ZOOM_IN_TRIGGER_CLASSNAME));
 
@@ -96,7 +121,7 @@ window.addEventListener('DOMContentLoaded', () => {
   initializeScrollZoomAnimationTrigger();
 });
 
-if (Shopify.designMode) {
+if (window.Shopify?.designMode) {
   document.addEventListener('shopify:section:load', (event) => initializeScrollAnimationTrigger(event.target, true));
   document.addEventListener('shopify:section:reorder', () => initializeScrollAnimationTrigger(document, true));
 }

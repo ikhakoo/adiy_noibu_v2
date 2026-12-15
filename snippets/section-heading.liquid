@@ -1,0 +1,48 @@
+{% comment %}
+  section-heading: eyebrow + heading + intro block at the top of a section.
+  Used by: most A-DIY content sections (product-cards, reviews-wall, faq-*, multicolumn, steps, location-* ...).
+  Depends on: base.css (.section-heading, .eyebrow, .h1-.h4).
+
+  Accepts:
+  - eyebrow {string} small label above the heading (optional)
+  - heading {string} heading text (inline HTML allowed, e.g. from inline_richtext)
+  - tag {string} h1 | h2 | h3 | h4 | p — from the section's heading_tag setting; default h2.
+    Only one H1 per page: the template's first section sets h1, every other section h2-h4.
+  - visual {string} h1 | h2 | h3 | h4 — visual size class; default follows tag (p looks like h2)
+  - subheading {string} intro paragraph (richtext HTML or plain text)
+  - align {string} left (default) | center
+  - class {string} extra classes on the wrapper
+
+  Usage: {% render 'section-heading', eyebrow: section.settings.eyebrow, heading: section.settings.heading, tag: section.settings.heading_tag, subheading: section.settings.text, align: 'center' %}
+{% endcomment %}
+{%- if eyebrow != blank or heading != blank or subheading != blank -%}
+  {%- liquid
+    assign heading_el = tag | default: 'h2'
+    case heading_el
+      when 'h1', 'h2', 'h3', 'h4', 'p'
+      else
+        assign heading_el = 'h2'
+    endcase
+    assign visual_class = visual
+    if visual_class == blank
+      if heading_el == 'p'
+        assign visual_class = 'h2'
+      else
+        assign visual_class = heading_el
+      endif
+    endif
+  -%}
+  <div class="section-heading section-heading--{{ align | default: 'left' }} {{ class }}">
+    {%- if eyebrow != blank -%}
+      <p class="eyebrow section-heading__eyebrow">{{ eyebrow }}</p>
+    {%- endif -%}
+    {%- if heading != blank -%}
+      <{{ heading_el }} class="section-heading__title {{ visual_class }}">{{ heading }}</{{ heading_el }}>
+    {%- endif -%}
+    {%- if subheading != blank -%}
+      <div class="section-heading__sub rte">
+        {%- if subheading contains '<p' -%}{{ subheading }}{%- else -%}<p>{{ subheading }}</p>{%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+{%- endif -%}

@@ -1,0 +1,104 @@
+{% comment %}
+  json-ld-breadcrumbs: BreadcrumbList structured data (Home + items).
+  Used by: snippets/breadcrumbs (automatically), or directly by templates that need the markup without a visible trail.
+  Depends on: nothing. Same `items` formats as snippets/breadcrumbs (canonical 'Home::/||Label::URL||Current::'; also 'Label|URL||Current|' and 'Label|URL::Current'):
+  - items {string} optional. Home is always first; last URL defaults to canonical_url.
+    Without items the trail is built from the template: Home > product / collection / page / blog / policy title,
+    or Home > blog > article.
+  Usage: {% render 'json-ld-breadcrumbs' %}  or  {% render 'json-ld-breadcrumbs', items: 'News::/blogs/news||Post title::' %}
+  Relative URLs are made absolute with request.origin.
+{% endcomment %}
+{%- liquid
+  # No items: build the trail from the current template.
+  if items == blank
+    case request.page_type
+      when 'product'
+        assign items = product.title | append: '::'
+      when 'collection'
+        assign items = collection.title | append: '::'
+      when 'page'
+        assign items = page.title | append: '::'
+      when 'blog'
+        assign items = blog.title | append: '::'
+      when 'article'
+        assign items = blog.title | append: '::' | append: blog.url | append: '||' | append: article.title | append: '::'
+      when 'policy'
+        assign items = policy.title | append: '::'
+    endcase
+  endif
+-%}
+{%- liquid
+  # Canonical format: 'Home::/||Label::/url||Current::' (entries '||', label/url '::'; Home optional, last = current).
+  # Also accepted: 'Label|/url||Current|' and legacy 'Label|/url::Current' (Home implicit).
+  assign crumb_source = items
+  assign canonical_format = false
+  if items contains '||'
+    assign canonical_format = true
+  endif
+  unless items contains '|'
+    assign canonical_format = true
+  endunless
+  if canonical_format
+    assign crumb_source = ''
+    assign raw_entries = items | split: '||'
+    for raw in raw_entries
+      if raw contains '::'
+        assign raw_parts = raw | split: '::'
+      else
+        assign raw_parts = raw | split: '|'
+      endif
+      assign raw_label = raw_parts[0] | strip
+      assign raw_url = raw_parts[1] | strip
+      if forloop.first and raw_url == routes.root_url or forloop.first and raw_url == '/'
+        continue
+      endif
+      if raw_label == blank
+        continue
+      endif
+      if crumb_source != blank
+        assign crumb_source = crumb_source | append: '::'
+      endif
+      assign crumb_source = crumb_source | append: raw_label | append: '|' | append: raw_url
+    endfor
+  endif
+-%}
+{%- if crumb_source != blank -%}
+  {%- assign crumb_list = crumb_source | split: '::' -%}
+  {%- assign position = 1 -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": {{ 'adiy.breadcrumbs.home' | t | json }},
+          "item": {{ request.origin | append: routes.root_url | json }}
+        }
+        {%- for crumb in crumb_list -%}
+          {%- assign parts = crumb | split: '|' -%}
+          {%- assign crumb_label = parts[0] | strip -%}
+          {%- assign crumb_url = parts[1] | strip -%}
+          {%- if crumb_label != blank -%}
+            {%- if forloop.last and crumb_url == blank -%}
+              {%- assign crumb_url = canonical_url -%}
+            {%- endif -%}
+            {%- assign first_char = crumb_url | slice: 0 -%}
+            {%- if first_char == '/' -%}
+              {%- assign crumb_url = request.origin | append: crumb_url -%}
+            {%- endif -%}
+            {%- assign position = position | plus: 1 -%}
+            ,{
+              "@type": "ListItem",
+              "position": {{ position }},
+              "name": {{ crumb_label | strip_html | json }}
+              {%- if crumb_url != blank -%},
+              "item": {{ crumb_url | json }}{%- endif %}
+            }
+          {%- endif -%}
+        {%- endfor %}
+      ]
+    }
+  </script>
+{%- endif -%}

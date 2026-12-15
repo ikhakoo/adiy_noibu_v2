@@ -1,0 +1,61 @@
+{% comment %}
+  responsive-image: the only way to output a merchant image (image_picker, metafield image, media preview).
+  Used by: every A-DIY section and snippet that shows a photo or logo.
+  Depends on: base.css (.placeholder-media), Shopify image_url / image_tag.
+
+  Accepts:
+  - image {image} (required; blank -> grey placeholder in the theme editor only, nothing on the storefront)
+  - widths {string} comma list, default '375,750,1100,1500,1880' (widths larger than the file are dropped)
+  - sizes {string} sizes attribute, default '100vw'
+  - eager {boolean} true for the LCP/hero image: loading=eager + fetchpriority=high (default lazy)
+  - class {string} classes for the <img>
+  - alt {string} overrides image.alt (falls back to the alt text set on the file in Admin)
+  - decorative {boolean} outputs alt="" for purely decorative images
+
+  Usage:
+  {% render 'responsive-image', image: section.settings.image, sizes: '(min-width: 750px) 50vw, 100vw', eager: true, class: 'hero__img' %}
+{% endcomment %}
+{%- if image != blank -%}
+  {%- liquid
+    assign widths_list = widths | default: '375,750,1100,1500,1880' | split: ','
+    assign max_width = image.width | default: 3840
+    assign fitted = ''
+    for w in widths_list
+      assign w_num = w | strip | plus: 0
+      if w_num > 0 and w_num <= max_width
+        assign fitted = fitted | append: w_num | append: ','
+      endif
+    endfor
+    if fitted == blank
+      assign fitted = max_width | append: ','
+    endif
+    assign fitted_widths = fitted | split: ',' | join: ','
+    assign largest = fitted | split: ',' | last | plus: 0
+    assign alt_text = alt | default: image.alt | default: '' | escape
+    if decorative
+      assign alt_text = ''
+    endif
+    if eager
+      assign loading_value = 'eager'
+      assign priority_value = 'high'
+    else
+      assign loading_value = 'lazy'
+      assign priority_value = 'auto'
+    endif
+  -%}
+  {{-
+    image
+    | image_url: width: largest
+    | image_tag:
+      widths: fitted_widths,
+      sizes: sizes | default: '100vw',
+      loading: loading_value,
+      fetchpriority: priority_value,
+      class: class,
+      alt: alt_text
+  -}}
+{%- elsif request.design_mode -%}
+  <div class="placeholder-media {{ class }}" aria-hidden="true">
+    {{- 'image' | placeholder_svg_tag: 'placeholder-media__svg' -}}
+  </div>
+{%- endif -%}

@@ -1,0 +1,57 @@
+{% comment %}
+  token-replace: replaces location tokens in merchant copy and outputs the result (no wrapper element).
+  Used by: location-* sections (Directory, State, City), hero-split, cta-banner, faq items on location pages.
+  Depends on: nothing.
+
+  Tokens (as used on the live site): [state] [abbr] [city] [city_state] [wood_from] [composite_from]
+
+  Accepts:
+  - text {string} copy containing tokens (required)
+  - state {metaobject|string} city_seo_state metaobject (uses .name and .abbreviation) or a plain state name
+  - city {metaobject|string} state_seo_city metaobject (uses .name) or a plain city name
+  - abbr {string} state abbreviation override (e.g. 'NY')
+  - wood_from {string} formatted "from" price for wood kits (e.g. product.price | money_without_trailing_zeros)
+  - composite_from {string} formatted "from" price for composite kits
+
+  [city_state] becomes "City, ABBR" (or "City, State" without an abbreviation; just the state when no city).
+
+  Usage: {% render 'token-replace', text: section.settings.heading, state: page.metafields.state_seo.state.value, city: page.metafields.city_seo.city.value %}
+{% endcomment %}
+{%- liquid
+  assign out = text | default: ''
+  if out contains '['
+    assign state_name = ''
+    assign state_abbr = abbr | default: ''
+    if state.name != blank
+      assign state_name = state.name.value | default: state.name
+      if state_abbr == blank
+        assign state_abbr = state.abbreviation.value | default: state.abbreviation | default: ''
+      endif
+    elsif state != blank
+      assign state_name = state
+    endif
+
+    assign city_name = ''
+    if city.name != blank
+      assign city_name = city.name.value | default: city.name
+    elsif city != blank
+      assign city_name = city
+    endif
+
+    assign region = state_abbr | default: state_name
+    if city_name != blank and region != blank
+      assign city_state = city_name | append: ', ' | append: region
+    else
+      assign city_state = city_name | default: state_name
+    endif
+
+    assign out = out | replace: '[state]', state_name | replace: '[abbr]', state_abbr | replace: '[city]', city_name | replace: '[city_state]', city_state
+    if wood_from != blank
+      assign out = out | replace: '[wood_from]', wood_from
+    endif
+    if composite_from != blank
+      assign out = out | replace: '[composite_from]', composite_from
+    endif
+  endif
+-%}
+{{- out -}}

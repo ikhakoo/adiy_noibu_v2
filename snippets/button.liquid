@@ -1,0 +1,56 @@
+{% comment %}
+  button: every A-DIY button and button-like link (wireframe StyleButtons board).
+  Used by: all A-DIY sections and snippets (hero CTAs, cards, load more, CTA banner, help card ...).
+  Depends on: base.css (.btn, .btn--*), assets/adiy-tokens.css (--scheme-btn-*, --sh-glow, motion),
+  snippets/icon. Chat: a link equal to settings.chat_selector (default '#chat') gets data-chat for assets/adiy-chat.js.
+
+  Accepts:
+  - label {string} visible text (required; nothing renders when blank)
+  - link {string} URL; blank renders a <button>
+  - style {string} primary (default) | secondary | light | outline | textlink | pill | loadmore
+                   (also card | seemore | atc: compact card CTA, "See More", Add to cart)
+  - class {string} extra classes
+  - attrs {string} raw extra attributes, e.g. 'id="x" aria-controls="y"'
+  - type {string} button type when link is blank, default 'button'
+  - icon {string} icon name rendered after the label (e.g. 'arrow')
+  - new_tab {boolean} open the link in a new tab (adds the "opens in a new window" hint)
+
+  States: hover (pointer devices) brand -> ink with glow and 2px lift; pressed scale(.98) brightness(.88);
+  focus-visible 2px ring; disabled / aria-disabled greyed.
+
+  Usage: {% render 'button', label: section.settings.button_label, link: section.settings.button_link, style: 'secondary' %}
+{% endcomment %}
+{%- if label != blank -%}
+  {%- liquid
+    assign btn_style = style | default: 'primary'
+    assign chat_href = settings.chat_selector | default: '#chat'
+    assign is_chat = false
+    if link == chat_href or link == '#chat'
+      assign is_chat = true
+    endif
+  -%}
+  {%- capture btn_inner -%}
+    <span class="btn__label">{{ label }}</span>
+    {%- if icon != blank -%}{% render 'icon', name: icon, size: 16, class: 'btn__icon' %}{%- endif -%}
+  {%- endcapture -%}
+  {%- if link != blank -%}
+    <a
+      href="{{ link }}"
+      class="btn btn--{{ btn_style }} {{ class }}"
+      {% if is_chat %}data-chat{% endif %}
+      {% if new_tab %}target="_blank" rel="noopener" aria-describedby="a11y-new-window-message"{% endif %}
+      {{ attrs }}
+    >
+      {{- btn_inner -}}
+    </a>
+  {%- else -%}
+    <button
+      type="{{ type | default: 'button' }}"
+      class="btn btn--{{ btn_style }} {{ class }}"
+      {% if is_chat %}data-chat{% endif %}
+      {{ attrs }}
+    >
+      {{- btn_inner -}}
+    </button>
+  {%- endif -%}
+{%- endif -%}

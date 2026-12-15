@@ -1,0 +1,87 @@
+{% comment %}
+  breadcrumbs: visible breadcrumb trail + matching BreadcrumbList JSON-LD (one source, so they never differ).
+  Used by: location-* sections (State, City, Directory), main-blog, main-article, policy/page templates (decision 8.11).
+  Depends on: snippets/json-ld-breadcrumbs, snippets/icon (chevron-right), base.css (.breadcrumbs), locales adiy.breadcrumbs.*.
+
+  Accepts:
+  - items {string} CANONICAL: entries separated by '||', each 'Label::URL', e.g.
+      'Home::/||News::/blogs/news||Post title::'  (Home entry optional; last entry = current page, URL may be empty)
+    Also accepted: 'Label|URL||Current|' (pipe inside entries) and legacy 'Label|URL::Current' (Home implicit).
+    In all formats, The last entry is the current
+    page: its URL may be omitted (canonical_url is used) and it renders as text with aria-current="page".
+    Example: 'Deck Builders Near Me|/pages/deck-builders-near-me::New York'
+  - class {string} extra classes
+  - schema {boolean} default true; false skips the JSON-LD (if the template already emits it)
+
+  Usage:
+    {%- capture crumbs -%}Deck Builders Near Me|/pages/deck-builders-near-me::{{ page.title }}{%- endcapture -%}
+    {% render 'breadcrumbs', items: crumbs %}
+{% endcomment %}
+{%- liquid
+  # Canonical format: 'Home::/||Label::/url||Current::' (entries '||', label/url '::'; Home optional, last = current).
+  # Also accepted: 'Label|/url||Current|' and legacy 'Label|/url::Current' (Home implicit).
+  assign crumb_source = items
+  assign canonical_format = false
+  if items contains '||'
+    assign canonical_format = true
+  endif
+  unless items contains '|'
+    assign canonical_format = true
+  endunless
+  if canonical_format
+    assign crumb_source = ''
+    assign raw_entries = items | split: '||'
+    for raw in raw_entries
+      if raw contains '::'
+        assign raw_parts = raw | split: '::'
+      else
+        assign raw_parts = raw | split: '|'
+      endif
+      assign raw_label = raw_parts[0] | strip
+      assign raw_url = raw_parts[1] | strip
+      if forloop.first and raw_url == routes.root_url or forloop.first and raw_url == '/'
+        continue
+      endif
+      if raw_label == blank
+        continue
+      endif
+      if crumb_source != blank
+        assign crumb_source = crumb_source | append: '::'
+      endif
+      assign crumb_source = crumb_source | append: raw_label | append: '|' | append: raw_url
+    endfor
+  endif
+-%}
+{%- if crumb_source != blank -%}
+  {%- assign crumb_list = crumb_source | split: '::' -%}
+  <nav class="breadcrumbs {{ class }}" aria-label="{{ 'adiy.breadcrumbs.label' | t }}">
+    <ol class="breadcrumbs__list">
+      <li class="breadcrumbs__item">
+        <a class="breadcrumbs__link" href="{{ routes.root_url }}">{{ 'adiy.breadcrumbs.home' | t }}</a>
+        {%- render 'icon', name: 'chevron-right', size: 12, class: 'breadcrumbs__sep' -%}
+      </li>
+      {%- for crumb in crumb_list -%}
+        {%- assign parts = crumb | split: '|' -%}
+        {%- assign crumb_label = parts[0] | strip -%}
+        {%- assign crumb_url = parts[1] | strip -%}
+        {%- if crumb_label != blank -%}
+          <li class="breadcrumbs__item">
+            {%- if forloop.last -%}
+              <span class="breadcrumbs__current" aria-current="page">{{ crumb_label | truncate: 50 | escape }}</span>
+            {%- else -%}
+              {%- if crumb_url != blank -%}
+                <a class="breadcrumbs__link" href="{{ crumb_url }}">{{ crumb_label | truncate: 50 | escape }}</a>
+              {%- else -%}
+                <span class="breadcrumbs__text">{{ crumb_label | truncate: 50 | escape }}</span>
+              {%- endif -%}
+              {%- render 'icon', name: 'chevron-right', size: 12, class: 'breadcrumbs__sep' -%}
+            {%- endif -%}
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ol>
+  </nav>
+  {%- unless schema == false -%}
+    {%- render 'json-ld-breadcrumbs', items: crumb_source -%}
+  {%- endunless -%}
+{%- endif -%}
