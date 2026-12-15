@@ -1,0 +1,190 @@
+{% comment %}
+  landing-topbar (NEW, landing family): the slim dark bar at the top of the two landing pages (HowTo, WhyCustomers),
+  which have no header or footer. Three items in a centred row: optional Trustpilot logo + rating line, review count,
+  message. The two boards word the rating and count differently, so this is a template section (one per page) and
+  not the shared landing-group (where announcement-bar can only hold one wording).
+  Typed review numbers: the rating and count texts keep the wireframe wording with the number typed in. When
+  Theme settings > Reviews has a value, the typed number (the "Typed rating" / "Typed count" settings) is swapped for
+  the global one, so the bar never disagrees with the rest of the site (decision 8.5). Verify before launch.
+  Used by: templates/page.how-to-build-a-deck.json, page.why-customers-choose-adiy.json (layout theme.landing).
+  Dependencies: assets/section-landing.css; snippets section-style, responsive-image.
+  Spec: specs/css-content.md HowTo / WhyCustomers top bar (1440×42, bg ink, text white at 50-60%).
+{% endcomment %}
+{{ 'section-landing.css' | asset_url | stylesheet_tag }}
+{%- render 'section-style', section: section -%}
+
+{%- liquid
+  assign s = section.settings
+  assign rating_line = s.rating_text
+  if s.typed_rating != blank and settings.rating_value != blank
+    assign rating_line = rating_line | replace: s.typed_rating, settings.rating_value
+  endif
+  assign count_line = s.count_text
+  if s.typed_count != blank and settings.rating_count != blank
+    assign count_line = count_line | replace: s.typed_count, settings.rating_count
+  endif
+-%}
+
+<div class="adiy-ltop scheme-{{ s.color_scheme | default: 'ink' }}{% if s.hide_message_mobile %} adiy-ltop--compact{% endif %}">
+  <ul class="adiy-ltop__row" role="list">
+    {%- if rating_line != blank -%}
+      <li class="adiy-ltop__item">
+        {%- if s.link != blank -%}<a class="adiy-ltop__link" href="{{ s.link }}">{%- endif -%}
+        {%- if s.logo != blank -%}
+          {%- render 'responsive-image', image: s.logo, widths: '80,160', sizes: '80px', class: 'adiy-ltop__logo' -%}
+        {%- endif -%}
+        <span>{{ rating_line | escape }}</span>
+        {%- if s.link != blank -%}</a>{%- endif -%}
+      </li>
+    {%- endif -%}
+    {%- if count_line != blank -%}
+      <li class="adiy-ltop__item">{{ count_line | escape }}</li>
+    {%- endif -%}
+    {%- if s.message != blank -%}
+      <li class="adiy-ltop__item adiy-ltop__item--message">{{ s.message | escape }}</li>
+    {%- endif -%}
+  </ul>
+</div>
+
+{% schema %}
+{
+  "name": "Landing top bar",
+  "tag": "section",
+  "class": "section-landing-topbar",
+  "enabled_on": {
+    "templates": ["page"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo",
+      "info": "Optional logo before the rating line (Trustpilot wordmark, about 80×18). Set its alt text on the file."
+    },
+    {
+      "type": "text",
+      "id": "rating_text",
+      "label": "Rating line",
+      "info": "e.g. 4.8 out of 5 on Trustpilot. Typed number: verify before launch.",
+      "default": "4.8 out of 5 on Trustpilot"
+    },
+    {
+      "type": "text",
+      "id": "count_text",
+      "label": "Review count line",
+      "info": "e.g. 1,865 verified reviews. Typed number: verify before launch.",
+      "default": "1,865 verified reviews"
+    },
+    {
+      "type": "text",
+      "id": "message",
+      "label": "Message",
+      "info": "Third item of the bar (shipping, returns, warranty).",
+      "default": "Ships Across All USA · 30-Day Returns · 5-Year Structural Warranty"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Rating link",
+      "info": "Optional: where the logo and rating line go (Reviews page)."
+    },
+    {
+      "type": "header",
+      "content": "Review numbers"
+    },
+    {
+      "type": "text",
+      "id": "typed_rating",
+      "label": "Typed rating",
+      "info": "The rating exactly as typed in the rating line. Replaced by Theme settings > Reviews > Average rating when that is filled.",
+      "default": "4.8"
+    },
+    {
+      "type": "text",
+      "id": "typed_count",
+      "label": "Typed count",
+      "info": "The count exactly as typed in the count line. Replaced by Theme settings > Reviews > Review count when that is filled.",
+      "default": "1,865"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "info": "Dark bar as drawn (ink), or brand green.",
+      "options": [
+        { "value": "ink", "label": "Ink (black)" },
+        { "value": "brand", "label": "Brand (green)" }
+      ],
+      "default": "ink"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_message_mobile",
+      "label": "Hide message on phones",
+      "info": "Keeps the bar to one line on phones (rating and count only).",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding (desktop)",
+      "info": "Space above the row on screens 750px and wider.",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding (desktop)",
+      "info": "Space below the row on screens 750px and wider.",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top padding (phone)",
+      "info": "Space above the row on phones.",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom padding (phone)",
+      "info": "Space below the row on phones.",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    }
+  ],
+  "presets": [
+    {
+      "name": "Landing top bar"
+    }
+  ]
+}
+{% endschema %}

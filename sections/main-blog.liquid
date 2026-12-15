@@ -8,14 +8,26 @@
 {{ 'section-main-blog.css' | asset_url | stylesheet_tag }}
 {% render 'section-style', section: section %}
 
-{%- assign heading_tag = section.settings.heading_tag | default: 'h1' -%}
-{%- assign card_heading_tag = 'h2' -%}
-{%- if heading_tag != 'h1' -%}{%- assign card_heading_tag = 'h3' -%}{%- endif -%}
+{%- liquid
+  # Card titles sit one level under the page heading (p -> h2, so the outline never skips a level)
+  assign heading_tag = section.settings.heading_tag | default: 'h1'
+  case heading_tag
+    when 'h2'
+      assign card_heading_tag = 'h3'
+    when 'h3'
+      assign card_heading_tag = 'h4'
+    when 'h4'
+      assign card_heading_tag = 'h5'
+    else
+      assign card_heading_tag = 'h2'
+  endcase
+-%}
 
 {%- paginate blog.articles by 6 -%}
   <div class="adiy-blog scheme-{{ section.settings.color_scheme }}">
     {%- if section.settings.show_breadcrumbs -%}
-      {%- capture bc_items -%}{{ section.settings.breadcrumb_home_label | escape }}::{{ routes.root_url }}||{{ blog.title }}::{%- endcapture -%}
+      {%- comment -%} Home is added by the snippet; a '|' in the title would split the trail {%- endcomment -%}
+      {%- capture bc_items -%}{{ blog.title | replace: '|', '–' }}::{%- endcapture -%}
       <div class="adiy-blog__breadcrumbs">
         {% render 'breadcrumbs', items: bc_items %}
       </div>
@@ -26,18 +38,39 @@
     {%- if blog.articles.size > 0 -%}
       <ul class="adiy-blog__grid adiy-blog__grid--{{ section.settings.layout }}" role="list">
         {%- for article in blog.articles -%}
+          {%- liquid
+            # Collage: cards 1, 4, 7 ... and a lone last half card are full width (1300px slot), the rest half (646px)
+            assign pos = forloop.index0 | modulo: 3
+            assign full = false
+            if section.settings.layout == 'collage'
+              if pos == 0
+                assign full = true
+              elsif forloop.last and pos == 1
+                assign full = true
+              endif
+            endif
+            assign card_eager = forloop.first
+            if full
+              assign card_sizes = '(min-width: 1400px) 1300px, (min-width: 750px) calc(100vw - 100px), calc(100vw - 30px)'
+              assign card_widths = '375,750,1100,1500,1880,2600'
+            else
+              assign card_sizes = '(min-width: 1400px) 646px, (min-width: 750px) calc(50vw - 54px), calc(100vw - 30px)'
+              assign card_widths = '375,750,1100,1300'
+            endif
+          -%}
           <li class="adiy-blog-card">
-            <div class="adiy-blog-card__media">
-              {%- if article.image -%}
+            {%- comment -%} No image: no grey box on the storefront (the editor shows the placeholder) {%- endcomment -%}
+            {%- if article.image or request.design_mode -%}
+              <div class="adiy-blog-card__media">
                 {% render 'responsive-image',
                   image: article.image,
-                  widths: '375,750,1100,1500',
-                  sizes: '(min-width: 750px) 50vw, 100vw',
-                  eager: false,
+                  widths: card_widths,
+                  sizes: card_sizes,
+                  eager: card_eager,
                   class: 'adiy-blog-card__img'
                 %}
-              {%- endif -%}
-            </div>
+              </div>
+            {%- endif -%}
             <div class="adiy-blog-card__body">
               <{{ card_heading_tag }} class="adiy-blog-card__title">
                 <a href="{{ article.url }}" class="adiy-blog-card__link">{{ article.title | escape }}</a>
@@ -61,6 +94,8 @@
           </li>
         {%- endfor -%}
       </ul>
+    {%- elsif section.settings.empty_text != blank -%}
+      <p class="adiy-blog__empty">{{ section.settings.empty_text | escape }}</p>
     {%- endif -%}
 
     {%- if paginate.pages > 1 -%}
@@ -80,20 +115,14 @@
           {%- for part in paginate.parts -%}
             <li>
               {%- if part.is_link -%}
-                <a
-                  class="adiy-pagination__item"
-                  href="{{ part.url }}"
-                  aria-label="{{ 'general.pagination.page' | t: number: part.title }}"
-                >
-                  {{- part.title -}}
+                <a class="adiy-pagination__item" href="{{ part.url }}">
+                  <span class="visually-hidden">{{ 'general.pagination.page' | t: number: part.title }}</span>
+                  <span aria-hidden="true">{{ part.title }}</span>
                 </a>
               {%- elsif part.title == paginate.current_page -%}
-                <span
-                  class="adiy-pagination__item adiy-pagination__item--current"
-                  aria-current="page"
-                  aria-label="{{ 'general.pagination.page' | t: number: part.title }}"
-                >
-                  {{- part.title -}}
+                <span class="adiy-pagination__item adiy-pagination__item--current" aria-current="page">
+                  <span class="visually-hidden">{{ 'general.pagination.page' | t: number: part.title }}</span>
+                  <span aria-hidden="true">{{ part.title }}</span>
                 </span>
               {%- else -%}
                 <span class="adiy-pagination__item">{{ part.title }}</span>
@@ -121,7 +150,7 @@
     {
       "@context": "https://schema.org",
       "@type": "Blog",
-      "@id": {{ canonical_url | append: '#blog' | json }},
+      "@id": {{ request.origin | append: blog.url | append: '#blog' | json }},
       "name": {{ blog.title | json }},
       "url": {{ request.origin | append: blog.url | json }},
       "publisher": { "@id": {{ request.origin | append: '/#organization' | json }} },
@@ -131,7 +160,9 @@
             "@type": "BlogPosting",
             "headline": {{ article.title | json }},
             "url": {{ request.origin | append: article.url | json }},
-            "datePublished": {{ article.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }}
+            "datePublished": {{ article.published_at | date: '%Y-%m-%dT%H:%M:%S%:z' | json }},
+            "dateModified": {{ article.updated_at | default: article.published_at | date: '%Y-%m-%dT%H:%M:%S%:z' | json }},
+            "author": { "@type": "Person", "name": {{ article.author | json }} }
             {%- if article.image -%},
             "image": {{ article.image | image_url: width: 1200 | prepend: 'https:' | json }}
             {%- endif %}
@@ -146,7 +177,7 @@
 {
   "name": "Blog posts",
   "tag": "section",
-  "class": "section section-main-blog",
+  "class": "section-main-blog",
   "settings": [
     {
       "type": "header",
@@ -160,10 +191,12 @@
       "type": "select",
       "id": "heading_tag",
       "label": "Heading tag",
-      "info": "HTML tag of the blog title. Keep H1: it is the only H1 on the blog page. Post titles are H2.",
+      "info": "HTML tag of the blog title. Keep H1: it is the only H1 on the blog page. Post titles are one level lower (H2 with H1 or Paragraph).",
       "options": [
         { "value": "h1", "label": "H1" },
         { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" },
+        { "value": "h4", "label": "H4" },
         { "value": "p", "label": "Paragraph" }
       ],
       "default": "h1"
@@ -201,10 +234,9 @@
     },
     {
       "type": "text",
-      "id": "breadcrumb_home_label",
-      "label": "Breadcrumb home label",
-      "info": "Text of the first breadcrumb, which links to the home page.",
-      "default": "Home"
+      "id": "empty_text",
+      "label": "No posts message",
+      "info": "Shown when the blog has no posts yet. Blank shows nothing under the title."
     },
     {
       "type": "header",
@@ -229,7 +261,7 @@
       "step": 4,
       "unit": "px",
       "label": "Top padding",
-      "info": "Space above the title on desktop; phones use 75% of this value.",
+      "info": "Space above the title on desktop; phones use 75% of this value (set by the section-style snippet).",
       "default": 36
     },
     {
@@ -240,7 +272,7 @@
       "step": 4,
       "unit": "px",
       "label": "Bottom padding",
-      "info": "Space below the pagination on desktop; phones use 75% of this value.",
+      "info": "Space below the pagination on desktop; phones use 75% of this value (set by the section-style snippet).",
       "default": 36
     },
     {

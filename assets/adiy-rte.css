@@ -1,0 +1,126 @@
+/*
+  adiy-rte.css: the one copy of the rich-text typography for merchant HTML bodies.
+  Selectors: .adiy-rte (page.content in main-page, article.content in main-article, FAQ answers in article-faq) and
+  .shopify-policy__body .rte (Shopify's own /policies/* pages, which the theme can only style).
+  Loaded by: sections/main-page.liquid, sections/main-article.liquid; on /policies/* by snippets/layout-head
+  (request to the foundation: load adiy-rte.css next to policy.css when request.page_type == 'policy').
+  Values: specs/css-content.md #9 main-article / #10 main-page (1440 / 390). Colours follow the section's
+  colour scheme (--scheme-* from assets/adiy-tokens.css), so the text stays readable on every scheme.
+  Mobile tables: assets/adiy-rte.js wraps each table in a scroll region (table semantics kept);
+  /policies/* has no script, so its body scrolls sideways instead. Breakpoint: max-width 749px.
+*/
+.adiy-rte,
+.shopify-policy__body .rte {
+  font-size: 18px;
+  line-height: 32.4px;
+  overflow-wrap: break-word;
+}
+.adiy-rte > :first-child,
+.shopify-policy__body .rte > :first-child { margin-top: 0; }
+.adiy-rte > :last-child,
+.shopify-policy__body .rte > :last-child { margin-bottom: 0; }
+.adiy-rte img,
+.shopify-policy__body .rte img { max-width: 100%; height: auto; }
+.adiy-rte p,
+.shopify-policy__body .rte p { margin: 18px 0; }
+.adiy-rte :is(h2, h3, h4, h5, h6),
+.shopify-policy__body .rte :is(h2, h3, h4, h5, h6) { color: var(--scheme-text, var(--c-text)); letter-spacing: 0.6px; }
+.adiy-rte h2,
+.shopify-policy__body .rte h2 { font-size: 40px; line-height: 52px; font-weight: 600; margin: 33.2px 0; }
+.adiy-rte h3,
+.shopify-policy__body .rte h3 { font-size: 28px; line-height: 36.4px; font-weight: 500; margin: 28px 0; }
+.adiy-rte h4,
+.shopify-policy__body .rte h4 { font-size: 20px; line-height: 26px; font-weight: 400; margin: 26.6px 0; }
+.adiy-rte :is(h5, h6),
+.shopify-policy__body .rte :is(h5, h6) { font-size: 18px; line-height: 23.4px; font-weight: 600; margin: 24px 0; }
+.adiy-rte :is(strong, b),
+.shopify-policy__body .rte :is(strong, b) { font-weight: 700; }
+.adiy-rte :is(ul, ol),
+.shopify-policy__body .rte :is(ul, ol) { margin: 18px 0; padding: 0 0 0 20px; list-style-position: outside; }
+.adiy-rte ul,
+.shopify-policy__body .rte ul { list-style-type: disc; }
+.adiy-rte ol,
+.shopify-policy__body .rte ol { list-style-type: decimal; }
+
+/* Links: text at 85% -> full text colour on hover (spec), underline always */
+.adiy-rte a,
+.shopify-policy__body .rte a {
+  color: color-mix(in srgb, var(--scheme-text, var(--c-text)) 85%, transparent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  transition: color 0.1s ease;
+}
+.adiy-rte a:hover,
+.shopify-policy__body .rte a:hover { color: var(--scheme-text, var(--c-text)); }
+.adiy-rte a:focus-visible,
+.shopify-policy__body .rte a:focus-visible { outline: 2px solid var(--focus-color, var(--c-brand)); outline-offset: 2px; }
+
+.adiy-rte hr,
+.shopify-policy__body .rte hr {
+  height: 1px;
+  border: 0;
+  background: var(--scheme-line, var(--c-line));
+  margin: 70px 0;
+}
+.adiy-rte blockquote,
+.shopify-policy__body .rte blockquote {
+  margin: 28px 0;
+  padding: 0 0 0 20px;
+  border-left: 2px solid var(--scheme-outline, var(--c-brand));
+}
+
+/* Tables */
+.adiy-rte table,
+.shopify-policy__body .rte table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 25.2px;
+  margin: 18px 0;
+  border: 1px solid var(--scheme-line, var(--c-line));
+}
+.adiy-rte :is(th, td),
+.shopify-policy__body .rte :is(th, td) {
+  border: 1px solid var(--scheme-line, var(--c-line));
+  padding: 14px 12px;
+  vertical-align: top;
+  text-align: left;
+}
+.adiy-rte th,
+.shopify-policy__body .rte th { padding: 14px; font-weight: 700; text-align: center; color: var(--scheme-text, var(--c-text)); }
+.adiy-rte :is(td, th) p,
+.shopify-policy__body .rte :is(td, th) p { margin: 0; }
+.adiy-rte :is(td, th) p + p,
+.shopify-policy__body .rte :is(td, th) p + p { margin-top: 12px; }
+.adiy-rte__table-scroll { margin: 18px 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.adiy-rte__table-scroll > table { margin: 0; }
+.adiy-rte__table-scroll:focus-visible { outline: 2px solid var(--focus-color, var(--c-brand)); outline-offset: 2px; }
+
+/* Empty <h2><br></h2> / empty paragraphs pasted into legal bodies collapse instead of adding gaps */
+.adiy-page--policy .adiy-rte h2:has(> br:only-child),
+.adiy-page--policy .adiy-rte p:empty,
+.shopify-policy__body .rte h2:has(> br:only-child),
+.shopify-policy__body .rte p:empty { display: none; }
+
+@media screen and (max-width: 749px) {
+  .adiy-rte h2,
+  .shopify-policy__body .rte h2 { font-size: 28px; line-height: 36.4px; margin: 23.24px 0; }
+  .adiy-rte h3,
+  .shopify-policy__body .rte h3 { font-size: 22px; line-height: 28.6px; margin: 22px 0; }
+  .adiy-rte h4,
+  .shopify-policy__body .rte h4 { font-size: 18px; line-height: 23.4px; margin: 23.94px 0; }
+  .adiy-rte hr,
+  .shopify-policy__body .rte hr { margin: 50px 0; }
+  .adiy-rte :is(th, td),
+  .shopify-policy__body .rte :is(th, td) { padding: 14px; }
+  /* Decision (BUILD_PLAN §7 "Mobile tables"): scroll instead of squeezing to 334px; cells keep a readable width */
+  .adiy-rte__table-scroll :is(th, td),
+  .shopify-policy__body .rte :is(th, td) { min-width: 140px; }
+  .shopify-policy__body .rte { overflow-x: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adiy-rte a,
+  .shopify-policy__body .rte a { transition: none; }
+}
