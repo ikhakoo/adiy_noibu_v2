@@ -14,7 +14,8 @@
           feature_panel (full-row panel with image), quote (full-row quote, e.g. size-page review).
   Videos in cards are Shopify-hosted (video setting), muted + looped + playsinline; the card setting autoplay
   wraps the video in <adiy-video-card data-mode="inview"> (assets/adiy-video-card.js: plays only in view, never
-  under prefers-reduced-motion); poster is the video's preview image.
+  under prefers-reduced-motion); poster is the video's preview image. preload="none": no metadata request at load
+  (perf-audit-2 #5); the poster shows the frame and the in-view player or the controls start the download.
 {% endcomment %}
 {% render 'section-css', file: 'section-multicolumn.css', section: section %}
 {%- liquid
@@ -204,7 +205,7 @@
                             playsinline: true,
                             autoplay: false,
                             controls: b.show_controls,
-                            preload: 'metadata',
+                            preload: 'none',
                             class: 'mc-card__video',
                             aria-label: b.title
                         }}

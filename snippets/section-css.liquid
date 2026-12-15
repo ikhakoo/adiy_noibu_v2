@@ -9,6 +9,9 @@
 
   Blocking (plain stylesheet_tag): the first two sections of the main content (location 'template') and of the
   header group (location 'header'), static sections without an index, and everything in the theme editor.
+  Product templates block only section 1: main-product fills more than the first viewport at 1440 and 390, so
+  section 2 (e.g. "Outdoor moments", 29 KB multicolumn CSS) is always below the fold (perf-audit-2 #2). Other
+  templates keep two: their section 2 is in the first viewport on most pages (home, state, about, landing...).
   Non-blocking otherwise (footer group, sections 3+): `media="print"` swapped to `all` on load, plus a <noscript>
   fallback. No layout shift: while a `data-section-css` link is still media="print", its section is
   visibility: hidden (assets/base.css, "Non-blocking section CSS"), so a short page never shows a section (e.g. the
@@ -23,7 +26,11 @@
     assign css_blocking = true
   elsif section and section.index
     assign css_loc = section.location | append: ''
-    if section.index > 2
+    assign css_first_blocking = 2
+    if css_loc == 'template' and template.name == 'product'
+      assign css_first_blocking = 1
+    endif
+    if section.index > css_first_blocking
       assign css_blocking = false
     elsif css_loc == 'template' or css_loc contains 'header'
       assign css_blocking = true

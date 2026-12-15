@@ -12,14 +12,23 @@
   - caption: optional caption text shown under the card when show_caption is true
   - show_caption: boolean
   - mode: 'player' (default, click to play, controls) | 'hover' (review cards) | 'inview' (muted loop while visible)
-  - play_label / mute_label: aria labels (defaults 'Play / Pause', 'Mute / Unmute')
+  - play_label / mute_label: aria labels (defaults 'Play video', 'Mute video'). State-free names: aria-pressed carries
+    the state (pressed = playing / muted), so "Play / Pause, pressed" is never announced (a11y-audit-2 #6). The old
+    'Play / Pause' / 'Mute / Unmute' values (still saved in a store's settings) are mapped to the new names. Both
+    buttons append the video title, so every card's buttons have unique names.
   - sizes: sizes attribute for the poster
   - class: extra classes
 {% endcomment %}
 {%- liquid
   assign mode = mode | default: 'player'
-  assign play_label = play_label | default: 'Play / Pause'
-  assign mute_label = mute_label | default: 'Mute / Unmute'
+  assign play_label = play_label | default: 'Play video'
+  assign mute_label = mute_label | default: 'Mute video'
+  if play_label == 'Play / Pause'
+    assign play_label = 'Play video'
+  endif
+  if mute_label == 'Mute / Unmute'
+    assign mute_label = 'Mute video'
+  endif
   assign card_sizes = sizes | default: '(min-width: 750px) 310px, 270px'
   assign poster_image = poster | default: video.preview_image
 -%}
@@ -83,7 +92,7 @@
               class="video-card__btn"
               data-action="mute"
               aria-pressed="true"
-              aria-label="{{ mute_label | escape }}"
+              aria-label="{{ mute_label | escape }}{% if title != blank %}: {{ title | escape }}{% endif %}"
             >
               {% render 'icon', name: 'mute', size: 16, class: 'video-card__icon-muted' %}
               {% render 'icon', name: 'volume', size: 16, class: 'video-card__icon-sound' %}
@@ -107,7 +116,7 @@
             class="video-card__mute-badge"
             data-action="mute"
             aria-pressed="true"
-            aria-label="{{ mute_label | escape }}"
+            aria-label="{{ mute_label | escape }}{% if title != blank %}: {{ title | escape }}{% endif %}"
           >
             {% render 'icon', name: 'mute', size: 20, class: 'video-card__icon-muted' %}
             {% render 'icon', name: 'volume', size: 20, class: 'video-card__icon-sound' %}

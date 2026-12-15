@@ -9,7 +9,7 @@
   Dependencies
   - Dawn JS kept as is: product-info.js (variant change → section re-render, URL ?variant=),
     product-form.js (add to cart, spinner, error, cart drawer), media-gallery.js + product-modal.js
-    (gallery + lightbox), global.js (<variant-selects>, pubsub).
+    (gallery + lightbox), global.js (pubsub helpers), product-global.js (<slider-component>, <variant-selects>).
   - snippets/affirm-promo + assets/adiy-affirm.js (Affirm's live "as low as" line in blocks financing / affirm_line).
   - assets/adiy-purchase.js (promo copy chip, financing toggle, reserve month picker + validation,
     split plan memory + plan ETA, delivery estimate, gallery arrows, refresh of the
@@ -27,15 +27,23 @@
   custom.image_gallery_top_badges, reviews.rating / reviews.rating_count; selling plans (adiy-payment-plans app).
   Prices are always read from variant data; no price is typed in settings.
 {% endcomment %}
+{%- comment -%} Media modal rules (component-form.css, perf-audit-2 #4): non-blocking, the modal is closed at load {%- endcomment -%}
+<link rel="stylesheet" href="{{ 'component-form.css' | asset_url }}" media="print" onload="this.media='all'">
 {{ 'section-main-product.css' | asset_url | stylesheet_tag }}
 {{ 'component-slider.css' | asset_url | stylesheet_tag }}
 {{ 'component-deferred-media.css' | asset_url | stylesheet_tag }}
 {{ 'section-product.css' | asset_url | stylesheet_tag }}
 {%- render 'section-style', section: section -%}
 
+{%- comment -%} <slider-component>, <variant-selects> (split out of global.js, perf-audit-2 #8); before product-info.js {%- endcomment -%}
+<script src="{{ 'product-global.js' | asset_url }}" defer="defer"></script>
 <script src="{{ 'product-info.js' | asset_url }}" defer="defer"></script>
 <script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
 <script src="{{ 'adiy-purchase.js' | asset_url }}" defer="defer"></script>
+{%- if settings.affirm_public_key != blank -%}
+  {%- comment -%} Printed once here, not per payment-options render (perf-audit-2 #3) {%- endcomment -%}
+  <script src="{{ 'adiy-affirm.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
 {%- if product.media.size > 0 -%}
   <script src="{{ 'product-modal.js' | asset_url }}" defer="defer"></script>
   <script src="{{ 'media-gallery.js' | asset_url }}" defer="defer"></script>
