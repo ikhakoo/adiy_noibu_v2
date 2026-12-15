@@ -318,6 +318,9 @@
         const pair = link.dataset.variantUrls.split(' ').find((entry) => entry.split('=')[0] === option.value);
         if (pair) link.href = pair.slice(pair.indexOf('=') + 1);
       });
+      // "Show more sizes" opens the product on the picked colour.
+      const more = form.querySelector('.size-hero__more');
+      if (more && data.moreUrl) more.href = data.moreUrl;
       const note = text('.size-hero__footnote', data.note);
       if (note) note.hidden = !data.note;
       const button = form.querySelector('.size-hero__atc');

@@ -225,8 +225,8 @@
 {%- endcomment -%}
 {%- comment -%}
   component-cart-items.css: here only on the cart page. Elsewhere snippets/cart-drawer prints it inside #CartDrawer
-  when the cart has items, and the drawer re-render after the first add brings it in (perf-audit-2 #7): an empty-cart
-  visit (most first visits) does not request it.
+  when the cart has items (perf-audit-2 #7). An empty-cart visit (most first visits) only prefetches it at idle
+  priority; cart-drawer.js links it on the first add-to-cart submit, before the drawer opens (code-review-2 L-3).
 {%- endcomment -%}
 {%- if template.name == 'cart' -%}
   <link rel="stylesheet" href="{{ 'component-cart-items.css' | asset_url }}" media="print" onload="this.media='all'">

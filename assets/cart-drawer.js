@@ -126,6 +126,30 @@ class CartDrawer extends HTMLElement {
 
 customElements.define('cart-drawer', CartDrawer);
 
+// Empty-cart page: the drawer's line-item CSS (component-cart-items.css, then section-cart-drawer.css again so the
+// drawer rules stay last) is only printed inside #CartDrawer once the cart has items. Link it as the first add-to-cart
+// is submitted, before the drawer re-renders and opens, outside #CartDrawer so the re-render keeps it (prefetched by
+// snippets/cart-drawer, so normally a cache hit). Script-inserted: never render-blocking.
+document.addEventListener(
+  'submit',
+  (event) => {
+    const form = event.target;
+    if (!form.matches || !form.matches('form[action*="/cart/add"]')) return;
+    const drawer = document.querySelector('cart-drawer[data-cart-css]');
+    if (!drawer) return;
+    const urls = drawer.dataset.cartCss.split(' ').filter(Boolean);
+    drawer.removeAttribute('data-cart-css');
+    const anchor = drawer.querySelector('#CartDrawer');
+    urls.forEach((href) => {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = href;
+      drawer.insertBefore(link, anchor);
+    });
+  },
+  true
+);
+
 class CartDrawerItems extends CartItems {
   getSectionsToRender() {
     return [
