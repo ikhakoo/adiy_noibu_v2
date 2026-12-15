@@ -16,6 +16,7 @@
   margin: 33px 0 40px;
   text-align: center;
 }
+.cmp__heading.section-heading--left { text-align: left; } /* setting heading_align: left */
 
 /* ---------- Columns ---------- */
 .cmp__grid {
@@ -40,7 +41,7 @@
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start; /* rows start at the same height in every card; the button is pushed down instead */
   gap: 20px;
   padding: 32px 28px;
 }
@@ -129,6 +130,7 @@
 }
 
 .cmp-col__btn.btn {
+  margin-top: auto;
   width: 100%;
   min-height: 47px;
   padding: 12px 20px;
@@ -446,3 +448,71 @@
     transition: background-color 0.2s ease;
   }
 }
+
+/* ---------- Table header row styles (setting header_style) ----------
+   brand (Financing c120): brand row 15/21.75 600 ls .3, pad 20/20/20/24; row labels on brand-soft 18/26.1 600, cells 16/23.2, pad 24/20/24/24
+   ink (WhyADIY c177): white table radius 20, #121212 row 13/23.4 700 ls .65 uppercase, pad 18/20; labels 15/27 700, highlight cells brand-soft
+   tint (WhyCustomers c99): surface row 11/18.15 700 ls 1.1 uppercase muted, highlight head brand; cells 14/23.1 pad 16/18,
+   labels 600, highlight cells brand-soft brand 600 */
+.cmp--head-brand .cmp__table thead th { padding: 20px 20px 20px 24px; border-bottom: 0; background: var(--c-brand); color: var(--c-white); font-size: 15px; line-height: 21.75px; font-weight: 600; letter-spacing: 0.3px; }
+.cmp--head-brand .cmp__table tbody th,
+.cmp--head-brand .cmp__table td { padding: 24px 20px 24px 24px; }
+.cmp--head-brand .cmp__table tbody th { background: var(--c-brand-soft); color: var(--c-text); font-size: 18px; line-height: 26.1px; font-weight: 600; text-transform: none; white-space: normal; }
+.cmp--head-brand .cmp__table td { font-size: 16px; line-height: 23.2px; color: var(--scheme-body); }
+
+.cmp--head-ink .cmp__table { overflow: hidden; border-radius: 20px; background: var(--c-white); font-size: 15px; line-height: 27px; }
+.cmp--head-ink .cmp__table th,
+.cmp--head-ink .cmp__table td { padding: 18px 20px; }
+.cmp--head-ink .cmp__table thead th,
+.cmp--head-ink .cmp__table thead th.is-highlight { border-bottom: 0; background: var(--c-text); color: var(--c-white); font-size: 13px; line-height: 23.4px; font-weight: 700; letter-spacing: 0.65px; text-transform: uppercase; }
+.cmp--head-ink .cmp__table tbody th { color: var(--c-text); font-size: 15px; font-weight: 700; text-transform: none; }
+.cmp--head-ink .cmp__table td { color: var(--c-text); }
+
+.cmp--head-tint .cmp__table { background: var(--c-white); font-size: 14px; line-height: 23.1px; }
+.cmp--head-tint .cmp__table th,
+.cmp--head-tint .cmp__table td { padding: 16px 18px; }
+.cmp--head-tint .cmp__table thead th { background: var(--c-surface); color: var(--c-muted); font-size: 11px; line-height: 18.15px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; }
+.cmp--head-tint .cmp__table thead th.is-highlight { background: var(--c-brand); color: var(--c-white); }
+.cmp--head-tint .cmp__table tbody th { color: var(--c-text); font-size: 14px; font-weight: 600; text-transform: none; }
+.cmp--head-tint .cmp__table td { color: var(--c-muted); }
+
+.cmp--head-ink .cmp__table td.is-highlight,
+.cmp--head-tint .cmp__table td.is-highlight { background: var(--c-brand-soft); color: var(--c-brand); }
+.cmp--head-tint .cmp__table td.is-highlight { font-weight: 600; }
+
+/* Narrow landing variant (WhyCustomers c87-c98): 1052px column, left head (eyebrow 11/18.15 600, H2 42/48.3 at 660px,
+   intro 19/32.3 + 15/25.5 at 720px), callout 36px below (pad 32/36, 3px brand bar, brand-soft, radius 0 8 8 0),
+   table 44px below in a 1px / radius-14 frame */
+.cmp--width-narrow .cmp__inner { max-width: calc(1052px + 2 * var(--page-gutter, 50px)); }
+.cmp--width-narrow .cmp__heading { margin: 0; }
+.cmp--width-narrow .section-heading { gap: 0; }
+.cmp--width-narrow .section-heading__eyebrow { margin: 0 0 14px; font-size: var(--fs-eyebrow-landing); line-height: var(--lh-eyebrow-landing); font-weight: 600; letter-spacing: var(--ls-eyebrow-landing); color: var(--scheme-link); }
+.cmp--width-narrow .section-heading__title { max-width: 660px; font-size: var(--fs-h2-landing); line-height: var(--lh-h2-landing); letter-spacing: var(--ls-h2-landing); }
+.cmp--width-narrow .section-heading__sub { max-width: 720px; margin-top: 20px; color: var(--scheme-body); }
+.cmp--width-narrow .section-heading__sub p { margin: 0; font-size: 19px; line-height: 32.3px; }
+.cmp--width-narrow .section-heading__sub p + p { font-size: 15px; line-height: 25.5px; }
+.cmp--width-narrow .cmp__table-wrap { margin-top: 44px; }
+.cmp__side-note--callout {
+  margin-top: 36px;
+  padding: 32px 36px;
+  border-left: 3px solid var(--c-brand);
+  border-radius: 0 8px 8px 0;
+  background: var(--c-brand-soft);
+  color: var(--c-text);
+  text-align: left;
+}
+.cmp--head-tint .cmp__table-wrap { overflow: hidden; border: 1px solid var(--scheme-line); border-radius: 14px; }
+.cmp--head-tint .cmp__table tbody tr:last-child > * { border-bottom: 0; }
+.cmp__side-note--callout p { margin: 0; font-size: 23px; line-height: 33.35px; font-weight: 500; letter-spacing: -0.23px; }
+@media screen and (max-width: 749px) {
+  .cmp__side-note--callout { padding: 26px 24px; }
+  .cmp__side-note--callout p { font-size: 18px; line-height: 26.1px; letter-spacing: -0.18px; } /* MWhyCustomers c83/c84 */
+}
+/* brand: white frame radius 20 with a 1px line, fixed columns, every second body row on the surface tint (Financing c119) */
+.cmp--head-brand .cmp__table-wrap { border: 1px solid var(--c-line); border-radius: 20px; background: var(--c-white); }
+.cmp--head-brand .cmp__table { table-layout: fixed; }
+.cmp--head-brand .cmp__table tbody tr:nth-child(2n) td { background: color-mix(in srgb, var(--c-surface) 50%, var(--c-white)); }
+.cmp--head-brand .cmp__table tbody tr:last-child > * { border-bottom: 0; }
+/* ink: the highlighted column head is brand green, its cells brand-soft with body text (WhyADIY c181/c188) */
+.cmp--head-ink .cmp__table thead th.is-highlight { background: var(--c-brand); }
+.cmp--head-ink .cmp__table td.is-highlight { color: var(--c-text); }

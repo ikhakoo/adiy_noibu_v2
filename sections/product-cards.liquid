@@ -103,8 +103,8 @@
               {%- elsif request.design_mode -%}
                 <span class="placeholder-text">{{ 'adiy.general.to_be_supplied' | t }}</span>
               {%- endif -%}
-              {%- if style == 'overlay' or style == 'selection' or style == 'compact' -%}
-                {%- if bs.badge != blank -%}<span class="pc-card__chip">{{ bs.badge | escape }}</span>{%- endif -%}
+              {%- if style == 'overlay' or style == 'selection' or style == 'compact' or style == 'material' -%}
+                {%- if bs.badge != blank -%}<span class="pc-card__chip pc-card__chip--{{ bs.badge_tone | default: 'light' }}">{{ bs.badge | escape }}</span>{%- endif -%}
               {%- endif -%}
               {%- if bs.overlay_title != blank and style != 'overlay' -%}
                 <p class="pc-card__overlay-title">{{ bs.overlay_title | escape }}</p>
@@ -247,13 +247,14 @@
     { "type": "url", "id": "link", "label": "Header link", "info": "Usually the deck kits collection." },
     { "type": "header", "content": "Layout" },
     {
-      "type": "select", "id": "card_style", "label": "Card style", "info": "feature = Home; detailed = deck kits comparison; selection / compact = material choice; overlay = image cards.",
+      "type": "select", "id": "card_style", "label": "Card style", "info": "feature = Home; detailed = deck kits comparison; selection / compact = material choice in framed cards; material choice = open cards, badge bottom-left on the image, price beside the title (About, Why A-DIY, deck materials); overlay = image cards.",
       "options": [
         { "value": "feature", "label": "Feature (Home)" },
         { "value": "detailed", "label": "Detailed" },
         { "value": "selection", "label": "Selection" },
         { "value": "compact", "label": "Compact" },
-        { "value": "overlay", "label": "Overlay" }
+        { "value": "overlay", "label": "Overlay" },
+        { "value": "material", "label": "Material choice" }
       ],
       "default": "feature"
     },
@@ -294,6 +295,8 @@
         { "type": "product", "id": "product", "label": "Product", "info": "Gives the title, the 'From' price (lowest variant), link and image unless overridden below." },
         { "type": "text", "id": "title", "label": "Title", "info": "Overrides the product title." },
         { "type": "text", "id": "badge", "label": "Badge / chip", "info": "e.g. LOW MAINTENANCE. Empty keeps the space so cards line up." },
+        { "type": "select", "id": "badge_tone", "label": "Badge colour", "info": "Material choice cards: light = beige chip (Classic), brand = green chip (Modern).",
+          "options": [ { "value": "light", "label": "Light" }, { "value": "brand", "label": "Brand green" } ], "default": "light" },
         { "type": "checkbox", "id": "hide_badge", "label": "Hide badge row", "info": "Removes the badge line instead of keeping its space.", "default": false },
         { "type": "text", "id": "badge_placeholder", "label": "Hidden badge spacer", "info": "Invisible text used to keep the badge height when the badge is empty." },
         { "type": "checkbox", "id": "show_price", "label": "Show price", "info": "Shows the product's lowest price.", "default": true },

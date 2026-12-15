@@ -2863,22 +2863,90 @@ summary::-webkit-details-marker {
   vertical-align: middle;
 }
 
+/* ---------- Video pause/play (snippets/video-toggle + adiy-video-toggle.js, WCAG 2.2.2) ----------
+   Bottom-right of the positioned media box; pressed = paused, so the play icon shows. */
+.video-toggle {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--c-line);
+  border-radius: 50%;
+  background-color: var(--c-white);
+  color: var(--c-text);
+  cursor: pointer;
+}
+.video-toggle[hidden] {
+  display: none;
+}
+.video-toggle:hover {
+  border-color: var(--c-text);
+}
+.video-toggle:focus-visible {
+  outline: 2px solid var(--c-white);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--c-brand);
+}
+.video-toggle__icon {
+  display: inline-flex;
+}
+.video-toggle__icon--play,
+.video-toggle[aria-pressed='true'] .video-toggle__icon--pause {
+  display: none;
+}
+.video-toggle[aria-pressed='true'] .video-toggle__icon--play {
+  display: inline-flex;
+}
+
 /* ---------- Button (snippets/button; wireframe StyleButtons; interactions I-68) ---------- */
+/* Size presets: the shared --btn-* variables are swapped per context, every .btn style keeps its colours. */
+.btn--expert {
+  --btn-min-h: 0px;
+  --btn-pad: var(--btn-expert-pad);
+  --btn-fs: var(--btn-expert-fs);
+  --btn-lh: var(--btn-expert-lh);
+  --btn-fw: var(--btn-expert-fw);
+  --btn-ls: var(--btn-expert-ls);
+}
+
+/* Landing layout (layout/theme.landing.liquid body.landing): 53px buttons, 5px corners; .btn--sm = 45px */
+.landing .btn {
+  --r-btn: var(--r-btn-landing);
+  --btn-min-h: 0px;
+  --btn-pad: var(--btn-landing-pad);
+  --btn-fs: var(--btn-landing-fs);
+  --btn-lh: 1;
+  --btn-fw: var(--fw-semibold);
+  --btn-ls: var(--btn-landing-ls);
+}
+
+.landing .btn--sm,
+.landing .btn--card {
+  --btn-pad: var(--btn-landing-sm-pad);
+  --btn-fs: var(--btn-landing-sm-fs);
+}
+
 .btn {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--sp-2);
-  min-height: 47px;
-  padding: 0 30px;
+  min-height: var(--btn-min-h);
+  padding: var(--btn-pad);
   border: 1px solid transparent;
   border-radius: var(--r-btn);
   font-family: var(--ff-body);
-  font-size: 16px;
-  line-height: 19.2px;
-  font-weight: var(--fw-regular);
-  letter-spacing: var(--ls-button);
+  font-size: var(--btn-fs);
+  line-height: var(--btn-lh);
+  font-weight: var(--btn-fw);
+  letter-spacing: var(--btn-ls);
   text-align: center;
   text-decoration: none;
   cursor: pointer;
@@ -2904,12 +2972,12 @@ summary::-webkit-details-marker {
 }
 
 .btn--light {
+  --btn-fs: 18px;
+  --btn-lh: 21.6px;
+  --btn-fw: var(--fw-medium);
   background-color: var(--c-white);
   border-color: var(--c-white);
   color: var(--c-ink);
-  font-size: 18px;
-  line-height: 21.6px;
-  font-weight: var(--fw-medium);
 }
 
 .btn--outline {
@@ -2919,16 +2987,16 @@ summary::-webkit-details-marker {
 }
 
 .btn--card {
-  min-height: 0;
+  --r-btn: var(--r-sm);
+  --btn-min-h: 0px;
+  --btn-pad: 10px 25px;
+  --btn-fs: var(--fs-small);
+  --btn-lh: var(--lh-small);
+  --btn-ls: var(--ls-body);
   gap: 5px;
-  padding: 10px 25px;
-  border-radius: var(--r-sm);
   background-color: var(--c-brand);
   border-color: var(--c-brand);
   color: var(--c-white);
-  font-size: var(--fs-small);
-  line-height: var(--lh-small);
-  letter-spacing: var(--ls-body);
   white-space: nowrap;
 }
 

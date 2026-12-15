@@ -40,6 +40,13 @@
   if section.location == 'template'
     assign wrapper_tag = 'section'
   endif
+  comment
+    Consultant band: compact "Talk to an Expert" button size (base.css .btn--expert, css-commerce §7: 171x53).
+  endcomment
+  assign btn_class = 'adiy-cta__btn'
+  if style == 'consultant'
+    assign btn_class = 'adiy-cta__btn btn--expert'
+  endif
   assign heading_id = 'CtaHeading-' | append: section.id
   assign cta_heading_done = false
 -%}
@@ -122,7 +129,7 @@
                       label: btn_label,
                       link: btn_link,
                       style: block.settings[style_key],
-                      class: 'adiy-cta__btn'
+                      class: btn_class
                     -%}
                   {%- elsif request.design_mode -%}
                     <span class="adiy-cta__btn-missing">{{ btn_label | escape }}: [To be supplied]</span>
@@ -171,7 +178,7 @@
       "type": "select",
       "id": "style",
       "label": "Style",
-      "info": "Consultant = dark band with card (footer). Brand = green band. Ink = dark centred band with cards. Landing = slim green band.",
+      "info": "Consultant = dark band with card (footer). Brand = green band. Ink = dark centred band with cards. Landing = slim green band (split layout) or dark closing band (centred layout).",
       "options": [
         { "value": "consultant", "label": "Consultant (dark card)" },
         { "value": "brand", "label": "Brand (green)" },

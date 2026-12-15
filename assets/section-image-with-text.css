@@ -16,9 +16,9 @@
 
 /* Text roles follow the section colour scheme (--scheme-*). In card / compact-banner layouts the card
    has its own background, so the card tone resets the roles for its content (AA on every tone). */
-.iwt:not(.iwt--split) .iwt__card--white,
-.iwt:not(.iwt--split) .iwt__card--surface,
-.iwt:not(.iwt--split) .iwt__card--brand-soft {
+.iwt:not(.iwt--split):not(.iwt--halves) .iwt__card--white,
+.iwt:not(.iwt--split):not(.iwt--halves) .iwt__card--surface,
+.iwt:not(.iwt--split):not(.iwt--halves) .iwt__card--brand-soft {
   --scheme-text: var(--c-text);
   --scheme-muted: var(--c-muted);
   --scheme-link: var(--c-brand);
@@ -26,7 +26,7 @@
   color: var(--c-body);
 }
 
-.iwt:not(.iwt--split) .iwt__card--ink {
+.iwt:not(.iwt--split):not(.iwt--halves) .iwt__card--ink {
   --scheme-text: var(--c-white);
   --scheme-muted: var(--c-muted-on-dark);
   --scheme-link: var(--c-white);
@@ -57,7 +57,7 @@
 
 .iwt__media-link { display: block; height: 100%; }
 
-.iwt__media--empty { aspect-ratio: 1; background: var(--c-surface); }
+.iwt__media--empty { display: block; aspect-ratio: 1; background: var(--c-surface); }
 
 .iwt__img,
 .iwt__media .video-card,
@@ -261,10 +261,39 @@
 .iwt--compact-banner .iwt__text { font-size: 15px; line-height: 21px; }
 .iwt--compact-banner .iwt__buttons .iwt__btn { width: auto; padding-left: 30px; padding-right: 30px; }
 
-/* rows */
-.iwt__intro { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 30px; }
-.iwt__rows { display: flex; flex-direction: column; gap: 40px; }
-.iwt__row { flex-direction: column; }
+/* rows (WhyADIY "Why Choose A-DIY?"): media + white text card per row, icon items inside the card.
+   Wireframe c86-c125: column gap 25px; row gap 20px; media 640x695 (360x435 phone) radius 16px;
+   card radius 20px, pad 25px (15px phone), gap 10px; title 40/52 (28/36.4); text 18/25.2; item 22/28.6 + 16/22.4 at 80%. */
+.iwt--rows .iwt__wrap { display: flex; flex-direction: column; gap: 25px; }
+.iwt__intro { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.iwt--rows .iwt__intro .iwt__heading { margin-bottom: 10px; }
+.iwt__rows { display: flex; flex-direction: column; gap: 25px; }
+.iwt__row,
+.iwt--m-media-first .iwt__row { flex-direction: column; align-items: center; gap: 20px; }
+.iwt__row .iwt__media {
+  align-self: stretch;
+  height: 435px;
+  border: 1px solid color-mix(in srgb, var(--c-text) 5%, transparent);
+  border-radius: var(--r-xl);
+  background: var(--c-placeholder);
+}
+.iwt__row-card,
+.iwt--align-center .iwt__row-card,
+.iwt--align-left .iwt__row-card {
+  align-self: stretch;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 15px;
+  border-radius: 20px;
+  background: var(--scheme-card-bg);
+  text-align: left;
+}
+.iwt__row-icon { display: block; width: 25px; height: 25px; border-radius: 20px; object-fit: contain; }
+.iwt__row-title { margin: 0 0 10px; font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: normal; }
+.iwt__row-text { margin: 0 0 15px; font-size: 18px; line-height: 25.2px; letter-spacing: normal; color: var(--scheme-text); }
+.iwt__row-item-title { margin: 0 0 9px; font-size: 22px; line-height: 28.6px; font-weight: var(--fw-semibold); color: var(--c-ink); }
+.iwt__row-item-text { margin: 0 0 15px; font-size: 18px; line-height: 22.4px; letter-spacing: normal; color: var(--scheme-text); opacity: 0.8; }
 
 @media screen and (min-width: 750px) {
   .iwt--card .iwt__card { padding: 20px; }
@@ -338,7 +367,12 @@
   .iwt--compact-banner .iwt__heading,
   .iwt--compact-banner .iwt__text { flex: 1 1 260px; }
 
-  .iwt__rows { gap: 60px; }
+  .iwt__row { gap: 20px; align-items: center; }
+  .iwt__row .iwt__media { flex: 1 0 0; height: 695px; }
+  .iwt__row-card,
+  .iwt--align-center .iwt__row-card,
+  .iwt--align-left .iwt__row-card { flex: 1 0 0; align-self: center; padding: 25px; }
+  .iwt__row-item-text { font-size: 16px; }
 }
 
 @media screen and (max-width: 749px) {
@@ -355,3 +389,40 @@
 .iwt__inset-heading { margin: 0 0 6px; font-size: 18px; line-height: 24px; font-weight: 600; }
 .iwt__inset-text p { margin: 0; }
 p.iwt__icon-label, h3.iwt__icon-label, h4.iwt__icon-label { margin-top: 0; }
+
+/* ---------- Edge-to-edge halves (HowTo c102 / c141 / c226): media half + 720px text panel, pad 56/52;
+   eyebrow 11/18.15 600 ls 1.54, H2 26/31.2 600 (phone 20/24), body 19/32.3 (phone 16/27.2), phone: media 3:2 on top, pad 36/28, icon items as a 20px-circle checklist 15/22.5 ---------- */
+.iwt--halves .iwt__wrap { max-width: none; padding: 0; }
+.iwt--halves .iwt__card { padding: 0; border: 0; border-radius: 0; background: transparent; }
+.iwt--halves .iwt__grid { gap: 0; }
+.iwt--halves .iwt__media { border-radius: 0; aspect-ratio: 3 / 2; }
+.iwt--halves .iwt__media--empty { display: block; aspect-ratio: auto; background: var(--c-line); }
+.iwt--halves .iwt__content { justify-content: center; padding: 36px 28px; background: var(--scheme-bg); }
+.iwt--halves .iwt__eyebrow { margin-bottom: 14px; font-size: 11px; line-height: 18.15px; font-weight: 600; letter-spacing: 1.54px; }
+.iwt--halves .iwt__heading { font-size: 20px; line-height: 24px; font-weight: 600; letter-spacing: -0.26px; }
+.iwt--halves .iwt__text { margin-top: 14px; font-size: 16px; line-height: 27.2px; color: var(--scheme-body); }
+.iwt--halves .iwt__text--small { font-size: 12px; line-height: 19.8px; color: var(--scheme-muted); }
+.iwt--halves .iwt__icons { align-items: stretch; gap: 12px; margin-top: 20px; }
+.iwt--halves .iwt__icon-item { flex-direction: row; align-items: flex-start; gap: 12px; max-width: none; text-align: left; }
+.iwt--halves .iwt__icon-circle {
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border: 1px solid color-mix(in srgb, var(--scheme-link) 25%, var(--scheme-bg));
+  background: color-mix(in srgb, var(--scheme-link) 10%, var(--scheme-bg));
+}
+.iwt--halves .iwt__icon--svg { width: 10px; height: 10px; color: var(--scheme-link); }
+.iwt--halves .iwt__icon-desc { font-size: 15px; line-height: 22.5px; color: var(--scheme-body); }
+.iwt--halves .iwt__buttons { margin-top: 28px; }
+@media screen and (min-width: 750px) {
+  .iwt--halves .iwt__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .iwt--halves.iwt--media-right .iwt__media { order: 2; }
+  .iwt--halves .iwt__media { width: auto; height: 100%; aspect-ratio: auto; }
+  .iwt--halves .iwt__content { padding: 56px 52px; }
+  .iwt--halves .iwt__heading { font-size: 26px; line-height: 31.2px; }
+  .iwt--halves .iwt__text { font-size: 19px; line-height: 32.3px; }
+  .iwt--halves .iwt__text--small { font-size: 12px; line-height: 19.8px; }
+  .iwt--halves .iwt__icons { flex-direction: column; flex-wrap: nowrap; }
+  .iwt--halves .iwt__icon-item { flex: none; }
+}
