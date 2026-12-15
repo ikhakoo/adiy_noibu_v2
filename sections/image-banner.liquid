@@ -161,7 +161,7 @@
             {%- when 'breadcrumb' -%}
               <div class="image-banner__breadcrumb" {{ block.shopify_attributes }}>
                 {%- if block.settings.source == 'location' -%}
-                  {%- capture ib_crumbs -%}{%- render 'location-crumbs' -%}{%- endcapture -%}
+                  {%- capture ib_crumbs -%}{%- render 'location-crumbs', directory_label: block.settings.parent_label, directory_url: block.settings.parent_link, state_pattern: block.settings.state_pattern -%}{%- endcapture -%}
                   {%- render 'breadcrumbs', items: ib_crumbs -%}
                 {%- else -%}
                   {%- render 'breadcrumbs' -%}
@@ -327,7 +327,10 @@
       "settings": [
         { "type": "paragraph", "content": "Shows the visible breadcrumb trail (snippet breadcrumbs). Used on City pages." },
         { "type": "select", "id": "source", "label": "Trail", "info": "Location: Home › Deck Builders Near Me › state › city, from the page's city_seo data (snippets/location-crumbs), with matching BreadcrumbList data. Default: the snippet's own trail.", "default": "default",
-          "options": [ { "value": "default", "label": "Default" }, { "value": "location", "label": "Location page" } ] }
+          "options": [ { "value": "default", "label": "Default" }, { "value": "location", "label": "Location page" } ] },
+        { "type": "text", "id": "parent_label", "label": "Directory crumb label", "info": "Second crumb of the location trail, e.g. Deck Builders Near Me.", "default": "Deck Builders Near Me", "visible_if": "{{ block.settings.source == 'location' }}" },
+        { "type": "url", "id": "parent_link", "label": "Directory crumb link", "info": "Where the second crumb goes. Blank: /pages/deck-builders-near-me.", "visible_if": "{{ block.settings.source == 'location' }}" },
+        { "type": "text", "id": "state_pattern", "label": "State crumb pattern", "info": "Third crumb; [state] is replaced by the page's state name.", "default": "Deck Builders in [state]", "visible_if": "{{ block.settings.source == 'location' }}" }
       ]
     },
     {
