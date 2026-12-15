@@ -63,6 +63,13 @@
       {%- for crumb in crumb_list -%}
         {%- assign parts = crumb | split: '|' -%}
         {%- assign crumb_label = parts[0] | strip -%}
+        {%- comment -%} Drop a trailing brand suffix from page titles ('Deck Financing – A-DIY' -> 'Deck Financing') {%- endcomment -%}
+        {%- assign crumb_brand = settings.seo_org_name | default: shop.name -%}
+        {%- assign crumb_tail = crumb_label | append: '@@' -%}
+        {%- assign crumb_sfx = ' – ' | append: crumb_brand | append: '@@' -%}{%- assign crumb_tail = crumb_tail | replace: crumb_sfx, '' -%}
+        {%- assign crumb_sfx = ' - ' | append: crumb_brand | append: '@@' -%}{%- assign crumb_tail = crumb_tail | replace: crumb_sfx, '' -%}
+        {%- assign crumb_sfx = ' — ' | append: crumb_brand | append: '@@' -%}{%- assign crumb_tail = crumb_tail | replace: crumb_sfx, '' -%}
+        {%- assign crumb_label = crumb_tail | remove: '@@' | strip -%}
         {%- assign crumb_url = parts[1] | strip -%}
         {%- if crumb_label != blank -%}
           <li class="breadcrumbs__item">

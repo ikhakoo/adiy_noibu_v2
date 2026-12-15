@@ -18,6 +18,11 @@
   - variant {variant} single-variant fallback for `variants`; else every product variant
   - name {string} Product name override (size pages: the H1); default product.title
   - url {string} page URL override (size pages); default the product URL
+  - skip_policies {boolean} reserve template: no shippingDetails / hasMerchantReturnPolicy (the $250 deposit has
+    its own terms and delivery profile)
+
+  shippingDetails / hasMerchantReturnPolicy come only from the theme settings seo_ship_* / seo_return_* (filled from
+  the store's Shipping and Refund policies); nothing is emitted while seo_ship_country is empty.
 
   Prices are variant.price divided by 100.0 (never money_without_currency). AggregateRating is ONLY emitted from the
   product's reviews.rating metafield with reviews.rating_count > 0 — never from the global typed rating settings.
@@ -47,7 +52,49 @@
     endif
     assign first_variant = offer_variants | first
     assign ld_name = name | strip | default: product.title
+    assign ship_country = settings.seo_ship_country | strip | upcase
+    if skip_policies
+      assign ship_country = ''
+    endif
+    assign ship_rate = settings.seo_ship_rate | strip | remove: '$' | remove: ','
+    assign ship_min = settings.seo_ship_days_min
+    assign ship_max = settings.seo_ship_days_max | default: ship_min
+    if ship_min == blank
+      assign ship_min = ship_max
+    endif
   -%}
+  {%- capture offer_policies -%}
+    {%- if ship_country != blank -%}
+      {%- if ship_rate != blank or ship_max != blank -%}
+      "shippingDetails": {
+        "@type": "OfferShippingDetails",
+        {%- if ship_rate != blank %}
+        "shippingRate": { "@type": "MonetaryAmount", "value": {{ ship_rate | plus: 0 | json }}, "currency": {{ shop.currency | json }} },
+        {%- endif %}
+        {%- if ship_max != blank %}
+        "deliveryTime": {
+          "@type": "ShippingDeliveryTime",
+          "transitTime": { "@type": "QuantitativeValue", "minValue": {{ ship_min | json }}, "maxValue": {{ ship_max | json }}, "unitCode": "DAY" },
+          "businessDays": { "@type": "OpeningHoursSpecification", "dayOfWeek": ["https://schema.org/Monday", "https://schema.org/Tuesday", "https://schema.org/Wednesday", "https://schema.org/Thursday", "https://schema.org/Friday"] }
+        },
+        {%- endif %}
+        "shippingDestination": { "@type": "DefinedRegion", "addressCountry": {{ ship_country | json }} }
+      },
+      {%- endif -%}
+      {%- if settings.seo_return_days != blank %}
+      "hasMerchantReturnPolicy": {
+        "@type": "MerchantReturnPolicy",
+        "applicableCountry": {{ ship_country | json }},
+        "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+        "merchantReturnDays": {{ settings.seo_return_days | json }},
+        {%- if settings.seo_return_fees != blank and settings.seo_return_fees != 'none' %}
+        "returnFees": "https://schema.org/{{ settings.seo_return_fees }}",
+        {%- endif %}
+        "returnMethod": "https://schema.org/ReturnByMail"
+      },
+      {%- endif -%}
+    {%- endif -%}
+  {%- endcapture -%}
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -112,6 +159,7 @@
             "priceValidUntil": {{ price_valid_until | json }},
             {%- endif %}
             "itemCondition": "https://schema.org/NewCondition",
+            {{ offer_policies }}
             "availability": "https://schema.org/{% if ov.available %}InStock{% else %}OutOfStock{% endif %}",
             "seller": { "@id": {{ request.origin | append: '/#organization' | json }} }
           }{% unless forloop.last %},{% endunless %}

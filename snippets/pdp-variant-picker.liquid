@@ -158,7 +158,9 @@
                   {%- else -%}
                     <details class="pdp-series"{% if forloop.first or series_has_selected %} open{% endif %}>
                       <summary class="pdp-series__head">
-                        <span>{{ series | escape }}</span>
+                        {%- comment -%} "Standard" -> "Standard Series" (wireframe); wording in Edit default theme content (products.product.series_heading) {%- endcomment -%}
+                        {%- assign series_down = series | downcase -%}
+                        <span>{% if series_down contains 'series' %}{{ series | escape }}{% else %}{{ 'products.product.series_heading' | t: series: series }}{% endif %}</span>
                         <svg class="pdp-series__chev" aria-hidden="true" focusable="false" width="10" height="7" viewBox="0 0 12 7" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 5.7L6 1l5 4.7"/></svg>
                       </summary>
                       <div class="pdp-series__grid">{{ series_cards }}</div>
