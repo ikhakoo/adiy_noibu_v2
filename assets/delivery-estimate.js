@@ -35,7 +35,13 @@ if (!customElements.get('delivery-estimate')) {
       if (Number.isNaN(min) || Number.isNaN(max)) return;
       const offset = parseInt(this.dataset.offsetMonths, 10) || 0;
       const now = new Date();
-      const from = offset > 0 ? new Date(now.getFullYear(), now.getMonth() + offset, now.getDate()) : now;
+      let from = now;
+      if (offset > 0) {
+        // First-of-month arithmetic, then clamp the day: Jan 31 + 1 month = Feb 28/29, not Mar 2/3 (review L-6).
+        const target = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+        const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+        from = new Date(target.getFullYear(), target.getMonth(), Math.min(now.getDate(), lastDay));
+      }
       const text = DeliveryEstimate.format(min, Math.max(min, max), from, now);
       if (text && this.textContent.trim() !== text) this.textContent = text;
     }

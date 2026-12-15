@@ -148,8 +148,15 @@
 
           {%- when 'rating' -%}
             {%- liquid
-              assign rating = product.metafields.reviews.rating.value.rating | default: settings.rating_value
-              assign rating_count = product.metafields.reviews.rating_count.value | default: settings.rating_count
+              # The product's own reviews only (review M-1). The store-wide Theme settings > Reviews summary values
+              # stand in only when Theme settings > Reviews summary > "Show store-wide rating when a product has no
+              # reviews" is on (default off).
+              assign rating = product.metafields.reviews.rating.value.rating
+              assign rating_count = product.metafields.reviews.rating_count.value
+              if rating == blank and settings.rating_storewide_fallback
+                assign rating = settings.rating_value
+                assign rating_count = settings.rating_count
+              endif
               assign rating_label = block.settings.label | replace: '[rating]', rating
               assign count_label = block.settings.count_label | replace: '[count]', rating_count
             -%}
@@ -257,7 +264,8 @@
           {%- when 'payment_plans' -%}
             {%- if product.selling_plan_groups.size > 0 -%}
               {%- assign step = step | plus: 1 -%}
-              <div class="pdp-step pdp-plans" {{ block.shopify_attributes }}>
+              {%- comment -%} Always rendered (hidden without plans) so a variant change can add, swap or clear the cards: adiy-purchase.js refresh (review M-3) {%- endcomment -%}
+              <div class="pdp-step pdp-plans" id="Plans-{{ block.id }}" data-adiy-refresh data-keep-checked="selling_plan"{% if variant.selling_plan_allocations.size == 0 %} hidden{% endif %} {{ block.shopify_attributes }}>
                 {%- assign plans_label = block.settings.heading | replace: '[n]', step -%}
                 {%- render 'payment-plans', product: product, variant: variant, opts: block.settings, form_id: product_form_id, id: block.id, step_label: plans_label -%}
               </div>
@@ -320,6 +328,8 @@
                       type="submit"
                       name="add"
                       class="product-form__submit pdp-atc"
+                      data-label="{{ block.settings.label | default: 'Add to cart' | escape }}"
+                      data-sold-out-label="{{ block.settings.sold_out_label | default: 'Sold out' | escape }}"
                       {% unless variant.available %}disabled{% endunless %}
                     >
                       <span>
@@ -406,7 +416,7 @@
 
 {%- liquid
   if mode == 'reserve'
-    render 'json-ld-product', product: product, use_deck_price: true, use_sale: true, skip_policies: true
+    render 'json-ld-product', product: product, use_deck_price: true, skip_policies: true
   else
     render 'json-ld-product', product: product
   endif

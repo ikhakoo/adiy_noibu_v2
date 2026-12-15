@@ -4,7 +4,7 @@
   Used by: templates/cart.json.
   Depends: Dawn cart.js (<cart-items>, <cart-remove-button>, #main-cart-items[data-id] .js-contents, #CartItem-N,
     #Quantity-N, #Line-item-error-N, .loading__spinner, #shopping-cart-line-item-status, #cart-errors, .cart-item),
-    global.js (<quantity-input>); snippets section-css, section-style, responsive-image, icon, button; assets/section-main-cart.css.
+    global.js (<quantity-input>); snippets section-css, section-style, responsive-image, icon, button, cart-line-property; assets/section-main-cart.css.
   One H1: the cart title when the cart has items, the empty heading when it is empty (the other renders as <p> with
   role="heading", so a cart emptied in place by cart.js still has a visible level-1 heading).
 {% endcomment %}
@@ -105,20 +105,23 @@
                       <dl class="mc-line__options">
                         {%- unless item.product.has_only_default_variant -%}
                           {%- for option in item.options_with_values -%}
-                            <div><dt>{{ option.name }}:</dt> <dd>{{ option.value }}</dd></div>
+                            <div><dt>{{ option.name | escape }}:</dt> <dd>{{ option.value | escape }}</dd></div>
                           {%- endfor -%}
                         {%- endunless -%}
                         {%- for property in item.properties -%}
                           {%- assign p_first = property.first | slice: 0 -%}
                           {%- if property.last != blank and p_first != '_' -%}
                             <div>
-                              <dt>{{ property.first }}:</dt>
+                              <dt>{{ property.first | escape }}:</dt>
                               <dd>
-                                {%- if property.last contains '/uploads/' -%}
-                                  <a href="{{ property.last }}" target="_blank">{{ property.last | split: '/' | last }}</a>
-                                {%- else -%}
-                                  {{ property.last }}
-                                {%- endif -%}
+                                {%- comment -%} Escaped, safe upload links, reserve month as "January 2027" (reviews L-2, M-4) {%- endcomment -%}
+                                {%- liquid
+                                  assign is_month = false
+                                  if property.first == 'Estimated Delivery Month'
+                                    assign is_month = true
+                                  endif
+                                  render 'cart-line-property', value: property.last, month: is_month
+                                -%}
                               </dd>
                             </div>
                           {%- endif -%}

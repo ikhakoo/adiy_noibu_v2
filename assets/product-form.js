@@ -138,12 +138,14 @@ if (!customElements.get('product-form')) {
       }
 
       toggleSubmitButton(disable = true, text) {
+        // Merchant labels from the button's data-label / data-sold-out-label win over Dawn's strings (review L-1).
+        const labels = this.submitButton.dataset;
         if (disable) {
           this.submitButton.setAttribute('disabled', 'disabled');
-          if (text) this.submitButtonText.textContent = text;
+          if (text) this.submitButtonText.textContent = (text === window.variantStrings.soldOut && labels.soldOutLabel) || text;
         } else {
           this.submitButton.removeAttribute('disabled');
-          this.submitButtonText.textContent = window.variantStrings.addToCart;
+          this.submitButtonText.textContent = labels.label || window.variantStrings.addToCart;
         }
       }
 

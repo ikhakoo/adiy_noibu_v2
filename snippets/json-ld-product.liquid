@@ -10,8 +10,8 @@
   - use_deck_price {boolean} reserve template: Offer price = variant.metafields.custom.deck_price (the deck), not the
     $250 deposit (decision 8.14). Money metafields use .amount; number metafields are read as dollars.
     Falls back to variant.price when the metafield is empty.
-  - use_sale {boolean} reserve template: while the promotion is on, Offer price = the discounted deck price shown
-    in the Deck Price card (snippets/deck-sale), so markup and page agree (review M-4)
+  The Offer price is always the regular price (deck-sale base), never a promo-code sale price: a price that needs a
+  code at checkout is not one every buyer pays (Google merchant listings; code review M-2). There is no use_sale param.
   - price_valid_until {string} YYYY-MM-DD, only pass it while a sale price with a known end date is shown
     (the theme has no sale end setting, so nothing passes it today)
   - variants {array} only these variants get an Offer (size pages: deck_size_page.variants); else `variant`
@@ -105,16 +105,24 @@
       {%- if product_description != blank %}
       "description": {{ product_description | json }},
       {%- endif %}
-      {%- if product_image != blank %}
-      "image": [
-        {%- for media in product.media limit: 6 -%}
-          {%- if media.preview_image -%}
-            {{ media.preview_image | image_url: width: 1200 | prepend: 'https:' | json }}{% unless forloop.last %},{% endunless %}
-          {%- endif -%}
-        {%- else -%}
-          {{ product_image | image_url: width: 1200 | prepend: 'https:' | json }}
-        {%- endfor -%}
-      ],
+      {%- liquid
+        # Up to 6 media with a preview image, joined (a skipped last media left a trailing comma, review L-4).
+        assign ld_images = ''
+        assign ld_image_count = 0
+        for media in product.media
+          if media.preview_image and ld_image_count < 6
+            assign ld_image = media.preview_image | image_url: width: 1200 | prepend: 'https:' | json
+            assign ld_images = ld_images | append: ld_image | append: '|~|'
+            assign ld_image_count = ld_image_count | plus: 1
+          endif
+        endfor
+        if ld_image_count == 0 and product_image != blank
+          assign ld_images = product_image | image_url: width: 1200 | prepend: 'https:' | json
+        endif
+        assign ld_images = ld_images | split: '|~|' | join: ','
+      -%}
+      {%- if product_image != blank and ld_images != blank %}
+      "image": [{{ ld_images }}],
       {%- endif %}
       "brand": { "@type": "Brand", "name": {{ brand_name | json }} },
       {%- if first_variant.sku != blank %}
@@ -138,10 +146,6 @@
           {%- liquid
             assign rec = rec | strip | split: ','
             assign offer_cents = rec[0] | plus: 0
-            assign sale_cents = rec[1] | plus: 0
-            if use_sale and sale_cents > 0
-              assign offer_cents = sale_cents
-            endif
             assign offer_price = offer_cents | divided_by: 100.0
           -%}
           {

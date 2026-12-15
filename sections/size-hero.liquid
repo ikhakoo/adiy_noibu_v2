@@ -8,6 +8,10 @@
   settings.promo_enabled is on and settings.promo_code is set (otherwise the *_regular footnote shows) — from
   snippets/deck-sale. No monthly maths here: the Affirm amount is the price shown (sale while the promotion is on),
   per colour variant on the select's options (data-affirm-amount, read by assets/adiy-affirm.js).
+  Colour select (review H-1): opens on the first available variant; each option carries data-price, data-sale,
+  data-label (full button text, or the sold-out label), data-note (footnote) and data-available, and
+  assets/adiy-purchase.js repaints price, promo, footnote and the button (disabled when sold out) on change.
+  Sold-out colours are disabled options; all sold out → disabled button with the sold-out label.
   Depends on: snippets section-css, affirm-promo; Dawn product-form.js (<product-form>), adiy-purchase.js (product build: <adiy-promo-copy>,
   <adiy-financing>), deck-sale, core snippets section-style, responsive-image, icon, loading-spinner, json-ld-product, json-ld-breadcrumbs;
   deck-tokens, material-context, deck-extra (eyebrow: deck_size_extra.eyebrow, then the section setting);
@@ -27,7 +31,11 @@
   assign dm_ref = dm_ref | strip | split: '/'
   assign dm = metaobjects[dm_ref[0]][dm_ref[1]]
   assign variants = ds.variants.value
-  assign variant = variants | first
+  # Start on the first colour that can be bought (review H-1); all sold out → the first one, button disabled.
+  assign variant = variants | where: 'available' | first
+  if variant == blank
+    assign variant = variants | first
+  endif
   if variant == blank
     assign variant = ds.product.value.selected_or_first_available_variant
   endif
@@ -47,12 +55,17 @@
   else
     assign sale = price
   endif
+  assign any_promo = promo
 
   assign price_m = price | money
   assign sale_m = sale | money
   assign price_short = price | money_without_trailing_zeros
   assign sale_short = sale | money_without_trailing_zeros
   assign code = settings.promo_code
+  assign sold_out_text = 'products.product.sold_out' | t
+  if ss.sold_out_label != blank
+    assign sold_out_text = ss.sold_out_label
+  endif
   assign deposit_m = settings.reserve_deposit | times: 100 | money_without_trailing_zeros
 
   assign image = ds.hero_image.value | default: variant.featured_image | default: product.featured_image
@@ -105,18 +118,41 @@
                 <select class="size-hero__select" id="SizeHeroVariant-{{ section.id }}" name="id" data-affirm-for="SizeHeroAffirm-{{ section.id }}">
                   {%- for v in variants -%}
                     {%- liquid
+                      # Per-colour price, sale, button label and footnote from the same deck-sale rule as the
+                      # first render; assets/adiy-purchase.js repaints them on change (review H-1).
                       capture v_rec
                         render 'deck-sale', variant: v, use_deck_price: true
                       endcapture
                       assign v_rec = v_rec | strip | split: ','
-                      assign v_amount = v_rec[1] | plus: 0
-                      if v_amount <= 0
-                        assign v_amount = v_rec[0] | plus: 0
+                      assign v_price = v_rec[0] | plus: 0
+                      assign v_sale = v_rec[1] | plus: 0
+                      assign v_amount = v_sale
+                      assign v_sale_m = ''
+                      assign v_note = ss.footnote_regular
+                      if v_sale > 0
+                        assign any_promo = true
+                        assign v_sale_m = v_sale | money
+                        assign v_note = ss.footnote_promo
+                      else
+                        assign v_amount = v_price
+                        assign v_sale = v_price
+                      endif
+                      assign v_price_m = v_price | money
+                      assign v_sale_short = v_sale | money_without_trailing_zeros
+                      assign v_price_short = v_price | money_without_trailing_zeros
+                      assign v_note = v_note | replace: '[code]', code | replace: '[sale]', v_sale_short | replace: '[price]', v_price_short
+                      if v_price <= 0
+                        assign v_note = ''
+                      endif
+                      if v.available
+                        assign v_btn = ss.atc_label | replace: '[price]', v_price_m
+                      else
+                        assign v_btn = sold_out_text
                       endif
                     -%}
                     {%- assign v_label = v.title -%}
                     {%- if v.options.size > 1 -%}{%- assign v_label = v.options | last -%}{%- endif -%}
-                    <option value="{{ v.id }}" data-affirm-amount="{{ v_amount }}" {% if forloop.first %}selected{% endif %} {% unless v.available %}disabled{% endunless %}>{{ v_label | escape }}</option>
+                    <option value="{{ v.id }}" data-affirm-amount="{{ v_amount }}" data-price="{{ v_price_m | escape }}" data-sale="{{ v_sale_m | escape }}" data-label="{{ v_btn | escape }}" data-note="{{ v_note | escape }}" data-available="{{ v.available }}" {% if v.id == variant.id %}selected{% endif %} {% unless v.available %}disabled{% endunless %}>{{ v_label | escape }}</option>
                   {%- endfor -%}
                 </select>
               </div>
@@ -127,8 +163,8 @@
             <div class="size-hero__price">
               <span class="size-hero__price-label">{{ ss.price_label | escape }}</span>
               <span class="size-hero__price-value">{{ price_m }}</span>
-              {%- if promo -%}
-                <div class="size-hero__promo">
+              {%- if any_promo -%}
+                <div class="size-hero__promo"{% unless promo %} hidden{% endunless %}>
                   <span>{{ ss.promo_prefix | escape }} <strong>{{ sale_m }}</strong> {{ ss.promo_middle | escape }}</span>
                   <adiy-promo-copy class="size-hero__code" data-code="{{ code | escape }}" data-duration="1800">
                     <button type="button" class="size-hero__code-button" aria-label="{{ ss.copy_label | replace: '[code]', code | escape }}">
@@ -189,7 +225,11 @@
               endif
               assign note = note | replace: '[code]', code | replace: '[sale]', sale_short | replace: '[price]', price_short
             -%}
-            {%- if note != blank and price > 0 -%}<p class="size-hero__footnote">{{ note | escape }}</p>{%- endif -%}
+            {%- if note != blank and price > 0 -%}
+              <p class="size-hero__footnote">{{ note | escape }}</p>
+            {%- elsif variants.size > 1 -%}
+              <p class="size-hero__footnote" hidden></p>
+            {%- endif -%}
 
             <div class="product-form__error-message-wrapper size-hero__error" role="alert" hidden>
               {% render 'icon', name: 'alert', size: 16 %}
@@ -197,15 +237,16 @@
             </div>
 
             <div class="size-hero__actions">
-              <button type="submit" name="add" class="size-hero__atc" {% unless variant.available %}disabled{% endunless %}>
+              {%- liquid
+                if variant.available
+                  assign atc_text = ss.atc_label | replace: '[price]', price_m
+                else
+                  assign atc_text = sold_out_text
+                endif
+              -%}
+              <button type="submit" name="add" class="size-hero__atc" data-label="{{ atc_text | escape }}" {% unless variant.available %}disabled{% endunless %}>
                 {% render 'icon', name: 'cart', size: 18 %}
-                <span>
-                  {%- if variant.available -%}
-                    {{- ss.atc_label | replace: '[price]', price_m | escape -}}
-                  {%- else -%}
-                    {{- 'products.product.sold_out' | t -}}
-                  {%- endif -%}
-                </span>
+                <span>{{- atc_text | escape -}}</span>
                 {%- render 'loading-spinner' -%}
               </button>
               {%- assign more_url = variant.url | default: product.url -%}
@@ -268,6 +309,7 @@
     { "type": "textarea", "id": "footnote_promo", "label": "Footnote (promo)", "info": "Small print under the payment options while the promotion is on. Tokens: [sale], [price], [code]. Don't state rates or terms: Affirm's message shows its own.", "default": "*Sale price [sale] with code [code] at checkout; regular price [price]. Monthly payment offers come from Affirm and depend on eligibility." },
     { "type": "textarea", "id": "footnote_regular", "label": "Footnote (no promo)", "info": "Small print under the payment options. Tokens: [price]. Don't state rates or terms: Affirm's message shows its own.", "default": "*Monthly payment offers come from Affirm and depend on eligibility." },
     { "type": "text", "id": "atc_label", "label": "Add to cart label", "info": "[price] = regular price.", "default": "Add to cart · [price]" },
+    { "type": "text", "id": "sold_out_label", "label": "Sold out label", "info": "Button text when the chosen colour is sold out. Blank uses the theme's \"Sold out\" text." },
     { "type": "text", "id": "more_label", "label": "More sizes link", "info": "Links to the product with this size selected. Blank hides it.", "default": "Show more sizes" },
     { "type": "header", "content": "Layout" },
     { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "In-page id (other sections link to #buy).", "default": "buy" },
