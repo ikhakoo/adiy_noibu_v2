@@ -8,6 +8,9 @@
   Dependencies: snippets section-style, responsive-image, button, icon, stars, breadcrumbs, json-ld-breadcrumbs;
   assets section-hero-split.css; global settings rating_value, rating_count, financing_months.
   The directory `search` block only renders markup (data-location-search); location-directory.js wires it.
+  Breadcrumb labels and the heading go through token-replace ([state], [abbr], [city], [city_state]) with the place
+  resolved by snippets location-context, so one State template serves every state page.
+  Image alt: the file's alt in Files, else the image_alt setting (bindable to state_seo.hero_image_alt).
 {% endcomment %}
 {{ 'section-hero-split.css' | asset_url | stylesheet_tag }}
 {%- render 'section-style', section: section -%}
@@ -23,6 +26,12 @@
     assign has_media = true
   endif
   assign glance_count = section.blocks | where: 'type', 'glance_row' | size
+  # Location tokens ([state], [abbr], [city], [city_state]) for the breadcrumb and heading blocks (location templates).
+  capture hs_loc
+    render 'location-context'
+  endcapture
+  assign hs_loc = hs_loc | split: '~~'
+  assign hs_image_alt = section.settings.image.alt | default: section.settings.image_alt
 -%}
 
 <section
@@ -38,15 +47,28 @@
           {%- case block.type -%}
             {%- when 'breadcrumb' -%}
               {%- liquid
-                assign crumb_current = block.settings.current_label
+                capture crumb_current
+                  render 'token-replace', text: block.settings.current_label, state: hs_loc[0], city: hs_loc[1], abbr: hs_loc[2]
+                endcapture
+                assign crumb_current = crumb_current | strip
+                capture crumb_parent
+                  render 'token-replace', text: block.settings.parent_label, state: hs_loc[0], city: hs_loc[1], abbr: hs_loc[2]
+                endcapture
+                assign crumb_parent = crumb_parent | strip
                 if crumb_current == blank
                   assign crumb_current = page.title | default: page_title
                 endif
                 assign crumbs = 'Home|' | append: routes.root_url
-                if block.settings.parent_label != blank
-                  assign crumbs = crumbs | append: '||' | append: block.settings.parent_label | append: '|' | append: block.settings.parent_link
+                if crumb_parent != blank
+                  assign crumbs = crumbs | append: '||' | append: crumb_parent | append: '|' | append: block.settings.parent_link
                 endif
                 assign crumbs = crumbs | append: '||' | append: crumb_current | append: '|'
+                if block.settings.source == 'location'
+                  capture crumbs
+                    render 'location-crumbs', directory_label: block.settings.parent_label, directory_url: block.settings.parent_link, state_pattern: block.settings.current_label
+                  endcapture
+                  assign crumbs = crumbs | strip
+                endif
               -%}
               <div class="hero-split__crumbs" {{ block.shopify_attributes }}>
                 {%- render 'breadcrumbs', items: crumbs -%}
@@ -63,13 +85,21 @@
             {%- when 'heading' -%}
               {%- liquid
                 assign tag = block.settings.heading_tag | default: 'h1'
+                capture hs_heading
+                  render 'token-replace', text: block.settings.heading, state: hs_loc[0], city: hs_loc[1], abbr: hs_loc[2]
+                endcapture
+                assign hs_heading = hs_heading | strip
+                capture hs_accent
+                  render 'token-replace', text: block.settings.heading_accent, state: hs_loc[0], city: hs_loc[1], abbr: hs_loc[2]
+                endcapture
+                assign hs_accent = hs_accent | strip
               -%}
-              {%- if block.settings.heading != blank or block.settings.heading_accent != blank -%}
+              {%- if hs_heading != blank or hs_accent != blank -%}
                 <{{ tag }} class="hero-split__heading" {{ block.shopify_attributes }}>
-                  {{- block.settings.heading | escape | newline_to_br -}}
-                  {%- if block.settings.heading_accent != blank -%}
-                    {%- if block.settings.heading != blank %}<br>{% endif -%}
-                    <span class="hero-split__accent">{{ block.settings.heading_accent | escape }}</span>
+                  {{- hs_heading | escape | newline_to_br -}}
+                  {%- if hs_accent != blank -%}
+                    {%- if hs_heading != blank %}<br>{% endif -%}
+                    <span class="hero-split__accent">{{ hs_accent | escape }}</span>
                   {%- endif -%}
                 </{{ tag }}>
               {%- elsif request.design_mode -%}
@@ -207,7 +237,8 @@
                 widths: '375,550,750,1100,1500',
                 sizes: '(min-width: 750px) 50vw, 100vw',
                 eager: true,
-                class: 'hero-split__img'
+                class: 'hero-split__img',
+                alt: hs_image_alt
               -%}
 
               {%- for block in section.blocks -%}
@@ -357,6 +388,12 @@
     },
     {
       "type": "text",
+      "id": "image_alt",
+      "label": "Image alt text (fallback)",
+      "info": "Used only when the image file has no alt text in Files. Can be connected to a page metafield (e.g. state_seo.hero_image_alt)."
+    },
+    {
+      "type": "text",
       "id": "glance_title",
       "label": "At a Glance title",
       "info": "Card title shown above the glance rows when the right column is the At a Glance card.",
@@ -446,7 +483,18 @@
           "type": "text",
           "id": "current_label",
           "label": "Current page label",
-          "info": "Last crumb. Blank uses the page title."
+          "info": "Last crumb. Blank uses the page title. Tokens: [state], [abbr], [city]."
+        },
+        {
+          "type": "select",
+          "id": "source",
+          "label": "Trail",
+          "info": "Custom: Home › parent › current label. Location: the state/city trail of the page (snippets/location-crumbs; the labels above become the directory crumb and the state pattern).",
+          "options": [
+            { "value": "custom", "label": "Custom" },
+            { "value": "location", "label": "Location page" }
+          ],
+          "default": "custom"
         }
       ]
     },
@@ -487,7 +535,7 @@
           "type": "textarea",
           "id": "heading",
           "label": "Heading",
-          "info": "Main heading. Line breaks are kept.",
+          "info": "Main heading. Line breaks are kept. Tokens: [state], [abbr], [city].",
           "default": "Heading"
         },
         {

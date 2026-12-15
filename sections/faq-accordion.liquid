@@ -6,11 +6,17 @@
   Data: source "auto" = the page's FAQ list (deck_size_page.faqs, then deck_material.faqs, then page custom.faqs),
   else the `faqs` list setting, else `item` blocks. FAQPage JSON-LD from the same list (json-ld-faq, core).
   Templates: collection.deck-material, collection.deck-size-master (aside); others by the location/content builds.
+  Grouped layout (Directory): heading + group nav + contact card left; search box + numbered groups right, from the
+  `categories` list (faq_category: title, anchor, items → question/answer). Search and scroll-spy nav come from
+  assets/faq-filter.js (<faq-filter>, loaded only for this layout). One FAQPage JSON-LD covers every group.
   Depends on: assets/adiy-accordion.js (home build: <adiy-accordion>, [data-acc-item]/[data-acc-trigger]/[data-acc-panel]),
   section-style, button, icon, json-ld-faq (core), deck-tokens; assets/section-faq-accordion.css.
 {% endcomment %}
 {{ 'section-faq-accordion.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'adiy-accordion.js' | asset_url }}" defer="defer"></script>
+{%- if section.settings.layout == 'grouped' -%}
+  <script src="{{ 'faq-filter.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
 {%- render 'section-style', section: section -%}
 
 {%- liquid
@@ -41,6 +47,21 @@
   endif
 
   assign layout = ss.layout
+  assign groups = null
+  assign group_items = '' | split: ''
+  if layout == 'grouped'
+    if ss.categories != blank and ss.categories.size > 0
+      assign groups = ss.categories
+    else
+      assign groups = shop.metaobjects.faq_category.values
+    endif
+    for g in groups
+      assign g_items = g.items.value
+      if g_items != blank
+        assign group_items = group_items | concat: g_items
+      endif
+    endfor
+  endif
   assign first_open = false
   if layout != 'aside' and ss.first_open
     assign first_open = true
@@ -52,6 +73,7 @@
   endif
 -%}
 
+{%- if layout == 'grouped' -%}<faq-filter class="faq-acc__filter">{%- endif -%}
 <div
   class="faq-acc faq-acc--{{ layout }} faq-acc--{{ ss.type_scale | default: 'default' }}{% if ss.boxed %} faq-acc--boxed{% endif %} scheme-{{ ss.color_scheme }}"
   {% if ss.anchor_id != blank %}id="{{ ss.anchor_id | handle }}"{% endif %}
@@ -83,6 +105,23 @@
         <div class="faq-acc__button">{% render 'button', label: ss.button_label, link: ss.button_link, style: ss.button_style %}</div>
       {%- endif -%}
 
+      {%- if layout == 'grouped' and groups.size > 0 -%}
+        <nav class="faq-acc__nav" aria-label="{{ heading | strip | escape }}" data-faq-nav>
+          <ol class="faq-acc__nav-list" role="list">
+            {%- for g in groups -%}
+              {%- assign g_anchor = g.title.value | handleize | prepend: 'faq-' -%}
+              {%- if g.anchor.value != blank -%}{%- assign g_anchor = g.anchor.value | handleize -%}{%- endif -%}
+              <li>
+                <a href="#{{ g_anchor }}" class="faq-acc__nav-link">
+                  <span class="faq-acc__nav-num">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+                  <span class="faq-acc__nav-title">{{ g.title.value | escape }}</span>
+                  <span class="faq-acc__nav-count">{{ g.items.value.size }}</span>
+                </a>
+              </li>
+            {%- endfor -%}
+          </ol>
+        </nav>
+      {%- endif -%}
       {%- for block in section.blocks -%}
         {%- case block.type -%}
           {%- when 'aside_card' -%}
@@ -108,6 +147,54 @@
       {%- endfor -%}
     </div>
 
+    {%- if layout == 'grouped' -%}
+      <div class="faq-acc__groups">
+        <div class="faq-acc__search">
+          {%- render 'icon', name: 'search', size: 18 -%}
+          <label class="visually-hidden" for="FaqSearch-{{ section.id }}">{{ ss.search_placeholder | escape }}</label>
+          <input id="FaqSearch-{{ section.id }}" class="faq-acc__search-input" type="search" autocomplete="off" placeholder="{{ ss.search_placeholder | escape }}" data-faq-filter-input>
+        </div>
+        <p class="faq-acc__empty" role="status" hidden data-faq-filter-empty>{{ ss.search_empty | escape }}</p>
+        {%- for g in groups -%}
+          {%- liquid
+            assign g_anchor = g.title.value | handleize | prepend: 'faq-'
+            if g.anchor.value != blank
+              assign g_anchor = g.anchor.value | handleize
+            endif
+            assign g_items = g.items.value
+            assign g_count = ss.group_count_label | replace: '[count]', g_items.size
+            assign g_first = forloop.first
+          -%}
+          <div class="faq-acc__group" id="{{ g_anchor }}" data-faq-group>
+            <div class="faq-acc__group-head">
+              <span class="faq-acc__group-num" aria-hidden="true">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+              <h3 class="faq-acc__group-title">{{ g.title.value | escape }}</h3>
+              {%- if ss.group_count_label != blank -%}
+                <span class="faq-acc__group-count" data-faq-group-count data-label="{{ ss.group_count_label | escape }}">{{ g_count | escape }}</span>
+              {%- endif -%}
+            </div>
+            <adiy-accordion class="faq-acc__list" data-exclusive="true" data-first-open="false">
+              {%- for faq in g_items -%}
+                {%- liquid
+                  assign q = faq.question.value
+                  if faq.answer.type contains 'rich_text'
+                    assign a = faq.answer | metafield_tag
+                  else
+                    assign a = faq.answer.value
+                  endif
+                  assign item_id = section.id | append: '-' | append: g_anchor | append: '-' | append: forloop.index
+                  assign is_open = false
+                  if ss.first_open and g_first and forloop.first
+                    assign is_open = true
+                  endif
+                -%}
+                {%- render 'faq-acc-item', question: q, answer: a, id: item_id, q_tag: 'h4', icon_style: icon_style, open: is_open, attrs: 'data-faq-item' -%}
+              {%- endfor -%}
+            </adiy-accordion>
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- else -%}
     <adiy-accordion class="faq-acc__list" data-exclusive="true" data-first-open="false">
       {%- if use_blocks -%}
         {%- for block in item_blocks -%}
@@ -140,11 +227,15 @@
         {%- endfor -%}
       {%- endif -%}
     </adiy-accordion>
+    {%- endif -%}
   </div>
 </div>
+{%- if layout == 'grouped' -%}</faq-filter>{%- endif -%}
 
 {%- if ss.emit_json_ld -%}
-  {%- if use_blocks -%}
+  {%- if layout == 'grouped' -%}
+    {% render 'json-ld-faq', items: group_items %}
+  {%- elsif use_blocks -%}
     {% render 'json-ld-faq', items: item_blocks %}
   {%- else -%}
     {% render 'json-ld-faq', items: faqs %}
@@ -173,16 +264,21 @@
     { "type": "select", "id": "source", "label": "Questions source", "info": "Auto: the page's FAQ list (size page, deck material, or page custom.faqs), then the list below, then Question blocks.", "default": "auto",
       "options": [ { "value": "auto", "label": "Auto (page data)" }, { "value": "list", "label": "List / blocks" } ] },
     { "type": "metaobject_list", "id": "faqs", "metaobject_type": "state_seo_faq", "label": "FAQ items", "info": "Used when the page has no FAQ list." },
+    { "type": "header", "content": "Grouped layout" },
+    { "type": "metaobject_list", "id": "categories", "metaobject_type": "faq_category", "label": "FAQ categories", "info": "Grouped layout: one numbered group per FAQ category, in this order. Empty = every category." },
+    { "type": "text", "id": "search_placeholder", "label": "Search placeholder", "info": "Grouped layout: placeholder (and screen-reader label) of the question search box.", "default": "Search questions" },
+    { "type": "text", "id": "search_empty", "label": "No results message", "info": "Grouped layout: shown when the search matches no question.", "default": "No questions match that search." },
+    { "type": "text", "id": "group_count_label", "label": "Group count label", "info": "Grouped layout: count next to each group title. [count] = number of questions; blank hides it.", "default": "[count] questions" },
     { "type": "checkbox", "id": "emit_json_ld", "label": "Output FAQPage structured data", "info": "Only one FAQ section per page should output it.", "default": true },
     { "type": "header", "content": "Layout" },
-    { "type": "select", "id": "layout", "label": "Layout", "info": "Centred list, split (heading left), or aside (heading + contact card left).", "default": "aside",
-      "options": [ { "value": "centred", "label": "Centred" }, { "value": "split", "label": "Split" }, { "value": "aside", "label": "Aside" } ] },
+    { "type": "select", "id": "layout", "label": "Layout", "info": "Centred list, split (heading left), aside (heading + contact card left), or grouped (FAQ categories with search and group nav).", "default": "aside",
+      "options": [ { "value": "centred", "label": "Centred" }, { "value": "split", "label": "Split" }, { "value": "aside", "label": "Aside" }, { "value": "grouped", "label": "Grouped (categories + search)" } ] },
     { "type": "select", "id": "icon_style", "label": "Toggle icon", "info": "Plus turns into a cross (aside) or minus (split); the centred layout always uses a chevron.", "default": "plus",
       "options": [ { "value": "plus", "label": "Plus" }, { "value": "chevron", "label": "Chevron" } ] },
     { "type": "checkbox", "id": "boxed", "label": "Boxed", "info": "Puts the section content in a rounded card.", "default": false },
     { "type": "select", "id": "type_scale", "label": "Type scale", "info": "Compact uses smaller headings (Partners, Financing).", "default": "default",
       "options": [ { "value": "default", "label": "Default" }, { "value": "compact", "label": "Compact" } ] },
-    { "type": "checkbox", "id": "first_open", "label": "Open the first answer", "info": "Centred and split layouts only; aside starts closed.", "default": true },
+    { "type": "checkbox", "id": "first_open", "label": "Open the first answer", "info": "Centred, split and grouped layouts; aside starts closed.", "default": true },
     { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id for in-page links (e.g. faq)." },
     { "type": "header", "content": "Style" },
     { "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Section background from the palette.", "default": "surface",
