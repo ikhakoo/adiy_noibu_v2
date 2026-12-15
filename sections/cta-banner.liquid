@@ -1,0 +1,398 @@
+{% comment %}
+  cta-banner (NEW; library #15). Call-to-action band.
+  Styles (setting `style`):
+    consultant — ink band with an outlined ink card, heading + text left, button right (footer-group, every page;
+                 wireframe consultant_cta_banner_qfpJDQ). Client choice: dark banner = --c-ink.
+    brand      — brand-green band (Directory `cta`, Partners final CTA).
+    ink        — ink band, centred, optional 3 cards + phone line (State / City `cta`).
+    landing    — brand-green slim band (landing "cta band"); with layout "centred" it is the landing final CTA.
+  Blocks: eyebrow, heading, text, buttons (×2), card (title, text; up to 3), phone_line, note.
+  Text blocks go through token-replace so [state] / [city] tokens work on location templates.
+  `#chat` links open the chat (adiy-chat.js; the button snippet adds data-chat).
+  Used by: sections/footer-group.json (consultant, once); Directory, State, City, Partners, landing templates.
+  Dependencies: snippets button, token-replace, section-style; assets/section-cta-banner.css, adiy-chat.js.
+  Spec: specs/css-commerce.md §7 (consultant), specs/css-content.md "#15 cta-banner" (brand/ink/landing).
+{% endcomment %}
+{%- liquid
+  assign current_template = template.name
+  if template.suffix != blank
+    assign current_template = current_template | append: '.' | append: template.suffix
+  endif
+  assign hidden_templates = section.settings.hide_on | remove: ' ' | split: ','
+-%}
+{%- unless hidden_templates contains current_template -%}
+{{ 'section-cta-banner.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'adiy-chat.js' | asset_url }}" defer="defer"></script>
+{%- render 'section-style', section: section -%}
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    --pad-top: {{ section.settings.padding_top }}px;
+    --pad-bottom: {{ section.settings.padding_bottom }}px;
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign style = section.settings.style
+  assign layout = section.settings.layout
+  if style == 'consultant'
+    assign layout = 'split'
+  endif
+  assign cards = section.blocks | where: 'type', 'card'
+-%}
+
+<div
+  class="adiy-cta adiy-cta--{{ style }} adiy-cta--{{ layout }}"
+>
+  <div class="adiy-cta__container">
+    <div class="adiy-cta__card">
+      <div class="adiy-cta__copy">
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when 'eyebrow' -%}
+              {%- capture t %}{% render 'token-replace', text: block.settings.text %}{% endcapture -%}
+              <p class="adiy-cta__eyebrow" {{ block.shopify_attributes }}>{{ t | strip | escape }}</p>
+            {%- when 'heading' -%}
+              {%- capture t %}{% render 'token-replace', text: block.settings.heading %}{% endcapture -%}
+              {%- assign tag = block.settings.heading_tag | default: 'h2' -%}
+              <{{ tag }} class="adiy-cta__heading" {{ block.shopify_attributes }}>
+                {{- t | strip | escape | newline_to_br -}}
+              </{{ tag }}>
+            {%- when 'text' -%}
+              {%- capture t %}{% render 'token-replace', text: block.settings.text %}{% endcapture -%}
+              <div class="adiy-cta__text" {{ block.shopify_attributes }}>{{ t | strip }}</div>
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
+
+      {%- if cards.size > 0 -%}
+        <div class="adiy-cta__cards">
+          {%- for block in cards -%}
+            <div class="adiy-cta__item" {{ block.shopify_attributes }}>
+              {%- if block.settings.icon != blank and block.settings.icon != 'none' -%}
+                <span class="adiy-cta__item-icon" aria-hidden="true">{%- render 'icon', name: block.settings.icon, size: 26 -%}</span>
+              {%- endif -%}
+              {%- capture t %}{% render 'token-replace', text: block.settings.title %}{% endcapture -%}
+              {%- if block.settings.title != blank -%}<p class="adiy-cta__item-title">{{ t | strip | escape }}</p>{%- endif -%}
+              {%- capture t %}{% render 'token-replace', text: block.settings.text %}{% endcapture -%}
+              {%- if block.settings.text != blank -%}<p class="adiy-cta__item-text">{{ t | strip | escape }}</p>{%- endif -%}
+            </div>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when 'buttons' -%}
+            <div class="adiy-cta__buttons" {{ block.shopify_attributes }}>
+              {%- if block.settings.label_1 != blank -%}
+                {%- render 'button',
+                  label: block.settings.label_1,
+                  link: block.settings.link_1,
+                  style: block.settings.style_1,
+                  class: 'adiy-cta__btn'
+                -%}
+              {%- endif -%}
+              {%- if block.settings.label_2 != blank -%}
+                {%- render 'button',
+                  label: block.settings.label_2,
+                  link: block.settings.link_2,
+                  style: block.settings.style_2,
+                  class: 'adiy-cta__btn'
+                -%}
+              {%- endif -%}
+            </div>
+          {%- when 'phone_line' -%}
+            {%- liquid
+              assign phone_display = block.settings.phone_display | default: settings.phone_display
+              assign phone_tel = block.settings.phone_tel | default: settings.phone_tel | default: phone_display
+            -%}
+            <p class="adiy-cta__phone" {{ block.shopify_attributes }}>
+              {{ block.settings.text | escape }}
+              {% if phone_display != blank -%}
+                <a href="tel:{{ phone_tel | remove: ' ' | remove: '(' | remove: ')' | remove: '-' }}">{{ phone_display | escape }}</a>
+              {%- endif %}
+            </p>
+          {%- when 'note' -%}
+            {%- capture t %}{% render 'token-replace', text: block.settings.text %}{% endcapture -%}
+            <p class="adiy-cta__note" {{ block.shopify_attributes }}>{{ t | strip | escape }}</p>
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+{%- endunless -%}
+
+{% schema %}
+{
+  "name": "CTA banner",
+  "class": "adiy-cta-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "select",
+      "id": "style",
+      "label": "Style",
+      "info": "Consultant = dark band with card (footer). Brand = green band. Ink = dark centred band with cards. Landing = slim green band.",
+      "options": [
+        { "value": "consultant", "label": "Consultant (dark card)" },
+        { "value": "brand", "label": "Brand (green)" },
+        { "value": "ink", "label": "Ink (dark, centred)" },
+        { "value": "landing", "label": "Landing" }
+      ],
+      "default": "consultant"
+    },
+    {
+      "type": "text",
+      "id": "hide_on",
+      "label": "Hide on templates",
+      "info": "Comma-separated template names where this banner is not shown, e.g. page.tracking (used by the footer copy)."
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "info": "Split = text left, buttons right. Centred = stacked and centred. Consultant always uses split.",
+      "options": [
+        { "value": "split", "label": "Split" },
+        { "value": "center", "label": "Centred" }
+      ],
+      "default": "split"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "info": "Space above the banner (phones use 75%).",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "info": "Space below the banner (phones use 75%).",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "eyebrow",
+      "name": "Eyebrow",
+      "limit": 1,
+      "settings": [
+        { "type": "header", "content": "Content" },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "info": "Small uppercase line above the heading. [state] / [city] tokens allowed."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "name": "Heading",
+      "limit": 1,
+      "settings": [
+        { "type": "header", "content": "Content" },
+        {
+          "type": "textarea",
+          "id": "heading",
+          "label": "Heading",
+          "info": "Main line of the banner; line breaks are kept. [state] / [city] tokens allowed.",
+          "default": "Not sure what your space needs?"
+        },
+        {
+          "type": "select",
+          "id": "heading_tag",
+          "label": "Heading tag",
+          "info": "HTML tag of the heading. Never H1 (the page has its own).",
+          "options": [
+            { "value": "h2", "label": "H2" },
+            { "value": "h3", "label": "H3" },
+            { "value": "h4", "label": "H4" },
+            { "value": "p", "label": "Paragraph" }
+          ],
+          "default": "h2"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "limit": 2,
+      "settings": [
+        { "type": "header", "content": "Content" },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "info": "Paragraph under the heading. [state] / [city] tokens allowed.",
+          "default": "<p>Whatever your space calls for, our team can help you plan it right.</p>"
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "name": "Card",
+      "limit": 3,
+      "settings": [
+        { "type": "header", "content": "Content" },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "info": "Icon in the circle at the top of the card.",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "tool", "label": "Tool" },
+            { "value": "truck", "label": "Truck" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "chat", "label": "Chat" },
+            { "value": "phone", "label": "Phone" },
+            { "value": "check", "label": "Check" }
+          ],
+          "default": "none"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "info": "Card title. [state] / [city] tokens allowed."
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text",
+          "info": "One or two lines under the title. [state] / [city] tokens allowed."
+        }
+      ]
+    },
+    {
+      "type": "buttons",
+      "name": "Buttons",
+      "limit": 1,
+      "settings": [
+        { "type": "header", "content": "Content" },
+        {
+          "type": "text",
+          "id": "label_1",
+          "label": "Button 1 label",
+          "info": "First button. Empty hides it.",
+          "default": "Talk to an Expert"
+        },
+        {
+          "type": "url",
+          "id": "link_1",
+          "label": "Button 1 link",
+          "info": "Use #chat to open the chat.",
+          "default": "#chat"
+        },
+        {
+          "type": "select",
+          "id": "style_1",
+          "label": "Button 1 style",
+          "info": "Look of the first button (button snippet variants).",
+          "options": [
+            { "value": "primary", "label": "Primary (green)" },
+            { "value": "light", "label": "Light (white)" },
+            { "value": "outline", "label": "Outline" },
+            { "value": "secondary", "label": "Secondary (mint)" }
+          ],
+          "default": "primary"
+        },
+        {
+          "type": "text",
+          "id": "label_2",
+          "label": "Button 2 label",
+          "info": "Second button. Empty hides it."
+        },
+        {
+          "type": "url",
+          "id": "link_2",
+          "label": "Button 2 link",
+          "info": "Use #chat to open the chat."
+        },
+        {
+          "type": "select",
+          "id": "style_2",
+          "label": "Button 2 style",
+          "info": "Look of the second button.",
+          "options": [
+            { "value": "primary", "label": "Primary (green)" },
+            { "value": "light", "label": "Light (white)" },
+            { "value": "outline", "label": "Outline" },
+            { "value": "secondary", "label": "Secondary (mint)" }
+          ],
+          "default": "outline"
+        }
+      ]
+    },
+    {
+      "type": "phone_line",
+      "name": "Phone line",
+      "limit": 1,
+      "settings": [
+        { "type": "header", "content": "Content" },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "info": "Line before the phone number.",
+          "default": "Prefer to talk? Call our deck specialist"
+        },
+        {
+          "type": "text",
+          "id": "phone_display",
+          "label": "Phone (shown)",
+          "info": "Empty = global Contact phone."
+        },
+        {
+          "type": "text",
+          "id": "phone_tel",
+          "label": "Phone (dialled)",
+          "info": "Digits with country code for the tel: link. Empty = global Contact phone."
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "name": "Small note",
+      "limit": 1,
+      "settings": [
+        { "type": "header", "content": "Content" },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "info": "Small faded line at the bottom (e.g. trust line). [state] / [city] tokens allowed."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "CTA banner",
+      "blocks": [
+        { "type": "heading" },
+        { "type": "text" },
+        { "type": "buttons" }
+      ]
+    }
+  ]
+}
+{% endschema %}

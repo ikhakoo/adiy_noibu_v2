@@ -1,0 +1,204 @@
+/*
+  section-announcement-bar.css — sections/announcement-bar.liquid (header-group + landing group).
+  Values: specs/css-commerce.md §1 (desktop 1440 normal/home, mobile 390). Colours: palette tokens only.
+  Light bar #ecebeb → --c-surface (+ --c-line border, it sits on the surface page); dark bar #1e1e1e → --c-ink;
+  online dot #52c41a → --c-brand.
+*/
+.announcement-bar-section {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 61;
+}
+
+.announcement-bar-section:has(.adiy-ann--landing) {
+  position: relative;
+}
+
+.adiy-ann {
+  padding: 10px 30px;
+  transition: opacity 0.2s, visibility 0.2s;
+}
+
+.adiy-scrolled .announcement-bar-section:not(:has(.adiy-ann--landing)) .adiy-ann {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.adiy-ann__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 51px;
+  padding: 0 20px;
+  border-radius: 8px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  color: var(--c-text);
+  font-size: 14px;
+  line-height: 25.2px;
+  font-weight: 400;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+}
+
+.adiy-ann--home .adiy-ann__bar,
+.adiy-ann--landing .adiy-ann__bar {
+  background: var(--c-ink);
+  border-color: var(--c-ink);
+  color: var(--c-white);
+}
+
+.adiy-ann__left,
+.adiy-ann__middle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.adiy-ann__right {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+}
+
+.adiy-ann__rating,
+.adiy-ann__chat,
+.adiy-ann__phone {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.adiy-ann__stars {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+}
+
+.adiy-ann__stars svg {
+  width: 18px;
+  height: 18px;
+}
+
+.adiy-ann__message p {
+  margin: 0;
+}
+
+.adiy-ann__chat-icon {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+}
+
+.adiy-ann__chat-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.adiy-ann__avatar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+}
+
+.adiy-ann__avatar-img {
+  width: 22px;
+  height: 22px;
+  border-radius: 50px;
+  object-fit: cover;
+}
+
+.adiy-ann__online {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--c-white);
+  border-radius: 50%;
+  background: var(--c-brand);
+}
+
+.adiy-ann a:focus-visible {
+  outline: 2px solid var(--c-brand);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.adiy-ann--home a:focus-visible,
+.adiy-ann--landing a:focus-visible {
+  outline-color: var(--c-white);
+}
+
+/* Home dark look is desktop only (phone uses the light bar on every page) */
+@media screen and (max-width: 749px) {
+  .adiy-ann {
+    padding: 10px;
+  }
+
+  .adiy-ann--home .adiy-ann__bar {
+    background: var(--c-surface);
+    border-color: var(--c-line);
+    color: var(--c-text);
+  }
+
+  .adiy-ann__bar {
+    flex-wrap: nowrap;
+    min-height: 48px;
+    font-size: 13px;
+    line-height: 23.4px;
+  }
+
+  .adiy-ann__stars {
+    height: 11px;
+  }
+
+  .adiy-ann__stars svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  .adiy-ann__right {
+    gap: 10px;
+  }
+
+  .adiy-ann--icons-mobile .adiy-ann__middle,
+  .adiy-ann--icons-mobile .adiy-ann__label {
+    display: none;
+  }
+
+  .adiy-ann--icons-mobile .adiy-ann__chat,
+  .adiy-ann--icons-mobile .adiy-ann__phone {
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin: -12px;
+  }
+
+  .adiy-ann--icons-mobile .adiy-ann__phone {
+    margin-left: 0;
+  }
+
+  .adiy-ann__chat-icon,
+  .adiy-ann__avatar,
+  .adiy-ann__avatar-img {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adiy-ann {
+    transition: none;
+  }
+}

@@ -1,0 +1,86 @@
+{% comment %}
+  mega-card: one deck card of the header Shop menu (header block `mega_card`).
+  Two looks from the same block settings:
+    variant 'desktop' — HShop mega panel row: image 150×120, title, text, "Shop Now →" button, 4 spec icons (60px).
+    variant 'drawer'  — MMenu2 phone drawer card: image 340×200, mobile title, text, 2×2 specs (20px), full-width "Shop Now".
+  Used by: sections/header.liquid only. (00 §2 lists it as the `mega-card` variant of `kit-card`; kept as its own
+  snippet so the header does not depend on the cart-drawer step.)
+  Titles render as <p> with heading styles: the header never outputs headings (00 legend).
+  Dependencies: snippet responsive-image; styles in assets/section-header.css.
+
+  @param block   {object} the mega_card block
+  @param variant {string} 'desktop' | 'drawer'
+{% endcomment %}
+{%- liquid
+  assign s = block.settings
+  if variant == 'drawer'
+    assign title = s.title_mobile | default: s.title
+    assign button_label = s.button_label_mobile | default: s.button_label
+  else
+    assign title = s.title
+    assign button_label = s.button_label
+  endif
+-%}
+{%- if variant == 'drawer' -%}
+  <div class="adiy-drawer-card" {{ block.shopify_attributes }}>
+    <div class="adiy-drawer-card__img">
+      {%- if s.image != blank -%}
+        {%- render 'responsive-image', image: s.image, widths: '375,750,1100', sizes: '(max-width: 749px) calc(100vw - 50px), 340px', class: 'adiy-drawer-card__image' -%}
+      {%- endif -%}
+    </div>
+    {%- if title != blank -%}<p class="adiy-drawer-card__title">{{ title | escape }}</p>{%- endif -%}
+    {%- if s.text != blank -%}<p class="adiy-drawer-card__desc">{{ s.text | escape }}</p>{%- endif -%}
+    <ul class="adiy-drawer-card__specs" role="list">
+      {%- for i in (1..4) -%}
+        {%- assign label_key = 'label_' | append: i -%}
+        {%- assign icon_key = 'icon_' | append: i -%}
+        {%- if s[label_key] != blank -%}
+          <li class="adiy-drawer-card__spec">
+            <span class="adiy-drawer-card__spec-icon">
+              {%- if s[icon_key] != blank -%}
+                {%- render 'responsive-image', image: s[icon_key], widths: '40,60', sizes: '20px', alt: '', class: 'adiy-drawer-card__spec-img' -%}
+              {%- endif -%}
+            </span>
+            <span>{{ s[label_key] | escape }}</span>
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+    {%- if s.link != blank and button_label != blank -%}
+      <a class="adiy-drawer-card__btn" href="{{ s.link }}">{{ button_label | escape }}</a>
+    {%- endif -%}
+  </div>
+{%- else -%}
+  <div class="adiy-mega-card" {{ block.shopify_attributes }}>
+    <div class="adiy-mega-card__left">
+      <div class="adiy-mega-card__img">
+        {%- if s.image != blank -%}
+          {%- render 'responsive-image', image: s.image, widths: '150,300,450', sizes: '150px', class: 'adiy-mega-card__image' -%}
+        {%- endif -%}
+      </div>
+      <div class="adiy-mega-card__info">
+        {%- if title != blank -%}<p class="adiy-mega-card__title">{{ title | escape }}</p>{%- endif -%}
+        {%- if s.text != blank -%}<p class="adiy-mega-card__desc">{{ s.text | escape }}</p>{%- endif -%}
+        {%- if s.link != blank and button_label != blank -%}
+          <a class="adiy-mega-card__btn" href="{{ s.link }}">{{ button_label | escape }}</a>
+        {%- endif -%}
+      </div>
+    </div>
+    <ul class="adiy-mega-card__specs" role="list">
+      {%- for i in (1..4) -%}
+        {%- assign label_key = 'label_' | append: i -%}
+        {%- assign icon_key = 'icon_' | append: i -%}
+        {%- if s[label_key] != blank -%}
+          <li class="adiy-mega-card__spec">
+            <span class="adiy-mega-card__spec-icon">
+              {%- if s[icon_key] != blank -%}
+                {%- render 'responsive-image', image: s[icon_key], widths: '60,120,180', sizes: '60px', alt: '', class: 'adiy-mega-card__spec-img' -%}
+              {%- endif -%}
+            </span>
+            <span class="adiy-mega-card__spec-label">{{ s[label_key] | escape }}</span>
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+  </div>
+{%- endif -%}

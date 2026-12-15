@@ -1,0 +1,843 @@
+/*
+  section-header.css — sections/header.liquid (+ snippets header-nav-list, mega-card, header-cart-icon).
+  Bar, desktop menus + mega panel, phone drawer, floating chat pill.
+  Values: specs/css-commerce.md §2 header, §3 mega menu, §4 drawer + chat pill; motion: specs/interactions.md I-01..I-05.
+  Colour mapping (palette tokens only): bar #194636 → --c-brand; bar edge #2b4f42 → --c-brand; home bar #292a29 →
+  --c-ink; mega image bg #f4f4f4 + drawer buttons #f5f5f5 → --c-surface; dividers #e0e0e0/#eee → --c-line;
+  #000/#121212/#1a1a1a/#222/#333 text → --c-text; #555 → --c-muted; chat pill gradient → --c-brand-soft, dot #b5cc18 → --c-brand.
+  One breakpoint: 749px.
+*/
+
+/* ---------- Sticky stack (I-01) ---------- */
+/* doubled class beats Dawn's `div:empty { display: none }` */
+.adiy-header-spacer.adiy-header-spacer {
+  display: block;
+  height: calc(var(--adiy-ann-h, 0px) + 48px); /* 119px desktop / 116px phone with the announcement */
+}
+
+.adiy-header {
+  position: fixed;
+  top: var(--adiy-ann-h, 0px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  display: block;
+  padding: 0 30px;
+  transition: top 0.25s ease;
+}
+
+/* Past the threshold the bar moves up to 20px from the top. `top` (not transform) so the fixed phone
+   drawer inside keeps the viewport as its containing block. */
+.adiy-scrolled .adiy-header {
+  top: min(20px, var(--adiy-ann-h, 0px));
+}
+
+/* ---------- Bar ---------- */
+.adiy-header__bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 534px) auto minmax(0, 534px);
+  justify-content: space-between;
+  align-items: center;
+  column-gap: 20px;
+  min-height: 58px;
+  padding: 5px 20px;
+  border: 2px solid var(--c-brand);
+  border-radius: 8px;
+  background: var(--c-brand);
+  color: var(--c-white);
+  transition: background-color 0.4s;
+}
+
+.adiy-header__drawer {
+  display: none;
+}
+
+.adiy-header__nav--left {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.adiy-header__icons {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  padding-right: 8px;
+}
+
+/* ---------- Desktop menus ---------- */
+.adiy-nav {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 30px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adiy-nav__item {
+  display: flex;
+  align-items: center;
+}
+
+.adiy-nav__item--dropdown {
+  position: relative;
+}
+
+.adiy-mega {
+  display: flex;
+  align-items: center;
+}
+
+.adiy-nav__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 12px;
+  color: var(--c-white);
+  font-size: 14px;
+  line-height: 18.2px;
+  font-weight: 400;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.adiy-nav__text {
+  position: relative;
+}
+
+/* underline grows from the left (I-69) */
+.adiy-nav__text::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s;
+}
+
+.adiy-nav__link:hover .adiy-nav__text::after,
+.adiy-nav__link[aria-current='page'] .adiy-nav__text::after,
+.adiy-mega.is-open .adiy-nav__text::after {
+  transform: scaleX(1);
+}
+
+.adiy-header__nav--right .adiy-nav__link:hover {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.adiy-nav__item--mega .adiy-nav__link,
+.adiy-nav__item--dropdown .adiy-nav__link {
+  padding-right: 0;
+}
+
+.adiy-nav__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  min-height: 42px;
+  margin: 0;
+  padding: 4px 12px 0 6px;
+  border: 0;
+  background: none;
+  color: var(--c-white);
+  cursor: pointer;
+}
+
+.adiy-nav__chevron {
+  display: inline-flex;
+  width: 10px;
+  height: 6px;
+  transition: transform 0.3s;
+}
+
+.adiy-nav__chevron svg {
+  width: 10px;
+  height: 6px;
+}
+
+.adiy-nav__toggle[aria-expanded='true'] .adiy-nav__chevron {
+  transform: rotate(180deg);
+}
+
+/* ---------- Mega panel (I-03, §3) ---------- */
+.adiy-mega__panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  width: min(1180px, calc(100vw - 40px));
+  margin: 10px auto 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s, visibility 0.25s;
+}
+
+.adiy-nav__item--dropdown .adiy-mega__panel {
+  left: 0;
+  right: auto;
+  width: max-content;
+  min-width: 220px;
+}
+
+.adiy-mega.is-open .adiy-mega__panel {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
+}
+
+.adiy-mega__card,
+.adiy-mega__list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 30px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 12px;
+  background: var(--c-white);
+  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.15), 0 10px 20px -5px rgba(0, 0, 0, 0.04);
+  color: var(--c-text);
+  transition: box-shadow 0.3s;
+}
+
+.adiy-mega__list {
+  gap: 4px;
+  margin: 0;
+  padding: 16px 20px;
+  list-style: none;
+}
+
+.adiy-mega__link {
+  display: block;
+  padding: 6px 0;
+  color: var(--c-text);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.6px;
+  text-decoration: none;
+}
+
+.adiy-mega__link:hover {
+  color: var(--c-brand);
+}
+
+.adiy-mega-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+}
+
+.adiy-mega-card__left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 0 0 47%;
+  padding-right: 20px;
+  border-right: 1px solid var(--c-line);
+}
+
+/* doubled class: keep the grey placeholder box even when empty (Dawn hides div:empty) */
+.adiy-mega-card__img.adiy-mega-card__img {
+  display: block;
+  flex: 0 0 150px;
+  width: 150px;
+  height: 120px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--c-surface);
+}
+
+.adiy-mega-card__img img,
+.adiy-mega-card__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.adiy-mega-card__info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+}
+
+.adiy-mega-card__title {
+  margin: 0;
+  color: var(--c-text);
+  font-size: 16px;
+  line-height: 20.8px;
+  font-weight: 400;
+  letter-spacing: 0.6px;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.adiy-mega-card__desc {
+  margin: 0 0 8px;
+  color: var(--c-text);
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: 0.6px;
+}
+
+.adiy-mega-card__btn {
+  display: inline-block;
+  padding: 5px 16px;
+  border-radius: 4px;
+  background: var(--c-brand);
+  color: var(--c-white);
+  font-size: 13px;
+  line-height: 23.4px;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color 0.3s;
+}
+
+.adiy-mega-card__btn:hover {
+  background: var(--c-ink);
+}
+
+.adiy-mega-card__specs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  flex: 1 1 auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adiy-mega-card__spec {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.adiy-mega-card__spec-icon {
+  display: block;
+  width: 60px;
+  height: 60px;
+  background: var(--c-surface);
+}
+
+.adiy-mega-card__spec-icon:has(img) {
+  background: none;
+}
+
+.adiy-mega-card__spec-icon img {
+  width: 60px;
+  height: 60px;
+  object-fit: scale-down;
+}
+
+.adiy-mega-card__spec-label {
+  color: var(--c-text);
+  font-size: 12px;
+  line-height: 15.6px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-align: center;
+  text-transform: capitalize;
+}
+
+/* ---------- Logo ---------- */
+.adiy-header__logo {
+  display: block;
+  padding: 7.5px;
+  color: var(--c-white);
+  text-decoration: none;
+}
+
+.adiy-header__logo img,
+.adiy-header__logo-img {
+  display: block;
+  width: var(--logo-w, 90px);
+  max-width: var(--logo-w, 90px);
+  height: auto;
+}
+
+.adiy-header__logo-text {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+}
+
+/* ---------- Cart link (#cart-icon-bubble) ---------- */
+.adiy-cart-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-right: -12px;
+  color: var(--c-white);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.adiy-cart-link__icon,
+.adiy-cart-link__icon svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+}
+
+.adiy-cart-link__item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.adiy-cart-link__label {
+  font-size: 18px;
+  line-height: 32.4px;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+}
+
+.adiy-cart-link__bubble {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  font-size: 13px;
+  line-height: 14.3px;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+}
+
+.adiy-cart-link__bubble:empty {
+  display: none;
+}
+
+/* ---------- Focus (contract: 2px brand ring; white on brand/ink) ---------- */
+.adiy-header__bar a:focus-visible,
+.adiy-header__bar button:focus-visible,
+.adiy-header__bar summary:focus-visible {
+  outline: 2px solid var(--c-white);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.adiy-mega__panel a:focus-visible,
+.adiy-drawer a:focus-visible,
+.adiy-drawer summary:focus-visible,
+.adiy-chat-pill:focus-visible {
+  outline: 2px solid var(--c-brand);
+  outline-offset: 2px;
+}
+
+.adiy-placeholder {
+  font-size: 13px;
+  opacity: 0.7;
+}
+
+/* ---------- Home look (desktop only): ink bar → brand when scrolled ---------- */
+@media screen and (min-width: 750px) {
+  .adiy-header--home .adiy-header__bar {
+    background: var(--c-ink);
+  }
+
+  .adiy-scrolled .adiy-header--home .adiy-header__bar {
+    background: var(--c-brand);
+  }
+}
+
+@media screen and (min-width: 750px) and (max-width: 1099px) {
+  .adiy-nav {
+    gap: 6px;
+  }
+
+  .adiy-header__icons {
+    gap: 12px;
+  }
+
+  .adiy-mega-card__specs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ---------- Phone (≤749px) ---------- */
+@media screen and (max-width: 749px) {
+  .overflow-hidden-tablet {
+    overflow: hidden;
+  }
+
+  .adiy-header {
+    padding: 0 10px;
+  }
+
+  .adiy-header__bar {
+    display: flex;
+    justify-content: space-between;
+    column-gap: 0;
+  }
+
+  .adiy-header__nav,
+  .adiy-header__search,
+  .adiy-header__account {
+    display: none;
+  }
+
+  .adiy-header__drawer {
+    display: block;
+    flex: 0 0 98px;
+  }
+
+  .adiy-header__icons {
+    flex: 0 0 98px;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  .adiy-header__menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-left: -12px;
+    color: var(--c-white);
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .adiy-header__menu-toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  .adiy-header__menu-icon {
+    display: inline-flex;
+    width: 18px;
+    height: 17px;
+  }
+
+  .adiy-header__menu-icon svg {
+    width: 18px;
+    height: 17px;
+  }
+
+  .adiy-header__menu-icon--close,
+  .adiy-drawer-container[open] > summary .adiy-header__menu-icon--open {
+    display: none;
+  }
+
+  .adiy-drawer-container[open] > summary .adiy-header__menu-icon--close {
+    display: inline-flex;
+  }
+
+  /* Drawer (I-04, §4): white panel under the bar, slides in from the left */
+  .adiy-drawer {
+    position: fixed;
+    top: calc(var(--adiy-header-bottom, 126px) + 10px);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    color: var(--c-text);
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease, visibility 0.3s;
+  }
+
+  .menu-opening > .adiy-drawer {
+    visibility: visible;
+    transform: none;
+  }
+
+  .adiy-drawer__inner {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: calc(100% - 10px);
+    margin: 0 10px 10px;
+    padding-bottom: 50px;
+    border-radius: 10px;
+    background: var(--c-white);
+  }
+
+  .adiy-drawer__list {
+    margin: 0;
+    padding: 10px 15px;
+    list-style: none;
+  }
+
+  .adiy-drawer__item {
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .adiy-drawer__summary,
+  .adiy-drawer__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 52px;
+    padding: 10px 0;
+    color: var(--c-text);
+    font-size: 18px;
+    line-height: 32.4px;
+    letter-spacing: 0.6px;
+    white-space: nowrap;
+    text-decoration: none;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .adiy-drawer__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .adiy-drawer__link--child {
+    min-height: 44px;
+    padding-left: 12px;
+    font-size: 16px;
+  }
+
+  .adiy-drawer__children {
+    margin: 0 0 10px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .adiy-drawer__chevron,
+  .adiy-drawer__chevron svg {
+    display: inline-flex;
+    width: 12px;
+    height: 8px;
+  }
+
+  .adiy-drawer__chevron {
+    transition: transform 0.2s;
+  }
+
+  .adiy-drawer__sub[open] > summary .adiy-drawer__chevron {
+    transform: rotate(180deg);
+  }
+
+  .adiy-drawer__cards {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-bottom: 20px;
+  }
+
+  .adiy-drawer-card__img.adiy-drawer-card__img {
+    display: block;
+    height: 200px;
+    margin-bottom: 12px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--c-surface);
+  }
+
+  .adiy-drawer-card__img img,
+  .adiy-drawer-card__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 6px;
+  }
+
+  .adiy-drawer-card__title {
+    margin: 0 0 6px;
+    color: var(--c-text);
+    font-size: 16px;
+    line-height: 20.8px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+  }
+
+  .adiy-drawer-card__desc {
+    margin: 0 0 12px;
+    color: var(--c-muted);
+    font-size: 12px;
+    line-height: 16.8px;
+    letter-spacing: 0.6px;
+  }
+
+  .adiy-drawer-card__specs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin: 0 0 15px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .adiy-drawer-card__spec {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--c-text);
+    font-size: 10px;
+    line-height: 18px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+  }
+
+  .adiy-drawer-card__spec-icon {
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    background: var(--c-surface);
+  }
+
+  .adiy-drawer-card__spec-icon:has(img) {
+    background: none;
+  }
+
+  .adiy-drawer-card__spec-icon img {
+    width: 20px;
+    height: 20px;
+    object-fit: scale-down;
+  }
+
+  .adiy-drawer-card__btn {
+    display: block;
+    padding: 10px 0;
+    border-radius: 6px;
+    background: var(--c-brand);
+    color: var(--c-white);
+    font-size: 13px;
+    line-height: 23.4px;
+    letter-spacing: 0.6px;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color 0.3s;
+  }
+
+  .adiy-drawer-card__btn:hover {
+    background: var(--c-ink);
+  }
+
+  .adiy-drawer__footer {
+    padding: 20px 15px 30px;
+  }
+
+  .adiy-drawer__contact {
+    display: flex;
+    gap: 10px;
+  }
+
+  .adiy-drawer__btn {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 42px;
+    padding: 10px;
+    border-radius: 6px;
+    background: var(--c-surface);
+    color: var(--c-text);
+    font-size: 12px;
+    line-height: 21.6px;
+    font-weight: 500;
+    letter-spacing: 0.6px;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  .adiy-drawer__btn svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* ---------- Floating chat pill (I-05, §4) ---------- */
+.adiy-chat-pill {
+  position: fixed;
+  right: max(16px, calc(50vw - 179px));
+  bottom: 20px;
+  z-index: 50;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 30px;
+  background: var(--c-brand-soft);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  color: var(--c-text);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.adiy-chat-pill:hover {
+  transform: translateY(-2px);
+}
+
+.adiy-chat-pill__dot {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--c-brand);
+}
+
+.adiy-chat-pill__dot svg {
+  fill: var(--c-white);
+}
+
+@media screen and (max-width: 749px) {
+  .adiy-chat-pill {
+    display: flex;
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .adiy-chat-pill--desktop {
+    display: flex;
+    right: 30px;
+    bottom: 30px;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .adiy-header,
+  .adiy-header__bar,
+  .adiy-nav__text::after,
+  .adiy-nav__chevron,
+  .adiy-mega__panel,
+  .adiy-drawer,
+  .adiy-drawer__chevron,
+  .adiy-chat-pill {
+    transition: none;
+  }
+
+  .adiy-mega__panel {
+    transform: none;
+  }
+
+  .adiy-chat-pill:hover {
+    transform: none;
+  }
+}
