@@ -228,6 +228,20 @@
   .image-banner__slides::-webkit-scrollbar {
     display: none;
   }
+  /* The swipe region fills the clipped frame and its slides paint over its own outline, so the keyboard ring is
+     drawn by the frame, inside the edge and above the photos (white on photo, as .video-block__poster). */
+  .image-banner__frame:has(> .image-banner__slides:focus-visible)::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--focus-width) * 2);
+    z-index: 3;
+    border: var(--focus-width) solid var(--c-white);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .image-banner__frame:has(> .image-banner__slides:focus-visible) > .image-banner__slides:focus-visible {
+    outline: 0;
+  }
   .image-banner__slide {
     position: relative;
     flex: 0 0 100%;
