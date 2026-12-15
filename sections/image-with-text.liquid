@@ -294,11 +294,17 @@
       {%- endif -%}
     </div>
   </div>
+{%- else -%}
+  {%- assign editor_note = 'adiy.editor.image_with_text_empty' | t -%}
+  {%- render 'editor-note', text: editor_note -%}
 {%- endif -%}
 
 {% schema %}
 {
   "name": "Image with text",
+  "disabled_on": {
+    "groups": ["header"]
+  },
   "tag": "section",
   "class": "section-image-with-text",
   "max_blocks": 16,
@@ -324,16 +330,16 @@
     },
     { "type": "header", "content": "Media" },
     {
-      "type": "select", "id": "media_type", "label": "Media type", "info": "Image, Shopify-hosted video (muted loop while visible) or a YouTube/Vimeo link (click to play).",
+      "type": "select", "id": "media_type", "visible_if": "{{ section.settings.layout != 'rows' }}", "label": "Media type", "info": "Image, Shopify-hosted video (muted loop while visible) or a YouTube/Vimeo link (click to play).",
       "options": [ { "value": "image", "label": "Image" }, { "value": "video", "label": "Video (Shopify)" }, { "value": "video_url", "label": "Video link (YouTube/Vimeo)" } ],
       "default": "image"
     },
-    { "type": "image_picker", "id": "image", "label": "Image / poster", "info": "Main image, or the poster for a video." },
-    { "type": "text", "id": "image_alt", "label": "Image alt text", "info": "Overrides the file's alt text." },
-    { "type": "url", "id": "media_link", "label": "Image link", "info": "Optional: makes the image clickable (Deck vs Patio foundation image to deck kits). Buttons stay the accessible link." },
-    { "type": "video", "id": "video", "label": "Video", "info": "Shopify-hosted video; plays muted on loop while in view (paused under reduced motion)." },
-    { "type": "video_url", "id": "video_url", "label": "Video link", "accept": [ "youtube", "vimeo" ], "info": "YouTube or Vimeo URL, loaded only after a click." },
-    { "type": "text", "id": "video_label", "label": "Video name", "info": "Accessible name of the play button / iframe.", "default": "Play video" },
+    { "type": "image_picker", "id": "image", "visible_if": "{{ section.settings.layout != 'rows' }}", "label": "Image / poster", "info": "Main image, or the poster for a video." },
+    { "type": "text", "id": "image_alt", "visible_if": "{{ section.settings.layout != 'rows' }}", "label": "Image alt text", "info": "Overrides the file's alt text." },
+    { "type": "url", "id": "media_link", "visible_if": "{{ section.settings.layout != 'rows' and section.settings.media_type == 'image' }}", "label": "Image link", "info": "Optional: makes the image clickable (Deck vs Patio foundation image to deck kits). Buttons stay the accessible link." },
+    { "type": "video", "id": "video", "visible_if": "{{ section.settings.layout != 'rows' and section.settings.media_type == 'video' }}", "label": "Video", "info": "Shopify-hosted video; plays muted on loop while in view (paused under reduced motion)." },
+    { "type": "video_url", "id": "video_url", "visible_if": "{{ section.settings.layout != 'rows' and section.settings.media_type == 'video_url' }}", "label": "Video link", "accept": [ "youtube", "vimeo" ], "info": "YouTube or Vimeo URL, loaded only after a click." },
+    { "type": "text", "id": "video_label", "visible_if": "{{ section.settings.layout != 'rows' and section.settings.media_type == 'video_url' }}", "label": "Video name", "info": "Accessible name of the play button / iframe.", "default": "Play video" },
     { "type": "text", "id": "video_pause_label", "label": "Pause button label", "info": "Accessible name of the pause/play button on muted looping videos (section and row videos).", "default": "Pause video" },
     { "type": "header", "content": "Layout" },
     {
@@ -374,13 +380,13 @@
     { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id for in-page links." },
     { "type": "header", "content": "Style" },
     {
-      "type": "select", "id": "color_scheme", "label": "Background", "info": "Section colour scheme (palette tokens).",
-      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface grey" }, { "value": "brand-soft", "label": "Brand soft" }, { "value": "brand", "label": "Brand green" }, { "value": "ink", "label": "Ink black" } ],
+      "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Section colour scheme (palette tokens).",
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" }, { "value": "brand", "label": "Brand green" }, { "value": "ink", "label": "Black" } ],
       "default": "surface"
     },
     {
-      "type": "select", "id": "card_scheme", "label": "Card background", "info": "Card / compact banner colour. Pick one that differs from the section background.",
-      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface grey" }, { "value": "brand-soft", "label": "Brand soft" }, { "value": "ink", "label": "Ink black" } ],
+      "type": "select", "id": "card_scheme", "visible_if": "{{ section.settings.layout == 'card' or section.settings.layout == 'compact-banner' }}", "label": "Card colour scheme", "info": "Card / compact banner colour. Pick one that differs from the section background.",
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" }, { "value": "ink", "label": "Black" } ],
       "default": "white"
     },
     { "type": "header", "content": "SEO" },
@@ -423,7 +429,7 @@
     {
       "type": "text", "name": "Text",
       "settings": [
-        { "type": "richtext", "id": "text", "label": "Text", "info": "Body copy. Use italics for small print." },
+        { "type": "richtext", "id": "text", "label": "Text", "info": "Body copy; italics for small print. On deck size pages the tokens [size], [area], [material] and [twin_price] (price of the other material in this size) are replaced." },
         {
           "type": "select", "id": "size", "label": "Size", "info": "Body 18px or small 15px.",
           "options": [ { "value": "body", "label": "Body" }, { "value": "small", "label": "Small" } ],

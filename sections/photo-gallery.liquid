@@ -136,6 +136,9 @@
 {% schema %}
 {
   "name": "Photo gallery",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
   "tag": "section",
   "class": "section-photo-gallery",
   "max_blocks": 50,
@@ -145,17 +148,17 @@
     { "type": "text", "id": "label", "label": "Label", "info": "Small uppercase line under the heading.", "default": "TAG US @decks" },
     { "type": "textarea", "id": "text", "label": "Text", "info": "Optional line under the label." },
     { "type": "checkbox", "id": "lightbox", "label": "Open photos in a lightbox", "info": "Off = photos are plain images.", "default": true },
-    { "type": "text", "id": "button_label", "label": "Load more label", "info": "Button that shows the next group of 7 photos.", "default": "LOAD MORE" },
-    { "type": "text", "id": "button_label_less", "label": "Show less label", "info": "Button that hides the last shown group.", "default": "SHOW LESS" },
-    { "type": "text", "id": "status_template", "label": "Load more announcement", "info": "Screen-reader message after LOAD MORE; [count] is replaced with the number of new photos.", "default": "[count] more photos loaded" },
-    { "type": "text", "id": "open_label", "label": "Open photo label", "info": "Screen-reader text of each photo button.", "default": "Open photo" },
+    { "type": "text", "id": "button_label", "visible_if": "{{ section.settings.layout == 'mosaic_more' }}", "label": "Load more label", "info": "Button that shows the next group of 7 photos.", "default": "LOAD MORE" },
+    { "type": "text", "id": "button_label_less", "visible_if": "{{ section.settings.layout == 'mosaic_more' }}", "label": "Show less label", "info": "Button that hides the last shown group.", "default": "SHOW LESS" },
+    { "type": "text", "id": "status_template", "visible_if": "{{ section.settings.layout == 'mosaic_more' }}", "label": "Load more announcement", "info": "Screen-reader message after LOAD MORE; [count] is replaced with the number of new photos.", "default": "[count] more photos loaded" },
+    { "type": "text", "id": "open_label", "visible_if": "{{ section.settings.lightbox }}", "label": "Open photo label", "info": "Screen-reader text of each photo button.", "default": "Open photo" },
     { "type": "header", "content": "Layout" },
     {
       "type": "select", "id": "layout", "label": "Layout", "info": "Mosaic with load more, static mosaic (everything shown) or one strip.",
       "options": [ { "value": "mosaic_more", "label": "Mosaic + load more" }, { "value": "mosaic", "label": "Static mosaic" }, { "value": "strip", "label": "Strip" } ],
       "default": "mosaic_more"
     },
-    { "type": "range", "id": "initial_groups", "label": "Groups shown at load", "info": "Groups of 7 photos visible before LOAD MORE (mosaic only).", "min": 1, "max": 6, "step": 1, "default": 2 },
+    { "type": "range", "id": "initial_groups", "visible_if": "{{ section.settings.layout == 'mosaic_more' }}", "label": "Groups shown at load", "info": "Groups of 7 photos visible before LOAD MORE (mosaic only).", "min": 1, "max": 6, "step": 1, "default": 2 },
     { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "info": "Space above the section on screens 750px and wider.", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 36 },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "info": "Space below the section on screens 750px and wider.", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 36 },
     { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "info": "Space above the section on phones.", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 36 },
@@ -163,8 +166,8 @@
     { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id for in-page links." },
     { "type": "header", "content": "Style" },
     {
-      "type": "select", "id": "color_scheme", "label": "Background", "info": "Section colour scheme (palette tokens).",
-      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface grey" }, { "value": "brand-soft", "label": "Brand soft" } ],
+      "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Section colour scheme (palette tokens).",
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" } ],
       "default": "surface"
     },
     { "type": "header", "content": "SEO" },
