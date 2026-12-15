@@ -38,11 +38,23 @@
     assign layout = 'split'
   endif
   assign cards = section.blocks | where: 'type', 'card'
+  assign heading_block = section.blocks | where: 'type', 'heading' | first
+  comment
+    Landmark: in a template the band is a named <section>; in the footer group (outside <main>) it is an <aside>.
+    Either way it is labelled by its first heading, so it is not content outside every landmark.
+  endcomment
+  assign wrapper_tag = 'aside'
+  if section.location == 'template'
+    assign wrapper_tag = 'section'
+  endif
+  assign heading_id = 'CtaHeading-' | append: section.id
+  assign cta_heading_done = false
 -%}
 
-<div
+<{{ wrapper_tag }}
   class="adiy-cta adiy-cta--{{ style }} adiy-cta--{{ layout }}{% if section.settings.boxed %} adiy-cta--boxed{% endif %}"
   {% if section.settings.anchor_id != blank %}id="{{ section.settings.anchor_id | handle }}"{% endif %}
+  {% if heading_block != blank %}aria-labelledby="{{ heading_id }}"{% endif %}
 >
   <div class="adiy-cta__container">
     <div class="adiy-cta__card">
@@ -55,9 +67,10 @@
             {%- when 'heading' -%}
               {%- capture t %}{% render 'token-replace', text: block.settings.heading %}{% endcapture -%}
               {%- assign tag = block.settings.heading_tag | default: 'h2' -%}
-              <{{ tag }} class="adiy-cta__heading" {{ block.shopify_attributes }}>
+              <{{ tag }} class="adiy-cta__heading"{% unless cta_heading_done %} id="{{ heading_id }}"{% endunless %} {{ block.shopify_attributes }}>
                 {{- t | strip | escape | newline_to_br -}}
               </{{ tag }}>
+              {%- assign cta_heading_done = true -%}
             {%- when 'text' -%}
               {%- capture t %}{% render 'token-replace', text: block.settings.text %}{% endcapture -%}
               <div class="adiy-cta__text" {{ block.shopify_attributes }}>{{ t | strip }}</div>
@@ -145,7 +158,7 @@
       {%- endfor -%}
     </div>
   </div>
-</div>
+</{{ wrapper_tag }}>
 {%- endunless -%}
 
 {% schema %}

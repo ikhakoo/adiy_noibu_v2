@@ -107,17 +107,29 @@
           const input = form.querySelector('input[type="search"], input[type="text"], input[name="q"]');
           const value = input ? input.value : '';
           const msg = this.message(form);
+          // Tie the field to its message (3.3.1): aria-describedby always, aria-invalid on empty / no match only.
+          if (!msg.id) msg.id = `LdSearchMsg-${Math.random().toString(36).slice(2, 8)}`;
+          const invalid = (on) => {
+            if (!input) return;
+            const ids = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+            if (!ids.includes(msg.id)) input.setAttribute('aria-describedby', ids.concat(msg.id).join(' '));
+            if (on) input.setAttribute('aria-invalid', 'true');
+            else input.removeAttribute('aria-invalid');
+          };
           this.querySelectorAll('.ld-tile.is-found').forEach((t) => t.classList.remove('is-found'));
           if (!value.trim()) {
             this.say(msg, 'error', (m) => (m.textContent = (form.dataset.msgEmpty || this.dataset.msgEmpty) || ''));
+            invalid(true);
             if (input) input.focus();
             return;
           }
           const hit = this.find(value);
           if (!hit) {
             this.say(msg, 'error', (m) => (m.textContent = (form.dataset.msgNone || this.dataset.msgNone) || ''));
+            invalid(true);
             return;
           }
+          invalid(false);
           if (hit.off || !hit.url) {
             // No-delivery states (Alaska, Hawaii) have no guide page: say so, without a link.
             this.say(msg, 'error', (m) => (m.textContent = `${hit.name}: ${this.dataset.msgOff || ''}`));
@@ -145,9 +157,12 @@
           this.setRegion('all');
         }
         tile.classList.add('is-found');
+        // Move focus to the found state (2.4.3): its link when it has one, else the tile itself (no-delivery states).
+        const link = tile.querySelector('.ld-tile__link');
+        if (!link && !tile.hasAttribute('tabindex')) tile.setAttribute('tabindex', '-1');
         window.setTimeout(() => {
           tile.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' });
-          if (tile.hasAttribute('tabindex')) tile.focus({ preventScroll: true });
+          (link || tile).focus({ preventScroll: true });
         }, reduceMotion() ? 0 : 300);
       }
     }

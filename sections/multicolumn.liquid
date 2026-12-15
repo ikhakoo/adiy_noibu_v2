@@ -27,6 +27,7 @@
   endfor
 -%}
 {%- if mc_autoplay -%}<script src="{{ 'adiy-video-card.js' | asset_url }}" defer="defer"></script>{%- endif -%}
+{%- if mc_autoplay -%}<script src="{{ 'adiy-video-toggle.js' | asset_url }}" defer="defer"></script>{%- endif -%}
 {% render 'section-style', section: section %}
 
 {%- liquid
@@ -146,6 +147,26 @@
                             aria-label: b.title
                         }}
                         {%- if b.autoplay -%}</adiy-video-card>{%- endif -%}
+                        {%- if b.autoplay -%}
+                          {%- liquid
+                            assign pause_label = b.video_pause_label | default: 'Pause video'
+                            if b.title != blank
+                              assign pause_label = pause_label | append: ': ' | append: b.title
+                            endif
+                          -%}
+                          {%- comment -%} Pause/play (WCAG 2.2.2): hidden until adiy-video-toggle.js runs, and stays hidden under reduced motion (no autoplay then). Pressed = paused. {%- endcomment -%}
+                          <button
+                            type="button"
+                            class="mc-card__video-toggle"
+                            data-video-toggle
+                            aria-pressed="false"
+                            aria-label="{{ pause_label | strip_html | escape }}"
+                            hidden
+                          >
+                            <span class="mc-card__video-icon mc-card__video-icon--pause" aria-hidden="true">{% render 'icon', name: 'pause', size: 16 %}</span>
+                            <span class="mc-card__video-icon mc-card__video-icon--play" aria-hidden="true">{% render 'icon', name: 'play', size: 16 %}</span>
+                          </button>
+                        {%- endif -%}
                       {%- elsif request.design_mode -%}
                         {{ 'lifestyle-1' | placeholder_svg_tag: 'mc-card__img placeholder-svg' }}
                       {%- endif -%}
@@ -808,7 +829,14 @@
           "id": "autoplay",
           "label": "Autoplay video",
           "default": true,
-          "info": "Starts the muted video automatically."
+          "info": "Starts the muted video automatically while the card is on screen (never with reduced motion). A pause/play button is added on the video."
+        },
+        {
+          "type": "text",
+          "id": "video_pause_label",
+          "label": "Pause button label",
+          "info": "Screen-reader name of the pause/play button on an autoplaying video (pressed = paused). The card title is added after it.",
+          "default": "Pause video"
         },
         {
           "type": "checkbox",
