@@ -1,0 +1,175 @@
+{% comment %}
+  deck-layers (#33) — exploded deck image with numbered hotspots + numbered layer list; SVG leader lines join
+  each hotspot to its number on desktop (assets/deck-layers.js), numbered dots on phones.
+  Templates: collection.deck-material, collection.deck-size-master; page.modular-rv-deck (content build).
+  Data: source "material" = deck_material.layers (content_card: title, text, value = number label, x/y = hotspot %)
+  of the page's material, else `layer` blocks. Intro: deck_size_page.layers_intro, then deck_material.layers_intro,
+  then the Intro setting (option).
+  Depends on: section-style, responsive-image (core), deck-tokens; assets/section-deck-layers.css, deck-layers.js.
+{% endcomment %}
+{{ 'section-deck-layers.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'deck-layers.js' | asset_url }}" defer="defer"></script>
+{%- render 'section-style', section: section -%}
+
+{%- liquid
+  assign ss = section.settings
+  assign ds = collection.metafields.custom.deck_size.value
+  assign dm = collection.metafields.custom.deck_material.value
+  if dm == blank and ds != blank
+    assign dm = ds.deck_material.value
+  endif
+  assign cards = null
+  if ss.source == 'material' and dm != blank and dm.layers.value != blank
+    assign cards = dm.layers.value
+  endif
+  assign layer_blocks = section.blocks | where: 'type', 'layer'
+  assign intro_src = ss.text
+  if ss.use_page_intro
+    if ds != blank and ds.layers_intro.value != blank
+      assign intro_src = ds.layers_intro.value
+    elsif dm != blank and dm.layers_intro.value != blank
+      assign intro_src = dm.layers_intro.value
+    endif
+  endif
+  assign image = ss.image
+  if image == blank and ss.source == 'material' and dm.layers_image.value != blank
+    assign image = dm.layers_image.value
+  endif
+  assign item_tag = 'h3'
+  if ss.heading_tag == 'h3' or ss.heading_tag == 'h4'
+    assign item_tag = 'p'
+  endif
+-%}
+
+<deck-layers class="deck-layers scheme-{{ ss.color_scheme }}" {% if ss.anchor_id != blank %}id="{{ ss.anchor_id | handle }}"{% endif %}>
+  <div class="deck-layers__inner">
+    {%- capture eyebrow -%}{%- render 'deck-tokens', text: ss.eyebrow, ds: ds, dm: dm -%}{%- endcapture -%}
+    {%- capture heading -%}{%- render 'deck-tokens', text: ss.heading, ds: ds, dm: dm -%}{%- endcapture -%}
+    {%- capture intro -%}{%- render 'deck-tokens', text: intro_src, ds: ds, dm: dm -%}{%- endcapture -%}
+    <div class="deck-layers__head">
+      {%- if eyebrow != blank -%}<p class="deck-layers__eyebrow">{{ eyebrow | escape }}</p>{%- endif -%}
+      {%- if heading != blank -%}<{{ ss.heading_tag }} class="deck-layers__heading">{{ heading | escape }}</{{ ss.heading_tag }}>{%- endif -%}
+      {%- if intro != blank -%}<div class="deck-layers__text">{{ intro }}</div>{%- endif -%}
+    </div>
+
+    {%- capture items -%}
+      {%- if cards != blank -%}
+        {%- for card in cards -%}
+          {%- liquid
+            assign num = card.value.value | default: forloop.index | append: ''
+            if num.size == 1
+              assign num = num | prepend: '0'
+            endif
+          -%}
+          {%- capture title -%}{%- render 'deck-tokens', text: card.title.value, ds: ds, dm: dm -%}{%- endcapture -%}
+          {%- capture text -%}{%- render 'deck-tokens', text: card.text.value, ds: ds, dm: dm -%}{%- endcapture -%}
+          <li class="deck-layers__item" data-layer="{{ forloop.index }}">
+            <span class="deck-layers__num" data-num>{{ num | escape }}</span>
+            <span class="deck-layers__copy">
+              <{{ item_tag }} class="deck-layers__title">{{ title | escape }}</{{ item_tag }}>
+              {%- if text != blank -%}<span class="deck-layers__desc">{{ text | escape }}</span>{%- endif -%}
+            </span>
+          </li>
+        {%- endfor -%}
+      {%- else -%}
+        {%- for block in layer_blocks -%}
+          {%- liquid
+            assign num = block.settings.number | default: forloop.index | append: ''
+            if num.size == 1
+              assign num = num | prepend: '0'
+            endif
+          -%}
+          {%- capture title -%}{%- render 'deck-tokens', text: block.settings.title, ds: ds, dm: dm -%}{%- endcapture -%}
+          {%- capture text -%}{%- render 'deck-tokens', text: block.settings.text, ds: ds, dm: dm -%}{%- endcapture -%}
+          <li class="deck-layers__item" data-layer="{{ forloop.index }}" {{ block.shopify_attributes }}>
+            <span class="deck-layers__num" data-num>{{ num | escape }}</span>
+            <span class="deck-layers__copy">
+              <{{ item_tag }} class="deck-layers__title">{{ title | escape }}</{{ item_tag }}>
+              {%- if text != blank -%}<span class="deck-layers__desc">{{ text | escape }}</span>{%- endif -%}
+            </span>
+          </li>
+        {%- endfor -%}
+      {%- endif -%}
+    {%- endcapture -%}
+
+    {%- capture spots -%}
+      {%- if cards != blank -%}
+        {%- for card in cards -%}
+          {%- if card.x.value != blank and card.y.value != blank -%}
+            <span class="deck-layers__spot" data-spot="{{ forloop.index }}" style="--pos: {{ card.y.value }}% auto auto {{ card.x.value }}%"><i>{{ forloop.index }}</i></span>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- else -%}
+        {%- for block in layer_blocks -%}
+          {%- if block.settings.show_hotspot -%}
+            <span class="deck-layers__spot" data-spot="{{ forloop.index }}" style="--pos: {{ block.settings.y }}% auto auto {{ block.settings.x }}%"><i>{{ forloop.index }}</i></span>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+    {%- endcapture -%}
+
+    <div class="deck-layers__grid" data-grid>
+      <div class="deck-layers__media">
+        {%- if image != blank -%}
+          {% render 'responsive-image', image: image, widths: '342,550,684,1100', sizes: '(min-width: 750px) 550px, calc(100vw - 48px)', class: 'deck-layers__img', alt: ss.image_alt %}
+        {%- elsif request.design_mode -%}
+          <div class="deck-layers__placeholder">[To be supplied] Exploded deck image</div>
+        {%- endif -%}
+        {{ spots }}
+      </div>
+      <ol class="deck-layers__list" role="list">{{ items }}</ol>
+      <svg class="deck-layers__lines" aria-hidden="true" focusable="false" data-lines></svg>
+    </div>
+  </div>
+</deck-layers>
+
+{% schema %}
+{
+  "name": "Deck layers",
+  "tag": "section",
+  "class": "section section--deck-layers",
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "info": "Small line above the heading. Tokens: [size], [material].", "default": "What’s under a deck matters more than what’s on top" },
+    { "type": "text", "id": "heading", "label": "Heading", "info": "Tokens: [size], [material].", "default": "How Is an A-DIY [material] Deck Built?" },
+    { "type": "richtext", "id": "text", "label": "Intro", "info": "Text under the heading. Tokens allowed." },
+    { "type": "checkbox", "id": "use_page_intro", "label": "Use the page's layers intro", "info": "The size page's or deck material's layers_intro replaces the intro above when set.", "default": true },
+    { "type": "header", "content": "Data" },
+    { "type": "select", "id": "source", "label": "Layers source", "info": "Material: the deck material's layer cards (x/y hotspots); else the Layer blocks.", "default": "blocks",
+      "options": [ { "value": "material", "label": "Deck material layers" }, { "value": "blocks", "label": "Layer blocks" } ] },
+    { "type": "header", "content": "Media" },
+    { "type": "image_picker", "id": "image", "label": "Exploded image", "info": "Diagram of the deck layers, about 550 × 469. Blank: the deck material's layers_image." },
+    { "type": "text", "id": "image_alt", "label": "Image alt text", "info": "Describe the diagram (e.g. Exploded diagram of an A-DIY deck showing deck boards, frame, joists, beams and footings)." },
+    { "type": "header", "content": "Layout" },
+    { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id for in-page links." },
+    { "type": "header", "content": "Style" },
+    { "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Section background from the palette.", "default": "white",
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface grey" }, { "value": "brand-soft", "label": "Brand soft" } ] },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 112 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 112 },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "info": "Phone px.", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 72 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (phone)", "info": "Phone px.", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 72 },
+    { "type": "header", "content": "SEO" },
+    { "type": "select", "id": "heading_tag", "label": "Heading tag", "info": "Layer titles use H3 under an H2.", "default": "h2",
+      "options": [ { "value": "h1", "label": "H1" }, { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }, { "value": "h4", "label": "H4" }, { "value": "p", "label": "Paragraph" } ] }
+  ],
+  "blocks": [
+    {
+      "type": "layer",
+      "name": "Layer",
+      "limit": 8,
+      "settings": [
+        { "type": "text", "id": "number", "label": "Number", "info": "Shown in the disc (e.g. 01). Blank: automatic." },
+        { "type": "text", "id": "title", "label": "Title", "info": "Layer name.", "default": "Decking" },
+        { "type": "textarea", "id": "text", "label": "Text", "info": "One line about the layer.", "default": "Pressure-treated, kiln-dried boards you walk on" },
+        { "type": "checkbox", "id": "show_hotspot", "label": "Show hotspot", "info": "Dot on the image at the position below.", "default": true },
+        { "type": "range", "id": "x", "label": "Hotspot left (%)", "info": "Horizontal position on the image.", "min": 0, "max": 100, "step": 1, "default": 83 },
+        { "type": "range", "id": "y", "label": "Hotspot top (%)", "info": "Vertical position on the image.", "min": 0, "max": 100, "step": 1, "default": 16 }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Deck layers", "blocks": [ { "type": "layer" } ] }
+  ]
+}
+{% endschema %}

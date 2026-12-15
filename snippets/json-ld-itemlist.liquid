@@ -1,0 +1,49 @@
+{% comment %}
+  json-ld-itemlist — schema.org ItemList of deck size pages (their collection URLs) or products.
+  Used by: sections/size-grid.liquid (card mode: By size hub, material pages). Integration may also use it from
+  product-cards (Deck kits, By material: 2 products). Not in the foundation list; owned by the collections build.
+  Params:
+    size_pages  list of deck_size_page metaobjects
+    products    list of products (used when size_pages is blank)
+    name        list name (optional)
+  Nothing is output when no item has a URL.
+{% endcomment %}
+{%- liquid
+  assign position = 0
+  capture list_json
+    if size_pages != blank
+      for item in size_pages
+        assign item_url = item.collection.value.url | default: item.product.value.url
+        if item_url == blank
+          continue
+        endif
+        assign position = position | plus: 1
+        if position > 1
+          echo ','
+        endif
+        assign item_name = item.name.value | default: item.collection.value.title
+        echo '{"@type":"ListItem","position":' | append: position | append: ',"url":'
+        echo request.origin | append: item_url | json
+        echo ',"name":' | append: item_name | json | append: '}'
+      endfor
+    else
+      for p in products
+        if p.url == blank
+          continue
+        endif
+        assign position = position | plus: 1
+        if position > 1
+          echo ','
+        endif
+        echo '{"@type":"ListItem","position":' | append: position | append: ',"url":'
+        echo request.origin | append: p.url | json
+        echo ',"name":' | append: p.title | json | append: '}'
+      endfor
+    endif
+  endcapture
+-%}
+{%- if position > 0 -%}
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"ItemList",{% if name != blank %}"name":{{ name | strip_html | json }},{% endif %}"numberOfItems":{{ position }},"itemListElement":[{{ list_json }}]}
+  </script>
+{%- endif -%}

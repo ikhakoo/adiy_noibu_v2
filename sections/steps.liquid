@@ -1,0 +1,198 @@
+{% comment %}
+  steps (#31) — numbered process.
+  Layouts: timeline (Material/Size "How to build", icon discs + "Step n"), cards (State/City "How it works" 6 cards
+  with phase chip and optional video poster; Financing 5 cards; DvP kit), image-list (WhyADIY: image + numbered list).
+  Data: source "material" = deck_material.timeline (content_card: title, text, icon, eyebrow) of the page's material
+  (collection.metafields.custom.deck_material, or the size page's deck_material), else `step` blocks.
+  Size pages: `step_1_text` replaces the first step's text (tokens [size], [material]).
+  Templates: collection.deck-material, collection.deck-size-master; others by the location/content builds.
+  Depends on: section-style, icon, responsive-image, button (core), deck-tokens; assets/section-steps.css.
+{% endcomment %}
+{{ 'section-steps.css' | asset_url | stylesheet_tag }}
+{%- render 'section-style', section: section -%}
+
+{%- liquid
+  assign ss = section.settings
+  assign ds = collection.metafields.custom.deck_size.value
+  assign dm = collection.metafields.custom.deck_material.value
+  if dm == blank and ds != blank
+    assign dm = ds.deck_material.value
+  endif
+  assign cards = null
+  if ss.source == 'material' and dm != blank and dm.timeline.value != blank
+    assign cards = dm.timeline.value
+  endif
+  assign layout = ss.layout
+  assign item_tag = 'h3'
+  if ss.heading_tag == 'h3' or ss.heading_tag == 'h4'
+    assign item_tag = 'p'
+  endif
+  assign intro_src = ss.text
+  if ss.use_page_intro
+    if ds != blank and ds.timeline_intro.value != blank
+      assign intro_src = ds.timeline_intro.value
+    elsif dm != blank and dm.timeline_intro.value != blank
+      assign intro_src = dm.timeline_intro.value
+    endif
+  endif
+-%}
+
+<div class="steps steps--{{ layout }} steps--{{ ss.type_scale | default: 'default' }}{% if ss.boxed %} steps--boxed{% endif %} scheme-{{ ss.color_scheme }}" style="--steps-cols: {{ ss.columns }}" {% if ss.anchor_id != blank %}id="{{ ss.anchor_id | handle }}"{% endif %}>
+  <div class="steps__inner">
+    {%- capture eyebrow -%}{%- render 'deck-tokens', text: ss.eyebrow, ds: ds, dm: dm -%}{%- endcapture -%}
+    {%- capture heading -%}{%- render 'deck-tokens', text: ss.heading, ds: ds, dm: dm -%}{%- endcapture -%}
+    {%- capture intro -%}{%- render 'deck-tokens', text: intro_src, ds: ds, dm: dm -%}{%- endcapture -%}
+    {%- if eyebrow != blank or heading != blank or intro != blank -%}
+      <div class="steps__head">
+        {%- if eyebrow != blank -%}<p class="steps__eyebrow">{{ eyebrow | escape }}</p>{%- endif -%}
+        {%- if heading != blank -%}<{{ ss.heading_tag }} class="steps__heading">{{ heading | escape }}</{{ ss.heading_tag }}>{%- endif -%}
+        {%- if intro != blank -%}<div class="steps__text">{{ intro }}</div>{%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="steps__body">
+      {%- if layout == 'image-list' and ss.image != blank -%}
+        <div class="steps__media">
+          {% render 'responsive-image', image: ss.image, widths: '400,610,800,1220', sizes: '(min-width: 750px) 610px, calc(100vw - 32px)', class: 'steps__img' %}
+        </div>
+      {%- endif -%}
+
+      {%- if cards != blank -%}
+        <ol class="steps__list" role="list">
+          {%- for card in cards -%}
+            {%- liquid
+              assign t = card.text.value | newline_to_br | prepend: '<p>' | append: '</p>'
+              if forloop.first and ss.step_1_text != blank
+                assign t = ss.step_1_text | newline_to_br | prepend: '<p>' | append: '</p>'
+              endif
+            -%}
+            {%- assign default_icon = 'cart,truck,tool,shield,check,check,check,check' | split: ',' | slice: forloop.index0 | first -%}
+            {%- capture t -%}{%- render 'deck-tokens', text: t, ds: ds, dm: dm -%}{%- endcapture -%}
+            {%- capture title -%}{%- render 'deck-tokens', text: card.title.value, ds: ds, dm: dm -%}{%- endcapture -%}
+            {%- render 'steps-item', n: forloop.index, title: title, text: t, icon_image: card.icon.value, icon: default_icon, phase: card.eyebrow.value, ss: ss, item_tag: item_tag -%}
+          {%- endfor -%}
+        </ol>
+      {%- else -%}
+        {%- liquid
+          assign n = 0
+          assign open_list = false
+        -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'column' -%}
+            {%- if open_list -%}{{ '</ol></div>' }}{%- endif -%}
+            {{ '<div class="steps__column" ' }}{{ block.shopify_attributes }}{{ '>' }}
+              {%- if block.settings.chip != blank -%}<span class="steps__chip">{{ block.settings.chip | escape }}</span>{%- endif -%}
+              {%- if block.settings.title != blank -%}<{{ block.settings.title_tag }} class="steps__column-title">{{ block.settings.title | escape }}</{{ block.settings.title_tag }}>{%- endif -%}
+              {{ '<ol class="steps__list" role="list">' }}
+            {%- assign open_list = true -%}
+            {%- assign n = 0 -%}
+          {%- elsif block.type == 'step' -%}
+            {%- unless open_list -%}
+              {{ '<div class="steps__column steps__column--plain"><ol class="steps__list" role="list">' }}
+              {%- assign open_list = true -%}
+            {%- endunless -%}
+            {%- liquid
+              assign n = n | plus: 1
+              assign t = block.settings.text
+              if n == 1 and ss.step_1_text != blank
+                assign t = ss.step_1_text | newline_to_br | prepend: '<p>' | append: '</p>'
+              endif
+              assign tag = block.settings.title_tag | default: item_tag
+            -%}
+            {%- capture t -%}{%- render 'deck-tokens', text: t, ds: ds, dm: dm -%}{%- endcapture -%}
+            {%- capture title -%}{%- render 'deck-tokens', text: block.settings.title, ds: ds, dm: dm -%}{%- endcapture -%}
+            {%- render 'steps-item', n: n, label: block.settings.label, title: title, text: t, icon: block.settings.icon, phase: block.settings.phase, ss: ss, item_tag: tag, attrs: block.shopify_attributes -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if open_list -%}{{ '</ol></div>' }}{%- endif -%}
+      {%- endif -%}
+    </div>
+
+    {%- if layout == 'cards-row' and ss.video_poster != blank -%}
+      <a class="steps__video" href="{{ ss.video_url | default: '#' }}" {% if ss.video_url != blank %}target="_blank" rel="noopener"{% endif %}>
+        {% render 'responsive-image', image: ss.video_poster, widths: '680,1020,1360,2040', sizes: '(min-width: 1440px) 1360px, calc(100vw - 32px)', class: 'steps__video-img' %}
+        <span class="steps__play">{% render 'icon', name: 'play', size: 28 %}<span class="visually-hidden">{{ ss.video_label | escape }}</span></span>
+      </a>
+    {%- endif -%}
+
+    {%- if ss.button_label != blank -%}
+      <div class="steps__button">{% render 'button', label: ss.button_label, link: ss.button_link, style: 'primary' %}</div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Steps",
+  "tag": "section",
+  "class": "section section--steps",
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "info": "Small line above the heading. Tokens: [size], [material].", "default": "Order today. Build it the weekend it arrives." },
+    { "type": "text", "id": "heading", "label": "Heading", "info": "Tokens: [size], [material].", "default": "How to Build Your [material] Deck with A-DIY" },
+    { "type": "richtext", "id": "text", "label": "Intro", "info": "Text under the heading. Tokens allowed." },
+    { "type": "checkbox", "id": "use_page_intro", "label": "Use the page's timeline intro", "info": "The size page's or deck material's timeline_intro replaces the intro above when set.", "default": true },
+    { "type": "text", "id": "step_label", "label": "Step label", "info": "[n] becomes the step number. Blank hides the label.", "default": "Step [n]" },
+    { "type": "textarea", "id": "step_1_text", "label": "First step text override", "info": "Size pages: replaces the first step's text. Tokens: [size], [material], [deposit] (reserve deposit from theme settings)." },
+    { "type": "text", "id": "button_label", "label": "Button label", "info": "Optional button under the steps." },
+    { "type": "text", "id": "button_link", "label": "Button link", "info": "A URL, or #chat to open the chat." },
+    { "type": "header", "content": "Data" },
+    { "type": "select", "id": "source", "label": "Steps source", "info": "Material: the deck material's timeline cards; else the Step blocks.", "default": "blocks",
+      "options": [ { "value": "material", "label": "Deck material timeline" }, { "value": "blocks", "label": "Step blocks" } ] },
+    { "type": "header", "content": "Media" },
+    { "type": "image_picker", "id": "image", "label": "Image", "info": "Image-list layout only (square, 610 px)." },
+    { "type": "image_picker", "id": "video_poster", "label": "Video poster", "info": "Cards row layout: optional wide video poster under the cards." },
+    { "type": "url", "id": "video_url", "label": "Video link", "info": "Opens the video (YouTube or file URL)." },
+    { "type": "text", "id": "video_label", "label": "Video button label", "info": "Screen-reader label of the play button.", "default": "Play video" },
+    { "type": "header", "content": "Layout" },
+    { "type": "select", "id": "layout", "label": "Layout", "info": "Timeline (icon discs), cards row (numbered cards), image list (image + numbered list), two lists (Column blocks start each list).", "default": "timeline",
+      "options": [ { "value": "timeline", "label": "Timeline" }, { "value": "cards-row", "label": "Cards row" }, { "value": "image-list", "label": "Image list" }, { "value": "two-lists", "label": "Two lists" } ] },
+    { "type": "checkbox", "id": "boxed", "label": "Boxed", "info": "Puts the section content in a rounded card.", "default": false },
+    { "type": "select", "id": "type_scale", "label": "Type scale", "info": "Compact uses smaller headings.", "default": "default",
+      "options": [ { "value": "default", "label": "Default" }, { "value": "compact", "label": "Compact" } ] },
+    { "type": "range", "id": "columns", "label": "Columns (desktop)", "info": "Timeline and cards layouts.", "min": 2, "max": 6, "step": 1, "default": 4 },
+    { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id for in-page links." },
+    { "type": "header", "content": "Style" },
+    { "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Section background from the palette.", "default": "white",
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface grey" }, { "value": "brand-soft", "label": "Brand soft" } ] },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 112 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 112 },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "info": "Phone px.", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 72 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (phone)", "info": "Phone px.", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 72 },
+    { "type": "header", "content": "SEO" },
+    { "type": "select", "id": "heading_tag", "label": "Heading tag", "info": "Step titles use H3 under an H2.", "default": "h2",
+      "options": [ { "value": "h1", "label": "H1" }, { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }, { "value": "h4", "label": "H4" }, { "value": "p", "label": "Paragraph" } ] }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "limit": 8,
+      "settings": [
+        { "type": "select", "id": "icon", "label": "Icon", "info": "Timeline layout disc icon.", "default": "cart",
+          "options": [ { "value": "cart", "label": "Cart" }, { "value": "truck", "label": "Truck" }, { "value": "tool", "label": "Tool" }, { "value": "shield", "label": "Shield" }, { "value": "check", "label": "Check" }, { "value": "chat", "label": "Chat" }, { "value": "phone", "label": "Phone" } ] },
+        { "type": "text", "id": "label", "label": "Number label", "info": "Optional: replaces the automatic number (e.g. 01)." },
+        { "type": "text", "id": "phase", "label": "Phase chip", "info": "Cards row layout: small chip. Optional." },
+        { "type": "text", "id": "title", "label": "Title", "info": "Step title. Tokens: [size], [material].", "default": "Choose your deck" },
+        { "type": "select", "id": "title_tag", "label": "Title tag", "info": "H3 under an H2 section heading.", "default": "h3",
+          "options": [ { "value": "h3", "label": "H3" }, { "value": "h4", "label": "H4" }, { "value": "p", "label": "Paragraph" } ] },
+        { "type": "richtext", "id": "text", "label": "Text", "info": "Step text. Tokens: [size], [material].", "default": "<p>Pick your deck size and any steps, railings or post kits. Pay in full, reserve for $250 or pick a payment plan.</p>" }
+      ]
+    },
+    {
+      "type": "column",
+      "name": "List column",
+      "limit": 2,
+      "settings": [
+        { "type": "text", "id": "chip", "label": "Chip", "info": "Small label above the column title." },
+        { "type": "text", "id": "title", "label": "Title", "info": "Column title; the Step blocks after it form its list." },
+        { "type": "select", "id": "title_tag", "label": "Title tag", "info": "Heading level of the column title.", "default": "h3",
+          "options": [ { "value": "h3", "label": "H3" }, { "value": "h4", "label": "H4" }, { "value": "p", "label": "Paragraph" } ] }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Steps", "blocks": [ { "type": "step" }, { "type": "step" }, { "type": "step" }, { "type": "step" } ] }
+  ]
+}
+{% endschema %}

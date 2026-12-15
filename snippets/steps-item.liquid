@@ -1,0 +1,26 @@
+{% comment %}
+  steps-item — one step of sections/steps.liquid.
+  Params: n (number), label (custom number text), title, text (HTML), icon (icon name), icon_image (file, content_card icon), phase (chip text),
+  ss (section.settings: layout, step_label), item_tag (h3|p), attrs (block.shopify_attributes).
+{% endcomment %}
+{%- assign step_label = ss.step_label | replace: '[n]', n -%}
+{%- assign number = label | default: n -%}
+<li class="steps__item" {{ attrs }}>
+  <span class="steps__marker" aria-hidden="true">
+    {%- if ss.layout == 'timeline' -%}
+      {%- if icon_image != blank -%}
+        {{ icon_image | image_url: width: 48 | image_tag: width: 24, height: 24, alt: '', loading: 'lazy', class: 'steps__icon-img' }}
+      {%- else -%}
+        {% render 'icon', name: icon, size: 24 %}
+      {%- endif -%}
+    {%- else -%}
+      {{ number | escape }}
+    {%- endif -%}
+  </span>
+  <div class="steps__copy">
+    {%- if ss.layout == 'timeline' and step_label != blank -%}<span class="steps__label">{{ step_label | escape }}</span>{%- endif -%}
+    {%- if phase != blank -%}<span class="steps__phase">{{ phase | escape }}</span>{%- endif -%}
+    {%- if title != blank -%}<{{ item_tag }} class="steps__title">{{ title | escape }}</{{ item_tag }}>{%- endif -%}
+    {%- if text != blank -%}<div class="steps__desc">{{ text }}</div>{%- endif -%}
+  </div>
+</li>

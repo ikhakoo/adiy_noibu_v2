@@ -1,353 +1,190 @@
+{% comment %}
+  rich-text (#18) — centred heading/text/buttons/quote band (Dawn's rich-text, rewritten in place).
+  Containers: plain (DeckKits H1 intro, State/City intro, Consultation CTA, Contact/FAQ/Type intros),
+  dark-panel (DeckVsPatio answer: brand panel with chip list on the right).
+  Templates: collection.deck-kits (H1 "Which deck is right for you?"), state/city/content pages (other agents).
+  Blocks: heading (own heading_tag), text, buttons, quote, chip (dark-panel list).
+  Depends on: section-style (core), button (core), icon (core), deck-tokens; assets/section-rich-text.css.
+{% endcomment %}
 {{ 'section-rich-text.css' | asset_url | stylesheet_tag }}
+{%- render 'section-style', section: section -%}
 
-{%- style -%}
-  .section-{{ section.id }}-padding {
-    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
-    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
-  }
+{%- liquid
+  assign ss = section.settings
+  assign ds = collection.metafields.custom.deck_size.value
+  assign dm = collection.metafields.custom.deck_material.value
+  if dm == blank and ds != blank
+    assign dm = ds.deck_material.value
+  endif
+  assign chips = section.blocks | where: 'type', 'chip'
+-%}
 
-  @media screen and (min-width: 750px) {
-    .section-{{ section.id }}-padding {
-      padding-top: {{ section.settings.padding_top }}px;
-      padding-bottom: {{ section.settings.padding_bottom }}px;
-    }
-  }
-{%- endstyle -%}
-
-<div class="isolate{% unless section.settings.full_width %} page-width{% endunless %}">
-  <div class="rich-text content-container color-{{ section.settings.color_scheme }} gradient{% if section.settings.full_width %} rich-text--full-width content-container--full-width{% endif %} section-{{ section.id }}-padding">
-    <div class="rich-text__wrapper rich-text__wrapper--{{ section.settings.desktop_content_position }}{% if section.settings.full_width %} page-width{% endif %}">
-      <div class="rich-text__blocks {{ section.settings.content_alignment }}">
+<div
+  class="rich-text rich-text--{{ ss.container }} rich-text--w{{ ss.width }} rich-text--{{ ss.align }} scheme-{{ ss.color_scheme }}"
+  {% if ss.anchor_id != blank %}id="{{ ss.anchor_id | handle }}"{% endif %}
+>
+  <div class="rich-text__inner">
+    <div class="rich-text__panel">
+      <div class="rich-text__content">
         {%- for block in section.blocks -%}
           {%- case block.type -%}
             {%- when 'heading' -%}
-              <h2
-                class="rich-text__heading rte inline-richtext {{ block.settings.heading_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-                {{ block.shopify_attributes }}
-                {% if settings.animations_reveal_on_scroll %}
-                  data-cascade
-                  style="--animation-order: {{ forloop.index }};"
-                {% endif %}
-              >
-                {{ block.settings.heading }}
-              </h2>
-            {%- when 'caption' -%}
-              <p
-                class="rich-text__caption {{ block.settings.text_style }} {{ block.settings.text_style }}--{{ block.settings.text_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-                {{ block.shopify_attributes }}
-                {% if settings.animations_reveal_on_scroll %}
-                  data-cascade
-                  style="--animation-order: {{ forloop.index }};"
-                {% endif %}
-              >
-                {{ block.settings.caption | escape }}
-              </p>
+              {%- capture h -%}{%- render 'deck-tokens', text: block.settings.heading, ds: ds, dm: dm -%}{%- endcapture -%}
+              {%- assign tag = block.settings.heading_tag | default: 'h2' -%}
+              {%- liquid
+                comment
+                  An H1 whose (dynamic) heading is blank falls back to the page / collection title.
+                endcomment
+                assign h = h | strip
+                if h == blank and tag == 'h1'
+                  assign h = page.title | default: collection.title | default: page_title
+                endif
+              -%}
+              {%- if h != blank -%}
+                <{{ tag }} class="rich-text__heading rich-text__heading--{{ block.settings.size }}" {{ block.shopify_attributes }}>{{ h | escape }}</{{ tag }}>
+              {%- endif -%}
             {%- when 'text' -%}
-              <div
-                class="rich-text__text rte{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-                {{ block.shopify_attributes }}
-                {% if settings.animations_reveal_on_scroll %}
-                  data-cascade
-                  style="--animation-order: {{ forloop.index }};"
-                {% endif %}
-              >
-                {{ block.settings.text }}
-              </div>
-            {%- when 'button' -%}
-              <div
-                class="rich-text__buttons{% if block.settings.button_label != blank and block.settings.button_label_2 != blank %} rich-text__buttons--multiple{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-                {{ block.shopify_attributes }}
-                {% if settings.animations_reveal_on_scroll %}
-                  data-cascade
-                  style="--animation-order: {{ forloop.index }};"
-                {% endif %}
-              >
-                {%- if block.settings.button_label != blank -%}
-                  <a
-                    {% if block.settings.button_link == blank %}
-                      role="link" aria-disabled="true"
-                    {% else %}
-                      href="{{ block.settings.button_link }}"
-                    {% endif %}
-                    class="button{% if block.settings.button_style_secondary %} button--secondary{% else %} button--primary{% endif %}"
-                  >
-                    {{- block.settings.button_label | escape -}}
-                  </a>
-                {%- endif -%}
-                {%- if block.settings.button_label_2 != blank -%}
-                  <a
-                    {% if block.settings.button_link_2 == blank %}
-                      role="link" aria-disabled="true"
-                    {% else %}
-                      href="{{ block.settings.button_link_2 }}"
-                    {% endif %}
-                    class="button{% if block.settings.button_style_secondary_2 %} button--secondary{% else %} button--primary{% endif %}"
-                  >
-                    {{- block.settings.button_label_2 | escape -}}
-                  </a>
-                {%- endif -%}
-              </div>
+              {%- capture t -%}{%- render 'deck-tokens', text: block.settings.text, ds: ds, dm: dm -%}{%- endcapture -%}
+              {%- if t != blank -%}
+                <div class="rich-text__text" {{ block.shopify_attributes }}>{{ t }}</div>
+              {%- endif -%}
+            {%- when 'buttons' -%}
+              {%- if block.settings.button_label != blank or block.settings.button_label_2 != blank -%}
+                <div class="rich-text__buttons" {{ block.shopify_attributes }}>
+                  {%- if block.settings.button_label != blank -%}
+                    {% render 'button', label: block.settings.button_label, link: block.settings.button_link, style: block.settings.button_style %}
+                  {%- endif -%}
+                  {%- if block.settings.button_label_2 != blank -%}
+                    {% render 'button', label: block.settings.button_label_2, link: block.settings.button_link_2, style: block.settings.button_style_2 %}
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+            {%- when 'quote' -%}
+              {%- liquid
+                assign review = block.settings.review.value
+                assign q = block.settings.quote
+                assign cite = block.settings.cite
+                if review != blank
+                  assign q = review.body.value | default: review.text.value | default: q
+                  assign cite = review.author.value | default: review.name.value | default: cite
+                endif
+              -%}
+              {%- if q != blank -%}
+                <blockquote class="rich-text__quote" {{ block.shopify_attributes }}>
+                  <p>{{ q | strip_html | escape }}</p>
+                  {%- if cite != blank -%}<cite>— {{ cite | escape }}</cite>{%- endif -%}
+                </blockquote>
+              {%- endif -%}
           {%- endcase -%}
         {%- endfor -%}
       </div>
+
+      {%- if chips.size > 0 -%}
+        <ul class="rich-text__chips">
+          {%- for block in chips -%}
+            <li class="rich-text__chip rich-text__chip--{{ block.settings.style }}" {{ block.shopify_attributes }}>
+              <span class="rich-text__chip-icon" aria-hidden="true">{% render 'icon', name: block.settings.icon, size: 24 %}</span>
+              <span class="rich-text__chip-text">
+                <span class="rich-text__chip-label">{{ block.settings.label | escape }}</span>
+                <span class="rich-text__chip-value">{{ block.settings.value | escape }}</span>
+              </span>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
     </div>
   </div>
 </div>
 
 {% schema %}
 {
-  "name": "t:sections.rich-text.name",
+  "name": "Rich text",
   "tag": "section",
-  "class": "section",
-  "disabled_on": {
-    "groups": ["header", "footer"]
-  },
+  "class": "section section--rich-text",
   "settings": [
-    {
-      "type": "select",
-      "id": "desktop_content_position",
-      "options": [
-        {
-          "value": "left",
-          "label": "t:sections.rich-text.settings.desktop_content_position.options__1.label"
-        },
-        {
-          "value": "center",
-          "label": "t:sections.rich-text.settings.desktop_content_position.options__2.label"
-        },
-        {
-          "value": "right",
-          "label": "t:sections.rich-text.settings.desktop_content_position.options__3.label"
-        }
-      ],
-      "default": "center",
-      "label": "t:sections.rich-text.settings.desktop_content_position.label"
-    },
-    {
-      "type": "select",
-      "id": "content_alignment",
-      "options": [
-        {
-          "value": "left",
-          "label": "t:sections.rich-text.settings.content_alignment.options__1.label"
-        },
-        {
-          "value": "center",
-          "label": "t:sections.rich-text.settings.content_alignment.options__2.label"
-        },
-        {
-          "value": "right",
-          "label": "t:sections.rich-text.settings.content_alignment.options__3.label"
-        }
-      ],
-      "default": "center",
-      "label": "t:sections.rich-text.settings.content_alignment.label"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "t:sections.all.colors.label",
-      "default": "scheme-1"
-    },
-    {
-      "type": "checkbox",
-      "id": "full_width",
-      "default": true,
-      "label": "t:sections.rich-text.settings.full_width.label"
-    },
-    {
-      "type": "header",
-      "content": "t:sections.all.padding.section_padding_heading"
-    },
-    {
-      "type": "range",
-      "id": "padding_top",
-      "min": 0,
-      "max": 100,
-      "step": 4,
-      "unit": "px",
-      "label": "t:sections.all.padding.padding_top",
-      "default": 40
-    },
-    {
-      "type": "range",
-      "id": "padding_bottom",
-      "min": 0,
-      "max": 100,
-      "step": 4,
-      "unit": "px",
-      "label": "t:sections.all.padding.padding_bottom",
-      "default": 52
-    }
+    { "type": "header", "content": "Layout" },
+    { "type": "select", "id": "container", "label": "Container", "info": "Plain band, or a brand-coloured panel (chip blocks show on its right).", "default": "plain",
+      "options": [ { "value": "plain", "label": "Plain" }, { "value": "dark-panel", "label": "Brand panel" } ] },
+    { "type": "select", "id": "width", "label": "Text width", "info": "Maximum width of the text column.", "default": "780",
+      "options": [ { "value": "780", "label": "780 px" }, { "value": "900", "label": "900 px" }, { "value": "1152", "label": "1152 px (quotes)" } ] },
+    { "type": "select", "id": "align", "label": "Alignment", "info": "Text alignment (the brand panel is always left-aligned).", "default": "center",
+      "options": [ { "value": "center", "label": "Centre" }, { "value": "left", "label": "Left" } ] },
+    { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id for in-page links." },
+    { "type": "header", "content": "Style" },
+    { "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Section background from the palette.", "default": "surface",
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface grey" }, { "value": "brand-soft", "label": "Brand soft" }, { "value": "brand", "label": "Brand" }, { "value": "ink", "label": "Ink" } ] },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 8 },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "info": "Phone px.", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 30 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (phone)", "info": "Phone px.", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 6 }
   ],
   "blocks": [
     {
       "type": "heading",
-      "name": "t:sections.rich-text.blocks.heading.name",
-      "limit": 3,
+      "name": "Heading",
       "settings": [
-        {
-          "type": "inline_richtext",
-          "id": "heading",
-          "default": "t:sections.rich-text.blocks.heading.settings.heading.default",
-          "label": "t:sections.rich-text.blocks.heading.settings.heading.label"
-        },
-        {
-          "type": "select",
-          "id": "heading_size",
-          "options": [
-            {
-              "value": "h2",
-              "label": "t:sections.all.heading_size.options__1.label"
-            },
-            {
-              "value": "h1",
-              "label": "t:sections.all.heading_size.options__2.label"
-            },
-            {
-              "value": "h0",
-              "label": "t:sections.all.heading_size.options__3.label"
-            },
-            {
-              "value": "hxl",
-              "label": "t:sections.all.heading_size.options__4.label"
-            },
-            {
-              "value": "hxxl",
-              "label": "t:sections.all.heading_size.options__5.label"
-            }
-          ],
-          "default": "h1",
-          "label": "t:sections.all.heading_size.label"
-        }
-      ]
-    },
-    {
-      "type": "caption",
-      "name": "t:sections.rich-text.blocks.caption.name",
-      "limit": 3,
-      "settings": [
-        {
-          "type": "text",
-          "id": "caption",
-          "default": "t:sections.rich-text.blocks.caption.settings.text.default",
-          "label": "t:sections.rich-text.blocks.caption.settings.text.label"
-        },
-        {
-          "type": "select",
-          "id": "text_style",
-          "options": [
-            {
-              "value": "subtitle",
-              "label": "t:sections.rich-text.blocks.caption.settings.text_style.options__1.label"
-            },
-            {
-              "value": "caption-with-letter-spacing",
-              "label": "t:sections.rich-text.blocks.caption.settings.text_style.options__2.label"
-            }
-          ],
-          "default": "caption-with-letter-spacing",
-          "label": "t:sections.rich-text.blocks.caption.settings.text_style.label"
-        },
-        {
-          "type": "select",
-          "id": "text_size",
-          "options": [
-            {
-              "value": "small",
-              "label": "t:sections.rich-text.blocks.caption.settings.caption_size.options__1.label"
-            },
-            {
-              "value": "medium",
-              "label": "t:sections.rich-text.blocks.caption.settings.caption_size.options__2.label"
-            },
-            {
-              "value": "large",
-              "label": "t:sections.rich-text.blocks.caption.settings.caption_size.options__3.label"
-            }
-          ],
-          "default": "medium",
-          "label": "t:sections.rich-text.blocks.caption.settings.caption_size.label"
-        }
+        { "type": "header", "content": "Content" },
+        { "type": "text", "id": "heading", "label": "Heading", "info": "Tokens: [size], [material]. An empty H1 shows the page title.", "default": "Which deck is right for you?" },
+        { "type": "header", "content": "SEO" },
+        { "type": "select", "id": "heading_tag", "label": "Heading tag", "info": "One H1 per page. Deck kits uses H1 here.", "default": "h2",
+          "options": [ { "value": "h1", "label": "H1" }, { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }, { "value": "h4", "label": "H4" }, { "value": "p", "label": "Paragraph" } ] },
+        { "type": "header", "content": "Style" },
+        { "type": "select", "id": "size", "label": "Size", "info": "Display 56 px (page intros), Large 40 px, Sub 40 px desktop / 22 px phone.", "default": "large",
+          "options": [ { "value": "display", "label": "Display" }, { "value": "large", "label": "Large" }, { "value": "sub", "label": "Sub" } ] }
       ]
     },
     {
       "type": "text",
-      "name": "t:sections.rich-text.blocks.text.name",
-      "limit": 3,
+      "name": "Text",
       "settings": [
-        {
-          "type": "richtext",
-          "id": "text",
-          "default": "t:sections.rich-text.blocks.text.settings.text.default",
-          "label": "t:sections.rich-text.blocks.text.settings.text.label"
-        }
+        { "type": "richtext", "id": "text", "label": "Text", "info": "Paragraphs; bold is used for the panel's key sentence.", "default": "<p>Wood or composite. Two ways to make it yours. One remarkably simple way to build it.</p>" }
       ]
     },
     {
-      "type": "button",
-      "name": "t:sections.rich-text.blocks.buttons.name",
-      "limit": 2,
+      "type": "buttons",
+      "name": "Buttons",
+      "limit": 1,
       "settings": [
-        {
-         "type": "header",
-         "content": "t:sections.rich-text.blocks.buttons.settings.header_button1.content"
-        },        
-        {
-          "type": "text",
-          "id": "button_label",
-          "default": "t:sections.rich-text.blocks.buttons.settings.button_label_1.default",
-          "label": "t:sections.rich-text.blocks.buttons.settings.button_label_1.label",
-          "info": "t:sections.rich-text.blocks.buttons.settings.button_label_1.info"
-        },
-        {
-          "type": "url",
-          "id": "button_link",
-          "label": "t:sections.rich-text.blocks.buttons.settings.button_link_1.label"
-        },
-        {
-          "type": "checkbox",
-          "id": "button_style_secondary",
-          "default": false,
-          "label": "t:sections.rich-text.blocks.buttons.settings.button_style_secondary_1.label"
-        },
-        {
-         "type": "header",
-         "content": "t:sections.rich-text.blocks.buttons.settings.header_button2.content"
-        },          
-        {
-          "type": "text",
-          "id": "button_label_2",
-          "label": "t:sections.rich-text.blocks.buttons.settings.button_label_2.label",
-          "info": "t:sections.rich-text.blocks.buttons.settings.button_label_2.info"
-        },
-        {
-          "type": "url",
-          "id": "button_link_2",
-          "label": "t:sections.rich-text.blocks.buttons.settings.button_link_2.label"
-        },
-        {
-          "type": "checkbox",
-          "id": "button_style_secondary_2",
-          "default": false,
-          "label": "t:sections.rich-text.blocks.buttons.settings.button_style_secondary_2.label"
-        }
+        { "type": "text", "id": "button_label", "label": "First button label", "info": "Blank hides the button.", "default": "Schedule my free consultation" },
+        { "type": "text", "id": "button_link", "label": "First button link", "info": "A URL, or #chat to open the chat." },
+        { "type": "select", "id": "button_style", "label": "First button style", "info": "Button style from the theme set.", "default": "primary",
+          "options": [ { "value": "primary", "label": "Primary" }, { "value": "secondary", "label": "Secondary" }, { "value": "light", "label": "Light" }, { "value": "outline", "label": "Outline" }, { "value": "textlink", "label": "Text link" } ] },
+        { "type": "text", "id": "button_label_2", "label": "Second button label", "info": "Blank hides the button." },
+        { "type": "text", "id": "button_link_2", "label": "Second button link", "info": "A URL, or #chat to open the chat." },
+        { "type": "select", "id": "button_style_2", "label": "Second button style", "info": "Button style from the theme set.", "default": "outline",
+          "options": [ { "value": "primary", "label": "Primary" }, { "value": "secondary", "label": "Secondary" }, { "value": "light", "label": "Light" }, { "value": "outline", "label": "Outline" }, { "value": "textlink", "label": "Text link" } ] }
+      ]
+    },
+    {
+      "type": "quote",
+      "name": "Quote",
+      "limit": 1,
+      "settings": [
+        { "type": "metaobject", "id": "review", "metaobject_type": "review", "label": "Review", "info": "Optional: a review entry; its text and author replace the fields below." },
+        { "type": "textarea", "id": "quote", "label": "Quote", "info": "Quote text without quote marks." },
+        { "type": "text", "id": "cite", "label": "Attribution", "info": "Name and town, shown in capitals." }
+      ]
+    },
+    {
+      "type": "chip",
+      "name": "Panel chip",
+      "limit": 4,
+      "settings": [
+        { "type": "select", "id": "icon", "label": "Icon", "info": "Icon in the chip's square.", "default": "check",
+          "options": [ { "value": "check", "label": "Check" }, { "value": "tool", "label": "Tool" }, { "value": "shield", "label": "Shield" }, { "value": "truck", "label": "Truck" }, { "value": "star", "label": "Star" } ] },
+        { "type": "text", "id": "label", "label": "Label", "info": "Small capital line.", "default": "Deck" },
+        { "type": "text", "id": "value", "label": "Value", "info": "Bold line.", "default": "Slopes, raised doors, damp soil" },
+        { "type": "select", "id": "style", "label": "Style", "info": "White, brand-soft or outlined (brand panel only).", "default": "1",
+          "options": [ { "value": "1", "label": "White" }, { "value": "2", "label": "Brand soft" }, { "value": "3", "label": "Outlined" } ] }
       ]
     }
   ],
   "presets": [
     {
-      "name": "t:sections.rich-text.presets.name",
+      "name": "Rich text",
       "blocks": [
-        {
-          "type": "heading"
-        },
-        {
-          "type": "text"
-        },
-        {
-          "type": "button"
-        }
+        { "type": "heading" },
+        { "type": "text" }
       ]
     }
   ]
