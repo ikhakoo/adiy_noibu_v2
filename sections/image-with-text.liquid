@@ -208,6 +208,11 @@
             {%- if block.settings.button_label != blank -%}
               {%- liquid
                 assign link_1 = block.settings.button_link
+                if block.settings.button_link_source != blank
+                  capture link_1
+                    render 'metafield-source', source: block.settings.button_link_source
+                  endcapture
+                endif
                 if block.settings.chat_1
                   assign link_1 = '#chat'
                 endif
@@ -507,6 +512,7 @@
       "settings": [
         { "type": "text", "id": "button_label", "label": "Button 1 label", "info": "First button text." },
         { "type": "url", "id": "button_link", "label": "Button 1 link", "info": "Where the first button goes." },
+        { "type": "text", "id": "button_link_source", "label": "Button 1 link source (metafield)", "info": "Optional: a metafield of this page or collection, as namespace.key or namespace.key.field (metaobject field). When filled, it replaces the setting above." },
         { "type": "checkbox", "id": "chat_1", "label": "Button 1 opens chat", "info": "Ignore the link and open the chat widget.", "default": false },
         {
           "type": "select", "id": "button_style", "label": "Button 1 style", "info": "Snippet button style.",

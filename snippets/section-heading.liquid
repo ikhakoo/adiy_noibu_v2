@@ -17,6 +17,13 @@
 
   Usage: {% render 'section-heading', eyebrow: section.settings.eyebrow, heading: section.settings.heading, tag: section.settings.heading_tag, subheading: section.settings.text, align: 'center' %}
 {% endcomment %}
+{%- liquid
+  # A richtext dynamic source with an empty metafield arrives as "<p></p>": treat it as blank.
+  assign sh_sub_text = subheading | strip_html | strip
+  if sh_sub_text == blank
+    assign subheading = ''
+  endif
+-%}
 {%- if eyebrow != blank or heading != blank or subheading != blank -%}
   {%- liquid
     assign heading_el = tag | default: 'h2'

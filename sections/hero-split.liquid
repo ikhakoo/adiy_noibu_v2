@@ -170,7 +170,13 @@
             {%- when 'heading' -%}
               {%- liquid
                 assign tag = block.settings.heading_tag | default: 'h1'
-                assign hs_heading_src = block.settings.heading | default: block.settings.fallback_heading
+                assign hs_heading_src = block.settings.heading
+                if block.settings.heading_source != blank
+                  capture hs_heading_src
+                    render 'metafield-source', source: block.settings.heading_source
+                  endcapture
+                endif
+                assign hs_heading_src = hs_heading_src | default: block.settings.fallback_heading
                 capture hs_heading
                   render 'token-replace', text: hs_heading_src, state: hs_loc[0], city: hs_loc[1], abbr: hs_loc[2]
                 endcapture
@@ -617,6 +623,12 @@
           "label": "Heading",
           "info": "Main heading. Line breaks are kept. Tokens: [state], [abbr], [city].",
           "default": "Heading"
+        },
+        {
+          "type": "text",
+          "id": "heading_source",
+          "label": "Heading source (metafield)",
+          "info": "Optional: a metafield of this page or collection, as namespace.key or namespace.key.field (metaobject field). When filled, it replaces the setting above."
         },
         {
           "type": "text",

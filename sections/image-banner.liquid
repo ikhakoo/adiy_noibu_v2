@@ -215,9 +215,17 @@
                 </{{ tag }}>
               {%- endif -%}
             {%- when 'text' -%}
-              {%- if block.settings.text != blank -%}
+              {%- liquid
+                assign ib_text = block.settings.text
+                if block.settings.text_source != blank
+                  capture ib_text
+                    render 'metafield-source', source: block.settings.text_source
+                  endcapture
+                endif
+              -%}
+              {%- if ib_text != blank -%}
                 <p class="image-banner__text image-banner__text--{{ block.settings.tone | default: 'inherit' }}" {{ block.shopify_attributes }}>
-                  {{- block.settings.text | escape | newline_to_br -}}
+                  {{- ib_text | escape | newline_to_br -}}
                 </p>
               {%- endif -%}
             {%- when 'button' -%}
@@ -365,6 +373,7 @@
       "type": "text", "name": "Text", "limit": 1,
       "settings": [
         { "type": "textarea", "id": "text", "label": "Text", "info": "Line breaks show on desktop only (phones reflow the text)." },
+        { "type": "text", "id": "text_source", "label": "Text source (metafield)", "info": "Optional: a metafield of this page or collection, as namespace.key or namespace.key.field (metaobject field). When filled, it replaces the setting above." },
         {
           "type": "select", "id": "tone", "label": "Text colour", "info": "Same colour as the heading, or the scheme's secondary text colour (Thank-you page).",
           "options": [ { "value": "inherit", "label": "Heading colour" }, { "value": "muted", "label": "Secondary" } ],

@@ -1,0 +1,50 @@
+{% comment %}
+  metafield-source: prints the value of a metafield of the template's resource (page, collection, product, article,
+  blog), optionally following metaobject/reference fields. Lets a section read a value that a template JSON cannot
+  bind as a dynamic source: textarea settings (Shopify allows no dynamic source there) and paths more than one
+  reference deep (Shopify: "Dynamic source ... is too deeply nested").
+  Used by: image-banner (text block), cta-banner (heading block), hero-split (heading block), rich-text (quote block),
+  multicolumn (quote_text; card list; quote block), image-with-text (buttons block link). Each has a
+  "<setting>_source" text setting; when it is filled, the section uses this snippet's output instead of the setting.
+  Depends on: nothing.
+
+  Accepts:
+  - source {string} "namespace.key" or "namespace.key.field[.field ...]", e.g. "city_seo.hero_intro",
+    "custom.deck_size.quote_text", "custom.deck_size.twin.collection.url". Each step after namespace.key reads that
+    field of the previous value and unwraps its .value (metaobject fields and reference metafields).
+
+  Output: the plain value (no escaping, no wrapper); empty when the resource, metafield or field is missing.
+  Usage: {%- capture txt -%}{% render 'metafield-source', source: block.settings.text_source %}{%- endcapture -%}
+{% endcomment %}
+{%- liquid
+  assign mfs_parts = source | strip | split: '.'
+  assign mfs_res = nil
+  case template.name
+    when 'page'
+      assign mfs_res = page
+    when 'collection'
+      assign mfs_res = collection
+    when 'product'
+      assign mfs_res = product
+    when 'article'
+      assign mfs_res = article
+    when 'blog'
+      assign mfs_res = blog
+  endcase
+  assign mfs_val = nil
+  if mfs_res != nil and mfs_parts.size > 1
+    assign mfs_ns = mfs_parts[0]
+    assign mfs_key = mfs_parts[1]
+    assign mfs_val = mfs_res.metafields[mfs_ns][mfs_key].value
+    for mfs_field in mfs_parts offset: 2
+      if mfs_val == nil
+        break
+      endif
+      assign mfs_val = mfs_val[mfs_field]
+      if mfs_val.value != nil
+        assign mfs_val = mfs_val.value
+      endif
+    endfor
+  endif
+  echo mfs_val
+-%}

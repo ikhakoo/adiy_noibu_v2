@@ -270,12 +270,20 @@
                     -%}
                     <div class="mc-card__text rte">{{ card_text }}</div>
                   {%- endif -%}
-                  {%- if b.list != blank -%}
-                    {%- if b.list contains '<li' -%}
-                      <div class="mc-card__list mc-card__list--{{ b.list_icon }}">{{ b.list }}</div>
+                  {%- liquid
+                    assign mc_list = b.list
+                    if b.list_source != blank
+                      capture mc_list
+                        render 'metafield-source', source: b.list_source
+                      endcapture
+                    endif
+                  -%}
+                  {%- if mc_list != blank -%}
+                    {%- if mc_list contains '<li' -%}
+                      <div class="mc-card__list mc-card__list--{{ b.list_icon }}">{{ mc_list }}</div>
                     {%- else -%}
                       <ul class="mc-card__list mc-card__list--{{ b.list_icon }}" role="list">
-                        {%- assign list_lines = b.list | newline_to_br | split: '<br />' -%}
+                        {%- assign list_lines = mc_list | newline_to_br | split: '<br />' -%}
                         {%- for line in list_lines -%}
                           {%- assign line_text = line | strip -%}
                           {%- if line_text != blank -%}
@@ -409,10 +417,18 @@
               </li>
 
             {%- when 'quote' -%}
-              {%- if b.quote != blank -%}
+              {%- liquid
+                assign mc_quote = b.quote
+                if b.quote_source != blank
+                  capture mc_quote
+                    render 'metafield-source', source: b.quote_source
+                  endcapture
+                endif
+              -%}
+              {%- if mc_quote != blank -%}
                 <li class="mc-quote" {{ block.shopify_attributes }}>
                   <figure class="mc-quote__figure">
-                    <blockquote class="mc-quote__text">{{ b.quote }}</blockquote>
+                    <blockquote class="mc-quote__text">{{ mc_quote }}</blockquote>
                     {%- if b.caption != blank -%}
                       <figcaption class="mc-quote__caption">{{ b.caption }}</figcaption>
                     {%- endif -%}
@@ -424,7 +440,15 @@
               <li class="mc-app">{% render block %}</li>
           {%- endcase -%}
         {%- endfor -%}
-        {%- assign review = s.quote_review.value | default: s.quote_review -%}
+        {%- liquid
+          assign review = s.quote_review.value | default: s.quote_review
+          assign mc_quote_text = s.quote_text
+          if s.quote_text_source != blank
+            capture mc_quote_text
+              render 'metafield-source', source: s.quote_text_source
+            endcapture
+          endif
+        -%}
         {%- if review != blank and review.body != blank -%}
           <li class="mc-quote">
             <figure class="mc-quote__figure">
@@ -434,7 +458,7 @@
               {%- endif -%}
             </figure>
           </li>
-        {%- elsif s.quote_text != blank -%}
+        {%- elsif mc_quote_text != blank -%}
           {%- comment -%} Live size pages: deck_size_page quote_text / quote_name / quote_cite (plain text). {%- endcomment -%}
           {%- liquid
             assign q_caption = s.quote_name | strip
@@ -447,7 +471,7 @@
           -%}
           <li class="mc-quote">
             <figure class="mc-quote__figure">
-              <blockquote class="mc-quote__text">{{ s.quote_text | escape | newline_to_br }}</blockquote>
+              <blockquote class="mc-quote__text">{{ mc_quote_text | escape | newline_to_br }}</blockquote>
               {%- if q_caption != blank -%}
                 <figcaption class="mc-quote__caption">{{ q_caption | escape }}</figcaption>
               {%- endif -%}
@@ -593,6 +617,12 @@
       "id": "quote_text",
       "label": "Quote text",
       "info": "Plain-text quote after the cards when no quote review is set (size pages: deck_size_page quote_text)."
+    },
+    {
+      "type": "text",
+      "id": "quote_text_source",
+      "label": "Quote text source (metafield)",
+      "info": "Optional: a metafield of this page or collection, as namespace.key or namespace.key.field (metaobject field). When filled, it replaces the setting above."
     },
     {
       "type": "text",
@@ -1120,6 +1150,12 @@
           "info": "One item per line (or a <ul> list). Shown under the text."
         },
         {
+          "type": "text",
+          "id": "list_source",
+          "label": "List source (metafield)",
+          "info": "Optional: a metafield of this page or collection, as namespace.key or namespace.key.field (metaobject field). When filled, it replaces the setting above."
+        },
+        {
           "type": "select",
           "id": "list_icon",
           "label": "List icon",
@@ -1500,6 +1536,12 @@
           "id": "quote",
           "label": "Quote",
           "info": "Customer quote shown across the full width."
+        },
+        {
+          "type": "text",
+          "id": "quote_source",
+          "label": "Quote source (metafield)",
+          "info": "Optional: a metafield of this page or collection, as namespace.key or namespace.key.field (metaobject field). When filled, it replaces the setting above."
         },
         {
           "type": "text",
