@@ -15,6 +15,7 @@ Contents
 8. [Global settings reference](#8-global-settings-reference)
 9. [SEO notes](#9-seo-notes)
 10. [Checks](#10-checks)
+11. [Known gaps](#11-known-gaps)
 
 ---
 
@@ -47,7 +48,7 @@ Contents
 | `assets/snippet-*.css` | Loaded by a snippet itself: `snippet-deck-price.css`, `snippet-kit-card.css` |
 | `assets/policy.css` | Styles Shopify's own `/policies/*` pages. `layout-head` loads it only when `request.page_type == 'policy'` |
 | `assets/adiy-*.js` | One custom-element module per job, loaded with `defer` by the section that needs it: `adiy-accordion`, `adiy-carousel`, `adiy-chat`, `adiy-consultation-form`, `adiy-contact-form`, `adiy-gallery`, `adiy-mega-menu`, `adiy-reviews-wall`, `adiy-share`, `adiy-sticky-header`, `adiy-tabs`, `adiy-video-card` |
-| Other A-DIY JS | `deck-layers.js`, `delivery-estimate.js`, `size-grid.js` |
+| Other A-DIY JS | `adiy-purchase.js` (main-product: promo copy, financing toggle, reserve month picker, split plans, delivery estimate, sale countdown), `comparison-table.js`, `deck-layers.js`, `delivery-estimate.js`, `location-directory.js` (directory tabs / search, Load more cities), `order-hub.js`, `size-grid.js`, `faq-filter.js` (not loaded by any Liquid file yet) |
 | Dawn JS kept | `global.js`, `cart.js`, `cart-drawer.js`, `cart-notification.js`, `product-form.js`, `product-info.js`, `media-gallery.js`, `predictive-search.js`, `facets.js`, `main-search.js` and the rest of Dawn's scripts |
 
 ---
@@ -119,59 +120,63 @@ These come from `BUILD_CONTRACT.md` and apply to every A-DIY file.
 
 ## 4. Sections
 
-The "Templates" column lists the JSON templates and section groups on this branch that use the section (`grep '"type": "<name>"' templates/*.json sections/*-group.json`).
-The location templates (`page.state-seo`, `page.city-seo`, `page.deck-builders-near-me`) are on branch `build/location` and are not merged yet. They are marked *(location)*.
+The "Templates" column lists the JSON templates and section groups that use the section (`grep '"type": "<name>"' templates/*.json sections/*-group.json`; block types with the same name were removed by hand).
+Template setting ids are not described here: they are still being reconciled with the section schemas.
 
 ### 4.1 A-DIY sections (new or rewritten in place)
 
 | Section | Purpose | Templates | Key blocks | Data read (metaobjects / metafields) |
 |---|---|---|---|---|
-| `announcement-bar` | Top bar: rating link, sale message, "Message Us" chat trigger, phone. Styles normal / home / landing. Fades out past 60px scroll | `header-group`, `page.how-to-build-a-deck`, `page.why-customers-choose-adiy` | `rating`, `message`, `chat`, `phone` | Global settings `rating_value`, `rating_count`, `phone_*` |
+| `announcement-bar` | Top bar: rating link, sale message, "Message Us" chat trigger, phone. Styles normal / home / landing. Fades out past 60px scroll | `page.how-to-build-a-deck`, `page.why-customers-choose-adiy`, `header-group` | `rating`, `message`, `chat`, `phone` | Global settings `rating_value`, `rating_count`, `phone_*` |
 | `header` | Green rounded bar: left menu, centred logo, right menu, cart. Shop mega panel, phone drawer, floating "Chat with us" pill. Never outputs a heading | `header-group` | `mega_card`, `@app` | Menus (`menu_left`, `menu_right`, `menu_mobile`) |
 | `footer` | Black footer: logo, newsletter (Shopify form or Klaviyo embed), social, link columns, contact column, legal line (`[year]`), legal menu, payment icons | `footer-group` | `link_column`, `contact_column` | Global settings `logo_footer`, `social_*` |
-| `cta-banner` | Call-to-action band. Styles: `consultant` (footer group), `brand`, `ink` (State / City), `landing`. Text goes through `token-replace` | `footer-group`, `page.how-to-build-a-deck`, `page.partners`, `page.why-customers-choose-adiy`, *(location)* | `eyebrow`, `heading`, `text`, `card` (≤3), `buttons`, `phone_line`, `note` | – |
+| `cta-banner` | Call-to-action band. Styles: `consultant` (footer group), `brand`, `ink` (State / City), `landing`. Text goes through `token-replace` | `page.city-seo`, `page.deck-builders-near-me`, `page.how-to-build-a-deck`, `page.partners`, `page.state-seo`, `page.why-customers-choose-adiy`, `footer-group` | `eyebrow`, `heading`, `text`, `card` (≤3), `buttons`, `phone_line`, `note` | – |
 | `cart-drawer` | Static section that holds all the cart drawer copy and renders `snippets/cart-drawer`. Its ID `cart-drawer` is fetched by Dawn JS. No presets | `layout/theme.liquid`, `theme.landing.liquid` | – | Global settings promo / delivery / reserve |
 | `cart-icon-bubble` | Section Rendering target only (no schema). Markup comes from `snippets/header-cart-icon` | fetched by `cart.js`, `cart-drawer.js`, `cart-notification.js` | – | – |
-| `image-banner` | Full-bleed or rounded-card hero with optional header overlap, overlay or gradient, and a phone slide strip. Can output the page H1 | `index`, `page.about-us`, `page.dc-ty-page`, `page.deck-vs-patio`, `page.free-design-consultation`, `page.why-a-diy`, *(location: city hero)* | `breadcrumb`, `pill`, `eyebrow`, `rating`, `heading`, `text`, `button`, `slide` | – |
-| `hero-split` | Two-column hero: copy column (H1) and media column. Styles `state`, `directory`, `financing`, `partners`, `landing`. Media is image (optional price card / quote), glance card, or none | `page.deck-financing`, `page.how-to-build-a-deck`, `page.modular-rv-deck`, `page.partners`, `page.why-customers-choose-adiy`, *(location: state, directory)* | `breadcrumb`, `eyebrow`, `heading`, `text`, `buttons`, `search`, `chips`, `trust_row`, `glance_row`, `price_card`, `quote` | `metaobjects.city_seo_state` (chips); settings `rating_*`, `financing_months` |
-| `rich-text` | Centred heading / text / buttons / quote band. Containers `plain` and `dark-panel` | `collection.deck-kits`, `page.contact-us`, `page.deck-type`, `page.deck-vs-patio`, `page.faq`, `page.free-design-consultation`, `page.why-a-diy`, *(location)* | `heading`, `text`, `buttons`, `quote`, `chip` | `custom.deck_material` / `custom.deck_size` (tokens) |
-| `image-with-text` | Media plus text. Layouts `split`, `card`, `compact-banner`, `rows`. Media is an image, a Shopify video (muted loop) or a YouTube / Vimeo URL (click to load) | `index`, `page.about-us`, `page.deck-vs-patio`, `page.free-design-consultation`, `page.how-to-build-a-deck`, `page.modular-rv-deck`, `page.why-a-diy`, `collection.deck-material`, `collection.deck-size-master`, *(location)* | `eyebrow`, `heading`, `text`, `icon_item`, `inset_box`, `photo` (≤4), `buttons`, `row` | – |
-| `icon-strip` | Row of icon + 1–2 text lines. Layouts row / marquee / row on desktop with marquee on phone. Container plain or pill | `index`, `collection.deck-kits`, `collection.deck-material-hub`, `page.deck-type`, `page.how-to-build-a-deck`, *(location)* | `item` (≤8) | – |
+| `image-banner` | Full-bleed or rounded-card hero with optional header overlap, overlay or gradient, and a phone slide strip. Can output the page H1 | `index`, `page.about-us`, `page.city-seo`, `page.dc-ty-page`, `page.deck-vs-patio`, `page.free-design-consultation`, `page.why-a-diy` | `breadcrumb`, `pill`, `eyebrow`, `rating`, `heading`, `text`, `button`, `slide` | – |
+| `hero-split` | Two-column hero: copy column (H1) and media column. Styles `state`, `directory`, `financing`, `partners`, `landing`. Media is image (optional price card / quote), glance card, or none | `page.deck-builders-near-me`, `page.deck-financing`, `page.how-to-build-a-deck`, `page.modular-rv-deck`, `page.partners`, `page.state-seo`, `page.why-customers-choose-adiy` | `breadcrumb`, `eyebrow`, `heading`, `text`, `buttons`, `search`, `chips`, `trust_row`, `glance_row`, `price_card`, `quote` | `metaobjects.city_seo_state` (chips); settings `rating_*`, `financing_months` |
+| `rich-text` | Centred heading / text / buttons / quote band. Containers `plain` and `dark-panel` | `collection.deck-kits`, `page.city-seo`, `page.contact-us`, `page.deck-type`, `page.deck-vs-patio`, `page.faq`, `page.free-design-consultation`, `page.state-seo`, `page.why-a-diy` | `heading`, `text`, `buttons`, `quote`, `chip` | `custom.deck_material` / `custom.deck_size` (tokens) |
+| `image-with-text` | Media plus text. Layouts `split`, `card`, `compact-banner`, `rows`. Media is an image, a Shopify video (muted loop) or a YouTube / Vimeo URL (click to load) | `collection.deck-material`, `collection.deck-size-master`, `index`, `page.about-us`, `page.deck-vs-patio`, `page.free-design-consultation`, `page.how-to-build-a-deck`, `page.modular-rv-deck`, `page.state-seo`, `page.why-a-diy`, `product.250-products`, `product`, `product.split-payments` | `eyebrow`, `heading`, `text`, `icon_item`, `inset_box`, `photo` (≤4), `buttons`, `row` | – |
+| `icon-strip` | Row of icon + 1–2 text lines. Layouts row / marquee / row on desktop with marquee on phone. Container plain or pill | `collection.deck-kits`, `collection.deck-material-hub`, `index`, `page.city-seo`, `page.deck-type`, `page.how-to-build-a-deck`, `page.state-seo` | `item` (≤8) | – |
 | `logo-bar` | Press logos in a white card with a quote. One logo is highlighted at a time (3s autoplay) | `index` | `logo` (≤12) | – |
-| `product-cards` | Kit cards (wood / composite) in five styles: `feature`, `detailed`, `selection`, `compact`, `overlay`. Phone scroller | `index`, `collection.deck-kits`, `collection.deck-material-hub`, `page.about-us`, `page.dc-ty-page`, `page.deck-vs-patio`, `page.faq`, `page.modular-rv-deck`, `page.why-a-diy`, *(location)* | `card` (product reference), `feature` | `product.metafields.custom.short_description`, product price |
-| `video-carousel` | "Every Deck Has a Story": customer video cards in a slider. One video plays at a time | `index`, `collection.deck-material`, `collection.deck-size-master`, `page.deck-vs-patio`, `page.free-design-consultation`, `page.modular-rv-deck`, `page.why-a-diy`, *(location)* | `video` (fallback) | `customer_video` list (setting `videos`) |
+| `product-cards` | Kit cards (wood / composite) in five styles: `feature`, `detailed`, `selection`, `compact`, `overlay`. Phone scroller | `collection.deck-kits`, `collection.deck-material-hub`, `index`, `page.about-us`, `page.city-seo`, `page.dc-ty-page`, `page.deck-vs-patio`, `page.faq`, `page.modular-rv-deck`, `page.state-seo`, `page.why-a-diy` | `card` (product reference), `feature` | `product.metafields.custom.short_description`, product price |
+| `video-carousel` | "Every Deck Has a Story": customer video cards in a slider. One video plays at a time | `collection.deck-material`, `collection.deck-size-master`, `index`, `page.city-seo`, `page.deck-vs-patio`, `page.free-design-consultation`, `page.modular-rv-deck`, `page.state-seo`, `page.why-a-diy`, `product.250-products`, `product`, `product.split-payments` | `video` (fallback) | `customer_video` list (setting `videos`) |
 | `photo-gallery` | Customer photo mosaic with lightbox. Layouts mosaic (groups of 7, load more / show less), static, strip | `index`, `page.deck-vs-patio`, `page.free-design-consultation`, `page.how-to-build-a-deck`, `page.modular-rv-deck`, `page.why-a-diy` | `photo` (≤50) | – |
-| `reviews-wall` | Rating summary plus a wall of review cards (text / photo / video / screenshot). Layouts masonry / grid. Button modes link / expand / none | `index`, `page.reviews`, `page.deck-vs-patio`, `page.free-design-consultation`, `page.how-to-build-a-deck`, `page.modular-rv-deck`, `page.why-a-diy`, `page.why-customers-choose-adiy`, `collection.deck-material`, `collection.deck-material-hub`, `collection.deck-size-master` | `bar` (distribution, ≤5) | `review` list (setting `reviews`), or all `review` entries when "Use all reviews" is on; settings `rating_value`, `rating_count`, `rating_distribution` |
-| `faq-tabs` | One tab per FAQ category, one accordion per tab. Optional FAQPage JSON-LD | `index`, `page.faq`, `page.free-design-consultation` | – | `faq_category` list (setting `categories`); empty means every `faq_category` entry, in admin order |
-| `faq-accordion` | Question / answer list, one open at a time. Layouts `centred` (State / City), `split`, `aside` (Material / Size). FAQPage JSON-LD from the same list | `collection.deck-material`, `collection.deck-size-master`, `page.deck-financing`, `page.deck-vs-patio`, `page.how-to-build-a-deck`, `page.modular-rv-deck`, `page.partners`, `page.why-customers-choose-adiy`, *(location)* | `item`, `aside_card`, `button` | Source `auto`: `deck_size_page.faqs`, then `deck_material.faqs`, then `page.metafields.custom.faqs`. Otherwise the `faqs` list setting, otherwise `item` blocks |
+| `reviews-wall` | Rating summary plus a wall of review cards (text / photo / video / screenshot). Layouts masonry / grid. Button modes link / expand / none | `collection.deck-material-hub`, `collection.deck-material`, `collection.deck-size-master`, `index`, `page.deck-vs-patio`, `page.free-design-consultation`, `page.how-to-build-a-deck`, `page.modular-rv-deck`, `page.reviews`, `page.why-a-diy`, `page.why-customers-choose-adiy`, `product.250-products`, `product`, `product.split-payments` | `bar` (distribution, ≤5) | `review` list (setting `reviews`), or all `review` entries when "Use all reviews" is on; settings `rating_value`, `rating_count`, `rating_distribution` |
+| `faq-tabs` | One tab per FAQ category, one accordion per tab. Optional FAQPage JSON-LD | `index`, `page.faq`, `page.free-design-consultation`, `product.250-products`, `product`, `product.split-payments` | – | `faq_category` list (setting `categories`); empty means every `faq_category` entry, in admin order |
+| `faq-accordion` | Question / answer list, one open at a time. Layouts `centred` (State / City), `split`, `aside` (Material / Size). FAQPage JSON-LD from the same list | `collection.deck-material`, `collection.deck-size-master`, `page.city-seo`, `page.deck-builders-near-me`, `page.deck-financing`, `page.deck-vs-patio`, `page.how-to-build-a-deck`, `page.modular-rv-deck`, `page.partners`, `page.state-seo`, `page.why-customers-choose-adiy` | `item`, `aside_card`, `button` | Source `auto`: `deck_size_page.faqs`, then `deck_material.faqs`, then `page.metafields.custom.faqs`. Otherwise the `faqs` list setting, otherwise `item` blocks |
 | `article-faq` | FAQ accordion under a blog post. Renders nothing when the metafield is empty. FAQPage JSON-LD | `article` | – | `article.metafields.custom.faqs` (list of `state_seo_faq`) |
-| `steps` | Numbered process. Layouts `timeline`, `cards`, `image-list` | `collection.deck-material`, `collection.deck-size-master`, `page.deck-financing`, `page.deck-vs-patio`, `page.how-to-build-a-deck`, `page.partners`, `page.why-a-diy`, `page.why-customers-choose-adiy`, *(location)* | `step`, `column` | Source `material`: `deck_material.timeline` (`content_card`); `step_1_text` tokens `[size]`, `[material]` |
-| `stat-band` | Row of big numbers with labels. Values can come from the page (area, build, warranty) | `collection.deck-size-master`, `page.how-to-build-a-deck`, `page.why-customers-choose-adiy`, *(location: directory)* | `stat` | `deck_size_page.area_sqft` / `build_stat(_label)`, `deck_material.warranty_stat(_label)` |
+| `steps` | Numbered process. Layouts `timeline`, `cards`, `image-list` | `collection.deck-material`, `collection.deck-size-master`, `page.city-seo`, `page.deck-financing`, `page.deck-vs-patio`, `page.how-to-build-a-deck`, `page.partners`, `page.state-seo`, `page.why-a-diy`, `page.why-customers-choose-adiy` | `step`, `column` | Source `material`: `deck_material.timeline` (`content_card`); `step_1_text` tokens `[size]`, `[material]` |
+| `stat-band` | Row of big numbers with labels. Values can come from the page (area, build, warranty) | `collection.deck-size-master`, `page.deck-builders-near-me`, `page.how-to-build-a-deck`, `page.why-customers-choose-adiy` | `stat` | `deck_size_page.area_sqft` / `build_stat(_label)`, `deck_material.warranty_stat(_label)` |
 | `deck-layers` | Exploded deck image with numbered hotspots and a numbered layer list | `collection.deck-material`, `collection.deck-size-master`, `page.modular-rv-deck` | `layer` | Source `material`: `deck_material.layers` (`content_card`: title, text, value, x, y). Intro: `deck_size_page.layers_intro`, then `deck_material.layers_intro` |
-| `size-grid` | Deck sizes as shop cards (`card`) or footprint tiles (`tile`), with tabs filter, sort, count and swatches | `collection.deck-sizes`, `collection.deck-material`, `collection.deck-size-master` | `usp`, `tab`, `cta_box` | `size_pages` list (`deck_size_page`); source `auto` = `deck_material.sizes`; source `all` = every `deck_material`'s sizes |
+| `size-grid` | Deck sizes as shop cards (`card`) or footprint tiles (`tile`), with tabs filter, sort, count and swatches | `collection.deck-material`, `collection.deck-size-master`, `collection.deck-sizes` | `usp`, `tab`, `cta_box` | `size_pages` list (`deck_size_page`); source `auto` = `deck_material.sizes`; source `all` = every `deck_material`'s sizes |
 | `size-hero` | Size page buy box: image, H1, colour select, price, promo code (copy button), financing, payment options, Add to cart. Product JSON-LD | `collection.deck-size-master` | `payment_option` | `collection.metafields.custom.deck_size` (`deck_size_page`), variant `custom.deck_price`, `custom.discount_value` |
 | `before-after` | "The long view": two panels of photo tiles (before / after), a bottom-line banner with two buttons, and a sources note | `page.deck-vs-patio` | `tile` | – |
 | `consultation-form` | Intro + contact rows + Klaviyo embedded form. Redirects to the thank-you page after a successful submit | `page.free-design-consultation` | `contact_row` | Settings `email`, `phone_*`; needs the Klaviyo app embed |
 | `contact-form` | "Or Send Us A Message" card with the Shopify contact form and empty / sent states. Optional ContactPage JSON-LD | `page.contact-us`, `page.contact` | – | Settings `email`, `phone_tel` |
-| `main-page` | Page title (H1) + `page.content` with A-DIY rich-text typography. `title_style` page / policy | `page`, `page.policy`, `page.contact` | – | – |
+| `main-page` | Page title (H1) + `page.content` with A-DIY rich-text typography. `title_style` page / policy | `page.contact`, `page`, `page.policy` | – | – |
 | `main-article` | Blog post: hero image, H1, date, Share, content, "Back to blog", breadcrumbs, comments | `article` | `featured_image`, `title`, `share`, `content`, `@app` | – |
 | `main-blog` | Blog index: H1, collage grid of 6 posts per page, pagination, Blog JSON-LD | `blog` | – | – |
 | `main-cart-items` | Cart page lines and empty state. One H1 (cart title, or the empty heading) | `cart` | – | – |
 | `main-cart-footer` | Cart totals, discounts, tax note, Check out, accelerated checkout | `cart` | `subtotal`, `buttons`, `@app` | – |
 | `main-search` | Search results: H1, search field, facets / sort, result grid, no-results message | `search` | – | – |
 | `main-404` | Page-not-found message: eyebrow "404", H1, button | `404` | – | – |
+| `main-product` | Product gallery + buy box for every deck kit. One section, three purchase modes (setting `purchase_mode`): `standard` (`product`), `reserve` ($250 deposit, `product.250-products`), `split` (selling plans, `product.split-payments`). Blocks that do not belong to the mode are skipped. JS: Dawn `product-info.js`, `product-form.js`, `media-gallery.js` + `assets/adiy-purchase.js` | `product.250-products`, `product`, `product.split-payments` | `trust_badges`, `rating`, `eyebrow`, `title`, `subtitle`, `price`, `promo_code`, `financing`, `divider`, `material_switch`, `variant_picker`, `reserve_form`, `payment_plans`, `delivery_estimate`, `buy_buttons`, `affirm_line`, `sale_timer`, `help_card`, `collapsible_tab`, `text`, `@app` | Variant `custom.deck_price`, `custom.discount_value`, `custom.variant_image`, `smart.size_series`; product `custom.product_title`, `custom.product_sub_title`, `custom.material_sibling`, `custom.product_details`, `custom.image_gallery_top_badges`, `smart.short_name`, `reviews.rating(_count)`; selling plans (adiy-payment-plans app) |
+| `multicolumn` | "Card grid" (Dawn handle rewritten). Card styles `plain`, `white`, `tint`, `dark`, `image-top`, `numbered`, `list-row`; 1–6 desktop columns, 1–2 mobile or a swipe row; card media image / Shopify video / icon / number | `collection.deck-material-hub`, `collection.deck-material`, `collection.deck-size-master`, `page.city-seo`, `page.contact-us`, `page.deck-financing`, `page.deck-type`, `page.deck-vs-patio`, `page.faq`, `page.free-design-consultation`, `page.how-to-build-a-deck`, `page.modular-rv-deck`, `page.partners`, `page.state-seo`, `page.why-a-diy`, `page.why-customers-choose-adiy`, `product.250-products`, `product`, `product.split-payments` | `card`, `feature`, `feature_panel`, `quote`, `@app` | – |
+| `video` | Heading + text + one click-to-play video with a poster (Dawn handle rewritten) | `collection.deck-kits`, `product.250-products`, `product`, `product.split-payments` | – | – |
+| `comparison-table` | A-DIY vs the alternatives. Layouts `columns` (product pages, drag-scroll cards on phones, `comparison-table.js`), `table` (a real `<table>`; a column can show a computed price from a product variant), `visual` (two columns with a VS badge) | `collection.deck-material-hub`, `page.deck-financing`, `page.deck-vs-patio`, `page.free-design-consultation`, `page.partners`, `page.state-seo`, `page.why-a-diy`, `page.why-customers-choose-adiy`, `product.250-products`, `product`, `product.split-payments` | `column`, `row` (cells `cell` … `cell_5`), `takeaway` | Optional product (`price_product`) for computed prices |
+| `kit-inclusions` | What ships in the kit. Layouts `product` (Product Specs panel + What's Included cards) and `material` (image + intro, "In the crate" cards, specifications list) | `collection.deck-material`, `collection.deck-size-master`, `product.250-products`, `product`, `product.split-payments` | `spec`, `included`, `spec_row` (fallback) | Product `custom.specs`, `custom.included` (`content_card` lists); collection `custom.deck_material` → `crate_items`, `spec_rows` (size pages through `custom.deck_size`) |
+| `location-directory` | Directory "Browse deck guides by state": region tabs with counts, "Only states with city guides" toggle, one tile per state, and the search index used by the `hero-split` `search` block (`location-directory.js`) | `page.deck-builders-near-me` | – | 50-state skeleton from the "States" setting, enriched from each `city_seo_state` entry (handle = state handle): `page`, `cities`, `directory_teaser`, `delivery_available` |
+| `location-cities` | City photo cards. Mode `state` (state page: the state's city pages, then the "City cards" list, with Load more) and `siblings` (city page "Service area") | `page.city-seo`, `page.state-seo` | – | `city_seo_state.cities` (entry handle = page handle without `deck-builders-`); list setting `cities` (`state_seo_city`, bound to `state_seo.cities`); city pages: `city_seo.service_heading`, `service_intro`, `service_cities` |
+| `location-permits` | Permit and building-code guidance. Layout `state` (settings bound to `state_seo.permits_*`) and `city` (reads `city_seo.permits_*`, jurisdictions, process steps). Renders nothing when the facts are empty | `page.city-seo`, `page.state-seo` | – | `state_seo.permits_*` (via template), `city_seo.permits_heading`, `permits_intro`, `permits_rule`, `permits_note`, `jurisdictions_heading`, `jurisdictions` (JSON), `jurisdiction_images`, `process_heading`, `process_steps` (JSON), `permit_questions` |
+| `location-climate` | City page "Planning a Deck in [city]": climate cards, 4-stat bar, "best time to build" card. Renders nothing when the city has no climate data | `page.city-seo` | – | `city_seo.climate_heading`, `climate_intro`, `climate_image`, `climate_image_tag`, `climate_cards` (JSON), `climate_stats` (JSON), `season_image`, `season_heading`, `season_text`, `seasons` (JSON) |
+| `deck-elevation` | "Uneven Ground, Elevated Decks and Foundation Options": two photos with the height badge, supported-elevation card, foundation options card. Static copy with `[state]` / `[city]` tokens | `page.city-seo`, `page.state-seo` | – | Place name via `location-context` |
+| `order-hub` | The A-DIY Hub on `/pages/tracking`: search view (H1), found view (order card + resource cards), live view (progress, 4 stages, step blocks). Data from the live order tracker worker (setting `endpoint`); fulfilled orders redirect to efwtrack (`fulfilled_redirect`). JS: `assets/order-hub.js` | `page.tracking` | `live_copy`, `alert`, `checklist`, `video`, `delivery`, `ask` | Order tracker worker response (no metafields) |
 
-**Planned but not on this branch.** Some templates on this branch already name sections that live on other branches. Theme Check reports them as `JSONMissingSection` until those branches are merged.
-- On `restructure` after `a5bbff0` (product build): `comparison-table` (used by `collection.deck-material-hub`, `page.deck-financing`, `page.deck-vs-patio`, `page.free-design-consultation`, `page.partners`, `page.why-a-diy`, `page.why-customers-choose-adiy`) and `kit-inclusions` (used by `collection.deck-material`, `collection.deck-size-master`). The same build also rewrites `main-product`, `multicolumn` and `video`, and adds the product templates `product.250-products` and `product.split-payments`.
-- On `build/location`: `location-directory`, `location-cities`, `location-permits`, `location-climate`, `deck-elevation`. Also the snippets `location-context`, `location-crumbs`, `location-city-card`.
-
-### 4.2 Dawn sections still in use (not yet restyled on this branch)
+### 4.2 Dawn sections still in use (not restyled)
 
 | Section | Templates | Note |
 |---|---|---|
-| `multicolumn` | 14 templates (collection material / hub / size, contact-us, deck-financing, deck-type, deck-vs-patio, faq, free-design-consultation, how-to, rv, partners, why-a-diy, why-customers) | The templates already use A-DIY setting ids (`card_style`, `heading`, …). The rewrite is in the product build |
-| `video` | `collection.deck-kits` | Rewrite is in the product build |
-| `main-product`, `disclosures`, `related-products` | `product` | `main-product` rewrite is in the product build |
 | `main-collection-banner`, `main-collection-product-grid` | `collection` | Default collection template |
 | `main-list-collections` | `list-collections` | |
 | `email-signup-banner` | `password` | |
@@ -191,8 +196,9 @@ BUILD_PLAN §9 lists all of these as "not removed".
 - `collage`, `collapsible-content`, `collection-list`
 - `featured-blog`, `featured-collection`, `featured-product`
 - `multirow`, `newsletter`, `page`, `slideshow`
+- `disclosures`, `related-products` (no longer used since the product templates were rebuilt)
 
-Every file in this list except `apps` and `custom-liquid` is on the BUILD_PLAN §9 removal list. That list also gives the "clear first" conditions: `component-accordion.css` and `icon-accordion` are still used by `main-product`, and `section-collection-list.css` by `main-list-collections`. Nothing is deleted without approval.
+Every file in this list except `apps`, `custom-liquid`, `disclosures` and `related-products` is on the BUILD_PLAN §9 removal list. BUILD_PLAN §9 also gives "clear first" conditions. It says `component-accordion.css` and `icon-accordion` must stay for `main-product`, but the rewritten `main-product` no longer loads them (only `featured-product` and `collapsible-content` do), so re-check before removing. `section-collection-list.css` is still used by `main-list-collections`. Nothing is deleted without approval.
 
 ---
 
@@ -237,7 +243,25 @@ Parameters are taken from each snippet's top comment. Defaults are in brackets.
 | `review-card` | One reviews-wall card from a `review` entry (types text / photo / video / screenshot) | `review`, `logos`, `read_more_label`, `read_less_label`, `play_label`, `mute_label`, `index`, `section_id` |
 | `review-summary` | Overall rating, stars, "Based on N reviews", distribution bars | `rating_value`, `count_text`, `bars` (section blocks of type `bar`; else `settings.rating_distribution`), `count_format` (`[count]`), `show_bars`, `star_label` |
 
-### 5.3 Header snippets
+### 5.3 Product snippets (used by `main-product`)
+
+| Snippet | Purpose | Parameters |
+|---|---|---|
+| `promo-line` | "or $X with code WINTER [copy]" line under the price (`<adiy-promo-copy>`) | `variant` (required), `code` (product `custom.promo_code`, then `settings.promo_code`), `prefix`, `middle`, `copy_label`, `copied_label`, `id` |
+| `payment-options` | Financing line plus the "Show more" box (Affirm, Klarna, Shop Pay rows); `compact` = line + "See if you qualify" only (`<adiy-financing>`) | `price` (cents, required), `opts` (block settings), `id`, `compact` |
+| `payment-plans` | Split-payment step: "Pay in full" + one card per selling plan | `product`, `variant` (required), `opts`, `form_id`, `id`, `step_label` |
+| `reserve-form` | $250 reservation box: Deck Price, Due Today, delivery-month picker, agreement line (`[deposit]`) | `variant` (required), `opts`, `form_id`, `id` |
+| `help-card` | "Need Assistance?" card: avatar with online dot, phone and chat buttons | `heading`, `heading_tag` (p), `text`, `avatar`, `show_dot`, `phone_label`, `phone_link`, `chat_label` |
+
+### 5.4 Location snippets
+
+| Snippet | Purpose | Parameters |
+|---|---|---|
+| `location-context` | Resolves the place of a location page. Outputs `state~~city~~abbr~~state_url~~state_handle`; callers capture and split it | none (reads the page, see §6.2) |
+| `location-crumbs` | Builds the breadcrumbs `items` string for state and city pages. Not rendered by any file yet | `directory_label`, `directory_url`, `state_pattern` |
+| `location-city-card` | One city tile of `location-cities` | `name` (required), `url`, `image`, `alt`, `abbr`, `hidden`, `variant` state · siblings |
+
+### 5.5 Header snippets
 
 | Snippet | Purpose | Parameters |
 |---|---|---|
@@ -252,6 +276,8 @@ Dawn snippets that Theme Check reports as orphaned (removal candidates, ask befo
 - `quick-order-product-row`
 - `social-icons`
 
+(`location-crumbs` is also reported as orphaned, but it is A-DIY and waiting to be wired in; see Known gaps.)
+
 ---
 
 ## 6. Metaobjects and metafields
@@ -263,15 +289,15 @@ New types are storefront `PUBLIC_READ` and not publishable. Live field types mus
 
 | Type | Status | Key fields | Read by (theme) |
 |---|---|---|---|
-| `content_card` | NEW, generic | eyebrow, title, value, text, image, icon, link, x, y | `deck-layers` (layers), `steps` (timeline), planned kit-inclusions / multicolumn / location |
+| `content_card` | NEW, generic | eyebrow, title, value, text, image, icon, link, x, y | `deck-layers` (layers), `steps` (timeline), `kit-inclusions` (specs, included, crate items, spec rows) |
 | `review` | NEW | author, title, source, rating (1–5), body, photos, video, poster, product, size_label, type (`text` · `photo` · `video` · `screenshot`), featured, date (real dates only) | `reviews-wall`, `review-card` |
 | `customer_video` | NEW | video, poster, title, caption, upload_date | `video-carousel` (`videos` list setting) |
 | `state_seo_faq` | REUSED as the single site-wide "FAQ item" (+ `category`) | question, answer, category | `faq-tabs`, `faq-accordion`, `article-faq`, `json-ld-faq` |
 | `faq_category` | NEW | title, anchor, items → `state_seo_faq` | `faq-tabs` (7 tabs); grouped FAQ on the Directory (5) |
-| `deck_material` | NEW, 2 entries | name, short_name, h1, eyebrow, intro, product, card_image, crosslink_*, crate_items / spec_rows / layers / timeline → `content_card`, layers_intro, timeline_intro, warranty_stat(_label), faqs → `state_seo_faq`, sizes → `deck_size_page` | `size-grid`, `steps`, `deck-layers`, `stat-band`, `faq-accordion`, `rich-text`, `deck-tokens` |
+| `deck_material` | NEW, 2 entries | name, short_name, h1, eyebrow, intro, product, card_image, crosslink_*, crate_items / spec_rows / layers / timeline → `content_card`, layers_intro, timeline_intro, warranty_stat(_label), faqs → `state_seo_faq`, sizes → `deck_size_page` | `size-grid`, `steps`, `deck-layers`, `stat-band`, `faq-accordion`, `rich-text`, `kit-inclusions`, `deck-tokens` |
 | `deck_size_page` | REUSED + extended | width, length, material, collection, page, product, variants, hero_image, hero_lede, faqs, … **added:** area_sqft, build_label, build_stat(+_label), card_image, eyebrow, h1, layers_intro, timeline_intro, fit_heading, fit_intro, quote_review → review; the theme also reads `deck_material` | `size-hero`, `size-grid`, `size-card`, `stat-band`, `deck-layers`, `steps`, `faq-accordion`, `json-ld-itemlist` |
-| `city_seo_state` | REUSED + extended | name, cities (→ `state_seo_city`); **added:** abbreviation, region, page, delivery_available, directory_teaser, popular, city_permit_footnote, state_code_card | `hero-split` (chips); *(location)* `location-context`, `location-directory`, `location-cities` |
-| `state_seo_city` | REUSED (+ `state`, `page_handle`) | name, link, image, image_alt | *(location)* `location-cities` |
+| `city_seo_state` | REUSED + extended | name, cities (→ `state_seo_city`); **added:** abbreviation, region, page, delivery_available, directory_teaser, popular, city_permit_footnote, state_code_card | `hero-split` (chips), `location-context`, `location-directory`, `location-cities` |
+| `state_seo_city` | REUSED (+ `state`, `page_handle`) | name, link, image, image_alt | `location-cities` |
 
 The import order follows the references: `content_card` → `review` → `customer_video` → `state_seo_faq` → `faq_category` → `city_seo_state` (pass 1, without `cities`) → `state_seo_city` → `city_seo_state` (pass 2) → `deck_size_page` → `deck_material`.
 
@@ -288,14 +314,17 @@ The import order follows the references: `content_card` → `review` → `custom
 | Page | `custom.faqs` (list → `state_seo_faq`) | `faq-accordion` source `auto` (RV, DvP, Financing, Partners, landing) |
 | Page | `custom.type_h1`, `custom.type_intro`, `custom.type_detail_heading`, `custom.type_detail_body` | `page.deck-type` (dynamic sources) |
 | Page | `seo.hidden` = 1 | `layout-head` prints `noindex` |
-| Page | `state_seo.*`, `city_seo.*` | *(location)* templates and sections, see §7.1 and §7.2 |
+| Page | `city_seo.city_name`, `city_seo.state` (→ `city_seo_state`), `state_seo.region_name` | `location-context`: the place name used for `[state]` / `[city]` tokens and breadcrumbs on location pages |
+| Page | other `state_seo.*`, `city_seo.*` keys | `page.state-seo` / `page.city-seo` dynamic sources and the `location-*` sections, see §7.1 and §7.2 |
+| Product | `custom.product_title`, `custom.product_sub_title`, `custom.material_sibling`, `custom.product_details`, `custom.image_gallery_top_badges`, `smart.short_name`, `custom.promo_code` | `main-product`, `promo-line` |
+| Product | `custom.specs`, `custom.included` (lists → `content_card`) | `kit-inclusions` (layout `product`) |
 | Article | `custom.faqs` (list → `state_seo_faq`) | `article-faq` (approval pending per the import README) |
 
 **Text tokens** (typed in settings or metaobject text and replaced at render):
 - `deck-tokens`: `[size] [width] [length] [area] [build] [material] [material_lower] [deposit]`
 - `size-hero`: also `[price] [code] [sale] [monthly] [monthly_regular] [months] [deposit]`
 - `size-grid` / `size-card`: `[amount]`
-- `token-replace`: `[state] [abbr] [city] [city_state] [wood_from] [composite_from]`
+- `token-replace`: `[state] [abbr] [city] [city_state] [wood_from] [composite_from]`. On location pages the place comes from `snippets/location-context`, which reads `city_seo.city_name`, `city_seo.state` → `city_seo_state` (`name`, `abbreviation`, `page`) and, on state pages, the `city_seo_state` entry whose handle is the page handle without `deck-builders-` (fallback `state_seo.region_name`). The usage line in `token-replace`'s own comment (`state_seo.state`, `city_seo.city`) is out of date
 - `reviews-wall` / `review-summary`: `[count]`
 - `footer`: `[year]`
 
@@ -310,7 +339,8 @@ General rules:
 
 ### 7.1 Add a new state page
 
-**To confirm.** `page.state-seo.json` and the `location-*` sections are on `build/location` and not merged yet. The template's own header says it binds to the live `state_seo.*` keys, and that the integration pass still reconciles setting ids. Check these steps against the merged theme.
+The template (`templates/page.state-seo.json`), the entry lookup and the page handle pattern below come from the merged theme.
+**Metafield keys: to confirm.** The template header says the `state_seo.*` keys are bound "exactly as the live page.state-seo.json binds them", but the live definitions are not in the repo (import README). Check each key in Admin → Settings → Custom data → Pages before filling it.
 
 1. **State entry.** Admin → Content → Metaobjects → `city_seo_state` → Add entry (or open the existing one). The **handle must be the state name handleized**, e.g. `new-york`, because `location-context`, `location-cities` and `location-directory` look the entry up by the page handle without `deck-builders-`. Fill:
    - `name`, `abbreviation`, `region`
@@ -336,13 +366,14 @@ General rules:
    - CTA: `cta_heading`, `cta_text`.
 4. **Link back.** Open the `city_seo_state` entry again and set `page` to the new page. Add the state's city entries to `cities` (see §7.2).
 5. **Check the page.**
-   - Breadcrumbs (`location-crumbs`) read Home / Deck Builders Near Me / Deck Builders in [state].
+   - Breadcrumbs come from the `hero-split` breadcrumb block: Home / Deck Builders Near Me / Deck Builders in [state]. **To confirm:** `hero-split` does not replace `[state]` in that label yet (see Known gaps).
    - There is exactly one H1 (the `hero-split` heading).
    - The Deck Builders Near Me directory tile now links to the page. The directory's 50-state skeleton comes from its "States" setting and is enriched from the entry.
 
 ### 7.2 Add a new city page
 
-**To confirm** (same reason as §7.1: `page.city-seo.json` is on `build/location`).
+The template (`templates/page.city-seo.json`), the `state_seo_city` / `city_seo_state` links and the handle pattern come from the merged theme.
+**Metafield keys: to confirm.** The `city_seo.*` keys are described in the template and section comments as the live keys, but the live definitions are not in the repo. Check each key in Admin before filling it.
 
 1. **City entry.** Content → Metaobjects → `state_seo_city` → Add entry. Fill:
    - `name`
@@ -371,7 +402,7 @@ General rules:
 
    The climate and permits sections render nothing when the city has no researched data. Never type invented facts.
 4. **Add the city to its state.** Open the state's `city_seo_state` entry and add the new `state_seo_city` entry to `cities`. The state page's "Building a Deck Across [state]" cards, the sibling "Service area" on other city pages, and the directory counts read this list.
-5. **Check the page.** Breadcrumbs read Home / Deck Builders Near Me / Deck Builders in [state] / [city]. There is one H1 (the `image-banner` heading).
+5. **Check the page.** There is one H1 (the `image-banner` heading). The intended breadcrumbs are Home / Deck Builders Near Me / Deck Builders in [state] / [city] (`snippets/location-crumbs`). **To confirm:** the `image-banner` breadcrumb block does not pass that trail yet (see Known gaps).
 
 ### 7.3 Add a policy page
 
@@ -474,7 +505,7 @@ How the promotion works:
 - **One H1 per page.** Sections set their heading level with `heading_tag`; the template's first section uses `h1` and every other section `h2`–`h4`. Header, footer, mega menu and accordion labels render as `<p>` / `<span>`. On the cart page, `main-cart-items` outputs the H1 for both the filled and the empty state.
 - **Global JSON-LD.** Organization and WebSite come once per page from `layout-head`. Turn off any SEO app's JSON-LD (BUILD_PLAN decision 8.9: TinySEO), or each type appears twice.
 - **Page JSON-LD** (one emitter per type, see §5.1):
-  - Product: `size-hero` on this branch. `main-product` uses it after the product build merges.
+  - Product: `main-product` (all three product templates) and `size-hero`.
   - FAQPage: the section that owns the page's FAQ list.
   - BreadcrumbList: `breadcrumbs`, or `json-ld-breadcrumbs` on its own.
   - Article: `main-article`.
@@ -492,8 +523,20 @@ How the promotion works:
 
 - **Theme Check.** Run `shopify theme check --fail-level error` from the theme root. It works offline and uses `.theme-check.yml`. It must show no new errors on the files you touched.
   Typical findings while the build branches are being merged:
-  - `JSONMissingSection` for sections that are not merged yet (§4.1).
   - `ValidSettingsKey` where a template still uses a setting id that the section schema does not have. Fix the template or the schema in the integration pass; do not add unused settings.
   - `OrphanedSnippet` for unused Dawn snippets.
 - **Colour literals.** `grep -rnE '#[0-9a-fA-F]{3,8}\b' assets sections snippets layout --include=*.css --include=*.liquid --include=*.js | grep -v adiy-tokens.css` must stay empty for A-DIY files. Dawn files are cleaned as they are restyled.
 - **Previews.** Preview only on a separate development store (`shopify theme dev`), never on the live store.
+
+---
+
+## 11. Known gaps
+
+Open items found while writing this README. Fix them in the integration pass; none of them is a reason to edit templates by hand in Admin.
+
+- `templates/gift_card.liquid` was changed for A-DIY but has no top `{% comment %}` (it starts with `{% layout none %}`).
+- `snippets/location-crumbs` is not rendered anywhere. The `page.city-seo` hero (`image-banner` breadcrumb block) renders `breadcrumbs` without `items`, and the `page.state-seo` hero (`hero-split` breadcrumb block) prints `Deck Builders in [state]` without replacing the token.
+- The usage line in `snippets/token-replace` names `state_seo.state` / `city_seo.city`; the keys actually read are listed in §6.2.
+- `assets/faq-filter.js` is not loaded by any Liquid file.
+- `state_seo.*` / `city_seo.*` metafield keys and the field types of the reused metaobjects (`state_seo_faq`, `state_seo_city`, `city_seo_state`, `deck_size_page`) must still be checked against the live store (import README, "Blockers").
+- Theme Check reports `ValidSettingsKey` errors where templates use setting ids that the section schemas do not have; two integration passes are renaming them.

@@ -67,7 +67,9 @@
       {%- endif -%}
     {%- else -%}
       {%- if s.image != blank -%}
+        {%- if s.media_link != blank -%}<a href="{{ s.media_link }}" class="iwt__media-link" tabindex="-1" aria-hidden="true">{%- endif -%}
         {%- render 'responsive-image', image: s.image, widths: '375,550,750,1100,1500', sizes: media_sizes, class: 'iwt__img', alt: media_alt -%}
+        {%- if s.media_link != blank -%}</a>{%- endif -%}
       {%- endif -%}
   {%- endcase -%}
 {%- endcapture -%}
@@ -285,6 +287,7 @@
     },
     { "type": "image_picker", "id": "image", "label": "Image / poster", "info": "Main image, or the poster for a video." },
     { "type": "text", "id": "image_alt", "label": "Image alt text", "info": "Overrides the file's alt text." },
+    { "type": "url", "id": "media_link", "label": "Image link", "info": "Optional: makes the image clickable (Deck vs Patio foundation image to deck kits). Buttons stay the accessible link." },
     { "type": "video", "id": "video", "label": "Video", "info": "Shopify-hosted video; plays muted on loop while in view (paused under reduced motion)." },
     { "type": "video_url", "id": "video_url", "label": "Video link", "accept": [ "youtube", "vimeo" ], "info": "YouTube or Vimeo URL, loaded only after a click." },
     { "type": "text", "id": "video_label", "label": "Video name", "info": "Accessible name of the play button / iframe.", "default": "Play video" },
@@ -409,8 +412,8 @@
           "default": "brand-soft"
         },
         {
-          "type": "select", "id": "heading_tag", "label": "Heading tag", "info": "Paragraph unless the box heading is a real sub-heading.",
-          "options": [ { "value": "h3", "label": "H3" }, { "value": "h4", "label": "H4" }, { "value": "p", "label": "Paragraph" } ],
+          "type": "select", "id": "heading_tag", "label": "Heading tag", "info": "Paragraph unless the box heading is a real sub-heading; H2 when the box is its own topic (RV covered decks).",
+          "options": [ { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }, { "value": "h4", "label": "H4" }, { "value": "p", "label": "Paragraph" } ],
           "default": "p"
         }
       ]

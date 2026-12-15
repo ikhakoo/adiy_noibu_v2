@@ -3,7 +3,7 @@
   CSS only). Container: plain (Home trust icons) or pill (DeckKits / which-deck band).
   Templates: index (Home, row + phone marquee). Later: collection.deck-kits (pill), collection.deck-material-hub
   (kit-promise band), page.state-seo, page.city-seo, page.deck-type (marquee), page.how-to-build-a-deck.
-  Depends on: snippets/section-style, responsive-image; assets/section-icon-strip.css.
+  Depends on: snippets/section-style, section-heading, responsive-image; assets/section-icon-strip.css.
 {% endcomment %}
 {{ 'section-icon-strip.css' | asset_url | stylesheet_tag }}
 {%- render 'section-style', section: section -%}
@@ -50,6 +50,9 @@
     {% endif %}
   >
     <div class="icon-strip__wrap page-width">
+      {%- if s.heading != blank -%}
+        {%- render 'section-heading', heading: s.heading, tag: s.heading_tag, visual: 'h3', align: 'center', class: 'icon-strip__heading' -%}
+      {%- endif -%}
       <div class="icon-strip__box">
         <div class="icon-strip__viewport">
           <ul class="icon-strip__group" role="list">
@@ -73,6 +76,8 @@
   "class": "section-icon-strip",
   "max_blocks": 8,
   "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "heading", "label": "Heading", "info": "Optional heading above the strip (ByMaterial kit-promise band: \"Whichever you pick, every kit comes with\")." },
     { "type": "header", "content": "Layout" },
     {
       "type": "select", "id": "layout", "label": "Layout", "info": "Static row, continuous marquee, or row on desktop with a marquee on phones (Home).",
@@ -95,6 +100,12 @@
       "type": "select", "id": "color_scheme", "label": "Background", "info": "Section colour scheme (palette tokens).",
       "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface grey" }, { "value": "brand-soft", "label": "Brand soft" }, { "value": "brand", "label": "Brand green" }, { "value": "ink", "label": "Ink black" } ],
       "default": "surface"
+    },
+    { "type": "header", "content": "SEO" },
+    {
+      "type": "select", "id": "heading_tag", "label": "Heading tag", "info": "Tag of the optional heading; never H1.",
+      "options": [ { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }, { "value": "p", "label": "Paragraph" } ],
+      "default": "h2"
     }
   ],
   "blocks": [

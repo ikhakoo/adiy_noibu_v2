@@ -1,9 +1,10 @@
 {% comment %}
   Section #12 contact-form (Dawn handle, rewritten) — "Or Send Us A Message" card with the Shopify contact form.
   Fields: Name, Email, Subject, Message (contact[Name], contact[email], contact[Subject], contact[body]).
-  States: CoEmpty (submit with required fields empty → "Please fill in the marked fields.", fields outlined),
+  States: CoEmpty (submit with required fields empty → error text, default "Please adjust the following:" per C7, fields outlined),
   CoSent (form.posted_successfully? → thank-you message, empty form). Required fields: setting `required_mode`
-  (default "all" = the prototype; "email" = SpecForms / Dawn default). Server errors (invalid email) reuse the error box.
+  (default "email" = SpecForms / Dawn default per decision C7; "all" = the prototype). Required labels carry an aria-hidden *
+  explained by the `required_note` line. Server errors (invalid email) reuse the error box.
   Templates: page.contact-us (and Dawn page.contact). Optional ContactPage JSON-LD whose mainEntity references the global Organization (@id /#organization).
   Dependencies: snippet section-style; assets section-contact-form.css, adiy-contact-form.js;
   global settings email, phone_tel.
@@ -43,6 +44,15 @@
             <div class="contact-form__message contact-form__message--success" role="status" tabindex="-1" autofocus>
               {{ section.settings.success_message | escape }}
             </div>
+            {%- comment -%} Client-side error box stays available after a successful post (review M-7) {%- endcomment -%}
+            <div
+              class="contact-form__message contact-form__message--error"
+              id="{{ msg_id }}"
+              role="alert"
+              tabindex="-1"
+              data-client-error
+              hidden
+            ></div>
           {%- elsif form.errors -%}
             <div class="contact-form__message contact-form__message--error" id="{{ msg_id }}" role="alert" tabindex="-1" autofocus>
               {{ section.settings.error_message | escape }}
@@ -64,9 +74,13 @@
             ></div>
           {%- endif -%}
 
+          {%- if section.settings.required_note != blank -%}
+            <p class="contact-form__required-note">{{ section.settings.required_note | escape }}</p>
+          {%- endif -%}
+
           <div class="contact-form__row">
             <div class="contact-form__field">
-              <label for="{{ form_id }}-name">{{ section.settings.label_name | escape }}</label>
+              <label for="{{ form_id }}-name">{{ section.settings.label_name | escape }}{% if require_all %}<span class="contact-form__req" aria-hidden="true"> *</span>{% endif %}</label>
               <input
                 id="{{ form_id }}-name"
                 type="text"
@@ -79,7 +93,7 @@
               >
             </div>
             <div class="contact-form__field">
-              <label for="{{ form_id }}-email">{{ section.settings.label_email | escape }}</label>
+              <label for="{{ form_id }}-email">{{ section.settings.label_email | escape }}<span class="contact-form__req" aria-hidden="true"> *</span></label>
               <input
                 id="{{ form_id }}-email"
                 type="email"
@@ -99,7 +113,7 @@
           </div>
 
           <div class="contact-form__field">
-            <label for="{{ form_id }}-subject">{{ section.settings.label_subject | escape }}</label>
+            <label for="{{ form_id }}-subject">{{ section.settings.label_subject | escape }}{% if require_all %}<span class="contact-form__req" aria-hidden="true"> *</span>{% endif %}</label>
             <input
               id="{{ form_id }}-subject"
               type="text"
@@ -111,7 +125,7 @@
           </div>
 
           <div class="contact-form__field">
-            <label for="{{ form_id }}-body">{{ section.settings.label_message | escape }}</label>
+            <label for="{{ form_id }}-body">{{ section.settings.label_message | escape }}{% if require_all %}<span class="contact-form__req" aria-hidden="true"> *</span>{% endif %}</label>
             <textarea
               id="{{ form_id }}-body"
               name="contact[body]"
@@ -218,25 +232,32 @@
     },
     {
       "type": "header",
-      "content": "Validation"
+      "content": "Content"
     },
     {
       "type": "select",
       "id": "required_mode",
       "label": "Required fields",
-      "info": "All four (wireframe prototype) or email only (SpecForms / Shopify default). Owner to confirm.",
+      "info": "Email only (decision C7: SpecForms / Shopify default) or all four fields (wireframe prototype). Owner to confirm.",
       "options": [
         { "value": "all", "label": "All fields" },
         { "value": "email", "label": "Email only" }
       ],
-      "default": "all"
+      "default": "email"
+    },
+    {
+      "type": "text",
+      "id": "required_note",
+      "label": "Required-fields note",
+      "info": "Short line above the fields explaining the * marker on required labels (WCAG 3.3.2). Leave empty to hide.",
+      "default": "Fields marked * are required."
     },
     {
       "type": "text",
       "id": "error_message",
       "label": "Error message",
       "info": "Shown above the form when a required field is empty or the email is invalid.",
-      "default": "Please fill in the marked fields."
+      "default": "Please adjust the following:"
     },
     {
       "type": "text",
