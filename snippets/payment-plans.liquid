@@ -1,0 +1,105 @@
+{% comment %}
+  payment-plans — split-payment step: "Pay in full" + one card per selling plan (Pay in 4/6/8).
+  Used by: sections/main-product.liquid (block payment_plans, purchase_mode "split",
+  template product.split-payments); planned for sections/size-hero.liquid.
+  Dependencies: assets/adiy-purchase.js (keeps the chosen plan across variant changes and tells the
+  delivery estimate which plan is chosen), assets/section-main-product.css (.plans).
+
+  Plans are created by the existing adiy-payment-plans app (selling plans can only be created by an
+  app). The theme only renders product.selling_plan_groups for the selected variant and submits
+  `selling_plan` with the product form (form= attribute). "Pay in full" submits an empty selling_plan
+  (one-time purchase); its saving comes from shop.metafields.payment_plans.pay_in_full
+  {"type": "percent" | "amount" | "none", "value": n}, written by the same app, so the card and the
+  automatic checkout discount always match. Amounts are rounded to whole dollars for display only.
+  Nothing renders when the product has no selling plans ("If no plan applies, the step is not shown").
+
+  Params:
+  - product {product} required
+  - variant {variant} required
+  - opts {object} block settings: full_label, full_note, per_label, count_note ([n]), note (default plan: settings.split_default_plan, matched by name)
+  - form_id {string} product form id
+  - id {string} unique id (block.id)
+  - step_label {string} rendered step header ("Step 3: Choose Your Payment Plan")
+{% endcomment %}
+{%- if product.selling_plan_groups.size > 0 and variant.selling_plan_allocations.size > 0 -%}
+  {%- liquid
+    assign pay_in_full = shop.metafields.payment_plans.pay_in_full.value
+    assign saving = 0
+    if pay_in_full.type == 'percent' and pay_in_full.value > 0
+      assign saving = variant.price | times: pay_in_full.value | divided_by: 100.0 | round
+    elsif pay_in_full.type == 'amount' and pay_in_full.value > 0
+      assign saving = pay_in_full.value | times: 100 | round | at_most: variant.price
+    endif
+    assign full_price = variant.price | minus: saving
+
+    assign default_name = settings.split_default_plan | default: 'Pay in 4' | downcase
+    if default_name contains 'full'
+      assign default_count = 1
+    else
+      assign default_count = default_name | remove: 'pay in' | strip | plus: 0
+    endif
+    assign selected_id = product.selected_selling_plan.id
+    if selected_id == blank
+      for allocation in variant.selling_plan_allocations
+        assign count = allocation.selling_plan.options.first.value | remove: 'Pay in ' | plus: 0
+        if count == default_count
+          assign selected_id = allocation.selling_plan.id
+        endif
+      endfor
+    endif
+    if selected_id == blank and default_count != 1
+      assign selected_id = variant.selling_plan_allocations.first.selling_plan.id
+    endif
+  -%}
+  <div class="plans" data-plans>
+    {%- if step_label != blank -%}<p class="pdp-step__head" id="PlansHead-{{ id }}">{{ step_label }}</p>{%- endif -%}
+    <fieldset class="plans__grid" id="PaymentPlans-{{ id }}" data-adiy-refresh data-keep-checked="selling_plan" aria-labelledby="PlansHead-{{ id }}">
+      <label class="plans__card">
+        <input type="radio" class="plans__input" name="selling_plan" value="" form="{{ form_id }}" data-installments="1" data-plan-name="{{ opts.full_label | escape }}"{% if selected_id == blank %} checked{% endif %}>
+        <span class="plans__title">{{ opts.full_label }}</span>
+        {%- if saving > 0 -%}
+          <s class="plans__compare">
+            <span class="visually-hidden">Regular price</span>
+            {{- variant.price | divided_by: 100.0 | round | times: 100 | money_without_trailing_zeros -}}
+          </s>
+          <span class="plans__amount">
+            <span class="visually-hidden">Sale price</span>
+            {{- full_price | divided_by: 100.0 | round | times: 100 | money_without_trailing_zeros -}}
+          </span>
+          <span class="plans__save">{{ opts.save_label | default: 'Save' }} {{ saving | divided_by: 100.0 | round | times: 100 | money_without_trailing_zeros }}</span>
+        {%- else -%}
+          <span class="plans__amount">{{ full_price | divided_by: 100.0 | round | times: 100 | money_without_trailing_zeros }}</span>
+          {%- if opts.full_note != blank -%}<span class="plans__note">{{ opts.full_note }}</span>{%- endif -%}
+        {%- endif -%}
+      </label>
+      {%- for allocation in variant.selling_plan_allocations -%}
+        {%- liquid
+          assign plan_title = allocation.selling_plan.options.first.value | default: allocation.selling_plan.name
+          assign count = plan_title | remove: 'Pay in ' | plus: 0
+          assign count_note = opts.count_note | replace: '[n]', count
+        -%}
+        <label class="plans__card">
+          <input
+            type="radio"
+            class="plans__input"
+            name="selling_plan"
+            value="{{ allocation.selling_plan.id }}"
+            form="{{ form_id }}"
+            data-installments="{{ count }}"
+            data-plan-name="{{ allocation.selling_plan.name | escape }}"
+            {% if allocation.selling_plan.id == selected_id %}
+              checked
+            {% endif %}
+          >
+          <span class="plans__title">{{ plan_title | escape }}</span>
+          <span class="plans__amount">
+            {{- allocation.price | divided_by: 100.0 | round | times: 100 | money_without_trailing_zeros -}}
+            <span class="plans__per">{{ opts.per_label }}</span>
+          </span>
+          {%- if count > 0 and count_note != blank -%}<span class="plans__note">{{ count_note }}</span>{%- endif -%}
+        </label>
+      {%- endfor -%}
+    </fieldset>
+    {%- if opts.note != blank -%}<p class="plans__footnote">{{ opts.note }}</p>{%- endif -%}
+  </div>
+{%- endif -%}

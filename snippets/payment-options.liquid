@@ -1,0 +1,86 @@
+{% comment %}
+  payment-options — financing line "Starting at $205/mo or 0% APR with [Affirm]." plus the
+  "Show more" box (Affirm, Klarna, Shop Pay rows). `compact: true` renders only the line with a
+  "See if you qualify" link (the line under the Add to cart button).
+  Used by: sections/main-product.liquid (blocks financing, affirm_line); planned for sections/size-hero.liquid.
+  Dependencies: assets/adiy-purchase.js (<adiy-financing>: toggle, aria-expanded, label swap),
+  assets/section-main-product.css (.pay-opts), snippet 'responsive-image'.
+
+  The monthly amount is computed, never typed: ceil(price ÷ months), months from the block setting
+  `months`, then the global settings.financing_months, then 24.
+
+  Params:
+  - price {number} variant price in cents (required)
+  - opts {object} block settings (pass block.settings) with these ids: months, prefix, suffix, logo, toggle_label,
+    toggle_label_open, row_1_logo, row_1_text, row_1_link … row_3_*, button_label, qualify_label,
+    qualify_link
+  - id {string} unique id (block.id)
+  - compact {boolean} line + qualify link only
+{% endcomment %}
+{%- liquid
+  assign months = opts.months | default: settings.financing_months | default: 24
+  if months < 1
+    assign months = 24
+  endif
+  assign cents_per_month = months | times: 100.0
+  assign monthly = price | divided_by: cents_per_month | ceil | times: 100
+-%}
+{%- capture line -%}
+  <span class="pay-opts__prefix">{{ opts.prefix }}</span>
+  <span class="pay-opts__amount" data-adiy-refresh id="PayOptsAmount-{{ id }}">{{ monthly | money_without_trailing_zeros }}</span>
+  <span class="pay-opts__suffix">{{ opts.suffix }}</span>
+  {%- if opts.logo != blank -%}
+    {%- render 'responsive-image', image: opts.logo, widths: '88,176', sizes: '44px', class: 'pay-opts__logo' -%}
+  {%- endif -%}
+  <span class="pay-opts__dot">.</span>
+{%- endcapture -%}
+
+{%- if compact -%}
+  <p class="pay-opts pay-opts--compact">
+    {{ line }}
+    {%- if opts.qualify_label != blank -%}
+      <a class="pay-opts__qualify" href="{{ opts.qualify_link | default: '#' }}">{{ opts.qualify_label }}</a>
+    {%- endif -%}
+  </p>
+{%- else -%}
+  <adiy-financing class="pay-opts">
+    <div class="pay-opts__row">
+      <p class="pay-opts__line">{{ line }}</p>
+      <span class="pay-opts__sep" aria-hidden="true">|</span>
+      <button
+        type="button"
+        class="pay-opts__toggle"
+        aria-expanded="false"
+        aria-controls="PayOptsBox-{{ id }}"
+        data-label-closed="{{ opts.toggle_label | escape }}"
+        data-label-open="{{ opts.toggle_label_open | escape }}"
+      >
+        <span class="pay-opts__toggle-text">{{ opts.toggle_label }}</span>
+        <svg aria-hidden="true" focusable="false" width="10" height="7" viewBox="0 0 10 7" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1l4 4 4-4"/></svg>
+      </button>
+    </div>
+    <div class="pay-opts__box" id="PayOptsBox-{{ id }}" hidden>
+      {%- for i in (1..3) -%}
+        {%- liquid
+          assign logo_key = 'row_' | append: i | append: '_logo'
+          assign text_key = 'row_' | append: i | append: '_text'
+          assign link_key = 'row_' | append: i | append: '_link'
+          assign row_text = opts[text_key]
+        -%}
+        {%- if row_text != blank -%}
+          <div class="pay-opts__provider">
+            <div class="pay-opts__provider-logo">
+              {%- if opts[logo_key] != blank -%}
+                {%- render 'responsive-image', image: opts[logo_key], widths: '120,240', sizes: '120px', class: 'pay-opts__provider-img' -%}
+              {%- endif -%}
+            </div>
+            <div class="pay-opts__provider-text">{{ row_text }}</div>
+            {%- if opts.button_label != blank -%}
+              <a class="pay-opts__learn" href="{{ opts[link_key] | default: '#' }}">{{ opts.button_label }}</a>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </adiy-financing>
+{%- endif -%}

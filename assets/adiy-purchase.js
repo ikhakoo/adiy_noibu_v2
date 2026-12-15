@@ -1,0 +1,429 @@
+/*
+  adiy-purchase.js — buy-box behaviour for sections/main-product.liquid (and later sections/size-hero.liquid).
+  Loaded with `defer` by the section. Reuses Dawn: product-info.js publishes PUB_SUB_EVENTS.variantChange
+  with the re-rendered section HTML; product-form.js does the add to cart. This file only adds:
+
+  <adiy-purchase>          after a variant change, copies every [data-adiy-refresh][id] element from the new
+                           HTML (promo line, monthly amounts, reserve deck price, payment plans), keeping the
+                           chosen payment plan (I-20, I-27).
+  <adiy-promo-copy>        copies the promo code, shows "Copied!" for data-duration ms (I-23).
+  <adiy-financing>         "Show more" / "Hide" lender box, max-height transition (I-24).
+  <adiy-reserve-form>      month radios built from today (YYYY-MM values, same as the live theme), blocks
+                           submit with no month: error + red border + scroll + focus (I-26).
+  <adiy-delivery-estimate> "Get it delivered by" business-day range; with a payment plan of N payments the
+                           range starts N−1 months from today (I-27).
+  <adiy-sale-timer>        dd/hh/mm/ss countdown to data-end, hides itself at zero (I-28).
+  <adiy-gallery-nav>       prev/next arrows over the Dawn media gallery, disabled at the ends (I-17).
+
+  Reduced motion: no smooth scrolling, no height animation.
+*/
+(() => {
+  const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  /* ---------- Variant refresh ---------- */
+  if (!customElements.get('adiy-purchase')) {
+    customElements.define(
+      'adiy-purchase',
+      class AdiyPurchase extends HTMLElement {
+        connectedCallback() {
+          if (typeof subscribe !== 'function' || typeof PUB_SUB_EVENTS === 'undefined') return;
+          this.unsubscribe = subscribe(PUB_SUB_EVENTS.variantChange, ({ data }) => {
+            if (!data || data.sectionId !== this.dataset.section || !data.html) return;
+            this.refresh(data.html);
+          });
+        }
+
+        disconnectedCallback() {
+          if (this.unsubscribe) this.unsubscribe();
+        }
+
+        refresh(html) {
+          this.querySelectorAll('[data-adiy-refresh][id]').forEach((current) => {
+            const next = html.getElementById(current.id);
+            if (!next) return;
+            const keepName = current.dataset.keepChecked;
+            const kept = keepName ? current.querySelector(`input[name="${keepName}"]:checked`)?.value : null;
+            current.innerHTML = next.innerHTML;
+            current.hidden = next.hidden;
+            if (keepName && kept !== null && kept !== undefined) {
+              const match = Array.from(current.querySelectorAll(`input[name="${keepName}"]`)).find(
+                (input) => input.value === kept
+              );
+              if (match) match.checked = true;
+            }
+          });
+          this.querySelectorAll('adiy-delivery-estimate').forEach((el) => el.render());
+        }
+      }
+    );
+  }
+
+  /* ---------- Promo code copy ---------- */
+  if (!customElements.get('adiy-promo-copy')) {
+    customElements.define(
+      'adiy-promo-copy',
+      class AdiyPromoCopy extends HTMLElement {
+        connectedCallback() {
+          this.button = this.querySelector('button');
+          this.chip = this.querySelector('[role="status"]');
+          if (!this.button) return;
+          this.button.addEventListener('click', () => this.copy());
+        }
+
+        async copy() {
+          const code = this.dataset.code || '';
+          try {
+            await navigator.clipboard.writeText(code);
+          } catch (e) {
+            // Clipboard refused: select the code so it can be copied by hand.
+            const text = this.querySelector('.promo-line__code-text');
+            if (text && window.getSelection) {
+              const range = document.createRange();
+              range.selectNodeContents(text);
+              const selection = window.getSelection();
+              selection.removeAllRanges();
+              selection.addRange(range);
+            }
+          }
+          if (!this.chip) return;
+          this.chip.hidden = false;
+          clearTimeout(this.timer);
+          this.timer = setTimeout(() => {
+            this.chip.hidden = true;
+          }, parseInt(this.dataset.duration, 10) || 1800);
+        }
+      }
+    );
+  }
+
+  /* ---------- Financing "Show more" ---------- */
+  if (!customElements.get('adiy-financing')) {
+    customElements.define(
+      'adiy-financing',
+      class AdiyFinancing extends HTMLElement {
+        connectedCallback() {
+          this.toggle = this.querySelector('[aria-controls]');
+          this.box = this.toggle && document.getElementById(this.toggle.getAttribute('aria-controls'));
+          if (!this.toggle || !this.box) return;
+          this.toggle.addEventListener('click', () => this.setOpen(this.toggle.getAttribute('aria-expanded') !== 'true'));
+        }
+
+        setOpen(open) {
+          const label = this.toggle.querySelector('.pay-opts__toggle-text');
+          this.toggle.setAttribute('aria-expanded', String(open));
+          if (label) label.textContent = open ? this.toggle.dataset.labelOpen : this.toggle.dataset.labelClosed;
+          const box = this.box;
+          if (reduceMotion()) {
+            box.hidden = !open;
+            box.style.removeProperty('max-height');
+            return;
+          }
+          if (open) {
+            box.hidden = false;
+            box.style.maxHeight = '0px';
+            box.style.opacity = '0';
+            requestAnimationFrame(() => {
+              box.style.maxHeight = `${box.scrollHeight + 20}px`;
+              box.style.opacity = '1';
+            });
+          } else {
+            box.style.maxHeight = '0px';
+            box.style.opacity = '0';
+            box.addEventListener(
+              'transitionend',
+              () => {
+                if (this.toggle.getAttribute('aria-expanded') === 'false') box.hidden = true;
+              },
+              { once: true }
+            );
+          }
+        }
+      }
+    );
+  }
+
+  /* ---------- Reserve: delivery month picker + validation ---------- */
+  if (!customElements.get('adiy-reserve-form')) {
+    customElements.define(
+      'adiy-reserve-form',
+      class AdiyReserveForm extends HTMLElement {
+        connectedCallback() {
+          this.calendar = this.querySelector('[data-reserve-months]');
+          this.card = this.querySelector('[data-reserve-card]');
+          this.error = this.querySelector('[role="alert"]');
+          this.form = document.getElementById(this.dataset.formId);
+          if (this.calendar && !this.calendar.childElementCount) this.build();
+          this.addEventListener('change', (event) => {
+            if (event.target.matches('input[type="radio"]')) this.setError(false);
+          });
+          if (this.form && !this.form.dataset.reserveGuard) {
+            this.form.dataset.reserveGuard = 'true';
+            // Capture phase: runs before Dawn's product-form submit handler.
+            this.form.addEventListener('submit', (event) => this.guard(event), true);
+          }
+        }
+
+        build() {
+          const ahead = Math.max(1, parseInt(this.dataset.monthsAhead, 10) || 12);
+          const startOffset = this.dataset.includeCurrent === 'true' ? 0 : 1;
+          const today = new Date();
+          const name = this.dataset.inputName;
+          const formId = this.dataset.formId;
+          const years = new Map();
+          for (let i = 0; i < ahead; i += 1) {
+            const d = new Date(today.getFullYear(), today.getMonth() + startOffset + i, 1);
+            if (!years.has(d.getFullYear())) years.set(d.getFullYear(), []);
+            years.get(d.getFullYear()).push(d.getMonth());
+          }
+          const fragment = document.createDocumentFragment();
+          years.forEach((months, year) => {
+            const group = document.createElement('div');
+            group.className = 'reserve__year';
+            group.setAttribute('role', 'group');
+            group.setAttribute('aria-label', String(year));
+            const title = document.createElement('p');
+            title.className = 'reserve__year-title';
+            title.setAttribute('aria-hidden', 'true');
+            title.textContent = year;
+            const grid = document.createElement('div');
+            grid.className = 'reserve__months';
+            months.forEach((month) => {
+              const label = document.createElement('label');
+              label.className = 'reserve__month';
+              const input = document.createElement('input');
+              input.type = 'radio';
+              input.name = name;
+              input.value = `${year}-${String(month + 1).padStart(2, '0')}`;
+              if (formId) input.setAttribute('form', formId);
+              input.setAttribute('aria-label', `${MONTHS_SHORT[month]} ${year}`);
+              const text = document.createElement('span');
+              text.textContent = MONTHS_SHORT[month];
+              text.setAttribute('aria-hidden', 'true');
+              label.append(input, text);
+              grid.append(label);
+            });
+            group.append(title, grid);
+            fragment.append(group);
+          });
+          this.calendar.append(fragment);
+        }
+
+        guard(event) {
+          if (!this.isConnected) return;
+          const chosen = this.querySelector('input[type="radio"]:checked');
+          if (chosen) return;
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          this.setError(true);
+          this.card?.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' });
+          this.querySelector('input[type="radio"]')?.focus({ preventScroll: true });
+        }
+
+        setError(on) {
+          if (this.error) this.error.hidden = !on;
+          this.card?.classList.toggle('is-invalid', on);
+        }
+      }
+    );
+  }
+
+  /* ---------- Delivery estimate (business days; split plans ship after the last payment) ---------- */
+  const addBusinessDays = (start, days) => {
+    const d = new Date(start.getTime());
+    let left = days;
+    while (left > 0) {
+      d.setDate(d.getDate() + 1);
+      const day = d.getDay();
+      if (day !== 0 && day !== 6) left -= 1;
+    }
+    return d;
+  };
+
+  const formatRange = (from, to) => {
+    const month = (d) => d.toLocaleString('en-US', { month: 'long' });
+    const thisYear = new Date().getFullYear();
+    const yearSuffix = to.getFullYear() !== thisYear ? `, ${to.getFullYear()}` : '';
+    if (from.getMonth() === to.getMonth() && from.getFullYear() === to.getFullYear()) {
+      return `${month(from)} ${from.getDate()}–${to.getDate()}${yearSuffix}`;
+    }
+    return `${month(from)} ${from.getDate()} – ${month(to)} ${to.getDate()}${yearSuffix}`;
+  };
+
+  if (!customElements.get('adiy-delivery-estimate')) {
+    customElements.define(
+      'adiy-delivery-estimate',
+      class AdiyDeliveryEstimate extends HTMLElement {
+        connectedCallback() {
+          this.onChange = (event) => {
+            if (event.target.matches && event.target.matches('input[name="selling_plan"]')) this.render();
+          };
+          document.addEventListener('change', this.onChange);
+          this.render();
+        }
+
+        disconnectedCallback() {
+          document.removeEventListener('change', this.onChange);
+        }
+
+        checkedPlan() {
+          const formId = this.dataset.formId;
+          return document.querySelector(`input[name="selling_plan"][form="${formId}"]:checked`);
+        }
+
+        installments() {
+          const checked = this.checkedPlan();
+          return checked ? parseInt(checked.dataset.installments, 10) || 1 : 1;
+        }
+
+        /* Theme setting split_eta_text: one "Plan name: text" per line, passed as |~|name|:|text pairs. */
+        typedEta() {
+          const checked = this.checkedPlan();
+          if (!checked || !this.dataset.eta) return '';
+          const name = (checked.dataset.planName || '').trim().toLowerCase();
+          const pair = this.dataset.eta
+            .split('|~|')
+            .map((p) => p.split('|:|'))
+            .find((p) => p.length === 2 && p[0].trim().toLowerCase() === name);
+          return pair ? pair[1].trim() : '';
+        }
+
+        render() {
+          const min = parseInt(this.dataset.min, 10) || 10;
+          const max = parseInt(this.dataset.max, 10) || 14;
+          const n = this.installments();
+          const today = new Date();
+          const start = n > 1 ? new Date(today.getFullYear(), today.getMonth() + n - 1, today.getDate()) : today;
+          const target = this.querySelector('[data-delivery-date]');
+          const typed = this.typedEta();
+          if (target) target.textContent = typed || formatRange(addBusinessDays(start, min), addBusinessDays(start, max));
+          const stock = this.querySelector('[data-delivery-sub="stock"]');
+          const plan = this.querySelector('[data-delivery-sub="plan"]');
+          if (stock) stock.hidden = n > 1;
+          if (plan) plan.hidden = n <= 1;
+        }
+      }
+    );
+  }
+
+  /* ---------- Sale countdown ---------- */
+  /* "YYYY-MM-DD HH:MM" (theme setting sale_end) is wall time in the sale time zone; ISO strings with an offset
+     are used as they are. */
+  function parseEnd(value, tz) {
+    if (!value) return NaN;
+    const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/.exec(value.trim());
+    if (!m) return Date.parse(value);
+    const guess = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0));
+    try {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: tz || 'America/New_York',
+        hourCycle: 'h23',
+        year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
+      }).formatToParts(new Date(guess));
+      const get = (type) => +parts.find((p) => p.type === type).value;
+      const asTz = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'), get('second'));
+      return guess - (asTz - guess);
+    } catch (e) {
+      return guess;
+    }
+  }
+
+  if (!customElements.get('adiy-sale-timer')) {
+    customElements.define(
+      'adiy-sale-timer',
+      class AdiySaleTimer extends HTMLElement {
+        connectedCallback() {
+          this.end = parseEnd(this.dataset.end, this.dataset.tz);
+          if (Number.isNaN(this.end)) return;
+          this.units = {};
+          this.querySelectorAll('[data-unit]').forEach((el) => {
+            this.units[el.dataset.unit] = el;
+          });
+          this.tick();
+          this.interval = setInterval(() => this.tick(), 1000);
+        }
+
+        disconnectedCallback() {
+          clearInterval(this.interval);
+        }
+
+        tick() {
+          const left = this.end - Date.now();
+          if (left <= 0) {
+            this.hidden = true;
+            clearInterval(this.interval);
+            return;
+          }
+          this.hidden = false;
+          const s = Math.floor(left / 1000);
+          const pad = (v) => String(v).padStart(2, '0');
+          const values = {
+            d: `${pad(Math.floor(s / 86400))}d`,
+            h: `${pad(Math.floor((s % 86400) / 3600))}h`,
+            m: `${pad(Math.floor((s % 3600) / 60))}m`,
+            s: `${pad(s % 60)}s`,
+          };
+          Object.keys(values).forEach((key) => {
+            if (this.units[key]) this.units[key].textContent = values[key];
+          });
+        }
+      }
+    );
+  }
+
+  /* ---------- Gallery arrows over Dawn's media gallery ---------- */
+  if (!customElements.get('adiy-gallery-nav')) {
+    customElements.define(
+      'adiy-gallery-nav',
+      class AdiyGalleryNav extends HTMLElement {
+        connectedCallback() {
+          this.gallery = document.getElementById(this.dataset.gallery);
+          if (!this.gallery) return;
+          this.prev = this.querySelector('[data-dir="-1"]');
+          this.next = this.querySelector('[data-dir="1"]');
+          this.querySelectorAll('[data-dir]').forEach((button) =>
+            button.addEventListener('click', () => this.go(parseInt(button.dataset.dir, 10)))
+          );
+          this.list = this.gallery.querySelector('.product__media-list');
+          this.list?.addEventListener('scroll', () => this.update(), { passive: true });
+          this.gallery.addEventListener('click', () => requestAnimationFrame(() => this.update()));
+          this.update();
+        }
+
+        items() {
+          return Array.from(this.gallery.querySelectorAll('.product__media-list [data-media-id]'));
+        }
+
+        currentIndex(items) {
+          const list = this.list;
+          if (list && list.scrollWidth > list.clientWidth + 1 && items[0]) {
+            return Math.round(list.scrollLeft / items[0].offsetWidth);
+          }
+          const active = items.findIndex((item) => item.classList.contains('is-active'));
+          return active < 0 ? 0 : active;
+        }
+
+        go(dir) {
+          const items = this.items();
+          const index = Math.min(Math.max(this.currentIndex(items) + dir, 0), items.length - 1);
+          const target = items[index];
+          if (!target) return;
+          if (typeof this.gallery.setActiveMedia === 'function') {
+            this.gallery.setActiveMedia(target.dataset.mediaId, false);
+          }
+          if (this.list && this.list.scrollWidth > this.list.clientWidth + 1) {
+            this.list.scrollTo({ left: target.offsetLeft, behavior: reduceMotion() ? 'auto' : 'smooth' });
+          }
+          requestAnimationFrame(() => this.update(index));
+        }
+
+        update(known) {
+          const items = this.items();
+          const index = typeof known === 'number' ? known : this.currentIndex(items);
+          if (this.prev) this.prev.disabled = index <= 0;
+          if (this.next) this.next.disabled = index >= items.length - 1;
+        }
+      }
+    );
+  }
+})();

@@ -1,0 +1,41 @@
+{% comment %}
+  promo-line — "or $4,399.00 with code WINTER [copy]" line under the product price.
+  Used by: sections/main-product.liquid (block promo_code); planned for sections/size-hero.liquid.
+  Dependencies: assets/adiy-purchase.js (<adiy-promo-copy>: clipboard copy + "Copied!" chip for 1.8 s),
+  assets/section-main-product.css (.promo-line styles), snippet 'icon' (name: 'check').
+
+  The sale price is never typed: price − variant.metafields.custom.discount_value (number, in dollars).
+  Nothing is output when the variant has no discount_value (> 0) or no code is set, which is how
+  "the whole line is hidden for sizes with no discount" (SpecProduct) is met without hard-coded sizes.
+
+  Params:
+  - variant {variant} required
+  - code {string} promo code; defaults to product.metafields.custom.promo_code, then settings.promo_code
+  - prefix {string} text before the price, e.g. "or"
+  - middle {string} text between price and code, e.g. "with code"
+  - copy_label {string} aria-label of the copy button, e.g. "Copy promo code"
+  - copied_label {string} chip text after copying, e.g. "Copied!"
+  - id {string} unique id (block.id) for the status element
+{% endcomment %}
+{%- liquid
+  assign promo_code = code | default: product.metafields.custom.promo_code.value | default: settings.promo_code
+  assign discount = variant.metafields.custom.discount_value.value | default: 0 | times: 100 | round
+  assign sale_price = variant.price | minus: discount
+-%}
+{%- if promo_code != blank and discount > 0 and sale_price > 0 -%}
+  <div class="promo-line">
+    {%- if prefix != blank -%}<span class="promo-line__text">{{ prefix }}</span>{%- endif -%}
+    <span class="promo-line__price">{{ sale_price | money }}</span>
+    {%- if middle != blank -%}<span class="promo-line__text">{{ middle }}</span>{%- endif -%}
+    <adiy-promo-copy class="promo-line__code" data-code="{{ promo_code | escape }}" data-duration="1800">
+      <span class="promo-line__code-text">{{ promo_code | escape }}</span>
+      <button type="button" class="promo-line__copy" aria-label="{{ copy_label | default: 'Copy promo code' | escape }}">
+        <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      </button>
+      <span class="promo-line__chip" id="PromoStatus-{{ id }}" role="status" hidden>
+        {%- render 'icon', name: 'check', size: 12 -%}
+        {{- copied_label | default: 'Copied!' -}}
+      </span>
+    </adiy-promo-copy>
+  </div>
+{%- endif -%}

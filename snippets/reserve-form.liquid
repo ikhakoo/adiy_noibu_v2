@@ -1,0 +1,79 @@
+{% comment %}
+  reserve-form — $250 reservation buy box: Deck Price card, Due Today card, delivery-month picker,
+  agreement line. Submits with the product form through `form=` attributes.
+  Used by: sections/main-product.liquid (block reserve_form, purchase_mode "reserve",
+  template product.250-products); planned for sections/size-hero.liquid.
+  Dependencies: assets/adiy-purchase.js (<adiy-reserve-form>: builds the month radios from today,
+  blocks submit without a month, scrolls to the picker and shows the error), assets/section-main-product.css.
+
+  Data (never typed):
+  - Due Today = variant.price (the $250 deposit variant).
+  - Deck Price = variant.metafields.custom.deck_price − custom.discount_value (both numbers in dollars,
+    as on the live theme). The card is hidden when deck_price is blank.
+  Line-item properties (same keys as the live theme, so the cart drawer and order exports keep working):
+  `Estimated Delivery Month` (YYYY-MM), `Price` (deck price shown), `_Order Type` = Deposit.
+
+  Params:
+  - variant {variant} required
+  - opts {object} block settings: deck_label, size_label, due_label, due_subtext, month_label,
+    include_current_month (months from settings.reserve_months_ahead), agreement (supports [deposit]), terms_label, terms_link, error_text
+  - form_id {string} product form id
+  - id {string} unique id (block.id)
+{% endcomment %}
+{%- liquid
+  assign deck_price = variant.metafields.custom.deck_price.value | default: 0 | times: 100 | round
+  assign discount = variant.metafields.custom.discount_value.value | default: 0 | times: 100 | round
+  assign offered = deck_price | minus: discount
+  if offered < 0
+    assign offered = deck_price
+  endif
+  assign deposit = variant.price | money_without_trailing_zeros
+  assign agreement = opts.agreement | replace: '[deposit]', deposit
+-%}
+<adiy-reserve-form
+  class="reserve"
+  data-form-id="{{ form_id }}"
+  data-months-ahead="{{ settings.reserve_months_ahead | default: 12 }}"
+  data-include-current="{{ opts.include_current_month }}"
+  data-input-name="properties[Estimated Delivery Month]"
+>
+  <div class="reserve__panel">
+    <div class="reserve__card reserve__card--deck" id="ReserveDeck-{{ id }}" data-adiy-refresh{% if deck_price == 0 %} hidden{% endif %}>
+      <div class="reserve__row">
+        <div>
+          <span class="reserve__label">{{ opts.deck_label }}</span>
+          <span class="reserve__size">{{ opts.size_label }} {{ variant.title | escape }}</span>
+        </div>
+        <span class="reserve__value">{{ offered | money_without_trailing_zeros }}</span>
+      </div>
+      <input type="hidden" name="properties[Price]" value="{{ offered | money_without_trailing_zeros }}" form="{{ form_id }}"{% if deck_price == 0 %} disabled{% endif %}>
+    </div>
+
+    <div class="reserve__card">
+      <div class="reserve__row">
+        <span class="reserve__label">{{ opts.due_label }}</span>
+        <span class="reserve__value reserve__value--due" id="ReserveDue-{{ id }}" data-adiy-refresh>{{ deposit }}</span>
+      </div>
+      {%- if opts.due_subtext != blank -%}<p class="reserve__subtext">{{ opts.due_subtext }}</p>{%- endif -%}
+    </div>
+
+    <div class="reserve__card reserve__card--month" data-reserve-card>
+      <fieldset class="reserve__picker" aria-describedby="ReserveError-{{ id }}">
+        <legend class="reserve__label">{{ opts.month_label }}</legend>
+        <div class="reserve__calendar" data-reserve-months></div>
+      </fieldset>
+      <p class="reserve__error" id="ReserveError-{{ id }}" role="alert" hidden>{{ opts.error_text | default: settings.reserve_error_text }}</p>
+    </div>
+    <input type="hidden" name="properties[_Order Type]" value="Deposit" form="{{ form_id }}">
+  </div>
+
+  {%- if agreement != blank -%}
+    <p class="reserve__agree">
+      {{ agreement }}
+      {%- assign terms_url = opts.terms_link | default: settings.reserve_terms_page.url -%}
+      {%- if opts.terms_label != blank and terms_url != blank %}
+        <a class="reserve__terms" href="{{ terms_url }}">{{ opts.terms_label }}</a>
+      {%- endif -%}
+    </p>
+  {%- endif -%}
+</adiy-reserve-form>
