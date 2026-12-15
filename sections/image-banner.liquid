@@ -40,16 +40,71 @@
   {% endif %}
 >
   <div class="image-banner__frame">
-    <div class="image-banner__media{% if s.mobile_image != blank or has_phone_slides %} image-banner__media--desktop{% endif %}">
+    {%- comment -%}
+      One download per viewport: the hero is a single <picture>. With a phone image its <source> swaps the file
+      below 750px; with phone slides the desktop photo gets a 1px placeholder source on phones and the first
+      slide gets one on desktop, so the hidden image is never fetched. The visible image is eager +
+      fetchpriority high (responsive-image eager: true).
+    {%- endcomment -%}
+    {%- liquid
+      assign blank_gif = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
+      assign mobile_srcset = ''
+      if s.mobile_image != blank and has_phone_slides == false
+        assign m_max = s.mobile_image.width | default: 1100
+        assign m_widths = '375,750,1100' | split: ','
+        for w in m_widths
+          assign w_num = w | plus: 0
+          if w_num <= m_max
+            if mobile_srcset != blank
+              assign mobile_srcset = mobile_srcset | append: ', '
+            endif
+            assign m_url = s.mobile_image | image_url: width: w_num
+            assign mobile_srcset = mobile_srcset | append: m_url | append: ' ' | append: w_num | append: 'w'
+          endif
+        endfor
+        if mobile_srcset == blank
+          assign m_url = s.mobile_image | image_url: width: m_max
+          assign mobile_srcset = m_url | append: ' ' | append: m_max | append: 'w'
+        endif
+      endif
+    -%}
+    <div class="image-banner__media{% if has_phone_slides %} image-banner__media--desktop{% endif %}">
       {%- if s.image != blank -%}
-        {%- render 'responsive-image',
-          image: s.image,
-          widths: '750,1100,1500,1880,2400,2880',
-          sizes: '100vw',
-          eager: true,
-          class: 'image-banner__img',
-          alt: desktop_alt
-        -%}
+        <picture>
+          {%- if mobile_srcset != blank -%}
+            <source
+              media="(max-width: 749px)"
+              srcset="{{ mobile_srcset }}"
+              sizes="100vw"
+              width="{{ s.mobile_image.width }}"
+              height="{{ s.mobile_image.height }}"
+            >
+          {%- elsif has_phone_slides -%}
+            <source media="(max-width: 749px)" srcset="{{ blank_gif }}">
+          {%- endif -%}
+          {%- render 'responsive-image',
+            image: s.image,
+            widths: '750,1100,1500,1880,2400,2880',
+            sizes: '100vw',
+            eager: true,
+            class: 'image-banner__img',
+            alt: desktop_alt
+          -%}
+        </picture>
+      {%- elsif mobile_srcset != blank -%}
+        {%- comment -%} Phone image only: shown on phones, nothing fetched on desktop (as before). {%- endcomment -%}
+        {%- assign mobile_alt = s.mobile_image_alt | default: s.mobile_image.alt -%}
+        <picture>
+          <source media="(min-width: 750px)" srcset="{{ blank_gif }}">
+          {%- render 'responsive-image',
+            image: s.mobile_image,
+            widths: '375,750,1100',
+            sizes: '100vw',
+            eager: true,
+            class: 'image-banner__img',
+            alt: mobile_alt
+          -%}
+        </picture>
       {%- elsif request.design_mode -%}
         <div class="image-banner__placeholder"></div>
       {%- endif -%}
@@ -62,14 +117,17 @@
             <div class="image-banner__slide" {{ slide.shopify_attributes }}>
               {%- assign slide_alt = slide.settings.image_alt | default: slide.settings.image.alt -%}
               {%- if forloop.first -%}
-                {%- render 'responsive-image',
-                  image: slide.settings.image,
-                  widths: '375,750,1100',
-                  sizes: '100vw',
-                  eager: true,
-                  class: 'image-banner__img',
-                  alt: slide_alt
-                -%}
+                <picture>
+                  <source media="(min-width: 750px)" srcset="{{ blank_gif }}">
+                  {%- render 'responsive-image',
+                    image: slide.settings.image,
+                    widths: '375,750,1100',
+                    sizes: '100vw',
+                    eager: true,
+                    class: 'image-banner__img',
+                    alt: slide_alt
+                  -%}
+                </picture>
               {%- else -%}
                 {%- render 'responsive-image',
                   image: slide.settings.image,
@@ -82,18 +140,6 @@
             </div>
           {%- endif -%}
         {%- endfor -%}
-      </div>
-    {%- elsif s.mobile_image != blank -%}
-      <div class="image-banner__media image-banner__media--mobile">
-        {%- assign mobile_alt = s.mobile_image_alt | default: s.mobile_image.alt -%}
-        {%- render 'responsive-image',
-          image: s.mobile_image,
-          widths: '375,750,1100',
-          sizes: '100vw',
-          eager: true,
-          class: 'image-banner__img',
-          alt: mobile_alt
-        -%}
       </div>
     {%- endif -%}
 
