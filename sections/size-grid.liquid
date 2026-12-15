@@ -20,6 +20,7 @@
   endif
 
   assign items = ss.size_pages
+  assign all_mode = false
   if ss.source == 'auto' and dm != blank and dm.sizes.value != blank
     assign items = dm.sizes.value
   elsif ss.source == 'all' or ss.source == 'auto' and items == blank
@@ -28,7 +29,7 @@
     endcomment
     assign wood_sizes = null
     assign comp_sizes = null
-    for m in shop.metaobjects.deck_material.values
+    for m in metaobjects.deck_material.values
       assign m_name = m.name.value | downcase
       assign m_sizes = m.sizes.value
       if m_sizes == blank
@@ -48,6 +49,7 @@
         endif
       endif
     endfor
+    assign all_mode = true
     if wood_sizes != blank and comp_sizes != blank
       assign items = wood_sizes | concat: comp_sizes
     elsif wood_sizes != blank
@@ -194,8 +196,44 @@
       {%- endif -%}
 
       <div class="size-grid__grid" data-grid>
-        {%- for item in items -%}
-          {% render 'size-card', ds: item, mode: 'card', title_tag: title_tag, s: ss, index: forloop.index %}
+        {%- liquid
+          comment
+            Featured order: the list order; with "all materials", standard wood sizes, then composite, then compact.
+          endcomment
+          assign passes = 'list'
+          if all_mode
+            assign passes = 'wood,composite,compact'
+          endif
+          assign passes = passes | split: ','
+          assign idx = 0
+        -%}
+        {%- for pass in passes -%}
+          {%- for item in items -%}
+            {%- liquid
+              assign show = true
+              if pass != 'list'
+                assign it_mt = item.material.value | append: ' ' | append: item.deck_material.value.name.value | append: ' ' | append: item.product.value.title | downcase
+                assign it_compact = false
+                if item.width.value < 12
+                  assign it_compact = true
+                endif
+                assign show = false
+                if pass == 'compact' and it_compact
+                  assign show = true
+                elsif pass == 'composite' and it_compact == false and it_mt contains 'compos'
+                  assign show = true
+                elsif pass == 'wood' and it_compact == false
+                  unless it_mt contains 'compos'
+                    assign show = true
+                  endunless
+                endif
+              endif
+            -%}
+            {%- if show -%}
+              {%- assign idx = idx | plus: 1 -%}
+              {% render 'size-card', ds: item, mode: 'card', title_tag: title_tag, s: ss, index: idx %}
+            {%- endif -%}
+          {%- endfor -%}
         {%- endfor -%}
       </div>
       <p class="size-grid__empty" data-empty hidden>{{ ss.empty_text | escape }}</p>

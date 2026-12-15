@@ -1,0 +1,42 @@
+{% comment %}
+  faq-acc-item — one question/answer of sections/faq-accordion.liquid, in the adiy-accordion markup
+  ([data-acc-item] > button[data-acc-trigger][aria-expanded][aria-controls] + [data-acc-panel]).
+  Params: question (text), answer (HTML or plain text), id (unique), q_tag (h3|h4|p|span), icon_style (plus|chevron),
+  open (boolean), attrs (block.shopify_attributes).
+  Items with a blank question are skipped; a blank answer shows [To be supplied] in the theme editor only
+  (the item is hidden on the storefront).
+{% endcomment %}
+{%- liquid
+  assign answer_check = answer | strip_html | strip
+  if answer_check == blank and request.design_mode
+    assign answer = '<p>[To be supplied]</p>'
+  endif
+  assign answer_html = answer
+  unless answer contains '<'
+    assign answer_html = answer | newline_to_br | prepend: '<p>' | append: '</p>'
+  endunless
+  assign item_id = id | handle | prepend: 'Faq-'
+-%}
+{%- assign answer_check = answer | strip_html | strip -%}
+{%- if question != blank and answer_check != blank -%}
+  <div class="faq-acc__item{% if open %} is-open{% endif %}" data-acc-item {{ attrs }}>
+    <{{ q_tag }} class="faq-acc__q">
+      <button
+        type="button"
+        class="faq-acc__trigger"
+        id="{{ item_id }}-q"
+        aria-expanded="{% if open %}true{% else %}false{% endif %}"
+        aria-controls="{{ item_id }}-a"
+        data-acc-trigger
+      >
+        <span class="faq-acc__q-text">{{ question | escape }}</span>
+        <span class="faq-acc__sign" aria-hidden="true">
+          {%- if icon_style == 'chevron' -%}{% render 'icon', name: 'chevron', size: 14 %}{%- else -%}<i></i><i></i>{%- endif -%}
+        </span>
+      </button>
+    </{{ q_tag }}>
+    <div class="faq-acc__panel" id="{{ item_id }}-a" role="region" aria-labelledby="{{ item_id }}-q" data-acc-panel {% unless open %}hidden{% endunless %}>
+      <div class="faq-acc__answer">{{ answer_html }}</div>
+    </div>
+  </div>
+{%- endif -%}
