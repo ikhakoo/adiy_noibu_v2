@@ -9,21 +9,23 @@
   Relative URLs are made absolute with request.origin.
 {% endcomment %}
 {%- liquid
-  # No items: build the trail from the current template.
+  # No items: build the trail from the current template. Titles may contain '|' (e.g. 'Deck Financing | A-DIY'):
+  # turn it into '–' so the legacy 'Label|URL' parser below does not read the brand as a URL.
   if items == blank
     case request.page_type
       when 'product'
-        assign items = product.title | append: '::'
+        assign items = product.title | replace: '|', '–' | append: '::'
       when 'collection'
-        assign items = collection.title | append: '::'
+        assign items = collection.title | replace: '|', '–' | append: '::'
       when 'page'
-        assign items = page.title | append: '::'
+        assign items = page.title | replace: '|', '–' | append: '::'
       when 'blog'
-        assign items = blog.title | append: '::'
+        assign items = blog.title | replace: '|', '–' | append: '::'
       when 'article'
-        assign items = blog.title | append: '::' | append: blog.url | append: '||' | append: article.title | append: '::'
+        assign crumb_article = article.title | replace: '|', '–'
+        assign items = blog.title | replace: '|', '–' | append: '::' | append: blog.url | append: '||' | append: crumb_article | append: '::'
       when 'policy'
-        assign items = policy.title | append: '::'
+        assign items = policy.title | replace: '|', '–' | append: '::'
     endcase
   endif
 -%}

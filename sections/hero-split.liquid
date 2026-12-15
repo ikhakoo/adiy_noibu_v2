@@ -132,13 +132,13 @@
                 capture crumb_current
                   render 'token-replace', text: block.settings.current_label, state: hs_loc[0], city: hs_loc[1], abbr: hs_loc[2]
                 endcapture
-                assign crumb_current = crumb_current | strip
+                assign crumb_current = crumb_current | strip | replace: '|', '–'
                 capture crumb_parent
                   render 'token-replace', text: block.settings.parent_label, state: hs_loc[0], city: hs_loc[1], abbr: hs_loc[2]
                 endcapture
-                assign crumb_parent = crumb_parent | strip
+                assign crumb_parent = crumb_parent | strip | replace: '|', '–'
                 if crumb_current == blank
-                  assign crumb_current = page.title | default: page_title
+                  assign crumb_current = page.title | default: page_title | replace: '|', '–'
                 endif
                 assign crumbs = 'Home|' | append: routes.root_url
                 if crumb_parent != blank
