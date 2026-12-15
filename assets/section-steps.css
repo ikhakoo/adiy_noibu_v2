@@ -110,6 +110,8 @@
   letter-spacing: 0.3px;
   color: var(--scheme-text, var(--c-text));
 }
+/* Timeline: titles break onto two short lines (MaterialPage c733 width 125 at 22px, MMaterialPage c738 97 at 17px) */
+.steps--timeline .steps__title { max-width: 6.5em; margin-inline: auto; }
 .steps__desc,
 .steps__desc p {
   margin: 0;
@@ -220,6 +222,58 @@
 .steps--image-list .steps__desc,
 .steps--image-list .steps__desc p { font-size: 13px; line-height: 19.5px; }
 
+/* Text and image (DeckVsPatio "A deck, without waiting on a contractor", DeckVsPatio c296-c315 / MDeckVsPatio c252-c269):
+   1360 frame, 2 × 632 columns 96px apart, centred; left: eyebrow 14/18.2 600 ls 1.96, H2 56/61.6 700 brand,
+   intro 20/31, list gap 28, everything 28px apart; numbers 48px brand pills (stretch to the item height) 18px/600;
+   title 22/28.6 600 brand, text 17/26.35; image radius 24, 632 × 613.
+   Phone: 350 frame, heading 32/35.2, gaps 20, title 19/24.7, image 350 × 340 below the list */
+.steps--image-split .steps__inner {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 96px;
+  row-gap: 28px;
+  width: min(1360px, 100% - 80px);
+}
+.steps--image-split .steps__body { display: contents; }
+.steps--image-split .steps__head {
+  grid-column: 1;
+  align-self: end;
+  align-items: flex-start;
+  gap: 28px;
+  max-width: none;
+  margin-inline: 0;
+  text-align: left;
+}
+.steps--image-split .steps__column { grid-column: 1; align-self: start; }
+.steps--image-split .steps__media {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  overflow: hidden;
+  border-radius: 24px;
+  aspect-ratio: 632 / 613;
+  background: var(--c-surface);
+}
+.steps--image-split .steps__media img { width: 100%; height: 100%; object-fit: cover; }
+.steps--image-split .steps__eyebrow { font-size: 14px; line-height: 18.2px; font-weight: 600; letter-spacing: 1.96px; }
+.steps--image-split .steps__heading { font-size: 56px; line-height: 61.6px; font-weight: var(--fw-bold); letter-spacing: normal; color: var(--c-brand); }
+.steps--image-split .steps__text,
+.steps--image-split .steps__text p { font-size: 20px; line-height: 31px; letter-spacing: normal; color: var(--scheme-text, var(--c-text)); }
+.steps--image-split .steps__list { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.steps--image-split .steps__item { flex-direction: row; align-items: stretch; gap: 20px; text-align: left; }
+.steps--image-split .steps__marker {
+  width: 48px;
+  height: auto;
+  min-height: 48px;
+  font-size: 18px;
+  font-weight: 600;
+  border-radius: 999px;
+}
+.steps--image-split .steps__copy { align-items: flex-start; gap: 4px; }
+.steps--image-split .steps__title { font-size: 22px; line-height: 28.6px; font-weight: 600; letter-spacing: normal; color: var(--c-brand); }
+.steps--image-split .steps__desc,
+.steps--image-split .steps__desc p { font-size: 17px; line-height: 26.35px; letter-spacing: normal; color: var(--scheme-text, var(--c-text)); }
+
 /* Two lists */
 .steps--two-lists .steps__body {
   display: grid;
@@ -250,6 +304,33 @@
 .steps.scheme-ink .steps__column { --scheme-muted: var(--c-muted-on-brand); }
 .steps--compact .steps__heading { font-size: 36px; line-height: 43.2px; }
 
+/* Large (Financing "How to Finance Your Deck in 5 Steps", Financing c160-c173 / MFinancing c129-c144):
+   head gap 16, 48px above the cards; H2 52/57.2 600 ls -0.78; cards 20px apart, white, radius 18, pad 28 24,
+   left-aligned, gap 12; number 44px brand disc 16/700; title 21/26.25 600 brand; text 16/24 */
+.steps--large .steps__inner { gap: 48px; }
+.steps--large .steps__heading { font-size: 52px; line-height: 57.2px; letter-spacing: -0.78px; }
+.steps--large.steps--cards-row .steps__list { gap: 20px; }
+.steps--large.steps--cards-row .steps__item {
+  align-items: flex-start;
+  gap: 12px;
+  padding: 28px 24px;
+  text-align: left;
+  border: 0;
+  border-radius: 18px;
+  box-shadow: none;
+}
+.steps--large.steps--cards-row .steps__copy { align-items: flex-start; gap: 12px; }
+.steps--large.steps--cards-row .steps__marker {
+  width: 44px;
+  height: 44px;
+  font-size: 16px;
+  font-weight: var(--fw-bold);
+  border: 0;
+}
+.steps--large.steps--cards-row .steps__title { font-size: 21px; line-height: 26.25px; letter-spacing: normal; color: var(--c-brand); }
+.steps--large.steps--cards-row .steps__desc,
+.steps--large.steps--cards-row .steps__desc p { font-size: 16px; line-height: 24px; letter-spacing: normal; }
+
 @media screen and (max-width: 749px) {
   .steps__inner { width: calc(100% - 48px); }
   .steps__heading { font-size: 32px; line-height: 38.4px; }
@@ -268,6 +349,17 @@
   .steps--two-lists .steps__column { padding: 24px 20px; }
   .steps--boxed .steps__inner { padding: 28px 20px; }
   .steps--compact .steps__heading { font-size: 28px; line-height: 33.6px; }
+  .steps--image-split .steps__inner { grid-template-columns: minmax(0, 1fr); row-gap: 20px; width: calc(100% - 40px); }
+  .steps--image-split .steps__head { gap: 20px; }
+  .steps--image-split .steps__media { grid-column: 1; grid-row: auto; margin-top: 20px; aspect-ratio: 350 / 340; }
+  .steps--image-split .steps__heading { font-size: 32px; line-height: 35.2px; }
+  .steps--image-split .steps__text,
+  .steps--image-split .steps__text p { font-size: 17px; line-height: 26.35px; }
+  .steps--image-split .steps__title { font-size: 19px; line-height: 24.7px; }
+  .steps--large .steps__inner { gap: 32px; }
+  .steps--large .steps__heading { font-size: 32px; line-height: 35.2px; letter-spacing: -0.48px; }
+  .steps--large.steps--cards-row .steps__list { gap: 16px; }
+  .steps--large.steps--cards-row .steps__item { padding: 22px 20px; }
   .steps__video { border-radius: 16px; aspect-ratio: 16 / 10; }
 }
 
@@ -327,6 +419,9 @@
   box-shadow: 0 12px 32px var(--c-tint);
 }
 .steps--left .steps__phase { align-self: flex-start; padding: 5px 12px; border-radius: 4px; line-height: 14.3px; letter-spacing: 1.54px; }
+/* Phase chip colours (State c412/c417/c419, City c310/c315/c317): plan brand-soft, deliver grey, build brand + white */
+.steps__phase--neutral { background: var(--c-surface); }
+.steps__phase--brand { background: var(--c-brand); color: var(--c-white); }
 .steps--cards-row.steps--left .steps__title { font-size: 18px; line-height: 23.4px; font-weight: 600; letter-spacing: normal; }
 .steps--cards-row.steps--left .steps__desc,
 .steps--cards-row.steps--left .steps__desc p { font-size: 15px; line-height: 23.25px; letter-spacing: normal; color: var(--c-body); }

@@ -41,6 +41,7 @@
 
 <div
   class="section cmp scheme-{{ s.color_scheme | default: 'white' }} cmp--{{ layout }} cmp--{{ s.type_scale | default: 'default' }} cmp--head-{{ s.header_style | default: 'plain' }} cmp--width-{{ s.content_width | default: 'page' }}{% if s.boxed %} cmp--boxed{% endif %}"
+  {% if layout == 'table' and s.table_min_width_mobile > 0 %}style="--cmp-min-w-m: {{ s.table_min_width_mobile }}px"{% endif %}
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handle }}"
   {% endif %}
@@ -332,6 +333,7 @@
       "default": "plain",
       "info": "Table layout only. Brand = Financing options table; Dark = Why A-DIY; Grey = Why customers choose A-DIY and Partners. With a filled row, row labels are bold and a highlighted column gets a light green fill."
     },
+    { "type": "range", "id": "table_min_width_mobile", "visible_if": "{{ section.settings.layout == 'table' }}", "label": "Table width on phones", "info": "Table layout: on phones the table keeps this width and scrolls sideways inside its frame (Why A-DIY, State 1020 px; Financing 1100 px). 0 = squeeze it to the screen.", "min": 0, "max": 1200, "step": 20, "unit": "px", "default": 0 },
     { "type": "header", "content": "Style" },
     {
       "type": "select", "id": "color_scheme", "label": "Colour scheme",

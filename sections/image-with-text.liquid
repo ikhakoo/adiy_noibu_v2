@@ -4,6 +4,8 @@
   - card: the same inside a rounded card (Home video split, Home/PDP finance band, Consultation video, About mission).
   - compact-banner: bordered card, small image column + text + one button in a row (Material/Size crosslink).
   - rows: alternating media/text rows from `row` blocks (WhyADIY multirow, RV steps/delivery, State diagrams).
+  - editorial: split variant (DvP story): offset photo with a back panel, ruled eyebrow, lead / quote text blocks.
+  - showcase: bordered white card with media + text, photo blocks in a 4-up row under the card (RV story).
   Media: image, Shopify video (muted loop while in view, I-37) or YouTube/Vimeo URL (click to load, Dawn deferred-media).
   A video type with no video picked falls back to the other video source, then the image, then an empty media panel.
   Blocks: eyebrow, heading (two lines, second in brand colour), text, icon_item, inset_box, buttons, photo (max 4), row.
@@ -187,10 +189,14 @@
               <{{ btag }} class="iwt__inset-heading">{{ block.settings.heading | escape }}</{{ btag }}>
             {%- endif -%}
             {%- if block.settings.text != blank -%}<div class="iwt__inset-text rte">{{ block.settings.text }}</div>{%- endif -%}
+            {%- if block.settings.link_label != blank -%}
+              <a class="iwt__inset-link" href="{{ block.settings.link | default: '#' }}">{{ block.settings.link_label | escape }}<span class="iwt__inset-arrow" aria-hidden="true">→</span></a>
+            {%- endif -%}
           </div>
         {%- endif -%}
       {%- when 'photo' -%}
-        {%- unless photo_done -%}
+        {%- comment -%} Showcase layout: the photo row sits under the card instead (rendered after it). {%- endcomment -%}
+        {%- unless photo_done or s.layout == 'showcase' -%}
           {%- assign photo_done = true -%}
           <div class="iwt__photos">
             {%- for photo in photos limit: 4 -%}
@@ -239,7 +245,7 @@
 {%- assign content_html = content_html | strip -%}
 {%- if has_media or content_html != blank or head_above or rows.size > 0 -%}
   <div
-    class="iwt iwt--{{ s.layout }} iwt--media-{{ s.media_side }} iwt--mw-{{ s.media_width }} iwt--ratio-{{ s.media_ratio }} iwt--fit-{{ s.media_fit }} iwt--align-{{ s.text_align }}{% if s.mobile_media_first %} iwt--m-media-first{% endif %}{% if head_above %} iwt--head-above{% endif %} scheme-{{ s.color_scheme }}"
+    class="iwt{% if s.layout == 'editorial' %} iwt--split{% endif %} iwt--{{ s.layout }} iwt--media-{{ s.media_side }} iwt--mw-{{ s.media_width }} iwt--ratio-{{ s.media_ratio }} iwt--fit-{{ s.media_fit }} iwt--align-{{ s.text_align }}{% if s.mobile_media_first %} iwt--m-media-first{% endif %}{% if head_above %} iwt--head-above{% endif %} scheme-{{ s.color_scheme }}"
     {% if s.anchor_id != blank %}
       id="{{ s.anchor_id | handleize }}"
     {% endif %}
@@ -314,6 +320,17 @@
             <div class="iwt__content">{{ content_html }}</div>
           </div>
         </div>
+        {%- if s.layout == 'showcase' and photos.size > 0 -%}
+          <div class="iwt__photos">
+            {%- for photo in photos limit: 4 -%}
+              {%- if photo.settings.image != blank -%}
+                <div class="iwt__photo" {{ photo.shopify_attributes }}>
+                  {%- render 'responsive-image', image: photo.settings.image, widths: '200,325,450,650', sizes: '(min-width: 750px) 325px, 50vw', class: 'iwt__photo-img' -%}
+                </div>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
       {%- endif -%}
     </div>
   </div>
@@ -366,8 +383,8 @@
     { "type": "text", "id": "video_pause_label", "label": "Pause button label", "info": "Accessible name of the pause/play button on muted looping videos (section and row videos).", "default": "Pause video" },
     { "type": "header", "content": "Layout" },
     {
-      "type": "select", "id": "layout", "label": "Layout", "info": "Split (open), card (framed), compact banner (crosslink row), alternating rows (row blocks) or edge-to-edge halves (media fills one half of the screen, text panel the other; icon items become a checklist). Halves keep a placeholder half until media is added.",
-      "options": [ { "value": "split", "label": "Split" }, { "value": "card", "label": "Card" }, { "value": "compact-banner", "label": "Compact banner" }, { "value": "rows", "label": "Rows" }, { "value": "halves", "label": "Edge-to-edge halves" } ],
+      "type": "select", "id": "layout", "label": "Layout", "info": "Split (open), card (framed), compact banner (crosslink row), alternating rows (row blocks), halves (media fills half the screen; icon items become a checklist), editorial (offset photo on a back panel, ruled eyebrow; Quote text gets a side bar) or showcase card (bordered white card with the photo blocks in a row under it; set the section heading above). Halves keep a placeholder until media is added.",
+      "options": [ { "value": "split", "label": "Split" }, { "value": "card", "label": "Card" }, { "value": "compact-banner", "label": "Compact banner" }, { "value": "rows", "label": "Rows" }, { "value": "halves", "label": "Edge-to-edge halves" }, { "value": "editorial", "label": "Editorial" }, { "value": "showcase", "label": "Showcase card" } ],
       "default": "card"
     },
     {
@@ -438,8 +455,8 @@
         { "type": "text", "id": "heading", "label": "Heading line 1", "info": "First heading line." },
         { "type": "text", "id": "heading_accent", "label": "Heading line 2 (brand colour)", "info": "Optional second line shown in brand green." },
         {
-          "type": "select", "id": "size", "label": "Size", "info": "Large = 40px (28px phone); Medium = 24px; Display = 56px (32px phone), editorial pages such as Deck vs Patio.",
-          "options": [ { "value": "xl", "label": "Large" }, { "value": "md", "label": "Medium" }, { "value": "display", "label": "Display" } ],
+          "type": "select", "id": "size", "label": "Size", "info": "Large = 40px (28px phone); Medium = 24px; Display = 56px (32px phone), editorial pages such as Deck vs Patio; Editorial = 48px (30px phone), Deck vs Patio and RV story headings.",
+          "options": [ { "value": "xl", "label": "Large" }, { "value": "md", "label": "Medium" }, { "value": "display", "label": "Display" }, { "value": "editorial", "label": "Editorial" } ],
           "default": "xl"
         },
         {
@@ -460,8 +477,8 @@
       "settings": [
         { "type": "richtext", "id": "text", "label": "Text", "info": "Body copy; italics for small print. On deck size pages the tokens [size], [area], [material] and [twin_price] (price of the other material in this size) are replaced." },
         {
-          "type": "select", "id": "size", "label": "Size", "info": "Body 18px or small 15px.",
-          "options": [ { "value": "body", "label": "Body" }, { "value": "small", "label": "Small" } ],
+          "type": "select", "id": "size", "label": "Size", "info": "Body 18px, small 15px, lead 20px (editorial layout) or quote (lead text with a side bar).",
+          "options": [ { "value": "body", "label": "Body" }, { "value": "small", "label": "Small" }, { "value": "lead", "label": "Lead" }, { "value": "quote", "label": "Quote" } ],
           "default": "body"
         }
       ]
@@ -486,6 +503,8 @@
         { "type": "text", "id": "eyebrow", "label": "Eyebrow", "info": "Optional small line above the box heading." },
         { "type": "text", "id": "heading", "label": "Heading", "info": "Optional box heading." },
         { "type": "richtext", "id": "text", "label": "Text", "info": "Highlighted note." },
+        { "type": "text", "id": "link_label", "label": "Link label", "info": "Optional uppercase text link at the bottom of the box (State warranty box 'Review warranty'). Blank hides it." },
+        { "type": "url", "id": "link", "label": "Link", "info": "Where the box link goes." },
         {
           "type": "select", "id": "tone", "label": "Box colour", "info": "Brand soft (light) or brand green (white text).",
           "options": [ { "value": "brand-soft", "label": "Brand soft" }, { "value": "brand", "label": "Brand green" } ],
