@@ -1,506 +1,295 @@
+{% comment %}
+  image-banner (Dawn file rewritten in place): full-bleed or rounded-card hero with optional header overlap,
+  overlay or gradient, desktop image, phone image or phone slide strip. Can output the page's single H1
+  (heading block, heading_tag).
+  Templates: index (Home hero). Later: page.why-a-diy, page.free-design-consultation, page.dc-ty-page,
+  page.about-us, page.deck-vs-patio, page.city-seo (rounded card + gradient, city_seo.* via dynamic sources).
+  Depends on: snippets/section-style, responsive-image, button, stars, breadcrumbs; assets/section-image-banner.css.
+  Phone slides are a CSS scroll-snap strip (I-45), no JS.
+{% endcomment %}
 {{ 'section-image-banner.css' | asset_url | stylesheet_tag }}
-
-{%- if section.settings.image_height == 'adapt' and section.settings.image != blank -%}
-  {%- style -%}
-    @media screen and (max-width: 749px) {
-      #Banner-{{ section.id }}::before,
-      #Banner-{{ section.id }} .banner__media::before,
-      #Banner-{{ section.id }}:not(.banner--mobile-bottom) .banner__content::before {
-        padding-bottom: {{ 1 | divided_by: section.settings.image.aspect_ratio | times: 100 }}%;
-        content: '';
-        display: block;
-      }
-    }
-
-    @media screen and (min-width: 750px) {
-      #Banner-{{ section.id }}::before,
-      #Banner-{{ section.id }} .banner__media::before {
-        padding-bottom: {{ 1 | divided_by: section.settings.image.aspect_ratio | times: 100 }}%;
-        content: '';
-        display: block;
-      }
-    }
-  {%- endstyle -%}
-{%- endif -%}
-
+{%- render 'section-style', section: section -%}
 {%- style -%}
-  #Banner-{{ section.id }}::after {
-    opacity: {{ section.settings.image_overlay_opacity | divided_by: 100.0 }};
+  #shopify-section-{{ section.id }} {
+    --ib-height: {{ section.settings.height_desktop }}px;
+    --ib-height-m: {{ section.settings.height_mobile }}px;
+    --ib-overlay: {{ section.settings.overlay_opacity | divided_by: 100.0 }};
   }
 {%- endstyle -%}
 
 {%- liquid
-  assign full_width = '100vw'
-  assign widths = '375, 550, 750, 1100, 1500, 1780, 2000, 3000, 3840'
-
-  if section.settings.image_behavior == 'ambient'
-    assign half_width = '60vw'
-    assign full_width = '120vw'
-    assign stacked_sizes = '(min-width: 750px) 60vw, 120vw'
-    assign widths = '450, 660, 900, 1320, 1800, 2136, 2400, 3600, 7680'
-  elsif section.settings.image_behavior == 'fixed' or section.settings.image_behavior == 'zoom-in'
-    assign half_width = '100vw'
-    assign stacked_sizes = '100vw'
-  else
-    assign half_width = '50vw'
-    assign stacked_sizes = '(min-width: 750px) 50vw, 100vw'
+  assign s = section.settings
+  assign slides = section.blocks | where: 'type', 'slide'
+  assign slide_count = 0
+  for slide in slides
+    if slide.settings.image != blank
+      assign slide_count = slide_count | plus: 1
+    endif
+  endfor
+  assign has_phone_slides = false
+  if slide_count > 0
+    assign has_phone_slides = true
   endif
-  assign fetch_priority = 'auto'
-  if section.index == 1
-    assign fetch_priority = 'high'
-  endif
+  assign desktop_alt = s.image_alt | default: s.image.alt
 -%}
 
 <div
-  id="Banner-{{ section.id }}"
-  class="banner banner--content-align-{{ section.settings.desktop_content_alignment }} banner--content-align-mobile-{{ section.settings.mobile_content_alignment }} banner--{{ section.settings.image_height }}{% if section.settings.stack_images_on_mobile and section.settings.image != blank and section.settings.image_2 != blank %} banner--stacked{% endif %}{% if section.settings.image_height == 'adapt' and section.settings.image != blank %} banner--adapt{% endif %}{% if section.settings.show_text_below %} banner--mobile-bottom{%- endif -%}{% if section.settings.show_text_box == false %} banner--desktop-transparent{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
+  class="image-banner image-banner--{{ s.layout }} image-banner--align-{{ s.text_align }} image-banner--v-{{ s.content_position }} scheme-{{ s.color_scheme }}{% if s.overlap_header %} image-banner--overlap{% endif %}{% if has_phone_slides %} image-banner--has-slides{% endif %}{% if s.text_tone == 'dark' %} image-banner--dark-text{% endif %}"
+  {% if s.anchor_id != blank %}
+    id="{{ s.anchor_id | handleize }}"
+  {% endif %}
 >
-  {%- if section.settings.image != blank -%}
-    <div class="banner__media media{% if section.settings.image == blank and section.settings.image_2 == blank %} placeholder{% endif %}{% if section.settings.image_2 != blank %} banner__media-half{% endif %}{% if section.settings.image_behavior != 'none' %} animate--{{ section.settings.image_behavior }}{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
-      {%- liquid
-        assign image_height = section.settings.image.width | divided_by: section.settings.image.aspect_ratio
-        if section.settings.image_2 != blank
-          assign image_class = 'banner__media-image-half'
-        endif
-        if section.settings.image_2 != blank and section.settings.stack_images_on_mobile
-          assign sizes = stacked_sizes
-        elsif section.settings.image_2 != blank
-          assign sizes = half_width
-        else
-          assign sizes = full_width
-        endif
-      -%}
-      {{
-        section.settings.image
-        | image_url: width: 3840
-        | image_tag:
-          width: section.settings.image.width,
-          height: image_height,
-          class: image_class,
-          sizes: sizes,
-          widths: widths,
-          fetchpriority: fetch_priority
-      }}
+  <div class="image-banner__frame">
+    <div class="image-banner__media{% if s.mobile_image != blank or has_phone_slides %} image-banner__media--desktop{% endif %}">
+      {%- if s.image != blank -%}
+        {%- render 'responsive-image',
+          image: s.image,
+          widths: '750,1100,1500,1880,2400,2880',
+          sizes: '100vw',
+          eager: true,
+          class: 'image-banner__img',
+          alt: desktop_alt
+        -%}
+      {%- elsif request.design_mode -%}
+        <div class="image-banner__placeholder"></div>
+      {%- endif -%}
     </div>
-  {%- elsif section.settings.image_2 == blank -%}
-    <div class="banner__media media{% if section.settings.image == blank and section.settings.image_2 == blank %} placeholder{% endif %}{% if section.settings.image_2 != blank %} banner__media-half{% endif %}{% if section.settings.image_behavior != 'none' %} animate--{{ section.settings.image_behavior }}{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
-      {{ 'hero-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
-    </div>
-  {%- endif -%}
-  {%- if section.settings.image_2 != blank -%}
-    <div class="banner__media media{% if section.settings.image != blank %} banner__media-half{% endif %}{% if section.settings.image_behavior != 'none' %} animate--{{ section.settings.image_behavior }}{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
-      {%- liquid
-        assign image_height_2 = section.settings.image_2.width | divided_by: section.settings.image_2.aspect_ratio
-        if section.settings.image != blank
-          assign image_class_2 = 'banner__media-image-half'
-        endif
-        if section.settings.image != blank and section.settings.stack_images_on_mobile
-          assign sizes = stacked_sizes
-        elsif section.settings.image_2 != blank
-          assign sizes = half_width
-        else
-          assign sizes = full_width
-        endif
-      -%}
-      {{
-        section.settings.image_2
-        | image_url: width: 3840
-        | image_tag:
-          width: section.settings.image_2.width,
-          height: image_height_2,
-          class: image_class_2,
-          sizes: sizes,
-          widths: widths,
-          fetchpriority: fetch_priority
-      }}
-    </div>
-  {%- endif -%}
-  <div class="banner__content banner__content--{{ section.settings.desktop_content_position }} page-width{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
-    <div class="banner__box content-container content-container--full-width-mobile color-{{ section.settings.color_scheme }} gradient">
-      {%- for block in section.blocks -%}
-        {%- case block.type -%}
-          {%- when 'heading' -%}
-            <h2
-              class="banner__heading inline-richtext {{ block.settings.heading_size }}"
-              {{ block.shopify_attributes }}
-            >
-              {{ block.settings.heading }}
-            </h2>
-          {%- when 'text' -%}
-            <div class="banner__text rte {{ block.settings.text_style }}" {{ block.shopify_attributes }}>
-              <p>{{ block.settings.text }}</p>
-            </div>
-          {%- when 'buttons' -%}
-            <div
-              class="banner__buttons{% if block.settings.button_label_1 != blank and block.settings.button_label_2 != blank %} banner__buttons--multiple{% endif %}"
-              {{ block.shopify_attributes }}
-            >
-              {%- if block.settings.button_label_1 != blank -%}
-                <a
-                  {% if block.settings.button_link_1 == blank %}
-                    role="link" aria-disabled="true"
-                  {% else %}
-                    href="{{ block.settings.button_link_1 }}"
-                  {% endif %}
-                  class="button{% if block.settings.button_style_secondary_1 %} button--secondary{% else %} button--primary{% endif %}"
-                >
-                  {{- block.settings.button_label_1 | escape -}}
-                </a>
-              {%- endif -%}
-              {%- if block.settings.button_label_2 != blank -%}
-                <a
-                  {% if block.settings.button_link_2 == blank %}
-                    role="link" aria-disabled="true"
-                  {% else %}
-                    href="{{ block.settings.button_link_2 }}"
-                  {% endif %}
-                  class="button{% if block.settings.button_style_secondary_2 %} button--secondary{% else %} button--primary{% endif %}"
-                >
-                  {{- block.settings.button_label_2 | escape -}}
-                </a>
+
+    {%- if has_phone_slides -%}
+      <div class="image-banner__slides" tabindex="0" role="region" aria-label="{{ s.slides_label | escape }}">
+        {%- for slide in slides -%}
+          {%- if slide.settings.image != blank -%}
+            <div class="image-banner__slide" {{ slide.shopify_attributes }}>
+              {%- assign slide_alt = slide.settings.image_alt | default: slide.settings.image.alt -%}
+              {%- if forloop.first -%}
+                {%- render 'responsive-image',
+                  image: slide.settings.image,
+                  widths: '375,750,1100',
+                  sizes: '100vw',
+                  eager: true,
+                  class: 'image-banner__img',
+                  alt: slide_alt
+                -%}
+              {%- else -%}
+                {%- render 'responsive-image',
+                  image: slide.settings.image,
+                  widths: '375,750,1100',
+                  sizes: '100vw',
+                  class: 'image-banner__img',
+                  alt: slide_alt
+                -%}
               {%- endif -%}
             </div>
-        {%- endcase -%}
-      {%- endfor -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- elsif s.mobile_image != blank -%}
+      <div class="image-banner__media image-banner__media--mobile">
+        {%- assign mobile_alt = s.mobile_image_alt | default: s.mobile_image.alt -%}
+        {%- render 'responsive-image',
+          image: s.mobile_image,
+          widths: '375,750,1100',
+          sizes: '100vw',
+          eager: true,
+          class: 'image-banner__img',
+          alt: mobile_alt
+        -%}
+      </div>
+    {%- endif -%}
+
+    {%- if s.overlay != 'none' -%}
+      <span class="image-banner__overlay image-banner__overlay--{{ s.overlay }}" aria-hidden="true"></span>
+    {%- endif -%}
+
+    <div class="image-banner__inner page-width">
+      <div class="image-banner__content">
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when 'breadcrumb' -%}
+              <div class="image-banner__breadcrumb" {{ block.shopify_attributes }}>
+                {%- render 'breadcrumbs' -%}
+              </div>
+            {%- when 'pill' -%}
+              {%- if block.settings.text != blank -%}
+                <p class="image-banner__pill" {{ block.shopify_attributes }}>{{ block.settings.text }}</p>
+              {%- endif -%}
+            {%- when 'eyebrow' -%}
+              {%- if block.settings.text != blank -%}
+                <p class="image-banner__eyebrow" {{ block.shopify_attributes }}>{{ block.settings.text }}</p>
+              {%- endif -%}
+            {%- when 'rating' -%}
+              <div class="image-banner__rating" {{ block.shopify_attributes }}>
+                {%- assign rating_value = block.settings.rating | default: settings.rating_value -%}
+                {%- if rating_value != blank -%}
+                  {%- render 'stars', rating: rating_value, size: 18 -%}
+                {%- endif -%}
+                {%- if block.settings.text != blank -%}
+                  <span class="image-banner__rating-text">{{ block.settings.text }}</span>
+                {%- endif -%}
+              </div>
+            {%- when 'heading' -%}
+              {%- if block.settings.heading != blank -%}
+                {%- assign tag = block.settings.heading_tag | default: 'h1' -%}
+                <{{ tag }} class="image-banner__heading" {{ block.shopify_attributes }}>
+                  {{- block.settings.heading | escape -}}
+                </{{ tag }}>
+              {%- endif -%}
+            {%- when 'text' -%}
+              {%- if block.settings.text != blank -%}
+                <p class="image-banner__text" {{ block.shopify_attributes }}>
+                  {{- block.settings.text | escape | newline_to_br -}}
+                </p>
+              {%- endif -%}
+            {%- when 'button' -%}
+              {%- if block.settings.label != blank -%}
+                <div class="image-banner__buttons" {{ block.shopify_attributes }}>
+                  {%- render 'button',
+                    label: block.settings.label,
+                    link: block.settings.link,
+                    style: block.settings.style,
+                    class: 'image-banner__button'
+                  -%}
+                  {%- if block.settings.label_2 != blank -%}
+                    {%- render 'button',
+                      label: block.settings.label_2,
+                      link: block.settings.link_2,
+                      style: block.settings.style_2,
+                      class: 'image-banner__button'
+                    -%}
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
     </div>
   </div>
 </div>
 
 {% schema %}
 {
-  "name": "t:sections.image-banner.name",
+  "name": "Image banner",
   "tag": "section",
-  "class": "section",
-  "disabled_on": {
-    "groups": ["header", "footer"]
-  },
+  "class": "section-image-banner",
+  "max_blocks": 14,
   "settings": [
+    { "type": "header", "content": "Media" },
+    { "type": "image_picker", "id": "image", "label": "Desktop image", "info": "Hero photo on screens 750px and wider. Loaded eagerly (LCP)." },
+    { "type": "text", "id": "image_alt", "label": "Desktop image alt text", "info": "Overrides the file's alt text for the desktop hero image.", "default": "Collage of A-DIY decks used for relaxing, yoga and outdoor lounging" },
+    { "type": "image_picker", "id": "mobile_image", "label": "Phone image", "info": "Optional single photo for phones. Ignored when phone slides are added." },
+    { "type": "text", "id": "mobile_image_alt", "label": "Phone image alt text", "info": "Overrides the phone image file's alt text." },
+    { "type": "text", "id": "slides_label", "label": "Phone slides label", "info": "Accessible name of the phone slide strip (read by screen readers).", "default": "Deck photos" },
+    { "type": "header", "content": "Layout" },
     {
-      "type": "image_picker",
-      "id": "image",
-      "label": "t:sections.image-banner.settings.image.label"
+      "type": "select", "id": "layout", "label": "Layout", "info": "Full-bleed (Home) or rounded card inside the page width (City pages).",
+      "options": [ { "value": "full", "label": "Full-bleed" }, { "value": "card", "label": "Rounded card" } ],
+      "default": "full"
+    },
+    { "type": "checkbox", "id": "overlap_header", "label": "Slide under the header", "info": "Pulls the hero up behind a transparent header (Home). Uses the header height variables.", "default": true },
+    { "type": "range", "id": "height_desktop", "label": "Height (desktop)", "info": "Minimum hero height on screens 750px and wider.", "min": 400, "max": 900, "step": 5, "unit": "px", "default": 805 },
+    { "type": "range", "id": "height_mobile", "label": "Height (phone)", "info": "Minimum hero height on phones.", "min": 400, "max": 800, "step": 4, "unit": "px", "default": 724 },
+    {
+      "type": "select", "id": "content_position", "label": "Content position", "info": "Vertical position of the text block.",
+      "options": [ { "value": "top", "label": "Top" }, { "value": "center", "label": "Center" }, { "value": "bottom", "label": "Bottom" } ],
+      "default": "top"
     },
     {
-      "type": "image_picker",
-      "id": "image_2",
-      "label": "t:sections.image-banner.settings.image_2.label"
+      "type": "select", "id": "text_align", "label": "Text alignment", "info": "Alignment of the text block.",
+      "options": [ { "value": "center", "label": "Center" }, { "value": "left", "label": "Left" } ],
+      "default": "center"
+    },
+    { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "info": "Space above the text block on screens 750px and wider.", "min": 0, "max": 300, "step": 5, "unit": "px", "default": 250 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "info": "Space below the text block on screens 750px and wider.", "min": 0, "max": 300, "step": 5, "unit": "px", "default": 90 },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "info": "Space above the text block on phones.", "min": 0, "max": 300, "step": 4, "unit": "px", "default": 200 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (phone)", "info": "Space below the text block on phones.", "min": 0, "max": 300, "step": 4, "unit": "px", "default": 40 },
+    { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id for in-page links, e.g. hero." },
+    { "type": "header", "content": "Style" },
+    {
+      "type": "select", "id": "color_scheme", "label": "Background", "info": "Colour shown behind the image while it loads.",
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface grey" }, { "value": "brand-soft", "label": "Brand soft" }, { "value": "brand", "label": "Brand green" }, { "value": "ink", "label": "Ink black" } ],
+      "default": "surface"
     },
     {
-      "type": "range",
-      "id": "image_overlay_opacity",
-      "min": 0,
-      "max": 100,
-      "step": 10,
-      "unit": "%",
-      "label": "t:sections.image-banner.settings.image_overlay_opacity.label",
-      "default": 0
+      "type": "select", "id": "overlay", "label": "Overlay", "info": "Ink layer over the photo for text contrast.",
+      "options": [ { "value": "none", "label": "None" }, { "value": "solid", "label": "Solid" }, { "value": "fade", "label": "Fade (bottom)" } ],
+      "default": "solid"
     },
+    { "type": "range", "id": "overlay_opacity", "label": "Overlay opacity", "info": "Strength of the overlay (Home wireframe: 0).", "min": 0, "max": 90, "step": 5, "unit": "%", "default": 0 },
     {
-      "type": "select",
-      "id": "image_height",
-      "options": [
-        {
-          "value": "adapt",
-          "label": "t:sections.image-banner.settings.image_height.options__1.label"
-        },
-        {
-          "value": "small",
-          "label": "t:sections.image-banner.settings.image_height.options__2.label"
-        },
-        {
-          "value": "medium",
-          "label": "t:sections.image-banner.settings.image_height.options__3.label"
-        },
-        {
-          "value": "large",
-          "label": "t:sections.image-banner.settings.image_height.options__4.label"
-        }
-      ],
-      "default": "medium",
-      "label": "t:sections.image-banner.settings.image_height.label"
-    },
-    {
-      "type": "select",
-      "id": "image_behavior",
-      "options": [
-        {
-          "value": "none",
-          "label": "t:sections.all.animation.image_behavior.options__1.label"
-        },
-        {
-          "value": "ambient",
-          "label": "t:sections.all.animation.image_behavior.options__2.label"
-        },
-        {
-          "value": "fixed",
-          "label": "t:sections.all.animation.image_behavior.options__3.label"
-        },
-        {
-          "value": "zoom-in",
-          "label": "t:sections.all.animation.image_behavior.options__4.label"
-        }
-      ],
-      "default": "none",
-      "label": "t:sections.all.animation.image_behavior.label"
-    },
-    {
-      "type": "header",
-      "content": "t:sections.image-banner.settings.content.content"
-    },
-    {
-      "type": "select",
-      "id": "desktop_content_position",
-      "options": [
-        {
-          "value": "top-left",
-          "label": "t:sections.image-banner.settings.desktop_content_position.options__1.label"
-        },
-        {
-          "value": "top-center",
-          "label": "t:sections.image-banner.settings.desktop_content_position.options__2.label"
-        },
-        {
-          "value": "top-right",
-          "label": "t:sections.image-banner.settings.desktop_content_position.options__3.label"
-        },
-        {
-          "value": "middle-left",
-          "label": "t:sections.image-banner.settings.desktop_content_position.options__4.label"
-        },
-        {
-          "value": "middle-center",
-          "label": "t:sections.image-banner.settings.desktop_content_position.options__5.label"
-        },
-        {
-          "value": "middle-right",
-          "label": "t:sections.image-banner.settings.desktop_content_position.options__6.label"
-        },
-        {
-          "value": "bottom-left",
-          "label": "t:sections.image-banner.settings.desktop_content_position.options__7.label"
-        },
-        {
-          "value": "bottom-center",
-          "label": "t:sections.image-banner.settings.desktop_content_position.options__8.label"
-        },
-        {
-          "value": "bottom-right",
-          "label": "t:sections.image-banner.settings.desktop_content_position.options__9.label"
-        }
-      ],
-      "default": "middle-center",
-      "label": "t:sections.image-banner.settings.desktop_content_position.label"
-    },
-    {
-      "type": "select",
-      "id": "desktop_content_alignment",
-      "options": [
-        {
-          "value": "left",
-          "label": "t:sections.image-banner.settings.desktop_content_alignment.options__1.label"
-        },
-        {
-          "value": "center",
-          "label": "t:sections.image-banner.settings.desktop_content_alignment.options__2.label"
-        },
-        {
-          "value": "right",
-          "label": "t:sections.image-banner.settings.desktop_content_alignment.options__3.label"
-        }
-      ],
-      "default": "center",
-      "label": "t:sections.image-banner.settings.desktop_content_alignment.label"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_text_box",
-      "default": true,
-      "label": "t:sections.image-banner.settings.show_text_box.label"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "t:sections.all.colors.label",
-      "default": "scheme-1"
-    },
-    {
-      "type": "header",
-      "content": "t:sections.image-banner.settings.mobile.content"
-    },
-    {
-      "type": "checkbox",
-      "id": "stack_images_on_mobile",
-      "default": true,
-      "label": "t:sections.image-banner.settings.stack_images_on_mobile.label"
-    },    
-    {
-      "type": "select",
-      "id": "mobile_content_alignment",
-      "options": [
-        {
-          "value": "left",
-          "label": "t:sections.image-banner.settings.mobile_content_alignment.options__1.label"
-        },
-        {
-          "value": "center",
-          "label": "t:sections.image-banner.settings.mobile_content_alignment.options__2.label"
-        },
-        {
-          "value": "right",
-          "label": "t:sections.image-banner.settings.mobile_content_alignment.options__3.label"
-        }
-      ],
-      "default": "center",
-      "label": "t:sections.image-banner.settings.mobile_content_alignment.label"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_text_below",
-      "default": true,
-      "label": "t:sections.image-banner.settings.show_text_below.label"
+      "type": "select", "id": "text_tone", "label": "Text colour", "info": "Light text for photos, dark text for light images.",
+      "options": [ { "value": "light", "label": "White" }, { "value": "dark", "label": "Text colour" } ],
+      "default": "light"
     }
   ],
   "blocks": [
     {
-      "type": "heading",
-      "name": "t:sections.image-banner.blocks.heading.name",
-      "limit": 1,
+      "type": "breadcrumb", "name": "Breadcrumbs", "limit": 1,
+      "settings": [ { "type": "paragraph", "content": "Shows the visible breadcrumb trail (snippet breadcrumbs). Used on City pages." } ]
+    },
+    {
+      "type": "pill", "name": "Pill", "limit": 1,
+      "settings": [ { "type": "text", "id": "text", "label": "Pill text", "info": "Small rounded label above the heading." } ]
+    },
+    {
+      "type": "eyebrow", "name": "Eyebrow", "limit": 1,
+      "settings": [ { "type": "text", "id": "text", "label": "Eyebrow", "info": "Short uppercase line above the heading." } ]
+    },
+    {
+      "type": "rating", "name": "Rating", "limit": 1,
       "settings": [
+        { "type": "text", "id": "rating", "label": "Rating value", "info": "e.g. 4.8. Empty = global Reviews rating setting." },
+        { "type": "text", "id": "text", "label": "Rating text", "info": "Text next to the green stars, e.g. review count." }
+      ]
+    },
+    {
+      "type": "heading", "name": "Heading", "limit": 1,
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "info": "Main hero heading.", "default": "Meet Your New Favorite Place" },
+        { "type": "header", "content": "SEO" },
         {
-          "type": "inline_richtext",
-          "id": "heading",
-          "default": "t:sections.image-banner.blocks.heading.settings.heading.default",
-          "label": "t:sections.image-banner.blocks.heading.settings.heading.label"
-        },
-        {
-          "type": "select",
-          "id": "heading_size",
-          "options": [
-            {
-              "value": "h2",
-              "label": "t:sections.all.heading_size.options__1.label"
-            },
-            {
-              "value": "h1",
-              "label": "t:sections.all.heading_size.options__2.label"
-            },
-            {
-              "value": "h0",
-              "label": "t:sections.all.heading_size.options__3.label"
-            },
-            {
-              "value": "hxl",
-              "label": "t:sections.all.heading_size.options__4.label"
-            },
-            {
-              "value": "hxxl",
-              "label": "t:sections.all.heading_size.options__5.label"
-            }
-          ],
-          "default": "h1",
-          "label": "t:sections.all.heading_size.label"
+          "type": "select", "id": "heading_tag", "label": "Heading tag", "info": "Use h1 only once per page (the hero usually holds the page H1).",
+          "options": [ { "value": "h1", "label": "H1" }, { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }, { "value": "h4", "label": "H4" }, { "value": "p", "label": "Paragraph" } ],
+          "default": "h1"
         }
       ]
     },
     {
-      "type": "text",
-      "name": "t:sections.image-banner.blocks.text.name",
-      "limit": 1,
+      "type": "text", "name": "Text", "limit": 1,
       "settings": [
+        { "type": "textarea", "id": "text", "label": "Text", "info": "Line breaks show on desktop only (phones reflow the text)." }
+      ]
+    },
+    {
+      "type": "button", "name": "Buttons", "limit": 1,
+      "settings": [
+        { "type": "text", "id": "label", "label": "Button label", "info": "First button text.", "default": "Build Yours" },
+        { "type": "url", "id": "link", "label": "Button link", "info": "Where the first button goes." },
         {
-          "type": "inline_richtext",
-          "id": "text",
-          "default": "t:sections.image-banner.blocks.text.settings.text.default",
-          "label": "t:sections.image-banner.blocks.text.settings.text.label"
+          "type": "select", "id": "style", "label": "Button style", "info": "Snippet button style.",
+          "options": [ { "value": "light", "label": "Light (white)" }, { "value": "primary", "label": "Primary" }, { "value": "secondary", "label": "Secondary" }, { "value": "outline", "label": "Outline" } ],
+          "default": "light"
         },
+        { "type": "text", "id": "label_2", "label": "Second button label", "info": "Optional second button." },
+        { "type": "url", "id": "link_2", "label": "Second button link", "info": "Where the second button goes." },
         {
-          "type": "select",
-          "id": "text_style",
-          "options": [
-            {
-              "value": "body",
-              "label": "t:sections.image-banner.blocks.text.settings.text_style.options__1.label"
-            },
-            {
-              "value": "subtitle",
-              "label": "t:sections.image-banner.blocks.text.settings.text_style.options__2.label"
-            },
-            {
-              "value": "caption-with-letter-spacing",
-              "label": "t:sections.image-banner.blocks.text.settings.text_style.options__3.label"
-            }
-          ],
-          "default": "body",
-          "label": "t:sections.image-banner.blocks.text.settings.text_style.label"
+          "type": "select", "id": "style_2", "label": "Second button style", "info": "Snippet button style.",
+          "options": [ { "value": "light", "label": "Light (white)" }, { "value": "primary", "label": "Primary" }, { "value": "secondary", "label": "Secondary" }, { "value": "outline", "label": "Outline" } ],
+          "default": "outline"
         }
       ]
     },
     {
-      "type": "buttons",
-      "name": "t:sections.image-banner.blocks.buttons.name",
-      "limit": 1,
+      "type": "slide", "name": "Phone slide",
       "settings": [
-        {
-        "type": "header",
-        "content": "t:sections.image-banner.blocks.buttons.settings.header_1.content"
-        },
-        {
-          "type": "text",
-          "id": "button_label_1",
-          "default": "t:sections.image-banner.blocks.buttons.settings.button_label_1.default",
-          "label": "t:sections.image-banner.blocks.buttons.settings.button_label_1.label",
-          "info": "t:sections.image-banner.blocks.buttons.settings.button_label_1.info"
-        },
-        {
-          "type": "url",
-          "id": "button_link_1",
-          "label": "t:sections.image-banner.blocks.buttons.settings.button_link_1.label"
-        },
-        {
-          "type": "checkbox",
-          "id": "button_style_secondary_1",
-          "default": false,
-          "label": "t:sections.image-banner.blocks.buttons.settings.button_style_secondary_1.label"
-        },
-        {
-        "type": "header",
-        "content": "t:sections.image-banner.blocks.buttons.settings.header_2.content"
-        },
-        {
-          "type": "text",
-          "id": "button_label_2",
-          "default": "t:sections.image-banner.blocks.buttons.settings.button_label_2.default",
-          "label": "t:sections.image-banner.blocks.buttons.settings.button_label_2.label",
-          "info": "t:sections.image-banner.blocks.buttons.settings.button_label_2.info"
-        },
-        {
-          "type": "url",
-          "id": "button_link_2",
-          "label": "t:sections.image-banner.blocks.buttons.settings.button_link_2.label"
-        },
-        {
-          "type": "checkbox",
-          "id": "button_style_secondary_2",
-          "default": false,
-          "label": "t:sections.image-banner.blocks.buttons.settings.button_style_secondary_2.label"
-        }
+        { "type": "image_picker", "id": "image", "label": "Image", "info": "Phone-only slide (swipe strip under the text)." },
+        { "type": "text", "id": "image_alt", "label": "Alt text", "info": "Overrides the file's alt text for this slide." }
       ]
     }
   ],
   "presets": [
     {
-      "name": "t:sections.image-banner.presets.name",
-      "blocks": [
-        {
-          "type": "heading"
-        },
-        {
-          "type": "text"
-        },
-        {
-          "type": "buttons"
-        }
-      ]
+      "name": "Image banner",
+      "blocks": [ { "type": "heading" }, { "type": "text" }, { "type": "button" } ]
     }
   ]
 }

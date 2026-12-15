@@ -1,0 +1,172 @@
+/* video-card (snippets/video-card): player / hover / inview modes. Spec: css-commerce.md §13a, §15a; interactions D. Palette tokens only. */
+.video-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.video-card__media {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--c-ink);
+}
+
+.video-card__video,
+.video-card__poster,
+.video-card__media > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.video-card__poster { transition: opacity 0.3s ease; }
+.video-card.is-playing .video-card__media > img { opacity: 0; pointer-events: none; }
+
+/* player controls */
+.video-card__controls {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.video-card__btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--c-white);
+  color: var(--c-ink);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--c-ink) 20%, transparent);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.video-card__btn:hover { background: var(--c-brand); color: var(--c-white); }
+
+.video-card__icon-pause,
+.video-card.is-playing .video-card__icon-play,
+.video-card__icon-sound,
+.video-card.is-unmuted .video-card__icon-muted { display: none; }
+
+.video-card__icon-play,
+.video-card.is-playing .video-card__icon-pause,
+.video-card.is-unmuted .video-card__icon-sound { display: inline-flex; }
+
+.video-card__progress {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  height: 18px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--c-white);
+}
+
+.video-card__track {
+  position: relative;
+  width: 100%;
+  height: 3px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--c-brand) 42%, transparent);
+}
+
+.video-card__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--progress, 0) * 100%);
+  border-radius: inherit;
+  background: var(--c-brand);
+}
+
+.video-card__thumb {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--progress, 0) * 100%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c-brand);
+  transform: translate(-50%, -50%);
+}
+
+/* hover mode (review cards) */
+.video-card__play-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c-white) 90%, transparent);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  transition: opacity 0.3s ease;
+}
+
+.video-card__triangle {
+  width: 0;
+  height: 0;
+  margin-left: 4px;
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+  border-left: 16px solid var(--c-ink);
+}
+
+.video-card.is-playing .video-card__play-badge { opacity: 0; }
+
+.video-card__mute-badge {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c-ink) 60%, transparent);
+  backdrop-filter: blur(4px);
+  color: var(--c-white);
+  cursor: pointer;
+  transition: opacity 0.3s ease;
+}
+
+@media (hover: hover) {
+  .video-card--hover .video-card__mute-badge { opacity: 0; }
+  .video-card--hover:hover .video-card__mute-badge,
+  .video-card--hover .video-card__mute-badge:focus-visible { opacity: 1; }
+}
+
+/* captions */
+.video-card__caption { padding: 12px 2px 0; }
+.video-card__caption-title { margin: 0 0 4px; font-size: 15px; line-height: 21px; font-weight: 600; color: var(--c-text); }
+.video-card__caption-text { margin: 0; font-size: 14px; line-height: 19.6px; color: var(--c-muted); }
+
+.video-card--placeholder { display: grid; place-items: center; min-height: 200px; background: var(--c-surface); }
+
+@media screen and (min-width: 750px) {
+  .video-card__btn { width: 38px; height: 38px; }
+  .video-card__mute-badge { width: 38px; height: 38px; }
+}

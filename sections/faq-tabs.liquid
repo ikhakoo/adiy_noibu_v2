@@ -1,0 +1,133 @@
+{% comment %}
+  faq-tabs: "Frequently Asked Questions" - one tab per FAQ category, one accordion per tab.
+  One answer open at a time, all closed at load (I-48), tab switch fades the panel and closes open answers (I-47).
+  Source: `faq_category` metaobject list (title, anchor, items -> state_seo_faq "FAQ item": question, answer);
+  when the list is empty, every faq_category entry is used in admin order.
+  Optional FAQPage JSON-LD (off on Home; on where this section owns the page's FAQ list, e.g. product pages).
+  Templates: index. Later: products ×6, page.faq, page.free-design-consultation.
+  Depends on: snippets/section-style, faq-item, icon, json-ld-faq; assets/section-faq-tabs.css, adiy-tabs.js, adiy-accordion.js.
+{% endcomment %}
+{{ 'section-faq-tabs.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'adiy-tabs.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'adiy-accordion.js' | asset_url }}" defer="defer"></script>
+{%- render 'section-style', section: section -%}
+{%- liquid
+  assign s = section.settings
+  assign heading_tag = s.heading_tag | default: 'h2'
+  if s.categories != blank and s.categories.size > 0
+    assign categories = s.categories
+  else
+    assign categories = shop.metaobjects.faq_category.values
+  endif
+  assign all_items = '' | split: ''
+  assign uid = section.id | handleize
+-%}
+<div
+  class="faq-tabs scheme-{{ s.color_scheme }}"
+  {% if s.anchor_id != blank %}
+    id="{{ s.anchor_id | handleize }}"
+  {% endif %}
+>
+  <div class="faq-tabs__inner page-width">
+    {%- if s.show_heading and s.heading != blank -%}
+      <{{ heading_tag }} class="faq-tabs__heading">{{ s.heading | escape }}</{{ heading_tag }}>
+    {%- endif -%}
+
+    {%- if categories.size > 0 -%}
+      <adiy-tabs class="faq-tabs__tabs">
+        <div class="faq-tabs__list" role="tablist"{% if s.heading != blank %} aria-label="{{ s.heading | escape }}"{% endif %}>
+          {%- for cat in categories -%}
+            {%- assign anchor = cat.anchor.value | default: cat.title.value | handleize -%}
+            <button
+              type="button"
+              role="tab"
+              class="faq-tabs__tab{% if forloop.first %} is-active{% endif %}"
+              id="FaqTab-{{ uid }}-{{ anchor }}"
+              aria-controls="FaqPanel-{{ uid }}-{{ anchor }}"
+              aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+              {% unless forloop.first %}
+                tabindex="-1"
+              {% endunless %}
+            >
+              {{- cat.title.value | escape -}}
+            </button>
+          {%- endfor -%}
+        </div>
+
+        {%- for cat in categories -%}
+          {%- assign anchor = cat.anchor.value | default: cat.title.value | handleize -%}
+          {%- assign cat_items = cat.items.value -%}
+          <div
+            class="faq-tabs__panel"
+            role="tabpanel"
+            id="FaqPanel-{{ uid }}-{{ anchor }}"
+            aria-labelledby="FaqTab-{{ uid }}-{{ anchor }}"
+            tabindex="0"
+            {% unless forloop.first %}
+              hidden
+            {% endunless %}
+          >
+            <adiy-accordion class="faq-tabs__accordion" data-exclusive="true" data-first-open="false">
+              {%- for item in cat_items -%}
+                {%- assign item_id = 'Faq-' | append: uid | append: '-' | append: anchor | append: '-' | append: forloop.index -%}
+                {%- render 'faq-item',
+                  question: item.question.value,
+                  answer: item.answer.value,
+                  item_id: item_id,
+                  question_tag: s.question_tag
+                -%}
+              {%- endfor -%}
+            </adiy-accordion>
+          </div>
+          {%- if cat_items != blank -%}
+            {%- assign all_items = all_items | concat: cat_items -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </adiy-tabs>
+    {%- elsif request.design_mode -%}
+      <p class="placeholder-text">{{ 'adiy.general.to_be_supplied' | t }}</p>
+    {%- endif -%}
+  </div>
+</div>
+{%- if s.json_ld and all_items.size > 0 -%}
+  {%- render 'json-ld-faq', items: all_items -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "FAQ tabs",
+  "tag": "section",
+  "class": "section-faq-tabs",
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "checkbox", "id": "show_heading", "label": "Show heading", "info": "Off when the page already has its own FAQ heading (FAQ page).", "default": true },
+    { "type": "text", "id": "heading", "label": "Heading", "info": "Section heading; also names the tab list.", "default": "Frequently Asked Questions" },
+    { "type": "metaobject_list", "id": "categories", "metaobject_type": "faq_category", "label": "FAQ categories", "info": "One tab per FAQ category, in this order. Empty = every category." },
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "info": "Space above the section on screens 750px and wider.", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "info": "Space below the section on screens 750px and wider.", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "info": "Space above the section on phones.", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 30 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (phone)", "info": "Space below the section on phones.", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 30 },
+    { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id for in-page links (e.g. faq)." },
+    { "type": "header", "content": "Style" },
+    {
+      "type": "select", "id": "color_scheme", "label": "Background", "info": "Section colour scheme (palette tokens).",
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface grey" }, { "value": "brand-soft", "label": "Brand soft" } ],
+      "default": "white"
+    },
+    { "type": "header", "content": "SEO" },
+    {
+      "type": "select", "id": "heading_tag", "label": "Heading tag", "info": "This section never outputs the page H1.",
+      "options": [ { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }, { "value": "p", "label": "Paragraph" } ],
+      "default": "h2"
+    },
+    {
+      "type": "select", "id": "question_tag", "label": "Question tag", "info": "Paragraph keeps the heading outline short; H3 makes each question a sub-heading.",
+      "options": [ { "value": "p", "label": "Paragraph" }, { "value": "h3", "label": "H3" } ],
+      "default": "p"
+    },
+    { "type": "checkbox", "id": "json_ld", "label": "Output FAQ structured data", "info": "FAQPage JSON-LD from these answers. Only one FAQ section per page should have this on (off on Home).", "default": false }
+  ],
+  "presets": [ { "name": "FAQ tabs" } ]
+}
+{% endschema %}

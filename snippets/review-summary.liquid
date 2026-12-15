@@ -1,0 +1,66 @@
+{% comment %}
+  review-summary: overall rating (value, green stars, "Based on N reviews") and the star distribution bars.
+  Used by: sections/reviews-wall (summary on). Later: rich-text quote / Reviews page.
+  Depends on: snippets/stars. CSS in assets/section-reviews-wall.css.
+  Values: section settings first, then the global Reviews settings (settings.rating_value / settings.rating_count,
+  owned by the foundation). All numbers are "verify" items (decision 8.5): nothing here is invented, the defaults
+  come from the wireframe copy.
+
+  Params:
+  - rating_value: string, e.g. "4.8"
+  - count_text: string, e.g. "Based on 1,865 reviews"
+  - bars: the calling section's blocks; blocks of type 'bar' (label, percent) are drawn in order.
+    Without bar blocks the global settings.rating_distribution ("91,9,0,0,0", 5 to 1 stars) is used.
+  - count_format: e.g. "Based on [count] reviews", used with settings.rating_count when count_text is blank
+  - show_bars: false hides the distribution bars (default shown)
+  - star_label: label suffix for the global distribution rows (default 'stars', wireframe "1 stars" kept verbatim)
+{% endcomment %}
+{%- liquid
+  assign value = rating_value | default: settings.rating_value
+  if count_text == blank and settings.rating_count != blank
+    assign fmt = count_format | default: 'Based on [count] reviews'
+    assign count_text = fmt | replace: '[count]', settings.rating_count
+  endif
+-%}
+<div class="review-summary">
+  {%- if value != blank -%}
+    <div class="review-summary__score">
+      <p class="review-summary__value">{{ value }}</p>
+      <div class="review-summary__stars">{% render 'stars', rating: value, size: 22 %}</div>
+      {%- if count_text != blank -%}
+        <p class="review-summary__count">{{ count_text }}</p>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+  {%- assign bar_blocks = bars | where: 'type', 'bar' -%}
+  {%- if show_bars != false -%}
+  <ul class="review-summary__bars" role="list">
+    {%- if bar_blocks.size == 0 and settings.rating_distribution != blank -%}
+      {%- assign dist = settings.rating_distribution | split: ',' -%}
+      {%- for d in dist limit: 5 -%}
+        {%- assign stars_n = 6 | minus: forloop.index -%}
+        {%- assign pct = d | strip | times: 1 | at_least: 0 | at_most: 100 -%}
+        <li class="review-summary__row">
+          <span class="review-summary__label">{{ stars_n }} {{ star_label | default: 'stars' }}</span>
+          <span class="review-summary__track" aria-hidden="true">
+            <span class="review-summary__fill" style="--pct: {{ pct }}%"></span>
+          </span>
+          <span class="review-summary__pct">{{ pct }}%</span>
+        </li>
+      {%- endfor -%}
+    {%- endif -%}
+    {%- for bar in bar_blocks -%}
+      {%- if bar.type == 'bar' -%}
+        {%- assign pct = bar.settings.percent | at_least: 0 | at_most: 100 -%}
+        <li class="review-summary__row" {{ bar.shopify_attributes }}>
+          <span class="review-summary__label">{{ bar.settings.label }}</span>
+          <span class="review-summary__track" aria-hidden="true">
+            <span class="review-summary__fill" style="--pct: {{ pct }}%"></span>
+          </span>
+          <span class="review-summary__pct">{{ pct }}%</span>
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  </ul>
+  {%- endif -%}
+</div>

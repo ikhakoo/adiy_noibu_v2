@@ -1,0 +1,47 @@
+{% comment %}
+  faq-item: one question/answer row (button + region pattern, I-48). One item open at a time is handled by
+  <adiy-accordion> (assets/adiy-accordion.js) around the items.
+  Used by: sections/faq-tabs. Later: sections/faq-accordion.
+  CSS in assets/section-faq-tabs.css (.faq-item rules).
+
+  Params:
+  - question: plain text question
+  - answer: answer HTML (rich text) or plain text (newline_to_br applied when it has no tags)
+  - item_id: unique id (string)
+  - question_tag: wrapper tag for the question: 'p' (default), 'h3' or 'h4'
+  - open: boolean, open on load
+{% endcomment %}
+{%- liquid
+  assign q_tag = question_tag | default: 'p'
+  assign answer_html = answer
+  unless answer contains '<'
+    assign answer_html = answer | newline_to_br | prepend: '<p>' | append: '</p>'
+  endunless
+-%}
+<div class="faq-item{% if open %} is-open{% endif %}" data-acc-item>
+  <{{ q_tag }} class="faq-item__q">
+    <button
+      type="button"
+      class="faq-item__header"
+      id="{{ item_id }}-q"
+      aria-expanded="{% if open %}true{% else %}false{% endif %}"
+      aria-controls="{{ item_id }}-a"
+      data-acc-trigger
+    >
+      <span class="faq-item__question">{{ question }}</span>
+      <span class="faq-item__icon" aria-hidden="true">{% render 'icon', name: 'chevron', size: 22 %}</span>
+    </button>
+  </{{ q_tag }}>
+  <div
+    class="faq-item__body"
+    id="{{ item_id }}-a"
+    role="region"
+    aria-labelledby="{{ item_id }}-q"
+    data-acc-panel
+    {% unless open %}
+      hidden
+    {% endunless %}
+  >
+    <div class="faq-item__answer rte">{{ answer_html }}</div>
+  </div>
+</div>
