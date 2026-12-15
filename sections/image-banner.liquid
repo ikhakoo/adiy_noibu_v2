@@ -253,6 +253,9 @@
 {% schema %}
 {
   "name": "Image banner",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
   "tag": "section",
   "class": "section-image-banner",
   "max_blocks": 14,
@@ -270,7 +273,7 @@
       "default": "full"
     },
     { "type": "checkbox", "id": "overlap_header", "label": "Slide under the header", "info": "Pulls the hero up behind a transparent header (Home). Uses the header height variables.", "default": true },
-    { "type": "checkbox", "id": "overlap_header_mobile", "label": "Slide under the header on phones only", "info": "Used when the option above is off: the hero sits below the header on desktop and slides under it on phones (Why A-DIY, Consultation).", "default": false },
+    { "type": "checkbox", "id": "overlap_header_mobile", "visible_if": "{{ section.settings.overlap_header == false }}", "label": "Slide under the header on phones only", "info": "Used when the option above is off: the hero sits below the header on desktop and slides under it on phones (Why A-DIY, Consultation).", "default": false },
     { "type": "range", "id": "height_desktop", "label": "Height (desktop)", "info": "Minimum hero height on screens 750px and wider.", "min": 400, "max": 900, "step": 5, "unit": "px", "default": 805 },
     { "type": "range", "id": "height_mobile", "label": "Height (phone)", "info": "Minimum hero height on phones.", "min": 400, "max": 800, "step": 4, "unit": "px", "default": 724 },
     {
@@ -293,12 +296,12 @@
     { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "info": "Space above the text block on phones.", "min": 0, "max": 300, "step": 4, "unit": "px", "default": 200 },
     { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (phone)", "info": "Space below the text block on phones.", "min": 0, "max": 300, "step": 4, "unit": "px", "default": 40 },
     { "type": "range", "id": "content_width", "label": "Text block width (desktop)", "info": "Maximum width of the heading and text on screens 750px and wider. 0 = full page width (Why A-DIY 680, Consultation 750).", "min": 0, "max": 1000, "step": 10, "unit": "px", "default": 0 },
-    { "type": "checkbox", "id": "center_mobile", "label": "Centre text on phones", "info": "Left-aligned heroes (Why A-DIY, Consultation, About) centre their text on phones.", "default": false },
+    { "type": "checkbox", "id": "center_mobile", "visible_if": "{{ section.settings.text_align == 'left' }}", "label": "Centre text on phones", "info": "Left-aligned heroes (Why A-DIY, Consultation, About) centre their text on phones.", "default": false },
     { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id for in-page links, e.g. hero." },
     { "type": "header", "content": "Style" },
     {
-      "type": "select", "id": "color_scheme", "label": "Background", "info": "Colour shown behind the image while it loads.",
-      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface grey" }, { "value": "brand-soft", "label": "Brand soft" }, { "value": "brand", "label": "Brand green" }, { "value": "ink", "label": "Ink black" } ],
+      "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Colour shown behind the image while it loads.",
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" }, { "value": "brand", "label": "Brand green" }, { "value": "ink", "label": "Black" } ],
       "default": "surface"
     },
     {
@@ -306,7 +309,7 @@
       "options": [ { "value": "none", "label": "None" }, { "value": "solid", "label": "Solid" }, { "value": "fade", "label": "Fade (bottom)" }, { "value": "fade_left", "label": "Fade from left (background colour)" } ],
       "default": "solid"
     },
-    { "type": "range", "id": "overlay_opacity", "label": "Overlay opacity", "info": "Strength of the overlay (Home wireframe: 0).", "min": 0, "max": 90, "step": 5, "unit": "%", "default": 0 },
+    { "type": "range", "id": "overlay_opacity", "visible_if": "{{ section.settings.overlay != 'none' }}", "label": "Overlay opacity", "info": "Strength of the overlay (Home wireframe: 0).", "min": 0, "max": 90, "step": 5, "unit": "%", "default": 0 },
     {
       "type": "select", "id": "text_tone", "label": "Text colour", "info": "Light text for photos, dark text for light images.",
       "options": [ { "value": "light", "label": "White" }, { "value": "dark", "label": "Text colour" } ],

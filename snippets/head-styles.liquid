@@ -56,39 +56,79 @@
     --color-shadow: {{ settings.color_ink.red }},{{ settings.color_ink.green }},{{ settings.color_ink.blue }};
   }
 
-  {%- comment -%} Dawn colour schemes: RGB triplets read by kept Dawn CSS (base.css, component-*.css). {%- endcomment -%}
-  {% for scheme in settings.color_schemes -%}
-    {%- assign scheme_classes = scheme_classes | append: ', .color-' | append: scheme.id -%}
+  {%- comment -%}
+    Dawn colour schemes: RGB triplets read by kept Dawn CSS (base.css, component-*.css), built from the 11-colour palette
+    (no separate Dawn scheme colours in Theme settings). Class ids stay Dawn's: scheme-1 White, 2 Light grey, 3 Brand green,
+    4 Black, 5 Brand tint; snippets/dawn-scheme maps the named Colour scheme selects to them.
+  {%- endcomment -%}
+  {% for n in (1..5) -%}
+    {%- liquid
+      assign scheme_id = 'scheme-' | append: n
+      assign scheme_classes = scheme_classes | append: ', .color-' | append: scheme_id
+      assign c_bg = settings.color_white
+      assign c_text = settings.color_text
+      assign c_button = settings.color_brand
+      assign c_button_label = settings.color_white
+      assign c_link = settings.color_brand
+      case n
+        when 2
+          assign c_bg = settings.color_surface
+        when 3
+          assign c_bg = settings.color_brand
+          assign c_text = settings.color_white
+          assign c_button = settings.color_white
+          assign c_button_label = settings.color_ink
+          assign c_link = settings.color_white
+        when 4
+          assign c_bg = settings.color_ink
+          assign c_text = settings.color_white
+          assign c_link = settings.color_white
+        when 5
+          assign c_bg = settings.color_brand_soft
+      endcase
+    -%}
     {%- if forloop.index == 1 %}:root, {% endif -%}
-    .color-{{ scheme.id }} {
-      --color-background: {{ scheme.settings.background.red }},{{ scheme.settings.background.green }},{{ scheme.settings.background.blue }};
-      --gradient-background: {{ scheme.settings.background }};
-      --color-foreground: {{ scheme.settings.text.red }},{{ scheme.settings.text.green }},{{ scheme.settings.text.blue }};
-      --color-background-contrast: {{ scheme.settings.text.red }},{{ scheme.settings.text.green }},{{ scheme.settings.text.blue }};
-      --color-button: {{ scheme.settings.button.red }},{{ scheme.settings.button.green }},{{ scheme.settings.button.blue }};
-      --color-button-text: {{ scheme.settings.button_label.red }},{{ scheme.settings.button_label.green }},{{ scheme.settings.button_label.blue }};
-      --color-secondary-button: {{ scheme.settings.background.red }},{{ scheme.settings.background.green }},{{ scheme.settings.background.blue }};
-      --color-secondary-button-text: {{ scheme.settings.secondary_button_label.red }},{{ scheme.settings.secondary_button_label.green }},{{ scheme.settings.secondary_button_label.blue }};
-      --color-link: {{ scheme.settings.secondary_button_label.red }},{{ scheme.settings.secondary_button_label.green }},{{ scheme.settings.secondary_button_label.blue }};
-      --color-badge-foreground: {{ scheme.settings.text.red }},{{ scheme.settings.text.green }},{{ scheme.settings.text.blue }};
-      --color-badge-background: {{ scheme.settings.background.red }},{{ scheme.settings.background.green }},{{ scheme.settings.background.blue }};
-      --color-badge-border: {{ scheme.settings.text.red }},{{ scheme.settings.text.green }},{{ scheme.settings.text.blue }};
-      --payment-terms-background-color: {{ scheme.settings.background }};
+    .color-{{ scheme_id }} {
+      --color-background: {{ c_bg.red }},{{ c_bg.green }},{{ c_bg.blue }};
+      --gradient-background: {{ c_bg }};
+      --color-foreground: {{ c_text.red }},{{ c_text.green }},{{ c_text.blue }};
+      --color-background-contrast: {{ c_text.red }},{{ c_text.green }},{{ c_text.blue }};
+      --color-button: {{ c_button.red }},{{ c_button.green }},{{ c_button.blue }};
+      --color-button-text: {{ c_button_label.red }},{{ c_button_label.green }},{{ c_button_label.blue }};
+      --color-secondary-button: {{ c_bg.red }},{{ c_bg.green }},{{ c_bg.blue }};
+      --color-secondary-button-text: {{ c_link.red }},{{ c_link.green }},{{ c_link.blue }};
+      --color-link: {{ c_link.red }},{{ c_link.green }},{{ c_link.blue }};
+      --color-badge-foreground: {{ c_text.red }},{{ c_text.green }},{{ c_text.blue }};
+      --color-badge-background: {{ c_bg.red }},{{ c_bg.green }},{{ c_bg.blue }};
+      --color-badge-border: {{ c_text.red }},{{ c_text.green }},{{ c_text.blue }};
+      --payment-terms-background-color: {{ c_bg }};
       --color-button-label: var(--color-button-text);
       --color-secondary-button-label: var(--color-secondary-button-text);
     }
   {% endfor %}
 
   {%- liquid
-    assign badge_scheme_id = settings.sold_out_badge_color_scheme | append: ''
-    assign badge_scheme = settings.color_schemes[badge_scheme_id]
-    if badge_scheme == blank
-      assign badge_scheme = settings.color_schemes['scheme-3']
-    endif
+    # Sold-out badge: named scheme (Theme settings > Product cards) -> palette colours.
+    assign badge_bg = settings.color_brand
+    assign badge_fg = settings.color_white
+    case settings.sold_out_badge_color_scheme
+      when 'white'
+        assign badge_bg = settings.color_white
+        assign badge_fg = settings.color_text
+      when 'surface'
+        assign badge_bg = settings.color_surface
+        assign badge_fg = settings.color_text
+      when 'brand-soft'
+        assign badge_bg = settings.color_brand_soft
+        assign badge_fg = settings.color_text
+      when 'ink'
+        assign badge_bg = settings.color_ink
+        assign badge_fg = settings.color_white
+    endcase
   %}
   :root {
-    --color-soldout-badge: {{ badge_scheme.settings.background.red }},{{ badge_scheme.settings.background.green }},{{ badge_scheme.settings.background.blue }};
-    --color-soldout-badge-label: {{ badge_scheme.settings.text.red }},{{ badge_scheme.settings.text.green }},{{ badge_scheme.settings.text.blue }};
+    --color-soldout-badge: {{ badge_bg.red }},{{ badge_bg.green }},{{ badge_bg.blue }};
+    --color-soldout-badge-label: {{ badge_fg.red }},{{ badge_fg.green }},{{ badge_fg.blue }};
   }
 
   {{ scheme_classes | remove_first: ', ' }} {
