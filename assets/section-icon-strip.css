@@ -81,6 +81,14 @@
 .icon-strip__l2 {
   line-height: 18.2px;
 }
+/* row layout: long second lines wrap inside their own cell instead of running into the next item */
+.icon-strip--row .icon-strip__text {
+  min-width: 0;
+}
+.icon-strip--row .icon-strip__l1,
+.icon-strip--row .icon-strip__l2 {
+  white-space: normal;
+}
 .icon-strip--pill .icon-strip__l1,
 .icon-strip--pill .icon-strip__l2 {
   font-size: 13px;
@@ -122,6 +130,22 @@
   }
 }
 
+/* desktop: a line may use 8px of the 30px gutter on each side before it wraps, so labels that only just
+   overflow their cell stay on one line (the item stays centred) and wrapped neighbours keep 14px apart */
+@media screen and (min-width: 1200px) {
+  .icon-strip--row.icon-strip--plain .icon-strip__item {
+    margin-inline: -8px;
+  }
+}
+
+/* tablet and small desktop: the plain row wraps onto as many rows as it needs (cells at least 200px) */
+@media screen and (min-width: 750px) and (max-width: 1199px) {
+  .icon-strip--row.icon-strip--plain .icon-strip__group {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+}
+
 @media screen and (max-width: 749px) {
   .icon-strip--pill .icon-strip__box {
     padding: 0;
@@ -134,6 +158,10 @@
   }
   .icon-strip--pill .icon-strip__wrap {
     padding: 0 15px;
+  }
+  .icon-strip--row.icon-strip--plain .icon-strip__heading,
+  .icon-strip--row.icon-strip--plain .icon-strip__item {
+    padding-inline: 8px;
   }
   .icon-strip--row .icon-strip__group {
     flex-wrap: wrap;
