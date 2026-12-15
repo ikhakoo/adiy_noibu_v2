@@ -246,8 +246,9 @@
 }
 
 .iwt__buttons .iwt__btn { min-width: 167px; justify-content: center; white-space: nowrap; }
-/* layout paddings/widths below are for the standard size; a section Button size preset (.btn--sized) keeps its own box */
-.iwt__buttons .iwt__btn:not(.btn--sized) { padding-left: 8px; padding-right: 8px; }
+/* layout paddings/widths below are for the standard size (and std_s, standard with 15px phone text); other Button size presets (.btn--sized) keep their own box */
+.iwt__buttons .iwt__btn:not(.btn--sized),
+.iwt__buttons .iwt__btn.btn--size-std_s { padding-left: 8px; padding-right: 8px; }
 .iwt--align-left .iwt__buttons { align-items: flex-start; }
 
 /* compact banner (11c) */
@@ -354,7 +355,8 @@
   }
 
   .iwt__buttons .iwt__btn { min-width: 0; }
-  .iwt__buttons .iwt__btn:not(.btn--sized) { width: 264px; padding-left: 30px; padding-right: 30px; }
+  .iwt__buttons .iwt__btn:not(.btn--sized),
+  .iwt__buttons .iwt__btn.btn--size-std_s { width: 264px; padding-left: 30px; padding-right: 30px; }
 
   /* finance band style: natural media on a card (11b); body 16/28.8, 15px under the heading (Main c183) */
   .iwt--card.iwt--ratio-natural .iwt__card { padding: 30px 40px; border-radius: 8px; }
@@ -663,7 +665,7 @@ p.iwt__icon-label, h3.iwt__icon-label, h4.iwt__icon-label { margin-top: 0; }
   :is(.iwt--split, .iwt--card):not(.iwt--compact-banner) .iwt__content { min-width: 0; }
   :is(.iwt--split, .iwt--card):not(.iwt--compact-banner) .iwt__icons { flex-wrap: wrap; }
   :is(.iwt--split, .iwt--card):not(.iwt--compact-banner) .iwt__buttons { flex-wrap: wrap; align-self: stretch; }
-  :is(.iwt--split, .iwt--card):not(.iwt--compact-banner) .iwt__buttons .iwt__btn:not(.btn--sized) { width: auto; flex: 1 1 200px; max-width: 264px; }
+  :is(.iwt--split, .iwt--card):not(.iwt--compact-banner) .iwt__buttons .iwt__btn:is(:not(.btn--sized), .btn--size-std_s) { width: auto; flex: 1 1 200px; max-width: 264px; }
 }
 /* compact banner at 750-767: the text column (353px) was 5px narrower than its nowrap CTA */
 @media screen and (min-width: 750px) and (max-width: 989px) {
@@ -791,4 +793,55 @@ p.iwt__icon-label, h3.iwt__icon-label, h4.iwt__icon-label { margin-top: 0; }
   .iwt--mission .iwt__content { flex: 1 1 0; }
   .iwt--mission .iwt__media { aspect-ratio: 570 / 631.25; }
   .iwt--mission .iwt__heading--xl { font-size: 40px; line-height: 48px; }
+}
+
+/* ---------- Two panels (RV steps c167-c181 / MRV c150-c164): 1360 frame, two 656 columns 48px apart, stretched.
+   Left: photo 656 x 460 (radius 20), H2 39.936/44.73 600 brand, text 18/27 body, pill button pushed to the bottom
+   (4px under the text on phones), 20px apart. Right: inset box brand, pad 43.968, radius 24, 20px apart: eyebrow
+   14/18.2 600 ls 1.96 caps, H2 39.936/44.73 white, text 18/27, photo radius 16 filling the rest (568 x 436).
+   Phone: 350 column, panels 40px apart, photo 350 x 260, H2 28/31.36, text 18/24, box pad 28 radius 16, photo 294 x 240 ---------- */
+.iwt--panels .iwt__wrap { max-width: none; padding-inline: 20px; }
+.iwt--panels .iwt__card,
+.iwt:not(.iwt--split):not(.iwt--halves).iwt--panels .iwt__card { padding: 0; border: 0; border-radius: 0; background: transparent; overflow: visible; }
+.iwt--panels .iwt__grid { display: flex; flex-direction: column; gap: 40px; }
+.iwt--panels .iwt__content,
+.iwt--panels.iwt--align-left .iwt__content,
+.iwt--panels.iwt--align-center .iwt__content { justify-content: flex-start; align-items: flex-start; gap: 20px; padding: 0; text-align: left; }
+.iwt--panels .iwt__content > * { margin: 0; }
+.iwt--panels .iwt__media { flex: none; width: 100%; aspect-ratio: 350 / 260; border: 0; border-radius: 20px; background: var(--c-placeholder); }
+.iwt--panels .iwt__heading,
+.iwt--panels .iwt__inset-heading { margin: 0; font-size: 28px; line-height: 31.36px; font-weight: 600; letter-spacing: normal; }
+.iwt--panels .iwt__text,
+.iwt--panels .iwt__text p,
+.iwt--panels .iwt__inset-text,
+.iwt--panels .iwt__inset-text p { margin: 0; font-size: 18px; line-height: 24px; }
+.iwt--panels .iwt__text,
+.iwt--panels .iwt__text p { color: var(--scheme-body, var(--c-body)); }
+.iwt--panels .iwt__content > .iwt__buttons { margin-top: 4px; }
+.iwt--panels .iwt__inset { display: flex; flex-direction: column; gap: 20px; margin: 0; padding: 28px; border-radius: 16px; }
+.iwt--panels .iwt__inset > * { margin: 0; }
+.iwt--panels .iwt__inset-eyebrow { font-size: 14px; line-height: 18.2px; font-weight: 600; letter-spacing: 1.96px; }
+.iwt--panels .iwt__inset--brand .iwt__inset-eyebrow { color: var(--c-brand-soft); }
+.iwt--panels .iwt__inset--brand .iwt__inset-text,
+.iwt--panels .iwt__inset--brand .iwt__inset-text p { color: var(--c-muted-on-brand); }
+.iwt__inset-media { overflow: hidden; border-radius: 16px; background: var(--c-placeholder); }
+.iwt__inset-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.iwt--panels .iwt__inset-media { flex: 1 0 auto; aspect-ratio: 294 / 240; }
+@media screen and (min-width: 750px) {
+  .iwt--panels .iwt__wrap { padding-inline: 40px; }
+  .iwt--panels .iwt__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 48px; }
+  .iwt--panels .iwt__media { aspect-ratio: 656 / 460; }
+  .iwt--panels .iwt__heading,
+  .iwt--panels .iwt__inset-heading { font-size: 39.936px; line-height: 44.7283px; }
+  .iwt--panels .iwt__text,
+  .iwt--panels .iwt__text p,
+  .iwt--panels .iwt__inset-text,
+  .iwt--panels .iwt__inset-text p { line-height: 27px; }
+  .iwt--panels .iwt__content > .iwt__buttons { margin-top: auto; }
+  .iwt--panels .iwt__inset { padding: 43.968px; border-radius: 24px; }
+  .iwt--panels .iwt__inset-media { aspect-ratio: 568 / 435.83; }
+}
+/* showcase phones: buttons take the full column (MRV c68-c70, 316px) */
+@media screen and (max-width: 749px) {
+  .iwt--showcase .iwt__buttons .iwt__btn { align-self: stretch; width: 100%; }
 }

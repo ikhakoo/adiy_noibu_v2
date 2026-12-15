@@ -66,9 +66,18 @@
       <div class="cmp__side-note cmp__side-note--callout rte">{{ s.side_note }}</div>
     {%- endif -%}
 
+    {%- liquid
+      assign tk = section.blocks | where: 'type', 'takeaway' | first
+      assign tk_in_table = false
+      if layout == 'table' and tk.settings.placement == 'table_row' and tk.settings.button_label != blank
+        assign tk_in_table = true
+      endif
+    -%}
     {%- case layout -%}
       {%- when 'table' -%}
-        <div class="cmp__table-wrap" tabindex="0" role="region" aria-label="{{ s.heading | strip_html | default: 'Comparison' | escape }}">
+        {%- comment -%} ink_brand (State): phones get the drag thumb under the table (MState c131-c134) {%- endcomment -%}
+        {%- if s.header_style == 'ink_brand' -%}<adiy-scroll-row class="cmp__table-scroll">{%- endif -%}
+        <div class="cmp__table-wrap"{% if s.header_style == 'ink_brand' %} data-scroll-track data-scroll-free{% endif %} tabindex="0" role="region" aria-label="{{ s.heading | strip_html | default: 'Comparison' | escape }}">
           <table class="cmp__table">
             <thead>
               <tr>
@@ -127,9 +136,27 @@
                   {%- endfor -%}
                 </tr>
               {%- endfor -%}
+              {%- if tk_in_table -%}
+                {%- comment -%} Takeaway "In the table" (State c147-c151): last row, button under the highlighted column {%- endcomment -%}
+                <tr class="cmp__btn-row" {{ tk.shopify_attributes }}>
+                  {%- for col in columns -%}
+                    <td>
+                      {%- if col.settings.highlight -%}
+                        {% render 'button', label: tk.settings.button_label, link: tk.settings.button_link, style: 'primary', class: 'cmp__row-btn' %}
+                      {%- endif -%}
+                    </td>
+                  {%- endfor -%}
+                </tr>
+              {%- endif -%}
             </tbody>
           </table>
         </div>
+        {%- if s.header_style == 'ink_brand' -%}
+          <div class="cmp__thumb-track" data-scroll-bar aria-hidden="true" hidden>
+            <span class="cmp__thumb" data-scroll-thumb></span>
+          </div>
+          </adiy-scroll-row>
+        {%- endif -%}
 
       {%- when 'visual' -%}
         <div class="cmp-vs">
@@ -242,7 +269,7 @@
     {%- endif -%}
 
     {%- for block in section.blocks -%}
-      {%- if block.type == 'takeaway' -%}
+      {%- if block.type == 'takeaway' and tk_in_table == false -%}
         {%- assign t = block.settings -%}
         <div class="cmp__takeaway" {{ block.shopify_attributes }}>
           {%- if t.eyebrow != blank -%}<p class="eyebrow cmp__takeaway-eyebrow">{{ t.eyebrow }}</p>{%- endif -%}
@@ -336,10 +363,11 @@
         { "value": "plain", "label": "Plain" },
         { "value": "brand", "label": "Brand green row" },
         { "value": "ink", "label": "Dark row, rounded white table" },
-        { "value": "tint", "label": "Grey row, highlighted column in green" }
+        { "value": "tint", "label": "Grey row, highlighted column in green" },
+        { "value": "ink_brand", "label": "Dark row, highlighted column in green" }
       ],
       "default": "plain",
-      "info": "Table layout only. Brand = Financing options table; Dark = Why A-DIY; Grey = Why customers choose A-DIY and Partners. With a filled row, row labels are bold and a highlighted column gets a light green fill."
+      "info": "Table layout only. Brand = Financing options table; Dark = Why A-DIY; Grey = Why customers choose A-DIY and Partners; Dark + green = State pages. With a filled row, row labels are bold and a highlighted column gets a light green fill."
     },
     { "type": "range", "id": "table_min_width_mobile", "visible_if": "{{ section.settings.layout == 'table' }}", "label": "Table width on phones", "info": "Table layout: on phones the table keeps this width and scrolls sideways inside its frame (Why A-DIY, State 1020 px; Financing 1100 px). 0 = squeeze it to the screen.", "min": 0, "max": 1200, "step": 20, "unit": "px", "default": 0 },
     { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 40, "info": "Space above the section on desktop." },
@@ -406,6 +434,7 @@
         { "type": "header", "content": "Content" },
         { "type": "text", "id": "eyebrow", "label": "Eyebrow", "info": "Small label above the text, e.g. The takeaway." },
         { "type": "richtext", "id": "text", "label": "Text", "info": "Short conclusion under the comparison." },
+        { "type": "select", "id": "placement", "label": "Button placement", "options": [ { "value": "below", "label": "Below the comparison" }, { "value": "table_row", "label": "In the table, under the highlighted column" } ], "default": "below", "info": "Table layout only. In the table = the first button sits in an extra last row under the highlighted (A-DIY) column, full cell width (State pages); eyebrow, text and second button are then not shown. Other layouts always show it below." },
         { "type": "text", "id": "button_label", "label": "Button label", "info": "Leave blank to hide." },
         { "type": "url", "id": "button_link", "label": "Button link", "info": "Where the button goes." },
         { "type": "text", "id": "button_label_2", "label": "Second button label", "info": "Leave blank to hide." },

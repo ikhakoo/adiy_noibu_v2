@@ -10,6 +10,7 @@
   - stacked: centred eyebrow / heading / text above a full-width 1360 x 734 photo (DvP foundation).
   - content_style mission: About mission card (roomy card, stacked icon list).
   - media_width 47 + head_above: State diagrams (636 / 684 columns, 40 gap, centred).
+  - panels: two equal panels (RV steps): media above heading / text / button, and the inset box (with its own photo) beside it.
   - feature: edge-to-edge halves (media width Two fifths = 600 / 840) with editorial type and a translucent inset (DvP ground level).
   Media: image, Shopify video (muted loop while in view, I-37) or YouTube/Vimeo URL (click to load, Dawn deferred-media).
   A video type with no video picked falls back to the other video source, then the image, then an empty media panel.
@@ -125,6 +126,7 @@
 {%- assign head_above = false -%}
 {%- if s.head_above and s.layout != 'rows' and head_html != blank -%}{%- assign head_above = true -%}{%- endif -%}
 
+{%- assign panel_html = '' -%}
 {%- capture content_html -%}
   {%- unless head_above -%}{{ head_html }}{%- endunless -%}
   {%- assign prev_type = '' -%}
@@ -189,6 +191,8 @@
         {%- endif -%}
       {%- when 'inset_box' -%}
         {%- if block.settings.text != blank or block.settings.heading != blank -%}
+          {%- comment -%} Panels layout: the inset box is the second panel, rendered beside the text column (panel_html). {%- endcomment -%}
+          {%- capture inset_html -%}
           <div class="iwt__inset iwt__inset--{{ block.settings.tone }}" {{ block.shopify_attributes }}>
             {%- if block.settings.eyebrow != blank -%}<p class="iwt__inset-eyebrow">{{ block.settings.eyebrow | escape }}</p>{%- endif -%}
             {%- if block.settings.heading != blank -%}
@@ -199,7 +203,18 @@
             {%- if block.settings.link_label != blank -%}
               <a class="iwt__inset-link" href="{{ block.settings.link | default: '#' }}">{{ block.settings.link_label | escape }}<span class="iwt__inset-arrow" aria-hidden="true">→</span></a>
             {%- endif -%}
+            {%- if s.layout == 'panels' and block.settings.image != blank -%}
+              <div class="iwt__inset-media">
+                {%- render 'responsive-image', image: block.settings.image, widths: '300,450,600,900,1200', sizes: '(min-width: 750px) 570px, 100vw', class: 'iwt__inset-img', alt: block.settings.image_alt -%}
+              </div>
+            {%- endif -%}
           </div>
+          {%- endcapture -%}
+          {%- if s.layout == 'panels' -%}
+            {%- assign panel_html = panel_html | append: inset_html -%}
+          {%- else -%}
+            {{ inset_html }}
+          {%- endif -%}
         {%- endif -%}
       {%- when 'photo' -%}
         {%- comment -%} Showcase layout: the photo row sits under the card instead (rendered after it). {%- endcomment -%}
@@ -323,6 +338,15 @@
       {%- else -%}
         {%- if head_above -%}<div class="iwt__head">{{ head_html }}</div>{%- endif -%}
         <div class="iwt__card iwt__card--{{ s.card_scheme }}">
+          {%- if s.layout == 'panels' -%}
+          <div class="iwt__grid">
+            <div class="iwt__content">
+              {%- if has_media -%}<div class="iwt__media{% if media_kind == 'image' %} iwt__media--image{% endif %}">{{ media_html }}</div>{%- endif -%}
+              {{ content_html }}
+            </div>
+            {{ panel_html }}
+          </div>
+          {%- else -%}
           <div class="iwt__grid">
             {%- if has_media -%}
               <div class="iwt__media{% if media_kind == 'image' %} iwt__media--image{% endif %}">{{ media_html }}</div>
@@ -331,6 +355,7 @@
             {%- endif -%}
             <div class="iwt__content">{{ content_html }}</div>
           </div>
+          {%- endif -%}
         </div>
         {%- if s.layout == 'showcase' and photos.size > 0 -%}
           <div class="iwt__photos">
@@ -395,8 +420,8 @@
     { "type": "text", "id": "video_pause_label", "label": "Pause button label", "info": "Accessible name of the pause/play button on muted looping videos (section and row videos).", "default": "Pause video" },
     { "type": "header", "content": "Layout" },
     {
-      "type": "select", "id": "layout", "label": "Layout", "info": "Split (open), card (framed), compact banner (crosslink row), alternating rows (row blocks), halves (media fills half the screen; icon items become a checklist), editorial (offset photo on a back panel, ruled eyebrow; Quote text gets a side bar) showcase card (bordered white card, photo blocks in a row under it) text above a wide photo (centred text, photo 1360 x 734 under it) or feature halves (editorial text). Halves keep a placeholder until media is added.",
-      "options": [ { "value": "split", "label": "Split" }, { "value": "card", "label": "Card" }, { "value": "compact-banner", "label": "Compact banner" }, { "value": "rows", "label": "Rows" }, { "value": "halves", "label": "Edge-to-edge halves" }, { "value": "editorial", "label": "Editorial" }, { "value": "showcase", "label": "Showcase card" }, { "value": "stacked", "label": "Text above a wide photo" }, { "value": "feature", "label": "Feature halves (editorial text)" } ],
+      "type": "select", "id": "layout", "label": "Layout", "info": "Split (open), card (framed), compact banner (crosslink row), alternating rows, halves (media fills half the screen; icon items become a checklist), editorial (offset photo on a back panel, ruled eyebrow), showcase card (bordered card, photo row under it), text above a wide photo (1360 x 734), feature halves, or two panels (media above the text, inset box as a second panel beside it, RV steps). Halves keep a placeholder until media is added.",
+      "options": [ { "value": "split", "label": "Split" }, { "value": "card", "label": "Card" }, { "value": "compact-banner", "label": "Compact banner" }, { "value": "rows", "label": "Rows" }, { "value": "halves", "label": "Edge-to-edge halves" }, { "value": "editorial", "label": "Editorial" }, { "value": "showcase", "label": "Showcase card" }, { "value": "stacked", "label": "Text above a wide photo" }, { "value": "feature", "label": "Feature halves (editorial text)" }, { "value": "panels", "label": "Two panels" } ],
       "default": "card"
     },
     {
@@ -432,7 +457,7 @@
     { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (phone)", "info": "Space below the section on phones.", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 39 },
     { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id for in-page links." },
     { "type": "header", "content": "Style" },
-    { "type": "select", "id": "button_size", "label": "Button size", "options": [ { "value": "default", "label": "Standard, 47 px" }, { "value": "caps", "label": "Caps, 53 px" }, { "value": "caps_spaced", "label": "Caps, extra letter spacing, 51 px" }, { "value": "caps_square", "label": "Caps, square corners, 53 px" }, { "value": "caps_square_s", "label": "Caps, square corners, small, 48 px" }, { "value": "pill_l", "label": "Pill, large, 54 px" }, { "value": "pill_l_caps", "label": "Pill, large caps, 56 px" }, { "value": "pill_xl", "label": "Pill, extra large, 58 px" }, { "value": "pill_m", "label": "Pill, medium, 53 px" }, { "value": "text_l", "label": "Standard, large text, 47 px" }, { "value": "text_s", "label": "Standard, small text, 47 px" }, { "value": "wide", "label": "Wide, 54 px" } ], "default": "default", "info": "Size and lettering of this section's buttons; colours come from each button's style. Text links and card buttons keep their own size. Used on: Caps = State and City pages (extra letter spacing = State comparison). Caps, square corners = material and size pages (small = cross-links). Pill, large = Financing and RV (large caps = RV steps). Pill, extra large / medium = Deck vs Patio. Large / small text = Why A-DIY bands / About cards. Wide = Contact." },
+    { "type": "select", "id": "button_size", "label": "Button size", "options": [ { "value": "default", "label": "Standard, 47 px" }, { "value": "std_s", "label": "Standard, 15 px text on phones, 47 px" }, { "value": "caps", "label": "Caps, 53 px" }, { "value": "caps_spaced", "label": "Caps, extra letter spacing, 51 px" }, { "value": "caps_square", "label": "Caps, square corners, 53 px" }, { "value": "caps_square_s", "label": "Caps, square corners, small, 48 px" }, { "value": "pill_l", "label": "Pill, large, 54 px" }, { "value": "pill_l_caps", "label": "Pill, large caps, 56 px" }, { "value": "pill_xl", "label": "Pill, extra large, 58 px" }, { "value": "pill_m", "label": "Pill, medium, 53 px" }, { "value": "text_l", "label": "Standard, large text, 47 px" }, { "value": "text_s", "label": "Standard, small text, 47 px" }, { "value": "wide", "label": "Wide, 54 px" } ], "default": "default", "info": "Size and lettering of this section's buttons; colours come from each button's style. Text links and card buttons keep their own size. Used on: Caps = State and City pages (extra letter spacing = State comparison). Caps, square corners = material and size pages (small = cross-links). Pill, large = Financing and RV (large caps = RV steps). Pill, extra large / medium = Deck vs Patio. Large / small text = Why A-DIY bands / About cards. Wide = Contact. 15 px on phones = Home, Consultation." },
     {
       "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Section colour scheme (palette tokens).",
       "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" }, { "value": "brand", "label": "Brand green" }, { "value": "ink", "label": "Black" } ],
@@ -530,6 +555,8 @@
           "options": [ { "value": "brand-soft", "label": "Brand soft" }, { "value": "brand", "label": "Brand green" } ],
           "default": "brand-soft"
         },
+        { "type": "image_picker", "id": "image", "label": "Image", "info": "Two panels layout only: optional photo at the bottom of the box (RV covered decks, 568 x 436). Blank shows no photo." },
+        { "type": "text", "id": "image_alt", "label": "Image alt text", "info": "Describes the box photo; blank uses the file's alt text." },
         {
           "type": "select", "id": "heading_tag", "label": "Heading tag", "info": "Paragraph unless the box heading is a real sub-heading; H2 when the box is its own topic (RV covered decks).",
           "options": [ { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }, { "value": "h4", "label": "H4" }, { "value": "p", "label": "Paragraph" } ],
