@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Real life gallery</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./wf.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}.stars{background:url(/_blob/1b5f56a060537d70464a9dbbb3062972) left center/contain no-repeat!important;height:18px;width:96px}</style>
+</helmet>
+<div class="pg"><div class="sec bg1"><div class="w st" style="gap:14px"><div style="margin-bottom:10px"><h2>A-DIY, in real life</h2><p class="mut">TAG US @decks</p></div><sc-for list="{{ rows }}" as="b" hint-placeholder-count="2"><div class="mos {{ b.c }}"><sc-for list="{{ b.l }}" as="p" hint-placeholder-count="7"><button class="img has {{ p.c }}" aria-label="Open photo {{ p.n }}" onClick="{{ p.open }}"><img class="ph" src="{{ p.src }}" alt="Customer deck {{ p.n }}" loading="lazy"></button></sc-for></div></sc-for><div class="row cr" style="margin-top:14px"><sc-if value="{{ less }}" hint-placeholder-val="{{ false }}"><button class="btn o" onClick="{{ fewer }}">SHOW LESS</button></sc-if><sc-if value="{{ canMore }}" hint-placeholder-val="{{ true }}"><button class="btn" onClick="{{ add }}">LOAD MORE</button></sc-if></div></div></div><sc-if value="{{ box }}" hint-placeholder-val="{{ false }}"><div class="ov lbx"><button class="lb0" aria-label="Previous" onClick="{{ pv }}">‹</button><img class="lbi" src="{{ big }}" alt="Customer deck {{ n }}"><button class="lb0" aria-label="Next" onClick="{{ nx }}">›</button><button class="lb0 lbc" aria-label="Close" onClick="{{ shut }}">×</button><span class="lbn">{{ n }} / {{ tot }}</span></div></sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"s":{"editor":null,"default":""},"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+seed(){const o={};String(this.props.s||'').split(';').forEach(p=>{const i=p.indexOf('=');if(i>0)o[p.slice(0,i).trim()]=p.slice(i+1)});return o}
+g(k,d){const s=this.state||{};if(s[k]!==undefined)return s[k];const q=this.seed();return q[k]!==undefined?q[k]:d}
+set(o){return()=>this.setState(o)}
+componentDidUpdate(p){if(p&&p.s!==this.props.s){const c={};Object.keys(this.state||{}).forEach(k=>c[k]=undefined);this.setState(c)}}
+renderVals() {
+const A=["/_blob/ea14a3b3864f2ab5105f1f4cce2f45dd", "/_blob/5553f83f58872fca0b3e2dfaa3eb6dab", "/_blob/3bc62d5e5c7b3f0cbfc2d30501b303a4", "/_blob/5ad40d2abb5d99f3eaf8fadf08ad09b6", "/_blob/6cab9eac153f14551a65952a4c810061", "/_blob/2812873e20c46efa24506a6d51b3a9a2", "/_blob/d35e1985a84a4a74bea4242ac6c0523b", "/_blob/0f8290286e2d79fadad3128d2e929c58", "/_blob/df11fe2edf10acb380b69254b4ba49ce", "/_blob/5e84a8915e52872023bb1373ff305dab", "/_blob/66370c845a38acbbda7b741430247f15", "/_blob/c26b023a526774e9f85db33058a7cbf0", "/_blob/eaa437f9b6e26be2fa563016cd5963a7", "/_blob/6bd60ac692b88e50384f02d844b406d5", "/_blob/1af33680e265bfbbf65b55c5521a5291", "/_blob/58a6b971a961a18a0482f0aed1210a38", "/_blob/3795f7c652c230d8c397d191213fa2d8", "/_blob/c57af8e6b566da0564d9d2d04f30a502", "/_blob/eb722b4e55ae54627241b73965633923", "/_blob/ceafc227eaf4cf5f87614c776376aba8", "/_blob/eeb323d50e8842d4f44cc895caf120a0", "/_blob/219e42498b318f490b366129df077760", "/_blob/8ce3247315213679cc6d22d51d585927", "/_blob/5c3077a20730077942d6f6315ce87f43", "/_blob/6423f8f8f51cbab6cb64c06b42414025", "/_blob/6e5fd152dff91a28cbd32f48d1ae1582", "/_blob/d239756ed723218dc6524c6a21b6d767", "/_blob/9b6fc36bb260a3d94c99254f58c2a8a6"];const b=+this.g('blocks','2'),n=+this.g('n','1'),tot=b*7;
+const rows=[...Array(b).keys()].map(r=>({c:(r%2?'r':'')+(r>1?' new':''),l:A.slice(r*7,r*7+7).map((src,i)=>({src,n:r*7+i+1,c:i?'':'bt',open:this.set({box:'1',n:String(r*7+i+1)})}))}));
+return{rows,big:A[n-1],less:b>2,canMore:b<4,add:this.set({blocks:String(b+1)}),fewer:this.set({blocks:String(b-1)}),box:this.g('box','')==='1',shut:this.set({box:''}),n,tot,nx:this.set({n:String(n%tot+1)}),pv:this.set({n:String(n===1?tot:n-1)})};
+}
+}
+</script>
+</body>
+</html>

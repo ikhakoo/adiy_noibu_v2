@@ -1,0 +1,16 @@
+# 09 · Live theme inventory (origin/main) — summary saved from the live-theme agent
+
+- 63 templates (4 product, 5 collection, 38 page alternates); ~200 custom sections (sdp-*, state-seo-*, city-seo-*, deck-directory-*, dvp-*, pvd-*, rv-*, fin-*, seo-guide-*).
+- Product templates: product (WINTER promo, financing_widget, material_switcher, estimated_delivery, Affirm app block), product.250-products (block estimated_price_cta_s: $250 reserve, month grid min 30 days / max 11 months, properties[Estimated Delivery Month], properties[Price], properties[_Order Type]=Deposit; terms page 250-deck-deposite-terms-conditions), product.split-payments (payment_plan_picker, selling plans from custom app adiy-payment-plans; pay-in-full saving from shop.metafields.payment_plans.pay_in_full {type,value}).
+- Size/material pages: collection.deck-size-master / deck-material / deck-material-hub / deck-sizes, driven by metaobject deck_size_page (name,width,length,material,collection,page,product,variants,twin,hero_image(+alt),hero_lede,kit_image(+alt),xl_image,xl_link,specs,use_cases,faqs,seo_meta,quote_text,quote_name,quote_cite,quote_source) via collection.metafields.custom.deck_size.
+- State/city: page.state-seo + page.city-seo, page metafields state_seo.* / city_seo.* (many fields, setting fallbacks, [city] token), metaobjects city_seo_state(name,cities), state_seo_city(name,link,image,image_alt), state_seo_faq(question,answer; tokens [wood_from],[composite_from]).
+- Directory: page.deck-builders-near-me, states hard-coded in Liquid, links /pages/deck-builders-<state>, assets/deck-directory.js.
+- Variant metafields: custom.deck_price, custom.discount_value, custom.variant_image, smart.images, smart.size_series. Product: custom.product_title, product_sub_title, short_description, smart.short_name, promo_code, accessory_products, image_gallery_top_badges, product_gallery_images; reviews.rating / reviews.rating_count.
+- Cart drawer: "$500 OFF with code WINTER", "+ Free Shipping" when cart.total_price >= 400000; reserve month read back by hard-coded handles 250-a-diy-composite-deck-kit / 250-pressure-treated-kiln-dried-wood-deck-kit.
+- Tracking: sections/tracking-widget.liquid → https://adiy-order-tracker.a-diy.workers.dev/track?order=N; fulfilled → redirect efwtrack.com/track/<n>; production stages (22/45/62%) derived client-side from working days. Tracking page phone (551) 220-9220.
+- Consultation form: Klaviyo embed klaviyo-form-VFGEp4 (native contact form commented out). Thank-you: page.dc-ty-page.
+- Reviews: manual section blocks (verified-reviews-wall-new), no reviews app.
+- Video carousel: video_card blocks (video / external url, poster, title, description, upload date), VideoObject JSON-LD, self-hosted Swiper.
+- JSON-LD: seo-crumbs + structured-data-breadcrumbs, structured-data-product, Organization/WebSite in header; TinySEO app also injects JSON-LD (duplication risk).
+- Globals: Outfit, page width 1400, phone (786) 358-2872, support@a-diy.com, socials facebook.com/ADIY.outdoors, instagram/tiktok/youtube @decks.
+- Apps: Gorgias chat (#chat), Klaviyo, Affirm (app block + embed + promos API key in snippets/affirm-promo-message.liquid), Aimerce pixel, TinySEO, Noibu, adiy-payment-plans, Ahrefs analytics.

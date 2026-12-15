@@ -1,0 +1,1051 @@
+{
+  "_about": "Admin GraphQL operations to run in order (step). NEW = create. REUSED = live definition already holds data: run check_live first, then add only the missing fields. Placeholders: \"$def:<type>\" = GID of that metaobject definition (from metaobjectDefinitionCreate result or metaobjectDefinitionByType). LIVE = definition exists on a-diy.com (read-only check, nothing created; live_id given). Plan rule (BUILD_PLAN §4 / 00 §3): no type gets onlineStore or renderable (URLs stay as collections/pages), so both are disabled; storefront access is PUBLIC_READ so Liquid can read the entries. New types have publishable off (entries live without a status); live publishable types (state_seo_faq) get capabilities.publishable.status ACTIVE in every upsert.",
+  "api_version": "2025-10",
+  "dropped_entry_files": {
+    "entries/state_seo_city.jsonl": "live type has `state` as text and the seed cities are the live city_seo_city entries (live-schema-check.md I3)",
+    "entries/deck_material.jsonl": "no deck_material type live; material data is on deck_size_page wood-material / composite-material (I7)",
+    "entries/deck_size_page.jsonl": "live entries are not written: the definition is at the 40-field max; the planned fields are on deck_size_extra (same handles)"
+  },
+  "run_order": [
+    "create:content_card",
+    "create:review",
+    "create:customer_video",
+    "create:faq_category",
+    "live:city_seo_city",
+    "live:deck_faq",
+    "live:state_seo_faq",
+    "update:city_seo_state",
+    "live:deck_size_page",
+    "metafield:product.custom.material_sibling",
+    "metafield:product.custom.product_details",
+    "metafield:product.custom.spec_cards",
+    "metafield:product.custom.included",
+    "metafield:page.custom.type_h1",
+    "metafield:page.custom.type_intro",
+    "metafield:page.custom.type_detail_heading",
+    "metafield:page.custom.type_detail_body",
+    "metafield:page.custom.faqs",
+    "metafield:article.custom.faqs",
+    "create:deck_size_extra",
+    "metafield:collection.custom.deck_size_extra"
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "id": "create:content_card",
+      "kind": "metaobjectDefinitionCreate",
+      "status": "NEW",
+      "depends_on": [],
+      "query": "mutation CreateMetaobjectDefinition($definition: MetaobjectDefinitionCreateInput!) { metaobjectDefinitionCreate(definition: $definition) { metaobjectDefinition { id type } userErrors { field message code } } }",
+      "variables": {
+        "definition": {
+          "type": "content_card",
+          "name": "Content card",
+          "displayNameKey": "title",
+          "access": {
+            "storefront": "PUBLIC_READ"
+          },
+          "capabilities": {
+            "publishable": {
+              "enabled": false
+            },
+            "onlineStore": {
+              "enabled": false
+            },
+            "renderable": {
+              "enabled": false
+            }
+          },
+          "fieldDefinitions": [
+            {
+              "key": "eyebrow",
+              "name": "Eyebrow",
+              "type": "single_line_text_field",
+              "required": false
+            },
+            {
+              "key": "title",
+              "name": "Title",
+              "type": "single_line_text_field",
+              "required": false
+            },
+            {
+              "key": "value",
+              "name": "Value",
+              "type": "single_line_text_field",
+              "required": false
+            },
+            {
+              "key": "text",
+              "name": "Text",
+              "type": "multi_line_text_field",
+              "required": false
+            },
+            {
+              "key": "image",
+              "name": "Image",
+              "type": "file_reference",
+              "required": false,
+              "validations": [
+                {
+                  "name": "file_type_options",
+                  "value": "[\"Image\"]"
+                }
+              ]
+            },
+            {
+              "key": "icon",
+              "name": "Icon",
+              "type": "file_reference",
+              "required": false,
+              "validations": [
+                {
+                  "name": "file_type_options",
+                  "value": "[\"Image\"]"
+                }
+              ]
+            },
+            {
+              "key": "link",
+              "name": "Link",
+              "type": "url",
+              "required": false
+            },
+            {
+              "key": "hotspot_x",
+              "name": "Hotspot X (%)",
+              "type": "number_decimal",
+              "required": false,
+              "description": "Deck layers: dot position from the left of the exploded image, 0-100."
+            },
+            {
+              "key": "hotspot_y",
+              "name": "Hotspot Y (%)",
+              "type": "number_decimal",
+              "required": false,
+              "description": "Deck layers: dot position from the top of the exploded image, 0-100."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": 2,
+      "id": "create:review",
+      "kind": "metaobjectDefinitionCreate",
+      "status": "NEW",
+      "depends_on": [],
+      "query": "mutation CreateMetaobjectDefinition($definition: MetaobjectDefinitionCreateInput!) { metaobjectDefinitionCreate(definition: $definition) { metaobjectDefinition { id type } userErrors { field message code } } }",
+      "variables": {
+        "definition": {
+          "type": "review",
+          "name": "Review",
+          "displayNameKey": "author",
+          "access": {
+            "storefront": "PUBLIC_READ"
+          },
+          "capabilities": {
+            "publishable": {
+              "enabled": false
+            },
+            "onlineStore": {
+              "enabled": false
+            },
+            "renderable": {
+              "enabled": false
+            }
+          },
+          "fieldDefinitions": [
+            {
+              "key": "author",
+              "name": "Author",
+              "type": "single_line_text_field",
+              "required": false
+            },
+            {
+              "key": "title",
+              "name": "Title",
+              "type": "single_line_text_field",
+              "required": false
+            },
+            {
+              "key": "source",
+              "name": "Source",
+              "type": "single_line_text_field",
+              "required": false,
+              "validations": [
+                {
+                  "name": "choices",
+                  "value": "[\"Trustpilot\", \"Google\", \"Facebook\"]"
+                }
+              ]
+            },
+            {
+              "key": "rating",
+              "name": "Rating",
+              "type": "rating",
+              "required": false,
+              "validations": [
+                {
+                  "name": "scale_min",
+                  "value": "1.0"
+                },
+                {
+                  "name": "scale_max",
+                  "value": "5.0"
+                }
+              ]
+            },
+            {
+              "key": "body",
+              "name": "Body",
+              "type": "multi_line_text_field",
+              "required": false
+            },
+            {
+              "key": "photos",
+              "name": "Photos",
+              "type": "list.file_reference",
+              "required": false,
+              "validations": [
+                {
+                  "name": "file_type_options",
+                  "value": "[\"Image\"]"
+                }
+              ]
+            },
+            {
+              "key": "video",
+              "name": "Video",
+              "type": "file_reference",
+              "required": false,
+              "validations": [
+                {
+                  "name": "file_type_options",
+                  "value": "[\"Video\"]"
+                }
+              ]
+            },
+            {
+              "key": "poster",
+              "name": "Video poster",
+              "type": "file_reference",
+              "required": false,
+              "validations": [
+                {
+                  "name": "file_type_options",
+                  "value": "[\"Image\"]"
+                }
+              ]
+            },
+            {
+              "key": "product",
+              "name": "Product",
+              "type": "product_reference",
+              "required": false
+            },
+            {
+              "key": "size_label",
+              "name": "Size label",
+              "type": "single_line_text_field",
+              "required": false
+            },
+            {
+              "key": "type",
+              "name": "Card type",
+              "type": "single_line_text_field",
+              "required": true,
+              "validations": [
+                {
+                  "name": "choices",
+                  "value": "[\"text\", \"photo\", \"video\", \"screenshot\"]"
+                }
+              ]
+            },
+            {
+              "key": "featured",
+              "name": "Featured",
+              "type": "boolean",
+              "required": false
+            },
+            {
+              "key": "date",
+              "name": "Review date (real dates only)",
+              "type": "date",
+              "required": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": 3,
+      "id": "create:customer_video",
+      "kind": "metaobjectDefinitionCreate",
+      "status": "NEW",
+      "depends_on": [],
+      "query": "mutation CreateMetaobjectDefinition($definition: MetaobjectDefinitionCreateInput!) { metaobjectDefinitionCreate(definition: $definition) { metaobjectDefinition { id type } userErrors { field message code } } }",
+      "variables": {
+        "definition": {
+          "type": "customer_video",
+          "name": "Customer video",
+          "displayNameKey": "title",
+          "access": {
+            "storefront": "PUBLIC_READ"
+          },
+          "capabilities": {
+            "publishable": {
+              "enabled": false
+            },
+            "onlineStore": {
+              "enabled": false
+            },
+            "renderable": {
+              "enabled": false
+            }
+          },
+          "fieldDefinitions": [
+            {
+              "key": "video",
+              "name": "Video",
+              "type": "file_reference",
+              "required": false,
+              "validations": [
+                {
+                  "name": "file_type_options",
+                  "value": "[\"Video\"]"
+                }
+              ]
+            },
+            {
+              "key": "poster",
+              "name": "Poster",
+              "type": "file_reference",
+              "required": false,
+              "validations": [
+                {
+                  "name": "file_type_options",
+                  "value": "[\"Image\"]"
+                }
+              ]
+            },
+            {
+              "key": "title",
+              "name": "Title",
+              "type": "single_line_text_field",
+              "required": false
+            },
+            {
+              "key": "caption",
+              "name": "Caption",
+              "type": "multi_line_text_field",
+              "required": false
+            },
+            {
+              "key": "upload_date",
+              "name": "Upload date (VideoObject)",
+              "type": "date",
+              "required": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": 4,
+      "id": "create:faq_category",
+      "kind": "metaobjectDefinitionCreate",
+      "status": "NEW",
+      "depends_on": [
+        "state_seo_faq"
+      ],
+      "query": "mutation CreateMetaobjectDefinition($definition: MetaobjectDefinitionCreateInput!) { metaobjectDefinitionCreate(definition: $definition) { metaobjectDefinition { id type } userErrors { field message code } } }",
+      "variables": {
+        "definition": {
+          "type": "faq_category",
+          "name": "FAQ category",
+          "displayNameKey": "title",
+          "access": {
+            "storefront": "PUBLIC_READ"
+          },
+          "capabilities": {
+            "publishable": {
+              "enabled": false
+            },
+            "onlineStore": {
+              "enabled": false
+            },
+            "renderable": {
+              "enabled": false
+            }
+          },
+          "fieldDefinitions": [
+            {
+              "key": "title",
+              "name": "Title",
+              "type": "single_line_text_field",
+              "required": true
+            },
+            {
+              "key": "anchor",
+              "name": "Anchor",
+              "type": "single_line_text_field",
+              "required": false
+            },
+            {
+              "key": "items",
+              "name": "Items",
+              "type": "list.metaobject_reference",
+              "required": false,
+              "validations": [
+                {
+                  "name": "metaobject_definition_id",
+                  "value": "$def:state_seo_faq"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": 5,
+      "id": "live:city_seo_city",
+      "kind": "metaobjectDefinitionLive",
+      "status": "LIVE: read-only check, no change",
+      "live_id": "gid://shopify/MetaobjectDefinition/163376889878",
+      "live_fields": [
+        {
+          "key": "name",
+          "name": "Name",
+          "type": "single_line_text_field",
+          "required": true
+        },
+        {
+          "key": "page_handle",
+          "name": "Page handle",
+          "type": "single_line_text_field",
+          "required": true
+        },
+        {
+          "key": "image",
+          "name": "Image",
+          "type": "file_reference",
+          "required": false,
+          "validations": [
+            {
+              "name": "file_type_options",
+              "value": "[\"Image\"]"
+            }
+          ]
+        },
+        {
+          "key": "image_alt",
+          "name": "Image alt",
+          "type": "single_line_text_field",
+          "required": false
+        }
+      ],
+      "query": "query DefinitionByType($type: String!) { metaobjectDefinitionByType(type: $type) { id type fieldDefinitions { key required type { name } validations { name value } } } }",
+      "variables": {
+        "type": "city_seo_city"
+      }
+    },
+    {
+      "step": 6,
+      "id": "live:deck_faq",
+      "kind": "metaobjectDefinitionLive",
+      "status": "LIVE: read-only check, no change",
+      "live_id": "gid://shopify/MetaobjectDefinition/138521313302",
+      "live_fields": [
+        {
+          "key": "question",
+          "name": "Question",
+          "type": "single_line_text_field",
+          "required": true
+        },
+        {
+          "key": "answer",
+          "name": "Answer",
+          "type": "multi_line_text_field",
+          "required": false
+        }
+      ],
+      "query": "query DefinitionByType($type: String!) { metaobjectDefinitionByType(type: $type) { id type fieldDefinitions { key required type { name } validations { name value } } } }",
+      "variables": {
+        "type": "deck_faq"
+      }
+    },
+    {
+      "step": 7,
+      "id": "live:state_seo_faq",
+      "kind": "metaobjectDefinitionLive",
+      "status": "LIVE: read-only check, no field added",
+      "live_id": "gid://shopify/MetaobjectDefinition/152769331222",
+      "live_fields": [
+        {
+          "key": "question",
+          "name": "Question",
+          "type": "single_line_text_field",
+          "required": true
+        },
+        {
+          "key": "answer",
+          "name": "Answer",
+          "type": "rich_text_field",
+          "required": true
+        }
+      ],
+      "query": "query DefinitionByType($type: String!) { metaobjectDefinitionByType(type: $type) { id type fieldDefinitions { key required type { name } validations { name value } } } }",
+      "variables": {
+        "type": "state_seo_faq"
+      },
+      "publishable_live": true
+    },
+    {
+      "step": 8,
+      "id": "update:city_seo_state",
+      "kind": "metaobjectDefinitionUpdate",
+      "status": "REUSED: add missing fields only",
+      "check_live": {
+        "query": "query DefinitionByType($type: String!) { metaobjectDefinitionByType(type: $type) { id type fieldDefinitions { key required type { name } validations { name value } } } }",
+        "variables": {
+          "type": "city_seo_state"
+        },
+        "instructions": "Run first. Use the returned id as $id (live id below). Skip any field below whose key already exists. Make sure storefront access is PUBLIC_READ (access.storefront) on the live type."
+      },
+      "live_id": "gid://shopify/MetaobjectDefinition/163377217558",
+      "live_fields": [
+        {
+          "key": "name",
+          "name": "Name",
+          "type": "single_line_text_field",
+          "required": true
+        },
+        {
+          "key": "cities",
+          "name": "Cities",
+          "type": "list.metaobject_reference",
+          "required": false,
+          "validations": [
+            {
+              "name": "metaobject_definition_id",
+              "value": "$def:city_seo_city"
+            }
+          ]
+        }
+      ],
+      "query": "mutation UpdateMetaobjectDefinition($id: ID!, $definition: MetaobjectDefinitionUpdateInput!) { metaobjectDefinitionUpdate(id: $id, definition: $definition) { metaobjectDefinition { id type fieldDefinitions { key type { name } } } userErrors { field message code } } }",
+      "variables": {
+        "id": "$def:city_seo_state",
+        "definition": {
+          "fieldDefinitions": [
+            {
+              "create": {
+                "key": "abbreviation",
+                "name": "Abbreviation",
+                "type": "single_line_text_field",
+                "required": false
+              }
+            },
+            {
+              "create": {
+                "key": "page",
+                "name": "State page",
+                "type": "page_reference",
+                "required": false
+              }
+            },
+            {
+              "create": {
+                "key": "delivery_available",
+                "name": "Kit delivery available",
+                "type": "boolean",
+                "required": false
+              }
+            },
+            {
+              "create": {
+                "key": "directory_teaser",
+                "name": "Directory teaser",
+                "type": "single_line_text_field",
+                "required": false
+              }
+            },
+            {
+              "create": {
+                "key": "popular",
+                "name": "Popular (Directory chip)",
+                "type": "boolean",
+                "required": false
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": 9,
+      "id": "live:deck_size_page",
+      "kind": "metaobjectDefinitionLive",
+      "status": "LIVE: read-only check, no field added",
+      "live_id": "gid://shopify/MetaobjectDefinition/138522132502",
+      "live_fields": [
+        {
+          "key": "name",
+          "name": "Name",
+          "type": "single_line_text_field",
+          "required": false
+        },
+        {
+          "key": "material",
+          "name": "Material",
+          "type": "single_line_text_field",
+          "required": false,
+          "validations": [
+            {
+              "name": "choices",
+              "value": "[\"wood\", \"composite\"]"
+            }
+          ]
+        },
+        {
+          "key": "hero_heading",
+          "name": "Hero heading",
+          "type": "single_line_text_field",
+          "required": false
+        },
+        {
+          "key": "build_value",
+          "name": "Build value",
+          "type": "single_line_text_field",
+          "required": false
+        },
+        {
+          "key": "build_label",
+          "name": "Build label (stat label)",
+          "type": "single_line_text_field",
+          "required": false
+        },
+        {
+          "key": "fits_intro",
+          "name": "Fits intro",
+          "type": "multi_line_text_field",
+          "required": false
+        },
+        {
+          "key": "layers_intro",
+          "name": "Layers intro",
+          "type": "multi_line_text_field",
+          "required": false
+        },
+        {
+          "key": "faqs",
+          "name": "FAQs",
+          "type": "list.metaobject_reference",
+          "required": false,
+          "validations": [
+            {
+              "name": "metaobject_definition_id",
+              "value": "$def:deck_faq"
+            }
+          ]
+        }
+      ],
+      "query": "query DefinitionByType($type: String!) { metaobjectDefinitionByType(type: $type) { id type fieldDefinitions { key required type { name } validations { name value } } } }",
+      "variables": {
+        "type": "deck_size_page"
+      },
+      "publishable_live": false
+    },
+    {
+      "step": 10,
+      "id": "metafield:product.custom.material_sibling",
+      "kind": "metafieldDefinitionCreate",
+      "status": "NEW",
+      "query": "mutation CreateMetafieldDefinition($definition: MetafieldDefinitionInput!) { metafieldDefinitionCreate(definition: $definition) { createdDefinition { id namespace key ownerType } userErrors { field message code } } }",
+      "variables": {
+        "definition": {
+          "name": "Material sibling",
+          "namespace": "custom",
+          "key": "material_sibling",
+          "type": "product_reference",
+          "ownerType": "PRODUCT",
+          "access": {
+            "storefront": "PUBLIC_READ"
+          }
+        }
+      }
+    },
+    {
+      "step": 11,
+      "id": "metafield:product.custom.product_details",
+      "kind": "metafieldDefinitionCreate",
+      "status": "NEW",
+      "query": "mutation CreateMetafieldDefinition($definition: MetafieldDefinitionInput!) { metafieldDefinitionCreate(definition: $definition) { createdDefinition { id namespace key ownerType } userErrors { field message code } } }",
+      "variables": {
+        "definition": {
+          "name": "Product details",
+          "namespace": "custom",
+          "key": "product_details",
+          "type": "rich_text_field",
+          "ownerType": "PRODUCT",
+          "access": {
+            "storefront": "PUBLIC_READ"
+          }
+        }
+      }
+    },
+    {
+      "step": 12,
+      "id": "metafield:product.custom.spec_cards",
+      "kind": "metafieldDefinitionCreate",
+      "status": "NEW",
+      "query": "mutation CreateMetafieldDefinition($definition: MetafieldDefinitionInput!) { metafieldDefinitionCreate(definition: $definition) { createdDefinition { id namespace key ownerType } userErrors { field message code } } }",
+      "variables": {
+        "definition": {
+          "name": "Product spec cards",
+          "namespace": "custom",
+          "key": "spec_cards",
+          "type": "list.metaobject_reference",
+          "ownerType": "PRODUCT",
+          "access": {
+            "storefront": "PUBLIC_READ"
+          },
+          "validations": [
+            {
+              "name": "metaobject_definition_id",
+              "value": "$def:content_card"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": 13,
+      "id": "metafield:product.custom.included",
+      "kind": "metafieldDefinitionCreate",
+      "status": "NEW",
+      "query": "mutation CreateMetafieldDefinition($definition: MetafieldDefinitionInput!) { metafieldDefinitionCreate(definition: $definition) { createdDefinition { id namespace key ownerType } userErrors { field message code } } }",
+      "variables": {
+        "definition": {
+          "name": "What's included",
+          "namespace": "custom",
+          "key": "included",
+          "type": "list.metaobject_reference",
+          "ownerType": "PRODUCT",
+          "access": {
+            "storefront": "PUBLIC_READ"
+          },
+          "validations": [
+            {
+              "name": "metaobject_definition_id",
+              "value": "$def:content_card"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": 14,
+      "id": "metafield:page.custom.type_h1",
+      "kind": "metafieldDefinitionCreate",
+      "status": "NEW",
+      "query": "mutation CreateMetafieldDefinition($definition: MetafieldDefinitionInput!) { metafieldDefinitionCreate(definition: $definition) { createdDefinition { id namespace key ownerType } userErrors { field message code } } }",
+      "variables": {
+        "definition": {
+          "name": "Deck type H1",
+          "namespace": "custom",
+          "key": "type_h1",
+          "type": "single_line_text_field",
+          "ownerType": "PAGE",
+          "access": {
+            "storefront": "PUBLIC_READ"
+          }
+        }
+      }
+    },
+    {
+      "step": 15,
+      "id": "metafield:page.custom.type_intro",
+      "kind": "metafieldDefinitionCreate",
+      "status": "NEW",
+      "query": "mutation CreateMetafieldDefinition($definition: MetafieldDefinitionInput!) { metafieldDefinitionCreate(definition: $definition) { createdDefinition { id namespace key ownerType } userErrors { field message code } } }",
+      "variables": {
+        "definition": {
+          "name": "Deck type intro",
+          "namespace": "custom",
+          "key": "type_intro",
+          "type": "rich_text_field",
+          "ownerType": "PAGE",
+          "access": {
+            "storefront": "PUBLIC_READ"
+          }
+        }
+      }
+    },
+    {
+      "step": 16,
+      "id": "metafield:page.custom.type_detail_heading",
+      "kind": "metafieldDefinitionCreate",
+      "status": "NEW",
+      "query": "mutation CreateMetafieldDefinition($definition: MetafieldDefinitionInput!) { metafieldDefinitionCreate(definition: $definition) { createdDefinition { id namespace key ownerType } userErrors { field message code } } }",
+      "variables": {
+        "definition": {
+          "name": "Deck type detail heading",
+          "namespace": "custom",
+          "key": "type_detail_heading",
+          "type": "single_line_text_field",
+          "ownerType": "PAGE",
+          "access": {
+            "storefront": "PUBLIC_READ"
+          }
+        }
+      }
+    },
+    {
+      "step": 17,
+      "id": "metafield:page.custom.type_detail_body",
+      "kind": "metafieldDefinitionCreate",
+      "status": "NEW",
+      "query": "mutation CreateMetafieldDefinition($definition: MetafieldDefinitionInput!) { metafieldDefinitionCreate(definition: $definition) { createdDefinition { id namespace key ownerType } userErrors { field message code } } }",
+      "variables": {
+        "definition": {
+          "name": "Deck type detail body",
+          "namespace": "custom",
+          "key": "type_detail_body",
+          "type": "rich_text_field",
+          "ownerType": "PAGE",
+          "access": {
+            "storefront": "PUBLIC_READ"
+          }
+        }
+      }
+    },
+    {
+      "step": 18,
+      "id": "metafield:page.custom.faqs",
+      "kind": "metafieldDefinitionCreate",
+      "status": "NEW",
+      "query": "mutation CreateMetafieldDefinition($definition: MetafieldDefinitionInput!) { metafieldDefinitionCreate(definition: $definition) { createdDefinition { id namespace key ownerType } userErrors { field message code } } }",
+      "variables": {
+        "definition": {
+          "name": "FAQs",
+          "namespace": "custom",
+          "key": "faqs",
+          "type": "list.metaobject_reference",
+          "ownerType": "PAGE",
+          "access": {
+            "storefront": "PUBLIC_READ"
+          },
+          "validations": [
+            {
+              "name": "metaobject_definition_id",
+              "value": "$def:state_seo_faq"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": 19,
+      "id": "metafield:article.custom.faqs",
+      "kind": "metafieldDefinitionCreate",
+      "status": "NEW",
+      "note": "From import/article-faqs.md. Conflicts with BUILD_PLAN §2.6 (\"Article FAQs stay in the body\"): create only if the article FAQ import is approved.",
+      "query": "mutation CreateMetafieldDefinition($definition: MetafieldDefinitionInput!) { metafieldDefinitionCreate(definition: $definition) { createdDefinition { id namespace key ownerType } userErrors { field message code } } }",
+      "variables": {
+        "definition": {
+          "name": "FAQs",
+          "namespace": "custom",
+          "key": "faqs",
+          "type": "list.metaobject_reference",
+          "ownerType": "ARTICLE",
+          "access": {
+            "storefront": "PUBLIC_READ"
+          },
+          "validations": [
+            {
+              "name": "metaobject_definition_id",
+              "value": "$def:state_seo_faq"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": 20,
+      "id": "create:deck_size_extra",
+      "kind": "metaobjectDefinitionCreate",
+      "status": "NEW",
+      "note": "deck_size_page is at the 40-field maximum live; its 10 planned fields go here. Entries use the deck_size_page handles (display name = handle). Run after content_card (step 1).",
+      "depends_on": [
+        "content_card",
+        "deck_size_page"
+      ],
+      "query": "mutation CreateMetaobjectDefinition($definition: MetaobjectDefinitionCreateInput!) { metaobjectDefinitionCreate(definition: $definition) { metaobjectDefinition { id type } userErrors { field message code } } }",
+      "variables": {
+        "definition": {
+          "type": "deck_size_extra",
+          "name": "Deck size page (extra)",
+          "description": "Extra fields of a deck_size_page entry (same handle): deck_size_page is at the 40-field maximum.",
+          "access": {
+            "storefront": "PUBLIC_READ"
+          },
+          "capabilities": {
+            "publishable": {
+              "enabled": false
+            },
+            "onlineStore": {
+              "enabled": false
+            },
+            "renderable": {
+              "enabled": false
+            }
+          },
+          "fieldDefinitions": [
+            {
+              "key": "deck_size",
+              "name": "Deck size page",
+              "type": "metaobject_reference",
+              "required": false,
+              "validations": [
+                {
+                  "name": "metaobject_definition_id",
+                  "value": "$def:deck_size_page"
+                }
+              ],
+              "description": "The deck_size_page entry this adds to (same handle)."
+            },
+            {
+              "key": "eyebrow",
+              "name": "Eyebrow",
+              "type": "single_line_text_field",
+              "required": false,
+              "description": "Size page hero eyebrow (size-hero)."
+            },
+            {
+              "key": "card_image",
+              "name": "Card image",
+              "type": "file_reference",
+              "required": false,
+              "validations": [
+                {
+                  "name": "file_type_options",
+                  "value": "[\"Image\"]"
+                }
+              ],
+              "description": "Size card photo (size-grid / size-card)."
+            },
+            {
+              "key": "fit_heading",
+              "name": "Fit heading",
+              "type": "single_line_text_field",
+              "required": false,
+              "description": "Size page \"fits\" heading (multicolumn dynamic source)."
+            },
+            {
+              "key": "timeline_intro",
+              "name": "Timeline intro",
+              "type": "multi_line_text_field",
+              "required": false,
+              "description": "Build timeline intro (steps); size first, then material."
+            },
+            {
+              "key": "crate_items",
+              "name": "In the crate (material)",
+              "type": "list.metaobject_reference",
+              "required": false,
+              "validations": [
+                {
+                  "name": "metaobject_definition_id",
+                  "value": "$def:content_card"
+                }
+              ],
+              "description": "Material entries: kit-inclusions crate cards."
+            },
+            {
+              "key": "layers",
+              "name": "Deck layers (material)",
+              "type": "list.metaobject_reference",
+              "required": false,
+              "validations": [
+                {
+                  "name": "metaobject_definition_id",
+                  "value": "$def:content_card"
+                }
+              ],
+              "description": "Material entries: deck-layers cards."
+            },
+            {
+              "key": "layers_image",
+              "name": "Layers image (material)",
+              "type": "file_reference",
+              "required": false,
+              "validations": [
+                {
+                  "name": "file_type_options",
+                  "value": "[\"Image\"]"
+                }
+              ],
+              "description": "Material entries: exploded deck image (deck-layers)."
+            },
+            {
+              "key": "timeline",
+              "name": "Build timeline (material)",
+              "type": "list.metaobject_reference",
+              "required": false,
+              "validations": [
+                {
+                  "name": "metaobject_definition_id",
+                  "value": "$def:content_card"
+                }
+              ],
+              "description": "Material entries: steps cards."
+            },
+            {
+              "key": "warranty_stat",
+              "name": "Warranty stat (material)",
+              "type": "single_line_text_field",
+              "required": false,
+              "description": "Material entries: stat-band warranty value."
+            },
+            {
+              "key": "warranty_stat_label",
+              "name": "Warranty stat label (material)",
+              "type": "single_line_text_field",
+              "required": false,
+              "description": "Material entries: stat-band warranty label."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": 21,
+      "id": "metafield:collection.custom.deck_size_extra",
+      "kind": "metafieldDefinitionCreate",
+      "status": "NEW",
+      "query": "mutation CreateMetafieldDefinition($definition: MetafieldDefinitionInput!) { metafieldDefinitionCreate(definition: $definition) { createdDefinition { id namespace key ownerType } userErrors { field message code } } }",
+      "variables": {
+        "definition": {
+          "name": "Deck size page (extra)",
+          "namespace": "custom",
+          "key": "deck_size_extra",
+          "type": "metaobject_reference",
+          "ownerType": "COLLECTION",
+          "access": {
+            "storefront": "PUBLIC_READ"
+          },
+          "description": "Extra fields of this collection's deck_size_page entry (custom.deck_size): eyebrow, card image, fit heading, timeline, crate, layers, warranty.",
+          "validations": [
+            {
+              "name": "metaobject_definition_id",
+              "value": "$def:deck_size_extra"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

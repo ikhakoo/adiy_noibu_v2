@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Press logos bar</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./wf.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}.stars{background:url(/_blob/1b5f56a060537d70464a9dbbb3062972) left center/contain no-repeat!important;height:18px;width:96px}</style>
+</helmet>
+<div class="pg"><div class="w"><div class="card st ce" style="padding:40px 30px;gap:30px;border:0"><sc-for list="{{ qs }}" as="q" hint-placeholder-count="1"><p class="lgq" style="font-size:21px;min-height:60px"><i>{{ q.t }}</i></p></sc-for><div class="lgs"><sc-for list="{{ lg }}" as="l" hint-placeholder-count="3"><button class="{{ l.c }}" aria-label="{{ l.n }}" onClick="{{ l.pick }}"><img src="{{ l.im }}" alt="{{ l.n }}"></button></sc-for></div></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"s":{"editor":null,"default":""},"$preview":{"width":1440,"height":260}}'>
+class Component extends DCLogic {
+seed(){const o={};String(this.props.s||'').split(';').forEach(p=>{const i=p.indexOf('=');if(i>0)o[p.slice(0,i).trim()]=p.slice(i+1)});return o}
+g(k,d){const s=this.state||{};if(s[k]!==undefined)return s[k];const q=this.seed();return q[k]!==undefined?q[k]:d}
+set(o){return()=>this.setState(o)}
+componentDidUpdate(p){if(p&&p.s!==this.props.s){const c={};Object.keys(this.state||{}).forEach(k=>c[k]=undefined);this.setState(c)}}
+renderVals() {
+const LG=[["Home Living Handbook", "/_blob/d79c26712afc40081ec264214edd9e09"], ["Medium", "/_blob/b01581f89622391f0dedaf7c5a6cc928"], ["Haute Living", "/_blob/b3d13ec1ac513223a7e4ecd445ff922a"]],i=+this.g('i','0');
+return{qs:[{t:'"American ingenuity has always challenged the old way. A-DIY is doing it again."'}],lg:LG.map((l,n)=>({n:l[0],im:l[1],c:n===i?'on':'',pick:this.set({i:String(n)})}))};
+}
+componentDidMount(){this._t=setInterval(()=>this.setState({i:String((+this.g('i','0')+1)%3)}),3000)}
+componentWillUnmount(){clearInterval(this._t)
+}
+}
+</script>
+</body>
+</html>
