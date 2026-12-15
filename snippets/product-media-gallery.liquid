@@ -174,11 +174,11 @@
         id="Slider-Thumbnails-{{ section.id }}"
         class="thumbnail-list list-unstyled slider slider--mobile{% if section.settings.gallery_layout == 'thumbnail_slider' %} slider--tablet-up{% endif %}"
       >
+        {%- comment -%} A-DIY perf: sizes = the thumbnail as drawn by section-product.css (5 columns under the photo frame
+          on desktop, 3 visible on phones), measured at 320-1920px; Dawn's formula asked for 2-3x the width. With these
+          5 widths every screen still gets a file at least as wide as the thumbnail it draws. {%- endcomment -%}
         {%- capture sizes -%}
-          (min-width: {{ settings.page_width }}px) calc(({{ settings.page_width | minus: 100 | times: media_width | round }} - 4rem) / 4),
-          (min-width: 990px) calc(({{ media_width | times: 100 }}vw - 4rem) / 4),
-          (min-width: 750px) calc((100vw - 15rem) / 8),
-          calc((100vw - 8rem) / 3)
+          (min-width: 1400px) 129px, (min-width: 990px) calc((60vw - 198px) / 5), (min-width: 750px) 80px, calc((100vw - 148px) / 3)
         {%- endcapture -%}
 
         {%- if featured_media != null -%}
@@ -216,7 +216,7 @@
                 | image_tag:
                   loading: 'eager',
                   sizes: sizes,
-                  widths: '54, 74, 104, 162, 208, 324, 416',
+                  widths: '120, 180, 260, 340, 416',
                   id: thumbnail_id,
                   alt: featured_media.alt
                 | escape
@@ -284,7 +284,7 @@
                   | image_tag:
                     loading: thumb_loading,
                     sizes: sizes,
-                    widths: '54, 74, 104, 162, 208, 324, 416',
+                    widths: '120, 180, 260, 340, 416',
                     id: thumbnail_id,
                     alt: media.alt
                   | escape
