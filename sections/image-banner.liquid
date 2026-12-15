@@ -14,6 +14,8 @@
     --ib-height: {{ section.settings.height_desktop }}px;
     --ib-height-m: {{ section.settings.height_mobile }}px;
     --ib-overlay: {{ section.settings.overlay_opacity | divided_by: 100.0 }};
+    --ib-h1: {{ section.settings.heading_size }}px;
+    --ib-h1-m: {{ section.settings.heading_size_mobile }}px;
   }
 {%- endstyle -%}
 
@@ -34,7 +36,7 @@
 -%}
 
 <div
-  class="image-banner image-banner--{{ s.layout }} image-banner--align-{{ s.text_align }} image-banner--v-{{ s.content_position }} scheme-{{ s.color_scheme }}{% if s.overlap_header %} image-banner--overlap{% endif %}{% if has_phone_slides %} image-banner--has-slides{% endif %}{% if s.text_tone == 'dark' %} image-banner--dark-text{% endif %}"
+  class="image-banner image-banner--{{ s.layout }} image-banner--align-{{ s.text_align }} image-banner--v-{{ s.content_position }} scheme-{{ s.color_scheme }}{% if s.overlap_header %} image-banner--overlap{% endif %}{% if has_phone_slides %} image-banner--has-slides{% endif %}{% if s.text_tone == 'dark' %} image-banner--dark-text{% endif %}{% if s.center_mobile %} image-banner--center-mobile{% endif %}{% if s.heading_underline %} image-banner--underline{% endif %}"
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handleize }}"
   {% endif %}
@@ -124,7 +126,13 @@
                   {%- render 'stars', rating: rating_value, size: 18 -%}
                 {%- endif -%}
                 {%- if block.settings.text != blank -%}
-                  <span class="image-banner__rating-text">{{ block.settings.text }}</span>
+                  {%- liquid
+                    assign rating_text = block.settings.text | replace: '[rating]', rating_value
+                    if rating_text contains '[count]'
+                      assign rating_text = rating_text | replace: '[count]', settings.rating_count
+                    endif
+                  -%}
+                  <span class="image-banner__rating-text">{{ rating_text }}</span>
                 {%- endif -%}
               </div>
             {%- when 'heading' -%}
@@ -202,6 +210,7 @@
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "info": "Space below the text block on screens 750px and wider.", "min": 0, "max": 300, "step": 5, "unit": "px", "default": 90 },
     { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "info": "Space above the text block on phones.", "min": 0, "max": 300, "step": 4, "unit": "px", "default": 200 },
     { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (phone)", "info": "Space below the text block on phones.", "min": 0, "max": 300, "step": 4, "unit": "px", "default": 40 },
+    { "type": "checkbox", "id": "center_mobile", "label": "Centre text on phones", "info": "Left-aligned heroes (Why A-DIY, Consultation, About) centre their text on phones.", "default": false },
     { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id for in-page links, e.g. hero." },
     { "type": "header", "content": "Style" },
     {
@@ -210,8 +219,8 @@
       "default": "surface"
     },
     {
-      "type": "select", "id": "overlay", "label": "Overlay", "info": "Ink layer over the photo for text contrast.",
-      "options": [ { "value": "none", "label": "None" }, { "value": "solid", "label": "Solid" }, { "value": "fade", "label": "Fade (bottom)" } ],
+      "type": "select", "id": "overlay", "label": "Overlay", "info": "Ink layer over the photo for text contrast. Fade from left uses the background colour (About: surface, Deck vs Patio: ink) and ignores the opacity below.",
+      "options": [ { "value": "none", "label": "None" }, { "value": "solid", "label": "Solid" }, { "value": "fade", "label": "Fade (bottom)" }, { "value": "fade_left", "label": "Fade from left (background colour)" } ],
       "default": "solid"
     },
     { "type": "range", "id": "overlay_opacity", "label": "Overlay opacity", "info": "Strength of the overlay (Home wireframe: 0).", "min": 0, "max": 90, "step": 5, "unit": "%", "default": 0 },
@@ -219,7 +228,10 @@
       "type": "select", "id": "text_tone", "label": "Text colour", "info": "Light text for photos, dark text for light images.",
       "options": [ { "value": "light", "label": "White" }, { "value": "dark", "label": "Text colour" } ],
       "default": "light"
-    }
+    },
+    { "type": "range", "id": "heading_size", "label": "Heading size (desktop)", "info": "Hero heading font size on screens 750px and wider (site H1: 56px; Deck vs Patio: 84px).", "min": 32, "max": 96, "step": 2, "unit": "px", "default": 56 },
+    { "type": "range", "id": "heading_size_mobile", "label": "Heading size (phone)", "info": "Hero heading font size on phones (site H1: 34px).", "min": 24, "max": 48, "step": 1, "unit": "px", "default": 34 },
+    { "type": "checkbox", "id": "heading_underline", "label": "Heading underline", "info": "Short ink bar under the heading (About hero).", "default": false }
   ],
   "blocks": [
     {
@@ -238,7 +250,7 @@
       "type": "rating", "name": "Rating", "limit": 1,
       "settings": [
         { "type": "text", "id": "rating", "label": "Rating value", "info": "e.g. 4.8. Empty = global Reviews rating setting." },
-        { "type": "text", "id": "text", "label": "Rating text", "info": "Text next to the green stars, e.g. review count." }
+        { "type": "text", "id": "text", "label": "Rating text", "info": "Text next to the green stars. [rating] and [count] are replaced by the global Reviews settings, e.g. [rating]/5 Stars [count] Reviews." }
       ]
     },
     {
