@@ -3,11 +3,11 @@
   which have no header or footer. Three items in a centred row: optional Trustpilot logo + rating line, review count,
   message. The two boards word the rating and count differently, so this is a template section (one per page) and
   not the shared landing-group (where announcement-bar can only hold one wording).
-  Typed review numbers: the rating and count texts keep the wireframe wording with the number typed in. When
-  Theme settings > Reviews has a value, the typed number (the "Typed rating" / "Typed count" settings) is swapped for
-  the global one, so the bar never disagrees with the rest of the site (decision 8.5). Verify before launch.
+  Review numbers: the rating and count texts keep the wireframe wording with [rating] / [count] in place of the
+  number (snippet review-tokens, Theme settings > Reviews), so the bar never disagrees with the rest of the site.
+  Older copy with the number typed in still works through "Typed rating" / "Typed count" (decision 8.5).
   Used by: templates/page.how-to-build-a-deck.json, page.why-customers-choose-adiy.json (layout theme.landing).
-  Dependencies: assets/section-landing.css; snippets section-style, responsive-image.
+  Dependencies: assets/section-landing.css; snippets section-style, responsive-image, review-tokens.
   Spec: specs/css-content.md HowTo / WhyCustomers top bar (1440×42, bg ink, text white at 50-60%).
 {% endcomment %}
 {{ 'section-landing.css' | asset_url | stylesheet_tag }}
@@ -24,6 +24,8 @@
     assign count_line = count_line | replace: s.typed_count, settings.rating_count
   endif
 -%}
+{%- capture rating_line -%}{%- render 'review-tokens', text: rating_line -%}{%- endcapture -%}
+{%- capture count_line -%}{%- render 'review-tokens', text: count_line -%}{%- endcapture -%}
 
 <div class="adiy-ltop scheme-{{ s.color_scheme | default: 'ink' }}{% if s.hide_message_mobile %} adiy-ltop--compact{% endif %}">
   <ul class="adiy-ltop__row" role="list">
@@ -69,15 +71,15 @@
       "type": "text",
       "id": "rating_text",
       "label": "Rating line",
-      "info": "e.g. 4.8 out of 5 on Trustpilot. Typed number: verify before launch.",
-      "default": "4.8 out of 5 on Trustpilot"
+      "info": "e.g. [rating] out of 5 on Trustpilot. [rating] is replaced by Theme settings > Reviews > Average rating.",
+      "default": "[rating] out of 5 on Trustpilot"
     },
     {
       "type": "text",
       "id": "count_text",
       "label": "Review count line",
-      "info": "e.g. 1,865 verified reviews. Typed number: verify before launch.",
-      "default": "1,865 verified reviews"
+      "info": "e.g. [count] verified reviews. [count] is replaced by Theme settings > Reviews > Review count.",
+      "default": "[count] verified reviews"
     },
     {
       "type": "text",
@@ -100,15 +102,13 @@
       "type": "text",
       "id": "typed_rating",
       "label": "Typed rating",
-      "info": "The rating exactly as typed in the rating line. Replaced by Theme settings > Reviews > Average rating when that is filled.",
-      "default": "4.8"
+      "info": "Only for text with the rating typed in instead of [rating]: that number is replaced by Theme settings > Reviews > Average rating. Leave empty when the text uses [rating]."
     },
     {
       "type": "text",
       "id": "typed_count",
       "label": "Typed count",
-      "info": "The count exactly as typed in the count line. Replaced by Theme settings > Reviews > Review count when that is filled.",
-      "default": "1,865"
+      "info": "Only for text with the count typed in instead of [count]: that number is replaced by Theme settings > Reviews > Review count. Leave empty when the text uses [count]."
     },
     {
       "type": "header",
