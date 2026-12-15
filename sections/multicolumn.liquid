@@ -279,8 +279,10 @@
     {%- endif -%}
 
     {%- if s.button_label != blank -%}
+      {%- comment -%} A url setting can't default to #chat (Shopify rejects it), so a blank link opens the chat. {%- endcomment -%}
+      {%- assign section_button_link = s.button_link | default: '#chat' -%}
       <div class="multicolumn__actions multicolumn__actions--{{ s.heading_align }}">
-        {% render 'button', label: s.button_label, link: s.button_link, style: s.button_style %}
+        {% render 'button', label: s.button_label, link: section_button_link, style: s.button_style %}
       </div>
     {%- endif -%}
   </div>
@@ -357,8 +359,7 @@
       "type": "url",
       "id": "button_link",
       "label": "Button link",
-      "default": "#chat",
-      "info": "Enter #chat to open the live chat."
+      "info": "Where the button under the grid goes. Enter #chat (or leave blank) to open the live chat."
     },
     {
       "type": "select",
