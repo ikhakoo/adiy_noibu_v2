@@ -1,0 +1,59 @@
+{% comment %}
+  help-card — "Need Assistance?" card: avatar with online dot, title, text, phone + chat buttons.
+  Used by: sections/main-product.liquid (block help_card); planned for faq-accordion (aside/grouped)
+  and the size-grid CTA box.
+  Dependencies: assets/section-main-product.css (.help-card styles; copy the block into the other
+  section CSS files or move it to base.css — see report), snippets 'responsive-image', 'icon'.
+  Chat: the chat link is `#chat` with data-chat; assets/adiy-chat.js (foundation) opens Gorgias.
+
+  Params:
+  - heading {string} e.g. "Need Assistance?"
+  - heading_tag {string} 'p' (default) or h2–h4
+  - text {string} e.g. "Talk to an A-DIY Product Specialist"
+  - avatar {image} optional
+  - show_dot {boolean} green "online" dot on the avatar
+  - phone_label {string} defaults to settings.phone_display
+  - phone_link {string} defaults to 'tel:' + settings.phone_tel
+  - chat_label {string} e.g. "Chat with us"; hidden when blank
+{% endcomment %}
+{%- liquid
+  assign tag = heading_tag | default: 'p'
+  assign phone_text = phone_label | default: settings.phone_display
+  if phone_link != blank
+    assign phone_href = phone_link
+  elsif settings.phone_tel != blank
+    assign phone_href = 'tel:' | append: settings.phone_tel
+  endif
+-%}
+<div class="help-card">
+  <div class="help-card__head">
+    {%- if avatar != blank -%}
+      <span class="help-card__avatar">
+        {%- render 'responsive-image', image: avatar, widths: '104,156', sizes: '52px', class: 'help-card__avatar-img', alt: '' -%}
+        {%- if show_dot -%}<span class="help-card__dot" aria-hidden="true"></span>{%- endif -%}
+      </span>
+    {%- endif -%}
+    <div class="help-card__copy">
+      {%- if heading != blank -%}
+        <{{ tag }} class="help-card__title">{{ heading }}</{{ tag }}>
+      {%- endif -%}
+      {%- if text != blank -%}<p class="help-card__text">{{ text }}</p>{%- endif -%}
+    </div>
+  </div>
+  {%- if phone_text != blank or chat_label != blank -%}
+    <div class="help-card__actions">
+      {%- if phone_text != blank and phone_href != blank -%}
+        <a class="help-card__btn" href="{{ phone_href }}">
+          {%- render 'icon', name: 'phone', size: 20 -%}
+          <span>{{ phone_text }}</span>
+        </a>
+      {%- endif -%}
+      {%- if chat_label != blank -%}
+        <a class="help-card__btn" href="#chat" data-chat>
+          {%- render 'icon', name: 'chat', size: 20 -%}
+          <span>{{ chat_label }}</span>
+        </a>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+</div>

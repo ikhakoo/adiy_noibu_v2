@@ -1,452 +1,1288 @@
+{% comment %}
+  multicolumn (Dawn section rewritten in place): A-DIY card grid.
+  Used by: product templates (outdoor moments video cards, "Tailored to Your Space"), material/size pages (tailored,
+  fits + quote), and ~20 page templates (ways, chips, contact cards, ✗/✓ panels ...) via settings, not copies.
+  Depends on: assets/section-multicolumn.css, snippets section-style, section-heading, responsive-image, icon, button.
+
+  Layout:
+  - card_style plain | white | tint | dark | image-top | numbered | list-row
+  - columns_desktop 1-6, columns_mobile 1-2, or mobile_scroll (horizontal swipe row, 288px cards)
+  - media_ratio auto | landscape (16:9) | wide (516x288) | portrait (2:3) | square | classic (406x284)
+  Blocks (block headings are title / title_tag; the section heading is heading / heading_tag):
+          card (media image / video / icon / number, eyebrow, title, rating, text, list, tags, chip, note, button,
+          meters x3, tone), feature (compact text item, e.g. ✗/✓ pain points under a card title),
+          feature_panel (full-row panel with image), quote (full-row quote, e.g. size-page review).
+  Videos in cards are Shopify-hosted (video setting), muted + looped + playsinline, autoplay only when the
+  card setting asks for it; poster is the video's preview image.
+{% endcomment %}
 {{ 'section-multicolumn.css' | asset_url | stylesheet_tag }}
-{{ 'component-slider.css' | asset_url | stylesheet_tag }}
-
-{%- style -%}
-  .section-{{ section.id }}-padding {
-    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
-    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
-  }
-
-  @media screen and (min-width: 750px) {
-    .section-{{ section.id }}-padding {
-      padding-top: {{ section.settings.padding_top }}px;
-      padding-bottom: {{ section.settings.padding_bottom }}px;
-    }
-  }
-{%- endstyle -%}
+{% render 'section-style', section: section %}
 
 {%- liquid
-  assign columns_mobile_int = section.settings.columns_mobile | plus: 0
-  assign show_mobile_slider = false
-  if section.settings.swipe_on_mobile and section.blocks.size > columns_mobile_int
-    assign show_mobile_slider = true
-  endif
+  assign s = section.settings
+  assign scheme = s.color_scheme | default: 'white'
+  assign cols_d = s.columns_desktop | default: 3
+  assign cols_m = s.columns_mobile | default: 1
+  assign cards_count = 0
+  for block in section.blocks
+    if block.type == 'card'
+      assign cards_count = cards_count | plus: 1
+    endif
+  endfor
+  case s.media_ratio
+    when 'landscape'
+      assign img_sizes = '(min-width: 750px) calc((min(100vw, 1400px) - 100px) / ' | append: cols_d | append: '), 100vw'
+    else
+      assign img_sizes = '(min-width: 750px) calc((min(100vw, 1400px) - 100px) / ' | append: cols_d | append: '), 90vw'
+  endcase
+  assign card_number = 0
 -%}
 
-<div class="multicolumn color-{{ section.settings.color_scheme }} gradient{% unless section.settings.background_style == 'none' and settings.text_boxes_border_thickness > 0 or settings.text_boxes_shadow_opacity > 0 %} background-{{ section.settings.background_style }}{% endunless %}{% if section.settings.title == blank %} no-heading{% endif %}">
-  <div
-    class="page-width section-{{ section.id }}-padding isolate{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-    {% if settings.animations_reveal_on_scroll %}
-      data-cascade
-    {% endif %}
-  >
-    {%- unless section.settings.title == blank -%}
-      <div class="title-wrapper-with-link title-wrapper--self-padded-mobile title-wrapper--no-top-margin multicolumn__title">
-        <h2 class="title inline-richtext {{ section.settings.heading_size }}">
-          {{ section.settings.title }}
-        </h2>
-        {%- if section.settings.button_label != blank and show_mobile_slider -%}
-          <a href="{{ section.settings.button_link }}" class="link underlined-link large-up-hide">
-            {{- section.settings.button_label | escape -}}
-          </a>
-        {%- endif -%}
-      </div>
-    {%- endunless -%}
-    <slider-component class="slider-mobile-gutter">
-      <ul
-        class="multicolumn-list contains-content-container grid grid--{{ section.settings.columns_mobile }}-col-tablet-down grid--{{ section.settings.columns_desktop }}-col-desktop{% if show_mobile_slider %} slider slider--tablet grid--peek{% endif %}"
-        id="Slider-{{ section.id }}"
-        role="list"
-      >
-        {%- liquid
-          assign highest_ratio = 0
-          for block in section.blocks
-            if block.settings.image.aspect_ratio > highest_ratio
-              assign highest_ratio = block.settings.image.aspect_ratio
-            endif
-          endfor
-        -%}
-        {%- for block in section.blocks -%}
-          {%- assign empty_column = '' -%}
-          {%- if block.settings.image == blank
-            and block.settings.title == blank
-            and block.settings.text == blank
-            and block.settings.link_label == blank
-          -%}
-            {%- assign empty_column = ' multicolumn-list__item--empty' -%}
-          {%- endif -%}
+<div
+  class="section multicolumn scheme-{{ scheme }} multicolumn--{{ s.card_style }} multicolumn--{{ s.container }} multicolumn--m{{ cols_m }} multicolumn--{{ s.type_scale | default: 'default' }}{% if s.boxed %} multicolumn--boxed{% endif %}{% if s.card_border %} multicolumn--bordered{% endif %}{% if s.side_image %} multicolumn--side-image{% endif %}{% if s.mobile_scroll %} multicolumn--scroll{% endif %}"
+  {% if s.anchor_id != blank %}
+    id="{{ s.anchor_id | handle }}"
+  {% endif %}
+  style="--mc-cols: {{ cols_d }};"
+>
+  <div class="page-width multicolumn__inner">
+    {% render 'section-heading',
+      eyebrow: s.eyebrow,
+      heading: s.heading,
+      tag: s.heading_tag,
+      subheading: s.text,
+      align: s.heading_align,
+      class: 'multicolumn__heading'
+    %}
 
-          <li
-            id="Slide-{{ section.id }}-{{ forloop.index }}"
-            class="multicolumn-list__item grid__item{% if section.settings.swipe_on_mobile %} slider__slide{% endif %}{% if section.settings.column_alignment == 'center' %} center{% endif %}{{ empty_column }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-            {{ block.shopify_attributes }}
-            {% if settings.animations_reveal_on_scroll %}
-              data-cascade
-              style="--animation-order: {{ forloop.index }};"
-            {% endif %}
-          >
-            <div class="multicolumn-card content-container">
-              {%- if block.settings.image != blank -%}
-                {% if section.settings.image_ratio == 'adapt' or section.settings.image_ratio == 'circle' %}
-                  {% assign spaced_image = true %}
-                {% endif %}
-                <div class="multicolumn-card__image-wrapper multicolumn-card__image-wrapper--{{ section.settings.image_width }}-width{% if section.settings.image_width != 'full' or spaced_image %} multicolumn-card-spacing{% endif %}">
-                  <div
-                    class="media media--transparent media--{{ section.settings.image_ratio }}"
-                    {% if section.settings.image_ratio == 'adapt' %}
-                      style="padding-bottom: {{ 1 | divided_by: highest_ratio | times: 100 }}%;"
-                    {% endif %}
-                  >
-                    {%- liquid
-                      assign number_of_columns = section.settings.columns_desktop
-                      assign number_of_columns_mobile = section.settings.columns_mobile
-                      assign grid_space_desktop = number_of_columns | minus: 1 | times: settings.spacing_grid_horizontal | plus: 100 | append: 'px'
-                      assign grid_space_tablet = number_of_columns_mobile | minus: 1 | times: settings.spacing_grid_horizontal | plus: 100 | append: 'px'
-                      assign grid_space_mobile = number_of_columns_mobile | minus: 1 | times: settings.spacing_grid_horizontal | divided_by: 2 | plus: 30 | append: 'px'
-                      if section.settings.image_width == 'half'
-                        assign image_width = 0.5
-                      elsif section.settings.image_width == 'third'
-                        assign image_width = 0.33
-                      else
-                        assign image_width = 1
-                      endif
-                    -%}
-                    {% capture sizes %}
-                      (min-width: {{ settings.page_width }}px) calc(({{ settings.page_width }}px - {{ grid_space_desktop }}) * {{ image_width }} /  {{ number_of_columns }}),
-                      (min-width: 990px) calc((100vw - {{ grid_space_desktop }}) * {{ image_width }} / {{ number_of_columns }}),
-                      (min-width: 750px) calc((100vw - {{ grid_space_tablet }}) * {{ image_width }} / {{ number_of_columns_mobile }}),
-                      calc((100vw - {{ grid_space_mobile }}) * {{ image_width }} / {{ number_of_columns_mobile }})
-                    {% endcapture %}
-                    {{
-                      block.settings.image
-                      | image_url: width: 3200
-                      | image_tag:
-                        widths: '50, 75, 100, 150, 200, 300, 400, 500, 750, 1000, 1250, 1500, 1750, 2000, 2250, 2500, 2750, 3000, 3200',
-                        sizes: sizes,
-                        class: 'multicolumn-card__image'
-                    }}
-                  </div>
+    {%- if section.blocks.size > 0 -%}
+      <ul
+        class="multicolumn__grid list-unstyled multicolumn__grid--{{ s.media_ratio }} multicolumn__grid--{{ s.text_align }}"
+        role="list"
+        {% if s.mobile_scroll %}
+          tabindex="0" aria-label="{{ s.heading | strip_html | default: section.blocks.first.settings.heading | escape }}"
+        {% endif %}
+      >
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign b = block.settings
+            assign title_tag = b.title_tag | default: 'h3'
+            assign card_link = b.button_link
+            case b.button_source
+              when 'partner_apply'
+                assign card_link = settings.partner_apply_url | default: b.button_link
+              when 'partner_login'
+                assign card_link = settings.partner_login_url | default: b.button_link
+            endcase
+          -%}
+          {%- case block.type -%}
+            {%- when 'card' -%}
+              {%- assign card_number = card_number | plus: 1 -%}
+              <li
+                class="mc-card mc-card--{{ b.tone }}{% if b.media != 'none' %} mc-card--has-{{ b.media }}{% endif %}"
+                {{ block.shopify_attributes }}
+              >
+                {%- case b.media -%}
+                  {%- when 'image' -%}
+                    <div class="mc-card__media">
+                      {%- if b.image != blank -%}
+                        {%- if card_link != blank -%}<a href="{{ card_link }}" class="mc-card__media-link" tabindex="-1" aria-hidden="true">{%- endif -%}
+                        {% render 'responsive-image',
+                          image: b.image,
+                          sizes: img_sizes,
+                          class: 'mc-card__img',
+                          decorative: b.image_decorative
+                        %}
+                        {%- if card_link != blank -%}</a>{%- endif -%}
+                      {%- elsif request.design_mode -%}
+                        {{ 'image' | placeholder_svg_tag: 'mc-card__img placeholder-svg' }}
+                      {%- endif -%}
+                    </div>
+                  {%- when 'video' -%}
+                    <div class="mc-card__media mc-card__media--video">
+                      {%- if b.video != blank -%}
+                        {{
+                          b.video
+                          | video_tag:
+                            image_size: '900x',
+                            muted: true,
+                            loop: true,
+                            playsinline: true,
+                            autoplay: b.autoplay,
+                            controls: b.show_controls,
+                            preload: 'metadata',
+                            class: 'mc-card__video',
+                            aria-label: b.title
+                        }}
+                      {%- elsif request.design_mode -%}
+                        {{ 'lifestyle-1' | placeholder_svg_tag: 'mc-card__img placeholder-svg' }}
+                      {%- endif -%}
+                    </div>
+                  {%- when 'icon' -%}
+                    {%- if b.icon != blank -%}
+                      <div class="mc-card__icon">{% render 'icon', name: b.icon, size: 24 %}</div>
+                    {%- endif -%}
+                  {%- when 'number' -%}
+                    <div class="mc-card__number" aria-hidden="true">
+                      {{- b.number | default: card_number -}}
+                    </div>
+                {%- endcase -%}
+
+                <div class="mc-card__body">
+                  {%- if b.eyebrow != blank -%}
+                    <p class="mc-card__eyebrow">{{ b.eyebrow }}</p>
+                  {%- endif -%}
+                  {%- if b.title != blank -%}
+                    <{{ title_tag }} class="mc-card__title">
+                      {%- if card_link != blank and b.button_label == blank -%}
+                        <a href="{{ card_link }}" class="mc-card__link">{{ b.title }}</a>
+                      {%- else -%}
+                        {{ b.title }}
+                      {%- endif -%}
+                    </{{ title_tag }}>
+                  {%- endif -%}
+                  {%- if b.rating > 0 -%}
+                    {% render 'stars', rating: b.rating, size: 16, class: 'mc-card__stars' %}
+                  {%- endif -%}
+                  {%- if b.text != blank -%}
+                    <div class="mc-card__text rte">{{ b.text }}</div>
+                  {%- endif -%}
+                  {%- if b.list != blank -%}
+                    {%- if b.list contains '<li' -%}
+                      <div class="mc-card__list mc-card__list--{{ b.list_icon }}">{{ b.list }}</div>
+                    {%- else -%}
+                      <ul class="mc-card__list mc-card__list--{{ b.list_icon }}" role="list">
+                        {%- assign list_lines = b.list | newline_to_br | split: '<br />' -%}
+                        {%- for line in list_lines -%}
+                          {%- assign line_text = line | strip -%}
+                          {%- if line_text != blank -%}
+                            <li>
+                              {%- if b.list_icon != 'none' -%}
+                                {% render 'icon', name: b.list_icon, size: 16, class: 'mc-card__list-icon' %}
+                              {%- endif -%}
+                              <span>{{ line_text }}</span>
+                            </li>
+                          {%- endif -%}
+                        {%- endfor -%}
+                      </ul>
+                    {%- endif -%}
+                  {%- endif -%}
+                  {%- if b.tags != blank -%}
+                    <ul class="mc-card__tags" role="list">
+                      {%- assign tag_list = b.tags | split: ',' -%}
+                      {%- for t in tag_list -%}
+                        <li class="mc-card__tag">{{ t | strip }}</li>
+                      {%- endfor -%}
+                    </ul>
+                  {%- endif -%}
+                  {%- if b.chip != blank -%}
+                    <p class="mc-card__chip">{{ b.chip }}</p>
+                  {%- endif -%}
+                  {%- assign has_meter = false -%}
+                  {%- if b.meter_1_label != blank or b.meter_2_label != blank or b.meter_3_label != blank -%}
+                    {%- assign has_meter = true -%}
+                  {%- endif -%}
+                  {%- if has_meter -%}
+                    <dl class="mc-card__meters">
+                      {%- for i in (1..3) -%}
+                        {%- liquid
+                          assign m_label_key = 'meter_' | append: i | append: '_label'
+                          assign m_value_key = 'meter_' | append: i | append: '_value'
+                          assign m_label = b[m_label_key]
+                          assign m_value = b[m_value_key] | default: 0
+                        -%}
+                        {%- if m_label != blank -%}
+                          <div class="mc-meter">
+                            <dt class="mc-meter__label">{{ m_label }}</dt>
+                            <dd class="mc-meter__value">
+                              <span class="visually-hidden">{{ m_value }}%</span>
+                              <span class="mc-meter__track" aria-hidden="true">
+                                <span class="mc-meter__fill" style="width: {{ m_value }}%;"></span>
+                              </span>
+                            </dd>
+                          </div>
+                        {%- endif -%}
+                      {%- endfor -%}
+                    </dl>
+                  {%- endif -%}
+                  {%- if b.button_label != blank -%}
+                    {% render 'button',
+                      label: b.button_label,
+                      link: card_link,
+                      style: b.button_style,
+                      class: 'mc-card__btn'
+                    %}
+                  {%- endif -%}
+                  {%- if b.note != blank -%}
+                    <p class="mc-card__note">{{ b.note }}</p>
+                  {%- endif -%}
                 </div>
+              </li>
+
+            {%- when 'feature' -%}
+              <li class="mc-feature" {{ block.shopify_attributes }}>
+                {%- if b.icon != blank and b.icon != 'none' -%}
+                  <span class="mc-feature__icon">{% render 'icon', name: b.icon, size: 20 %}</span>
+                {%- endif -%}
+                <div class="mc-feature__body">
+                  {%- if b.title != blank -%}
+                    <{{ title_tag }} class="mc-feature__title">{{ b.title }}</{{ title_tag }}>
+                  {%- endif -%}
+                  {%- if b.text != blank -%}
+                    <p class="mc-feature__text">{{ b.text }}</p>
+                  {%- endif -%}
+                </div>
+              </li>
+
+            {%- when 'feature_panel' -%}
+              <li class="mc-panel scheme-{{ b.color_scheme }}" {{ block.shopify_attributes }}>
+                {%- if b.image != blank -%}
+                  <div class="mc-panel__media">
+                    {% render 'responsive-image',
+                      image: b.image,
+                      sizes: '(min-width: 750px) 50vw, 100vw',
+                      class: 'mc-panel__img'
+                    %}
+                  </div>
+                {%- endif -%}
+                <div class="mc-panel__body">
+                  {%- if b.eyebrow != blank -%}
+                    <p class="mc-card__eyebrow">{{ b.eyebrow }}</p>
+                  {%- endif -%}
+                  {%- if b.title != blank -%}
+                    <{{ title_tag }} class="mc-panel__title">{{ b.title }}</{{ title_tag }}>
+                  {%- endif -%}
+                  {%- if b.text != blank -%}
+                    <div class="mc-panel__text rte">{{ b.text }}</div>
+                  {%- endif -%}
+                  {% render 'button', label: b.button_label, link: card_link, style: b.button_style %}
+                </div>
+              </li>
+
+            {%- when 'quote' -%}
+              {%- if b.quote != blank -%}
+                <li class="mc-quote" {{ block.shopify_attributes }}>
+                  <figure class="mc-quote__figure">
+                    <blockquote class="mc-quote__text">{{ b.quote }}</blockquote>
+                    {%- if b.caption != blank -%}
+                      <figcaption class="mc-quote__caption">{{ b.caption }}</figcaption>
+                    {%- endif -%}
+                  </figure>
+                </li>
               {%- endif -%}
-              <div class="multicolumn-card__info">
-                {%- if block.settings.title != blank -%}
-                  <h3 class="inline-richtext">{{ block.settings.title }}</h3>
-                {%- endif -%}
-                {%- if block.settings.text != blank -%}
-                  <div class="rte">{{ block.settings.text }}</div>
-                {%- endif -%}
-                {%- if block.settings.link_label != blank -%}
-                  <a
-                    class="link animate-arrow"
-                    {% if block.settings.link == blank %}
-                      role="link" aria-disabled="true"
-                    {% else %}
-                      href="{{ block.settings.link }}"
-                    {% endif %}
-                  >
-                    {{- block.settings.link_label | escape -}}
-                    <span class="svg-wrapper"
-                      ><span class="icon-wrap">&nbsp;{{ 'icon-arrow.svg' | inline_asset_content }}</span></span
-                    >
-                  </a>
-                {%- endif -%}
-              </div>
-            </div>
-          </li>
+
+            {%- when '@app' -%}
+              <li class="mc-app">{% render block %}</li>
+          {%- endcase -%}
         {%- endfor -%}
       </ul>
+    {%- endif -%}
 
-      {%- if show_mobile_slider -%}
-        <div class="slider-buttons large-up-hide">
-          <button
-            type="button"
-            class="slider-button slider-button--prev"
-            name="previous"
-            aria-label="{{ 'general.slider.previous_slide' | t }}"
-          >
-            <span class="svg-wrapper">{{ 'icon-caret.svg' | inline_asset_content }}</span>
-          </button>
-          <div class="slider-counter caption">
-            <span class="slider-counter--current">1</span>
-            <span aria-hidden="true"> / </span>
-            <span class="visually-hidden">{{ 'general.slider.of' | t }}</span>
-            <span class="slider-counter--total">{{ section.blocks.size }}</span>
-          </div>
-          <button
-            type="button"
-            class="slider-button slider-button--next"
-            name="next"
-            aria-label="{{ 'general.slider.next_slide' | t }}"
-          >
-            <span class="svg-wrapper">{{ 'icon-caret.svg' | inline_asset_content }}</span>
-          </button>
-        </div>
-      {%- endif -%}
-    </slider-component>
-    <div class="center{% if show_mobile_slider %} small-hide medium-hide{% endif %}">
-      {%- if section.settings.button_label != blank -%}
-        <a
-          class="button button--primary"
-          {% if section.settings.button_link == blank %}
-            role="link" aria-disabled="true"
-          {% else %}
-            href="{{ section.settings.button_link }}"
-          {% endif %}
-        >
-          {{ section.settings.button_label | escape }}
-        </a>
-      {%- endif -%}
-    </div>
+    {%- if s.button_label != blank -%}
+      <div class="multicolumn__actions multicolumn__actions--{{ s.heading_align }}">
+        {% render 'button', label: s.button_label, link: s.button_link, style: s.button_style %}
+      </div>
+    {%- endif -%}
   </div>
 </div>
 
 {% schema %}
 {
-  "name": "t:sections.multicolumn.name",
-  "class": "section",
+  "name": "Card grid",
   "tag": "section",
+  "class": "section-multicolumn",
   "disabled_on": {
-    "groups": ["header", "footer"]
+    "groups": [
+      "header",
+      "footer"
+    ]
   },
   "settings": [
     {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "info": "Small label above the heading. Leave blank to hide."
+    },
+    {
       "type": "inline_richtext",
-      "id": "title",
-      "default": "t:sections.multicolumn.settings.title.default",
-      "label": "t:sections.multicolumn.settings.title.label"
+      "id": "heading",
+      "label": "Heading",
+      "default": "Tailored to Your Space",
+      "info": "Section heading. Leave blank to hide."
     },
     {
       "type": "select",
-      "id": "heading_size",
+      "id": "heading_tag",
+      "label": "Heading tag",
       "options": [
-        {
-          "value": "h2",
-          "label": "t:sections.all.heading_size.options__1.label"
-        },
         {
           "value": "h1",
-          "label": "t:sections.all.heading_size.options__2.label"
+          "label": "H1"
         },
         {
-          "value": "h0",
-          "label": "t:sections.all.heading_size.options__3.label"
+          "value": "h2",
+          "label": "H2"
         },
         {
-          "value": "hxl",
-          "label": "t:sections.all.heading_size.options__4.label"
+          "value": "h3",
+          "label": "H3"
         },
         {
-          "value": "hxxl",
-          "label": "t:sections.all.heading_size.options__5.label"
+          "value": "p",
+          "label": "Paragraph"
         }
       ],
-      "default": "h1",
-      "label": "t:sections.all.heading_size.label"
+      "default": "h2",
+      "info": "Use H1 only when this is the first section of a page without another H1."
     },
     {
-      "type": "header",
-      "content": "t:sections.multicolumn.settings.header_image.content"
-    },    
-    {
-      "type": "select",
-      "id": "image_width",
-      "options": [
-        {
-          "value": "third",
-          "label": "t:sections.multicolumn.settings.image_width.options__1.label"
-        },
-        {
-          "value": "half",
-          "label": "t:sections.multicolumn.settings.image_width.options__2.label"
-        },
-        {
-          "value": "full",
-          "label": "t:sections.multicolumn.settings.image_width.options__3.label"
-        }
-      ],
-      "default": "full",
-      "label": "t:sections.multicolumn.settings.image_width.label"
+      "type": "richtext",
+      "id": "text",
+      "label": "Intro text",
+      "info": "Paragraph under the heading. Leave blank to hide."
     },
-    {
-      "type": "select",
-      "id": "image_ratio",
-      "options": [
-        {
-          "value": "adapt",
-          "label": "t:sections.multicolumn.settings.image_ratio.options__1.label"
-        },
-        {
-          "value": "portrait",
-          "label": "t:sections.multicolumn.settings.image_ratio.options__2.label"
-        },
-        {
-          "value": "square",
-          "label": "t:sections.multicolumn.settings.image_ratio.options__3.label"
-        },
-        {
-          "value": "circle",
-          "label": "t:sections.multicolumn.settings.image_ratio.options__4.label"
-        }
-      ],
-      "default": "adapt",
-      "label": "t:sections.multicolumn.settings.image_ratio.label"
-    },
-    {
-      "type": "header",
-      "content": "t:sections.multicolumn.settings.header_button.content"
-    },    
     {
       "type": "text",
       "id": "button_label",
-      "default": "t:sections.multicolumn.settings.button_label.default",
-      "label": "t:sections.multicolumn.settings.button_label.label", 
-      "info": "t:sections.multicolumn.settings.button_label.info"
+      "label": "Button label",
+      "default": "Chat With Design Consultant",
+      "info": "Button under the grid. Leave blank to hide."
     },
     {
       "type": "url",
       "id": "button_link",
-      "label": "t:sections.multicolumn.settings.button_link.label"
-    },    
-    {
-      "type": "header",
-      "content": "t:sections.multicolumn.settings.header_layout.content"
-    },     
-    {
-      "type": "range",
-      "id": "columns_desktop",
-      "min": 1,
-      "max": 6,
-      "step": 1,
-      "default": 3,
-      "label": "t:sections.multicolumn.settings.columns_desktop.label"
+      "label": "Button link",
+      "default": "#chat",
+      "info": "Enter #chat to open the live chat."
     },
     {
       "type": "select",
-      "id": "column_alignment",
+      "id": "button_style",
+      "label": "Button style",
       "options": [
-        {
-          "value": "left",
-          "label": "t:sections.multicolumn.settings.column_alignment.options__1.label"
-        },
-        {
-          "value": "center",
-          "label": "t:sections.multicolumn.settings.column_alignment.options__2.label"
-        }
-      ],
-      "default": "left",
-      "label": "t:sections.multicolumn.settings.column_alignment.label"
-    },
-    {
-      "type": "select",
-      "id": "background_style",
-      "options": [
-        {
-          "value": "none",
-          "label": "t:sections.multicolumn.settings.background_style.options__1.label"
-        },
         {
           "value": "primary",
-          "label": "t:sections.multicolumn.settings.background_style.options__2.label"
+          "label": "Primary"
+        },
+        {
+          "value": "secondary",
+          "label": "Secondary"
+        },
+        {
+          "value": "outline",
+          "label": "Outline"
+        },
+        {
+          "value": "textlink",
+          "label": "Text link"
         }
       ],
       "default": "primary",
-      "label": "t:sections.multicolumn.settings.background_style.label"
+      "info": "Look of the section button."
     },
     {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "t:sections.all.colors.label",
-      "default": "scheme-1"
-    },    
-    {
       "type": "header",
-      "content": "t:sections.multicolumn.settings.header_mobile.content"
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "card_style",
+      "label": "Card style",
+      "options": [
+        {
+          "value": "plain",
+          "label": "Plain (no card background)"
+        },
+        {
+          "value": "white",
+          "label": "White card"
+        },
+        {
+          "value": "tint",
+          "label": "Tinted card"
+        },
+        {
+          "value": "dark",
+          "label": "Dark card"
+        },
+        {
+          "value": "image-top",
+          "label": "Image on top, centred text"
+        },
+        {
+          "value": "numbered",
+          "label": "Numbered"
+        },
+        {
+          "value": "list-row",
+          "label": "List rows"
+        }
+      ],
+      "default": "image-top",
+      "info": "Image on top = Tailored to Your Space. White card + portrait media = outdoor moments video cards."
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Columns on desktop",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 2,
+      "info": "Cards per row from 750px wide."
     },
     {
       "type": "select",
       "id": "columns_mobile",
+      "label": "Columns on mobile",
       "options": [
         {
           "value": "1",
-          "label": "t:sections.multicolumn.settings.columns_mobile.options__1.label"
+          "label": "1"
         },
         {
           "value": "2",
-          "label": "t:sections.multicolumn.settings.columns_mobile.options__2.label"
+          "label": "2"
         }
       ],
       "default": "1",
-      "label": "t:sections.multicolumn.settings.columns_mobile.label"
+      "info": "Cards per row on phones (ignored when swipe row is on)."
     },
     {
       "type": "checkbox",
-      "id": "swipe_on_mobile",
+      "id": "mobile_scroll",
+      "label": "Swipe row on mobile",
       "default": false,
-      "label": "t:sections.multicolumn.settings.swipe_on_mobile.label"
+      "info": "Phones show the cards in one horizontal row that scrolls sideways."
+    },
+    {
+      "type": "select",
+      "id": "media_ratio",
+      "label": "Media shape",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Original"
+        },
+        {
+          "value": "wide",
+          "label": "Wide (16:9)"
+        },
+        {
+          "value": "classic",
+          "label": "Landscape (10:7)"
+        },
+        {
+          "value": "square",
+          "label": "Square"
+        },
+        {
+          "value": "portrait",
+          "label": "Portrait (2:3)"
+        }
+      ],
+      "default": "wide",
+      "info": "Crop of card images and videos."
+    },
+    {
+      "type": "select",
+      "id": "text_align",
+      "label": "Card text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Centre"
+        }
+      ],
+      "default": "center",
+      "info": "Alignment of card headings and text."
+    },
+    {
+      "type": "select",
+      "id": "heading_align",
+      "label": "Heading alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Centre"
+        }
+      ],
+      "default": "center",
+      "info": "Alignment of the section heading and button."
+    },
+    {
+      "type": "select",
+      "id": "container",
+      "label": "Width",
+      "options": [
+        {
+          "value": "page",
+          "label": "Page (1300px content)"
+        },
+        {
+          "value": "narrow",
+          "label": "Narrow (1100px content)"
+        }
+      ],
+      "default": "narrow",
+      "info": "Maximum width of the grid."
+    },
+    {
+      "type": "select",
+      "id": "type_scale",
+      "label": "Text size",
+      "options": [
+        {
+          "value": "default",
+          "label": "Default"
+        },
+        {
+          "value": "compact",
+          "label": "Compact"
+        }
+      ],
+      "default": "default",
+      "info": "Compact uses smaller card headings and text (partner and landing pages)."
+    },
+    {
+      "type": "checkbox",
+      "id": "boxed",
+      "label": "Boxed cards",
+      "default": false,
+      "info": "Puts a white rounded box with a thin border around each card."
+    },
+    {
+      "type": "checkbox",
+      "id": "card_border",
+      "label": "Card border",
+      "default": false,
+      "info": "Adds a thin border around plain cards."
+    },
+    {
+      "type": "checkbox",
+      "id": "side_image",
+      "label": "Image beside text",
+      "default": false,
+      "info": "Desktop cards show the image on the left and the text on the right (one card per row works best)."
     },
     {
       "type": "header",
-      "content": "t:sections.all.padding.section_padding_heading"
+      "content": "Style"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "options": [
+        {
+          "value": "white",
+          "label": "White"
+        },
+        {
+          "value": "surface",
+          "label": "Light grey"
+        },
+        {
+          "value": "brand-soft",
+          "label": "Soft green"
+        },
+        {
+          "value": "brand",
+          "label": "Green"
+        },
+        {
+          "value": "ink",
+          "label": "Black"
+        }
+      ],
+      "default": "surface",
+      "info": "Background and text colours of the section."
     },
     {
       "type": "range",
       "id": "padding_top",
+      "label": "Top padding (desktop)",
       "min": 0,
-      "max": 100,
-      "step": 4,
+      "max": 120,
+      "step": 2,
       "unit": "px",
-      "label": "t:sections.all.padding.padding_top",
-      "default": 36
+      "default": 88,
+      "info": "Space above the section on desktop."
     },
     {
       "type": "range",
       "id": "padding_bottom",
+      "label": "Bottom padding (desktop)",
       "min": 0,
-      "max": 100,
-      "step": 4,
+      "max": 120,
+      "step": 2,
       "unit": "px",
-      "label": "t:sections.all.padding.padding_bottom",
-      "default": 36
+      "default": 36,
+      "info": "Space below the section on desktop."
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top padding (mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 66,
+      "info": "Space above the section on phones."
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom padding (mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 28,
+      "info": "Space below the section on phones."
+    },
+    {
+      "type": "header",
+      "content": "SEO"
+    },
+    {
+      "type": "text",
+      "id": "anchor_id",
+      "label": "Anchor ID",
+      "info": "Optional id so links like #tailored can jump to this section."
     }
   ],
   "blocks": [
     {
-      "type": "column",
-      "name": "t:sections.multicolumn.blocks.column.name",
+      "type": "@app"
+    },
+    {
+      "type": "card",
+      "name": "Card",
       "settings": [
+        {
+          "type": "header",
+          "content": "Media"
+        },
+        {
+          "type": "select",
+          "id": "media",
+          "label": "Media",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "image",
+              "label": "Image"
+            },
+            {
+              "value": "video",
+              "label": "Video"
+            },
+            {
+              "value": "icon",
+              "label": "Icon"
+            },
+            {
+              "value": "number",
+              "label": "Number"
+            }
+          ],
+          "default": "image",
+          "info": "What sits at the top of the card."
+        },
         {
           "type": "image_picker",
           "id": "image",
-          "label": "t:sections.multicolumn.blocks.column.settings.image.label"
+          "label": "Image",
+          "info": "Used when Media is Image."
         },
         {
-          "type": "inline_richtext",
+          "type": "checkbox",
+          "id": "image_decorative",
+          "label": "Image is decorative",
+          "default": false,
+          "info": "Hides the image from screen readers (empty alt text)."
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Video",
+          "info": "Shopify-hosted video, used when Media is Video. Plays muted and loops."
+        },
+        {
+          "type": "checkbox",
+          "id": "autoplay",
+          "label": "Autoplay video",
+          "default": true,
+          "info": "Starts the muted video automatically."
+        },
+        {
+          "type": "checkbox",
+          "id": "show_controls",
+          "label": "Show video controls",
+          "default": false,
+          "info": "Shows play/pause and sound controls on the video."
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "check",
+              "label": "Check"
+            },
+            {
+              "value": "close",
+              "label": "Cross"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "truck",
+              "label": "Truck"
+            },
+            {
+              "value": "phone",
+              "label": "Phone"
+            },
+            {
+              "value": "chat",
+              "label": "Chat"
+            },
+            {
+              "value": "mail",
+              "label": "Email"
+            },
+            {
+              "value": "shield",
+              "label": "Shield"
+            },
+            {
+              "value": "tool",
+              "label": "Tool"
+            },
+            {
+              "value": "lock",
+              "label": "Lock"
+            },
+            {
+              "value": "info",
+              "label": "Info"
+            },
+            {
+              "value": "alert",
+              "label": "Alert"
+            }
+          ],
+          "default": "check",
+          "info": "Used when Media is Icon."
+        },
+        {
+          "type": "text",
+          "id": "number",
+          "label": "Number",
+          "info": "Used when Media is Number. Leave blank to count cards automatically."
+        },
+        {
+          "type": "header",
+          "content": "Content"
+        },
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "Eyebrow",
+          "info": "Small label above the card heading."
+        },
+        {
+          "type": "text",
           "id": "title",
-          "default": "t:sections.multicolumn.blocks.column.settings.title.default",
-          "label": "t:sections.multicolumn.blocks.column.settings.title.label"
+          "label": "Title",
+          "default": "Deck Height",
+          "info": "Card heading."
+        },
+        {
+          "type": "select",
+          "id": "title_tag",
+          "label": "Title tag",
+          "options": [
+            {
+              "value": "h2",
+              "label": "H2"
+            },
+            {
+              "value": "h3",
+              "label": "H3"
+            },
+            {
+              "value": "h4",
+              "label": "H4"
+            },
+            {
+              "value": "p",
+              "label": "Paragraph"
+            }
+          ],
+          "default": "h3",
+          "info": "Keep H3 under an H2 section heading."
         },
         {
           "type": "richtext",
           "id": "text",
-          "default": "t:sections.multicolumn.blocks.column.settings.text.default",
-          "label": "t:sections.multicolumn.blocks.column.settings.text.label"
+          "label": "Text",
+          "info": "Card text. Bold text shows darker."
+        },
+        {
+          "type": "range",
+          "id": "rating",
+          "label": "Star rating",
+          "min": 0,
+          "max": 5,
+          "step": 1,
+          "default": 0,
+          "info": "Shows green stars above the text (review cards). 0 hides them."
+        },
+        {
+          "type": "textarea",
+          "id": "list",
+          "label": "List",
+          "info": "One item per line (or a <ul> list). Shown under the text."
+        },
+        {
+          "type": "select",
+          "id": "list_icon",
+          "label": "List icon",
+          "options": [
+            {
+              "value": "check",
+              "label": "Check"
+            },
+            {
+              "value": "close",
+              "label": "Cross"
+            },
+            {
+              "value": "none",
+              "label": "None"
+            }
+          ],
+          "default": "check",
+          "info": "Marker in front of each list item."
         },
         {
           "type": "text",
-          "id": "link_label",
-          "label": "t:sections.multicolumn.blocks.column.settings.link_label.label",
-          "info": "t:sections.multicolumn.blocks.column.settings.link_label.info"
+          "id": "tags",
+          "label": "Tags",
+          "info": "Comma-separated small labels, e.g. Customers, Influencers."
+        },
+        {
+          "type": "text",
+          "id": "note",
+          "label": "Note",
+          "info": "Small line under the button, e.g. Free · 15 minutes."
+        },
+        {
+          "type": "text",
+          "id": "chip",
+          "label": "Chip",
+          "info": "Small rounded label under the text, e.g. a price or tag."
         },
         {
           "type": "url",
-          "id": "link",
-          "label": "t:sections.multicolumn.blocks.column.settings.link.label"
+          "id": "button_link",
+          "label": "Link",
+          "info": "Makes the button (or, without a button, the title) a link. Enter #chat to open the live chat."
+        },
+        {
+          "type": "select",
+          "id": "button_source",
+          "label": "Link source",
+          "options": [
+            {
+              "value": "custom",
+              "label": "Link above"
+            },
+            {
+              "value": "partner_apply",
+              "label": "Theme setting: partner application"
+            },
+            {
+              "value": "partner_login",
+              "label": "Theme setting: partner login"
+            }
+          ],
+          "default": "custom",
+          "info": "Use a link stored in the theme settings instead of typing it here."
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label",
+          "info": "Button under the card text. Leave blank to link the heading instead."
+        },
+        {
+          "type": "select",
+          "id": "button_style",
+          "label": "Button style",
+          "options": [
+            {
+              "value": "card",
+              "label": "Card button"
+            },
+            {
+              "value": "primary",
+              "label": "Primary"
+            },
+            {
+              "value": "secondary",
+              "label": "Secondary"
+            },
+            {
+              "value": "textlink",
+              "label": "Text link"
+            }
+          ],
+          "default": "card",
+          "info": "Look of the card button."
+        },
+        {
+          "type": "header",
+          "content": "Meters"
+        },
+        {
+          "type": "text",
+          "id": "meter_1_label",
+          "label": "Meter 1 label",
+          "info": "Optional bar, e.g. Cost. Leave blank to hide."
+        },
+        {
+          "type": "range",
+          "id": "meter_1_value",
+          "label": "Meter 1 value",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "unit": "%",
+          "default": 50,
+          "info": "Fill of meter 1."
+        },
+        {
+          "type": "text",
+          "id": "meter_2_label",
+          "label": "Meter 2 label",
+          "info": "Optional bar. Leave blank to hide."
+        },
+        {
+          "type": "range",
+          "id": "meter_2_value",
+          "label": "Meter 2 value",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "unit": "%",
+          "default": 50,
+          "info": "Fill of meter 2."
+        },
+        {
+          "type": "text",
+          "id": "meter_3_label",
+          "label": "Meter 3 label",
+          "info": "Optional bar. Leave blank to hide."
+        },
+        {
+          "type": "range",
+          "id": "meter_3_value",
+          "label": "Meter 3 value",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "unit": "%",
+          "default": 50,
+          "info": "Fill of meter 3."
+        },
+        {
+          "type": "header",
+          "content": "Style"
+        },
+        {
+          "type": "select",
+          "id": "tone",
+          "label": "Tone",
+          "options": [
+            {
+              "value": "default",
+              "label": "Default"
+            },
+            {
+              "value": "positive",
+              "label": "Positive (green, ✓ lists)"
+            },
+            {
+              "value": "negative",
+              "label": "Negative (muted, ✗ lists)"
+            },
+            {
+              "value": "highlight",
+              "label": "Highlighted (green border)"
+            }
+          ],
+          "default": "default",
+          "info": "Accent for comparison cards."
+        }
+      ]
+    },
+    {
+      "type": "feature",
+      "name": "Feature",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Content"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "check",
+              "label": "Check"
+            },
+            {
+              "value": "close",
+              "label": "Cross"
+            },
+            {
+              "value": "alert",
+              "label": "Alert"
+            },
+            {
+              "value": "info",
+              "label": "Info"
+            }
+          ],
+          "default": "none",
+          "info": "Small marker beside the item."
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Endless Quotes",
+          "info": "Item heading."
+        },
+        {
+          "type": "select",
+          "id": "title_tag",
+          "label": "Title tag",
+          "options": [
+            {
+              "value": "h3",
+              "label": "H3"
+            },
+            {
+              "value": "h4",
+              "label": "H4"
+            },
+            {
+              "value": "p",
+              "label": "Paragraph"
+            }
+          ],
+          "default": "h3",
+          "info": "Keep H3 under an H2 heading."
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text",
+          "info": "Short description."
+        }
+      ]
+    },
+    {
+      "type": "feature_panel",
+      "name": "Feature panel",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Content"
+        },
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "Eyebrow",
+          "info": "Small label above the heading."
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Everything included",
+          "info": "Panel heading."
+        },
+        {
+          "type": "select",
+          "id": "title_tag",
+          "label": "Title tag",
+          "options": [
+            {
+              "value": "h3",
+              "label": "H3"
+            },
+            {
+              "value": "h4",
+              "label": "H4"
+            },
+            {
+              "value": "p",
+              "label": "Paragraph"
+            }
+          ],
+          "default": "h3",
+          "info": "Keep H3 under an H2 section heading."
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "info": "Panel text."
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label",
+          "info": "Leave blank to hide."
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Button link",
+          "info": "Enter #chat to open the live chat."
+        },
+        {
+          "type": "select",
+          "id": "button_style",
+          "label": "Button style",
+          "options": [
+            {
+              "value": "primary",
+              "label": "Primary"
+            },
+            {
+              "value": "light",
+              "label": "Light"
+            },
+            {
+              "value": "outline",
+              "label": "Outline"
+            }
+          ],
+          "default": "primary",
+          "info": "Look of the panel button."
+        },
+        {
+          "type": "header",
+          "content": "Media"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image",
+          "info": "Shown beside the text on desktop, above it on phones."
+        },
+        {
+          "type": "header",
+          "content": "Style"
+        },
+        {
+          "type": "select",
+          "id": "color_scheme",
+          "label": "Colour scheme",
+          "options": [
+            {
+              "value": "white",
+              "label": "White"
+            },
+            {
+              "value": "surface",
+              "label": "Light grey"
+            },
+            {
+              "value": "brand-soft",
+              "label": "Soft green"
+            },
+            {
+              "value": "brand",
+              "label": "Green"
+            },
+            {
+              "value": "ink",
+              "label": "Black"
+            }
+          ],
+          "default": "brand",
+          "info": "Panel background."
+        }
+      ]
+    },
+    {
+      "type": "quote",
+      "name": "Quote",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Content"
+        },
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "Quote",
+          "info": "Customer quote shown across the full width."
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Caption",
+          "info": "Name and source, e.g. Sandra · Trustpilot review."
         }
       ]
     }
   ],
   "presets": [
     {
-      "name": "t:sections.multicolumn.presets.name",
+      "name": "Card grid",
       "blocks": [
         {
-          "type": "column"
+          "type": "card"
         },
         {
-          "type": "column"
-        },
-        {
-          "type": "column"
+          "type": "card"
         }
       ]
     }
