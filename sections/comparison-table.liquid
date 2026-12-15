@@ -1,0 +1,370 @@
+{% comment %}
+  comparison-table: A-DIY vs the alternatives.
+  Used by: product templates (columns), page.why-a-diy, page.free-design-consultation, page.why-customers-choose-adiy,
+  page.deck-financing, page.partners (table), page.deck-vs-patio (visual), state pages, collection.deck-material-hub.
+  Data model (all layouts): column blocks (title, subtitle, tag, logo, highlight, button) + row blocks (label and one
+  cell per data column: cell, cell_2 … cell_5) + optional takeaway block.
+  - columns (PDPs, spec §23): one card per column; each card lists every row's label + that column's cell.
+    The highlighted column is brand green (white logo = theme setting logo_footer when show_logo is on).
+    Phones drag-scroll the cards with a scroll thumb (assets/comparison-table.js).
+  - table: a real <table>; the FIRST column block only heads the row-label column, cells fill the next columns.
+    A column with computed_price shows price_product's variant matching price_variant_match × (1 − row discount_percent).
+  - visual: two columns face to face with a VS badge; caption_label heads the row labels.
+  Depends on: assets/section-comparison-table.css, assets/comparison-table.js, snippets section-style,
+  section-heading, responsive-image, button, icon.
+{% endcomment %}
+{{ 'section-comparison-table.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'comparison-table.js' | asset_url }}" defer="defer"></script>
+{% render 'section-style', section: section %}
+
+{%- liquid
+  assign s = section.settings
+  assign layout = s.layout | default: 'columns'
+  assign columns = section.blocks | where: 'type', 'column'
+  assign rows = section.blocks | where: 'type', 'row'
+  assign column_count = columns.size
+
+  assign price_variant = ''
+  if s.price_product != blank
+    assign match = s.price_variant_match | downcase | remove: ' '
+    for v in s.price_product.variants
+      assign v_title = v.title | downcase | remove: ' '
+      if match == blank or v_title contains match
+        assign price_variant = v
+        break
+      endif
+    endfor
+  endif
+-%}
+
+<div
+  class="section cmp scheme-{{ s.color_scheme | default: 'white' }} cmp--{{ layout }} cmp--{{ s.type_scale | default: 'default' }}{% if s.boxed %} cmp--boxed{% endif %}"
+  {% if s.anchor_id != blank %}
+    id="{{ s.anchor_id | handle }}"
+  {% endif %}
+>
+  <div class="page-width cmp__inner">
+    {% render 'section-heading',
+      eyebrow: s.eyebrow,
+      heading: s.heading,
+      tag: s.heading_tag,
+      subheading: s.text,
+      align: 'center',
+      class: 'cmp__heading'
+    %}
+
+    {%- case layout -%}
+      {%- when 'table' -%}
+        <div class="cmp__table-wrap" tabindex="0" role="region" aria-label="{{ s.heading | strip_html | default: 'Comparison' | escape }}">
+          <table class="cmp__table">
+            <thead>
+              <tr>
+                {%- for col in columns -%}
+                  {%- assign c = col.settings -%}
+                  <th scope="col" class="{% if c.highlight %}is-highlight{% endif %}" {{ col.shopify_attributes }}>
+                    {%- if c.show_logo and forloop.first == false -%}
+                      {%- if c.highlight -%}
+                        {%- assign logo = c.logo | default: settings.logo_footer | default: settings.logo -%}
+                      {%- else -%}
+                        {%- assign logo = c.logo | default: settings.logo -%}
+                      {%- endif -%}
+                    {%- else -%}
+                      {%- assign logo = '' -%}
+                    {%- endif -%}
+                    {%- if logo != blank -%}
+                      {% render 'responsive-image', image: logo, widths: '200,300', sizes: '100px', class: 'cmp__logo', alt: c.title %}
+                    {%- else -%}
+                      {{ c.title }}
+                    {%- endif -%}
+                    {%- if c.subtitle != blank -%}<span class="cmp__th-sub">{{ c.subtitle }}</span>{%- endif -%}
+                  </th>
+                {%- endfor -%}
+              </tr>
+            </thead>
+            <tbody>
+              {%- for row in rows -%}
+                <tr {{ row.shopify_attributes }}>
+                  <th scope="row">{{ row.settings.label }}</th>
+                  {%- for col in columns offset: 1 -%}
+                    {%- liquid
+                      assign j = forloop.index
+                      if j == 1
+                        assign cell = row.settings.cell
+                      else
+                        assign key = 'cell_' | append: j
+                        assign cell = row.settings[key]
+                      endif
+                      if col.settings.computed_price and price_variant != blank
+                        assign pct = 100 | minus: row.settings.discount_percent
+                        assign cell = price_variant.price | times: pct | divided_by: 100 | money_without_trailing_zeros
+                      endif
+                    -%}
+                    <td class="{% if col.settings.highlight %}is-highlight{% endif %}">{{ cell }}</td>
+                  {%- endfor -%}
+                </tr>
+              {%- endfor -%}
+            </tbody>
+          </table>
+        </div>
+
+      {%- when 'visual' -%}
+        <div class="cmp-vs">
+          <div class="cmp-vs__head">
+            {%- for col in columns limit: 2 -%}
+              {%- assign c = col.settings -%}
+              <div class="cmp-vs__col{% if c.highlight %} cmp-vs__col--highlight{% endif %}" {{ col.shopify_attributes }}>
+                {%- if c.tag != blank -%}<span class="cmp-vs__tag">{{ c.tag }}</span>{%- endif -%}
+                <{{ c.title_tag | default: 'h3' }} class="cmp-vs__title">{{ c.title }}</{{ c.title_tag | default: 'h3' }}>
+                {%- if c.subtitle != blank -%}<p class="cmp-vs__sub">{{ c.subtitle }}</p>{%- endif -%}
+              </div>
+              {%- if forloop.first and s.vs_label != blank -%}
+                <span class="cmp-vs__badge" aria-hidden="true">{{ s.vs_label }}</span>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+          <dl class="cmp-vs__rows">
+            {%- if s.caption_label != blank -%}
+              <p class="cmp-vs__caption" aria-hidden="true">{{ s.caption_label }}</p>
+            {%- endif -%}
+            {%- for row in rows -%}
+              {%- assign r = row.settings -%}
+              <div class="cmp-vs__row" {{ row.shopify_attributes }}>
+                <dt class="cmp-vs__label">{{ r.label }}</dt>
+                <dd class="cmp-vs__cell cmp-vs__cell--a">
+                  <span class="visually-hidden">{{ columns[0].settings.title }}: </span>{{ r.cell | default: r.cell_1 }}
+                </dd>
+                <dd class="cmp-vs__cell cmp-vs__cell--b">
+                  <span class="visually-hidden">{{ columns[1].settings.title }}: </span>{{ r.cell_2 }}
+                </dd>
+              </div>
+            {%- endfor -%}
+          </dl>
+        </div>
+
+      {%- else -%}
+        <adiy-scroll-row class="cmp__scroller">
+          <div
+            class="cmp__grid"
+            style="--cmp-cols: {{ column_count | at_least: 1 }};"
+            data-scroll-track
+            tabindex="0"
+            role="region"
+            aria-label="{{ s.heading | strip_html | default: 'Comparison' | escape }}"
+          >
+            {%- for col in columns -%}
+              {%- liquid
+                assign c = col.settings
+                assign j = forloop.index
+                assign logo = ''
+                if c.show_logo or c.logo != blank
+                  if c.highlight
+                    assign logo = c.logo | default: settings.logo_footer | default: settings.logo
+                  else
+                    assign logo = c.logo | default: settings.logo
+                  endif
+                endif
+              -%}
+              <div class="cmp-col{% if c.highlight %} cmp-col--highlight scheme-brand{% endif %}" {{ col.shopify_attributes }}>
+                <div class="cmp-col__body">
+                  <div class="cmp-col__head">
+                    {%- if logo != blank -%}
+                      {% render 'responsive-image', image: logo, widths: '200,300', sizes: '100px', class: 'cmp-col__logo', alt: c.title %}
+                    {%- elsif c.title != blank -%}
+                      <{{ c.title_tag | default: 'h3' }} class="cmp-col__title">{{ c.title }}</{{ c.title_tag | default: 'h3' }}>
+                    {%- endif -%}
+                    {%- if c.tag != blank -%}
+                      <span class="cmp-col__badge">{{ c.tag }}</span>
+                    {%- endif -%}
+                  </div>
+                  {%- if c.subtitle != blank -%}<p class="cmp-col__sub">{{ c.subtitle }}</p>{%- endif -%}
+                  <dl class="cmp-col__rows">
+                    {%- for row in rows -%}
+                      {%- liquid
+                        if j == 1
+                          assign cell = row.settings.cell
+                        else
+                          assign key = 'cell_' | append: j
+                          assign cell = row.settings[key]
+                        endif
+                      -%}
+                      {%- if cell != blank -%}
+                        <div class="cmp-row">
+                          <dt class="cmp-row__label">{{ row.settings.label }}</dt>
+                          <dd class="cmp-row__value">{{ cell }}</dd>
+                        </div>
+                      {%- endif -%}
+                    {%- endfor -%}
+                  </dl>
+                  {%- if c.button_label != blank -%}
+                    {% render 'button', label: c.button_label, link: c.button_link, style: 'light', class: 'cmp-col__btn' %}
+                  {%- endif -%}
+                </div>
+              </div>
+            {%- endfor -%}
+          </div>
+          {%- if column_count > 1 -%}
+            <div class="cmp__thumb-track" data-scroll-bar aria-hidden="true">
+              <span class="cmp__thumb" data-scroll-thumb></span>
+            </div>
+          {%- endif -%}
+        </adiy-scroll-row>
+    {%- endcase -%}
+
+    {%- if s.footnote != blank -%}
+      <p class="cmp__footnote">{{ s.footnote }}</p>
+    {%- endif -%}
+    {%- if s.side_note != blank -%}
+      <div class="cmp__side-note rte">{{ s.side_note }}</div>
+    {%- endif -%}
+
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'takeaway' -%}
+        {%- assign t = block.settings -%}
+        <div class="cmp__takeaway" {{ block.shopify_attributes }}>
+          {%- if t.eyebrow != blank -%}<p class="eyebrow cmp__takeaway-eyebrow">{{ t.eyebrow }}</p>{%- endif -%}
+          {%- if t.text != blank -%}<div class="cmp__takeaway-text rte">{{ t.text }}</div>{%- endif -%}
+          {%- if t.button_label != blank or t.button_label_2 != blank -%}
+            <div class="cmp__takeaway-actions">
+              {% render 'button', label: t.button_label, link: t.button_link, style: 'primary' %}
+              {% render 'button', label: t.button_label_2, link: t.button_link_2, style: 'secondary' %}
+            </div>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Comparison table",
+  "tag": "section",
+  "class": "section-comparison-table",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "info": "Small label above the heading. Leave blank to hide." },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "A better way becomes obvious.", "info": "Section heading." },
+    {
+      "type": "select", "id": "heading_tag", "label": "Heading tag",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" },
+        { "value": "p", "label": "Paragraph" }
+      ],
+      "default": "h2", "info": "Use H1 only when this is the first section of a page without another H1."
+    },
+    { "type": "richtext", "id": "text", "label": "Intro text", "info": "Paragraph under the heading. Leave blank to hide." },
+    { "type": "text", "id": "caption_label", "label": "Row label heading", "info": "Visual layout: small heading above the row labels, e.g. What matters." },
+    { "type": "text", "id": "vs_label", "label": "VS badge", "default": "VS", "info": "Visual layout: round badge between the two columns." },
+    { "type": "textarea", "id": "footnote", "label": "Footnote", "info": "Small print under the comparison." },
+    { "type": "richtext", "id": "side_note", "label": "Side note", "info": "Extra note under the comparison (rich text)." },
+    { "type": "header", "content": "Pricing" },
+    { "type": "product", "id": "price_product", "label": "Price product", "info": "Table layout: a column with Computed price on shows this product's price minus each row's discount %." },
+    { "type": "text", "id": "price_variant_match", "label": "Variant to price", "info": "Part of the variant name to use, e.g. 12x12. Blank = first variant." },
+    { "type": "header", "content": "Layout" },
+    {
+      "type": "select", "id": "layout", "label": "Layout",
+      "options": [
+        { "value": "columns", "label": "Column cards" },
+        { "value": "table", "label": "Table" },
+        { "value": "visual", "label": "Two columns face to face (VS)" }
+      ],
+      "default": "columns",
+      "info": "Column cards = product pages. Table: the first column only heads the row labels. Cells: cell = 1st data column, cell 2 = 2nd …"
+    },
+    {
+      "type": "select", "id": "type_scale", "label": "Text size",
+      "options": [
+        { "value": "default", "label": "Default" },
+        { "value": "compact", "label": "Compact" }
+      ],
+      "default": "default", "info": "Compact uses smaller table text."
+    },
+    { "type": "checkbox", "id": "boxed", "label": "Boxed", "default": false, "info": "Puts the table in a white rounded box." },
+    { "type": "header", "content": "Style" },
+    {
+      "type": "select", "id": "color_scheme", "label": "Colour scheme",
+      "options": [
+        { "value": "white", "label": "White" },
+        { "value": "surface", "label": "Light grey" },
+        { "value": "brand-soft", "label": "Soft green" }
+      ],
+      "default": "white", "info": "Section background."
+    },
+    { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 40, "info": "Space above the section on desktop." },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 40, "info": "Space below the section on desktop." },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 20, "info": "Space above the section on phones." },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 40, "info": "Space below the section on phones." },
+    { "type": "header", "content": "SEO" },
+    { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id so links like #compare can jump to this section." }
+  ],
+  "blocks": [
+    {
+      "type": "column",
+      "name": "Column",
+      "settings": [
+        { "type": "header", "content": "Content" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Contractor", "info": "Column name. With a logo it becomes the logo's alt text." },
+        {
+          "type": "select", "id": "title_tag", "label": "Title tag",
+          "options": [
+            { "value": "h3", "label": "H3" },
+            { "value": "p", "label": "Paragraph" }
+          ],
+          "default": "h3", "info": "Column cards and visual layout only."
+        },
+        { "type": "text", "id": "subtitle", "label": "Subtitle", "info": "Short line under the title." },
+        { "type": "text", "id": "tag", "label": "Tag", "info": "Small pill, e.g. SUPERIOR CHOICE or Built up." },
+        { "type": "text", "id": "button_label", "label": "Button label", "info": "Column cards: button at the bottom of the column. Leave blank to hide." },
+        { "type": "url", "id": "button_link", "label": "Button link", "info": "Enter #chat to open the live chat." },
+        { "type": "header", "content": "Media" },
+        { "type": "checkbox", "id": "show_logo", "label": "Show logo", "default": false, "info": "Shows the store logo instead of the title (white footer logo on a highlighted column)." },
+        { "type": "image_picker", "id": "logo", "label": "Custom logo", "info": "Overrides the store logo for this column." },
+        { "type": "header", "content": "Style" },
+        { "type": "checkbox", "id": "highlight", "label": "Highlight column", "default": false, "info": "Green column for the recommended option (A-DIY)." },
+        { "type": "checkbox", "id": "computed_price", "label": "Computed price", "default": false, "info": "Table layout: cells show the Price product's price minus each row's discount %." }
+      ]
+    },
+    {
+      "type": "row",
+      "name": "Row",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "PRICE", "info": "Row name, e.g. PRICE." },
+        { "type": "text", "id": "cell", "label": "Cell 1", "info": "Value for the 1st data column." },
+        { "type": "text", "id": "cell_2", "label": "Cell 2", "info": "Value for the 2nd data column." },
+        { "type": "text", "id": "cell_3", "label": "Cell 3", "info": "Value for the 3rd data column." },
+        { "type": "text", "id": "cell_4", "label": "Cell 4", "info": "Value for the 4th data column." },
+        { "type": "text", "id": "cell_5", "label": "Cell 5", "info": "Value for the 5th data column." },
+        { "type": "number", "id": "discount_percent", "label": "Discount %", "info": "Table layout with a Computed price column: discount for this row." }
+      ]
+    },
+    {
+      "type": "takeaway",
+      "name": "Takeaway",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "eyebrow", "label": "Eyebrow", "info": "Small label above the text, e.g. The takeaway." },
+        { "type": "richtext", "id": "text", "label": "Text", "info": "Short conclusion under the comparison." },
+        { "type": "text", "id": "button_label", "label": "Button label", "info": "Leave blank to hide." },
+        { "type": "url", "id": "button_link", "label": "Button link", "info": "Where the button goes." },
+        { "type": "text", "id": "button_label_2", "label": "Second button label", "info": "Leave blank to hide." },
+        { "type": "url", "id": "button_link_2", "label": "Second button link", "info": "Where the second button goes." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Comparison table",
+      "blocks": [
+        { "type": "column", "settings": { "title": "A-DIY", "show_logo": true, "highlight": true } },
+        { "type": "column", "settings": { "title": "Contractor" } },
+        { "type": "row", "settings": { "label": "PRICE", "cell": "One simple price, 30–50% less", "cell_2": "High & unpredictable" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

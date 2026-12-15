@@ -1,0 +1,456 @@
+{% comment %}
+  kit-inclusions: what ships in the kit.
+  Layouts (setting, not copies):
+  - product  (PDP "Product Details", spec §24b): heading + rule, "Product Specs" panel (image + 2-col spec items),
+    "What's Included" cards (48px image, title, text).
+  - material (material + size pages, spec §24a): image + eyebrow/heading/intro/button, "In the crate" cards,
+    specifications <dl> panel.
+  Data: product layout reads product.metafields.custom.specs / custom.included (lists of content_card metaobjects:
+  title, text, image) when filled, else the section's blocks. Material layout reads the collection's deck_material
+  metaobject (custom.deck_material → crate_items, spec_rows content_card lists; size pages via
+  custom.deck_size → material) when filled, else blocks.
+  Depends on: assets/section-kit-inclusions.css, snippets section-style, section-heading, responsive-image, button.
+{% endcomment %}
+{{ 'section-kit-inclusions.css' | asset_url | stylesheet_tag }}
+{% render 'section-style', section: section %}
+
+{%- liquid
+  assign s = section.settings
+  assign layout = s.layout | default: 'product'
+
+  assign specs_list = ''
+  assign included_list = ''
+  assign rows_list = ''
+  if layout == 'product' and product != blank and s.use_metafields
+    assign specs_list = product.metafields.custom.specs.value
+    assign included_list = product.metafields.custom.included.value
+  elsif layout == 'material' and s.use_metafields and collection != blank
+    assign material = collection.metafields.custom.deck_material.value
+    if material == blank
+      assign material = collection.metafields.custom.deck_size.value.material.value
+    endif
+    if material != blank
+      assign included_list = material.crate_items.value
+      assign rows_list = material.spec_rows.value
+    endif
+  endif
+
+  assign spec_blocks = section.blocks | where: 'type', 'spec'
+  assign included_blocks = section.blocks | where: 'type', 'included'
+  assign row_blocks = section.blocks | where: 'type', 'spec_row'
+-%}
+
+<div
+  class="section kit scheme-{{ s.color_scheme | default: 'surface' }} kit--{{ layout }}"
+  {% if s.anchor_id != blank %}
+    id="{{ s.anchor_id | handle }}"
+  {% endif %}
+>
+  <div class="page-width kit__inner">
+    {%- if layout == 'product' -%}
+      {% render 'section-heading', heading: s.heading, tag: s.heading_tag, align: 'center', class: 'kit__heading' %}
+      {%- if s.heading != blank -%}<hr class="kit__rule">{%- endif -%}
+
+      {%- if s.specs_heading != blank -%}
+        <h3 class="kit__subheading">{{ s.specs_heading }}</h3>
+      {%- endif -%}
+      <div class="kit__specs{% if s.image == blank %} kit__specs--no-image{% endif %}">
+        {%- if s.image != blank -%}
+          <div class="kit__specs-media">
+            {% render 'responsive-image',
+              image: s.image,
+              sizes: '(min-width: 750px) 45vw, 100vw',
+              class: 'kit__specs-img'
+            %}
+          </div>
+        {%- endif -%}
+        <div class="kit__specs-list">
+          {%- if specs_list != blank -%}
+            {%- for item in specs_list -%}
+              <div class="kit-spec">
+                <h4 class="kit-spec__title">{{ item.title }}</h4>
+                {%- if item.text != blank -%}<p class="kit-spec__text">{{ item.text | strip_html }}</p>{%- endif -%}
+              </div>
+            {%- endfor -%}
+          {%- else -%}
+            {%- for block in spec_blocks -%}
+              <div class="kit-spec" {{ block.shopify_attributes }}>
+                <h4 class="kit-spec__title">{{ block.settings.title }}</h4>
+                {%- if block.settings.text != blank -%}
+                  <p class="kit-spec__text">{{ block.settings.text }}</p>
+                {%- endif -%}
+              </div>
+            {%- endfor -%}
+          {%- endif -%}
+        </div>
+      </div>
+
+      {%- if s.included_heading != blank -%}
+        <h3 class="kit__subheading">{{ s.included_heading }}</h3>
+      {%- endif -%}
+      <ul class="kit__included list-unstyled" role="list">
+        {%- if included_list != blank -%}
+          {%- for item in included_list -%}
+            <li class="kit-inc">
+              <div class="kit-inc__media">
+                {%- if item.image != blank -%}
+                  {% render 'responsive-image', image: item.image.value, widths: '96,144', sizes: '48px', class: 'kit-inc__img', decorative: true %}
+                {%- endif -%}
+              </div>
+              <div class="kit-inc__body">
+                <h4 class="kit-inc__title">{{ item.title }}</h4>
+                {%- if item.text != blank -%}<p class="kit-inc__text">{{ item.text | strip_html }}</p>{%- endif -%}
+              </div>
+            </li>
+          {%- endfor -%}
+        {%- else -%}
+          {%- for block in included_blocks -%}
+            <li class="kit-inc" {{ block.shopify_attributes }}>
+              <div class="kit-inc__media">
+                {%- if block.settings.image != blank -%}
+                  {% render 'responsive-image', image: block.settings.image, widths: '96,144', sizes: '48px', class: 'kit-inc__img', decorative: true %}
+                {%- endif -%}
+              </div>
+              <div class="kit-inc__body">
+                <h4 class="kit-inc__title">{{ block.settings.title }}</h4>
+                {%- if block.settings.text != blank -%}
+                  <p class="kit-inc__text">{{ block.settings.text }}</p>
+                {%- endif -%}
+              </div>
+            </li>
+          {%- endfor -%}
+        {%- endif -%}
+      </ul>
+
+    {%- else -%}
+      <div class="kit__intro">
+        {%- if s.image != blank -%}
+          <div class="kit__intro-media">
+            {% render 'responsive-image', image: s.image, sizes: '(min-width: 750px) 45vw, 100vw', class: 'kit__intro-img' %}
+          </div>
+        {%- endif -%}
+        <div class="kit__intro-copy">
+          {% render 'section-heading',
+            eyebrow: s.eyebrow,
+            heading: s.heading,
+            tag: s.heading_tag,
+            subheading: s.text,
+            class: 'kit__heading'
+          %}
+          {% render 'button', label: s.button_label, link: s.button_link, style: 'primary' %}
+        </div>
+      </div>
+
+      {%- if included_list != blank or included_blocks.size > 0 -%}
+        <div class="kit__crate">
+          {%- if s.included_heading != blank -%}
+            <h3 class="kit__label"><span>{{ s.included_heading }}</span></h3>
+          {%- endif -%}
+          <ul class="kit__crate-list list-unstyled" role="list">
+            {%- if included_list != blank -%}
+              {%- for item in included_list -%}
+                <li class="kit-crate">
+                  <span class="kit-crate__media">
+                    {%- if item.image != blank -%}
+                      {% render 'responsive-image', image: item.image.value, widths: '134,201', sizes: '67px', class: 'kit-crate__img', decorative: true %}
+                    {%- endif -%}
+                  </span>
+                  <span class="kit-crate__body">
+                    <h4 class="kit-crate__title">{{ item.title }}</h4>
+                    {%- if item.text != blank -%}<p class="kit-crate__text">{{ item.text | strip_html }}</p>{%- endif -%}
+                  </span>
+                </li>
+              {%- endfor -%}
+            {%- else -%}
+              {%- for block in included_blocks -%}
+                <li class="kit-crate" {{ block.shopify_attributes }}>
+                  <span class="kit-crate__media">
+                    {%- if block.settings.image != blank -%}
+                      {% render 'responsive-image', image: block.settings.image, widths: '134,201', sizes: '67px', class: 'kit-crate__img', decorative: true %}
+                    {%- endif -%}
+                  </span>
+                  <span class="kit-crate__body">
+                    <h4 class="kit-crate__title">{{ block.settings.title }}</h4>
+                    {%- if block.settings.text != blank -%}<p class="kit-crate__text">{{ block.settings.text }}</p>{%- endif -%}
+                  </span>
+                </li>
+              {%- endfor -%}
+            {%- endif -%}
+          </ul>
+        </div>
+      {%- endif -%}
+
+      {%- if rows_list != blank or row_blocks.size > 0 -%}
+        <div class="kit__table">
+          {%- if s.specs_heading != blank -%}
+            <h3 class="kit__label"><span>{{ s.specs_heading }}</span></h3>
+          {%- endif -%}
+          <dl class="kit__dl">
+            {%- if rows_list != blank -%}
+              {%- for item in rows_list -%}
+                <div class="kit__row">
+                  <dt>{{ item.title }}</dt>
+                  <dd>{{ item.value | default: item.text | strip_html }}</dd>
+                </div>
+              {%- endfor -%}
+            {%- else -%}
+              {%- for block in row_blocks -%}
+                <div class="kit__row" {{ block.shopify_attributes }}>
+                  <dt>{{ block.settings.title }}</dt>
+                  <dd>{{ block.settings.text }}</dd>
+                </div>
+              {%- endfor -%}
+            {%- endif -%}
+          </dl>
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Kit inclusions",
+  "tag": "section",
+  "class": "section-kit-inclusions",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "info": "Material layout only: small label above the heading, e.g. Kit inclusions."
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Product Details",
+      "info": "Section heading."
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading tag",
+      "options": [
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" },
+        { "value": "p", "label": "Paragraph" }
+      ],
+      "default": "h2",
+      "info": "Keep H2 on product and collection pages."
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Intro text",
+      "info": "Material layout only: paragraph under the heading."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "info": "Material layout only, e.g. Choose your size. Leave blank to hide."
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link",
+      "info": "Where the button goes, e.g. #sizes."
+    },
+    {
+      "type": "text",
+      "id": "specs_heading",
+      "label": "Specs heading",
+      "default": "Product Specs",
+      "info": "Heading above the specifications."
+    },
+    {
+      "type": "text",
+      "id": "included_heading",
+      "label": "Included heading",
+      "default": "What's Included",
+      "info": "Heading above the included items (material layout: In the crate)."
+    },
+    {
+      "type": "checkbox",
+      "id": "use_metafields",
+      "label": "Use store data when filled",
+      "default": true,
+      "info": "Product layout: product metafields custom.specs / custom.included. Material layout: the collection's deck material entry. Blocks are used when these are empty."
+    },
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image",
+      "info": "Product layout: photo in the specs panel. Material layout: photo beside the intro."
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "options": [
+        { "value": "product", "label": "Product (specs panel + included cards)" },
+        { "value": "material", "label": "Material (intro, crate items, spec table)" }
+      ],
+      "default": "product",
+      "info": "Product pages use Product; material and size collection pages use Material."
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "options": [
+        { "value": "white", "label": "White" },
+        { "value": "surface", "label": "Light grey" },
+        { "value": "brand-soft", "label": "Soft green" }
+      ],
+      "default": "surface",
+      "info": "Section background."
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding (desktop)",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 40,
+      "info": "Space above the section on desktop (material pages 112px)."
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding (desktop)",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 40,
+      "info": "Space below the section on desktop."
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top padding (mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 40,
+      "info": "Space above the section on phones (material pages 72px)."
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom padding (mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 40,
+      "info": "Space below the section on phones."
+    },
+    {
+      "type": "header",
+      "content": "SEO"
+    },
+    {
+      "type": "text",
+      "id": "anchor_id",
+      "label": "Anchor ID",
+      "info": "Optional id so links like #details can jump to this section."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "spec",
+      "name": "Spec item",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "6 x 6 Beams",
+          "info": "Product layout: spec name."
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text",
+          "info": "Short description of the spec."
+        }
+      ]
+    },
+    {
+      "type": "included",
+      "name": "Included item",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image",
+          "info": "Small square photo of the part."
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Tuff Blocks",
+          "info": "Item name."
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text",
+          "info": "Short description of the item."
+        }
+      ]
+    },
+    {
+      "type": "spec_row",
+      "name": "Spec table row",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Label",
+          "default": "Joists",
+          "info": "Material layout: row label."
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Value",
+          "info": "Row value, e.g. 2×8, set 13–14 in. on center."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Kit inclusions",
+      "blocks": [{ "type": "spec" }, { "type": "spec" }, { "type": "included" }, { "type": "included" }]
+    }
+  ]
+}
+{% endschema %}
