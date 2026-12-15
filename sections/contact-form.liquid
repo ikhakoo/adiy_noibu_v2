@@ -138,17 +138,7 @@
       "@type": "ContactPage",
       "name": {{ page.title | default: page_title | json }},
       "url": {{ canonical_url | json }},
-      "mainEntity": {
-        "@type": "Organization",
-        "name": {{ shop.name | json }},
-        "url": {{ shop.url | json }},
-        "contactPoint": {
-          "@type": "ContactPoint",
-          "contactType": "customer support",
-          {%- if settings.phone_tel != blank %}"telephone": {{ settings.phone_tel | json }},{% endif %}
-          "email": {{ settings.email | default: shop.email | json }}
-        }
-      }
+      "mainEntity": { "@id": {{ request.origin | append: '/#organization' | json }} }
     }
   </script>
 {%- endif -%}
