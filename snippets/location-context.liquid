@@ -18,6 +18,12 @@
   assign lc_url = ''
   assign lc_handle = ''
   assign lc_entry = page.metafields.city_seo.state.value
+  if lc_entry != blank and lc_entry.system == blank
+    comment
+      A plain handle (e.g. imported data or fixtures) instead of a metaobject reference.
+    endcomment
+    assign lc_entry = metaobjects.city_seo_state[lc_entry]
+  endif
 
   if lc_entry == blank and page.handle != blank
     assign lc_handle = page.handle | remove_first: 'deck-builders-'
