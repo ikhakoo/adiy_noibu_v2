@@ -10,6 +10,7 @@
   - Dawn JS kept as is: product-info.js (variant change → section re-render, URL ?variant=),
     product-form.js (add to cart, spinner, error, cart drawer), media-gallery.js + product-modal.js
     (gallery + lightbox), global.js (<variant-selects>, pubsub).
+  - snippets/affirm-promo + assets/adiy-affirm.js (Affirm's live "as low as" line in blocks financing / affirm_line).
   - assets/adiy-purchase.js (promo copy chip, financing toggle, reserve month picker + validation,
     split plan memory + plan ETA, delivery estimate, gallery arrows, refresh of the
     [data-adiy-refresh] parts after a variant change).
@@ -953,7 +954,7 @@
       "settings": [
         {
           "type": "paragraph",
-          "content": "Monthly amount = price ÷ months, rounded up. Hidden in Reserve/Split modes."
+          "content": "The line is Affirm's live \"as low as\" message for the selected variant (Theme settings > Cart and delivery > Affirm public key). Hidden in Reserve/Split modes."
         },
         {
           "type": "header",
@@ -962,16 +963,8 @@
         {
           "type": "text",
           "id": "prefix",
-          "label": "Text before amount",
-          "info": "Start of the financing line.",
-          "default": "Starting at"
-        },
-        {
-          "type": "text",
-          "id": "suffix",
-          "label": "Text after amount",
-          "info": "Followed by the lender logo.",
-          "default": "/mo or 0% APR with"
+          "label": "Text before Affirm's message",
+          "info": "Optional lead-in. Affirm writes the amount, logo and terms itself, so don't add rates or months here."
         },
         {
           "type": "text",
@@ -1051,27 +1044,6 @@
           "info": "Button on each lender row.",
           "default": "Learn More"
         },
-        {
-          "type": "header",
-          "content": "Media"
-        },
-        {
-          "type": "image_picker",
-          "id": "logo",
-          "label": "Lender logo in the line",
-          "info": "Affirm logo after \"0% APR with\" (44 × 18 px)."
-        },
-        {
-          "type": "header",
-          "content": "Layout"
-        },
-        {
-          "type": "number",
-          "id": "months",
-          "label": "Months",
-          "info": "Blank = theme setting Financing months (24).",
-          "default": 24
-        }
       ]
     },
     {
@@ -1425,7 +1397,7 @@
       "settings": [
         {
           "type": "paragraph",
-          "content": "Line under the button: monthly amount + lender logo + link. Hidden in Reserve/Split modes."
+          "content": "Line under the button: Affirm's live \"as low as\" message for the selected variant, plus an optional link. Hidden in Reserve/Split modes."
         },
         {
           "type": "header",
@@ -1434,50 +1406,21 @@
         {
           "type": "text",
           "id": "prefix",
-          "label": "Text before amount",
-          "info": "Start of the line.",
-          "default": "Starting at"
-        },
-        {
-          "type": "text",
-          "id": "suffix",
-          "label": "Text after amount",
-          "info": "Followed by the lender logo.",
-          "default": "/mo or 0% APR with"
+          "label": "Text before Affirm's message",
+          "info": "Optional lead-in. Affirm writes the amount, logo and terms itself, so don't add rates or months here."
         },
         {
           "type": "text",
           "id": "qualify_label",
           "label": "Link text",
-          "info": "Link at the end of the line.",
+          "info": "Optional link after the message. Shown only when Link is set too (Affirm's message already has its own pre-qualify link).",
           "default": "See if you qualify"
         },
         {
           "type": "url",
           "id": "qualify_link",
           "label": "Link",
-          "info": "Where the link goes (lender pre-qualification)."
-        },
-        {
-          "type": "header",
-          "content": "Media"
-        },
-        {
-          "type": "image_picker",
-          "id": "logo",
-          "label": "Lender logo",
-          "info": "44 × 18 px logo in the line."
-        },
-        {
-          "type": "header",
-          "content": "Layout"
-        },
-        {
-          "type": "number",
-          "id": "months",
-          "label": "Months",
-          "info": "Blank = theme setting Financing months (24).",
-          "default": 24
+          "info": "Where the link goes. Blank hides the link."
         }
       ]
     },

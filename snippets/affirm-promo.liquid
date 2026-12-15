@@ -1,0 +1,38 @@
+{% comment %}
+  affirm-promo — Affirm's live "as low as" promotional message for one amount (owner decision: Affirm's own
+  messaging, no theme-side monthly maths, no APR or terms in theme copy).
+  Prints <span class="affirm-as-low-as" data-amount="…"> (amount in cents, from the selected variant) and loads
+  assets/adiy-affirm.js, which sets window._affirm_config from Theme settings > Cart and delivery > Affirm public
+  key, loads cdn1.affirm.com/js/v2/affirm.js once and calls affirm.ui.refresh() when the amount changes
+  (Dawn variant change, or a <select data-affirm-for> whose options carry data-affirm-amount).
+  Fallback: nothing. If affirm.js does not load (blocked, no key, amount outside Affirm's range) the element stays
+  empty; the caller's line keeps its reserved height (min-height on .adiy-affirm in the caller's CSS:
+  section-product.css, section-size-hero.css, section-hero-split.css), so nothing below moves.
+  Used by: snippets/payment-options (main-product blocks financing, affirm_line), sections/size-hero,
+  sections/hero-split (price card).
+  Params:
+    amount    {number} cents (required; nothing renders when blank or 0)
+    id        {string} unique element id (variant refresh matches it in the re-rendered section)
+    page_type {string} Affirm page type: product (default), category, cart, banner …
+    class     {string} extra class on the wrapper
+    before    {string} optional text before Affirm's message (setting; plain text)
+{% endcomment %}
+{%- liquid
+  assign affirm_amount = amount | plus: 0
+  assign affirm_key = settings.affirm_public_key | strip
+-%}
+{%- if affirm_amount > 0 and affirm_key != blank -%}
+  <span class="adiy-affirm{% if class != blank %} {{ class }}{% endif %}" data-adiy-affirm-wrap>
+    {%- if before != blank -%}<span class="adiy-affirm__before">{{ before | escape }}</span> {% endif -%}
+    <span
+      class="affirm-as-low-as adiy-affirm__msg"
+      {% if id != blank %}id="{{ id }}"{% endif %}
+      data-adiy-affirm
+      data-public-key="{{ affirm_key | escape }}"
+      data-page-type="{{ page_type | default: 'product' }}"
+      data-amount="{{ affirm_amount }}"
+      data-affirm-color="{{ settings.affirm_logo_color | default: 'blue' }}"
+    ></span>
+  </span>
+  <script src="{{ 'adiy-affirm.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
