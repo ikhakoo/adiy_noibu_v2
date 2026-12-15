@@ -467,8 +467,7 @@
         "type": "number",
         "id": "free_shipping_threshold",
         "label": "Free shipping threshold (USD)",
-        "info": "Order total from which shipping is free. Whole dollars.",
-        "default": 4000
+        "info": "Order total from which shipping is free, in whole dollars. Blank or 0 = off: no free-shipping badge, cart line or message anywhere. Standard shipping is $199; set this only while a free-shipping offer runs."
       }
     ]
   },
@@ -661,7 +660,7 @@
     "settings": [
       {
         "type": "paragraph",
-        "content": "Global rating shown in the announcement bar, landing pages and reviews sections. Values follow the live site (4.8 from 30,215 reviews, 91/9/0/0/0). Copy uses [rating] and [count] to read them. Empty fields show [To be supplied] in the editor and hide on the storefront. These values are never used for structured data."
+        "content": "Global rating shown in the announcement bar, landing pages, reviews sections and (setting below) product pages. Values follow the live site (4.8 from 30,215 reviews, 91/9/0/0/0). Copy uses [rating] and [count] to read them. Empty fields show [To be supplied] in the editor and hide on the storefront. These values are never used for structured data."
       },
       {
         "type": "header",
@@ -699,11 +698,15 @@
         "content": "Product pages"
       },
       {
-        "type": "checkbox",
-        "id": "rating_storewide_fallback",
-        "label": "Show store-wide rating when a product has no reviews",
-        "info": "Off: a product without its own reviews (reviews.rating metafield) shows no rating line. On: it shows the Average rating and Review count above as if they were the product's. Google's review snippet and FTC rules require a rating to be about the product itself, so leave this off unless the copy says it is store-wide. Structured data never uses these values.",
-        "default": false
+        "type": "select",
+        "id": "rating_product_source",
+        "label": "Rating shown on product pages",
+        "info": "Store-wide: every product page shows the Average rating and Review count above (4.8 / 30,215). This product's own: only its reviews.rating metafield, none if it has no reviews. Google structured data always uses the product's own reviews only and leaves the rating out when it has none: Google forbids putting store-wide ratings on a Product.",
+        "options": [
+          { "value": "storewide", "label": "Store-wide" },
+          { "value": "product", "label": "This product's own" }
+        ],
+        "default": "storewide"
       }
     ]
   },
@@ -995,7 +998,8 @@
         "type": "text",
         "id": "seo_ship_rate",
         "label": "Shipping cost",
-        "info": "Number in the store currency, e.g. 199 or 0 for free shipping. Empty leaves the rate out."
+        "info": "Standard shipping rate in the store currency (199 = $199 per order, as in the Shipping policy). 0 only if every order ships free. Empty leaves the rate out.",
+        "default": "199"
       },
       {
         "type": "number",

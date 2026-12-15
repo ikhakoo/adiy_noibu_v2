@@ -1,6 +1,6 @@
 {% comment %}
   size-hero (#36) — size page buy box (anchor #buy): image, eyebrow, H1, lede, colour select (composite),
-  regular price, promo line with copyable code, Affirm's live "as low as" line (snippets/affirm-promo), "See payment options" (5 options), footnote,
+  regular price, promo line with copyable code, Affirm's live "as low as" line (snippets/affirm-promo), "See payment options" (5 options; a block's link_handle turns it into a link to the split-payments / 250 reserve product for this size and colour), footnote,
   Add to cart and "Show more sizes". Renders the page H1 and Product JSON-LD.
   Template: collection.deck-size-master (collection.metafields.custom.deck_size → deck_size_page).
   Prices are never typed: the variant of deck_size_page.variants (else the product's first available variant);
@@ -202,14 +202,44 @@
                 <div class="size-hero__pay-box" id="SizeHeroPay-{{ section.id }}" hidden>
                   <ul class="size-hero__pay-list" role="list">
                     {%- for block in options -%}
-                      {%- assign opt_text = block.settings.text | replace: '[deposit]', deposit_m -%}
-                      <li class="size-hero__pay-option" {{ block.shopify_attributes }}>
+                      {%- liquid
+                        assign opt_text = block.settings.text | replace: '[deposit]', deposit_m
+                        # Optional link to another product page for this size and colour (A-DIY payment plan → the
+                        # [handle]-split-payments product, A-DIY Reserve → the 250-[handle] product). The variant with
+                        # the same title (size / colour) is preselected; data-variant-urls maps each colour of this
+                        # size to its URL so assets/adiy-purchase.js can follow the colour menu.
+                        assign opt_url = ''
+                        assign opt_urls = ''
+                        if block.settings.link_handle != blank and product != blank
+                          assign target_handle = block.settings.link_handle | strip | replace: '[handle]', product.handle
+                          assign target = all_products[target_handle]
+                          if target != blank and target.id != product.id
+                            assign opt_url = target.url
+                            for v in variants
+                              assign v_url = target.url
+                              for tv in target.variants
+                                if tv.title == v.title
+                                  assign v_url = target.url | append: '?variant=' | append: tv.id
+                                  break
+                                endif
+                              endfor
+                              if v.id == variant.id
+                                assign opt_url = v_url
+                              endif
+                              assign opt_urls = opt_urls | append: v.id | append: '=' | append: v_url | append: ' '
+                            endfor
+                          endif
+                        endif
+                      -%}
+                      <li class="size-hero__pay-option{% if opt_url != blank %} size-hero__pay-option--link{% endif %}" {{ block.shopify_attributes }}>
+                        {%- if opt_url != blank -%}<a class="size-hero__pay-link" href="{{ opt_url }}" data-variant-urls="{{ opt_urls | strip | escape }}">{%- endif -%}
                         {%- if block.settings.logo != blank -%}
                           {% render 'responsive-image', image: block.settings.logo, widths: '88,176', sizes: '88px', class: 'size-hero__pay-logo', alt: block.settings.name %}
                         {%- else -%}
                           <strong class="size-hero__pay-name">{{ block.settings.name | escape }}</strong>
                         {%- endif -%}
                         <span class="size-hero__pay-text">{{ opt_text | escape }}</span>
+                        {%- if opt_url != blank -%}</a>{%- endif -%}
                       </li>
                     {%- endfor -%}
                   </ul>
@@ -333,7 +363,8 @@
       "settings": [
         { "type": "image_picker", "id": "logo", "label": "Logo", "info": "Lender logo (88 px wide). Blank shows the name." },
         { "type": "text", "id": "name", "label": "Name", "info": "Lender or plan name (also the logo alt text).", "default": "Affirm" },
-        { "type": "text", "id": "text", "label": "Text", "info": "One line about this option. Token: [deposit] (reserve deposit from theme settings). Don't state rates or terms." }
+        { "type": "text", "id": "text", "label": "Text", "info": "One line about this option. Token: [deposit] (reserve deposit from theme settings). Don't state rates or terms." },
+        { "type": "text", "id": "link_handle", "label": "Opens product (handle)", "info": "Optional. Handle of the product page this option opens; [handle] = this size's product. A-DIY payment plan: [handle]-split-payments (template split-payments). A-DIY Reserve: 250-[handle] (template 250-products). The same size and colour is preselected. Blank, or no such product, = no link." }
       ]
     }
   ],

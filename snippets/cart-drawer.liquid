@@ -16,7 +16,7 @@
     reserve_products, phone_tel, show_cart_note.
   States:
     empty → strip, header "(0)", heading, text, 2 kit cards, Shop All (no promo, total or checkout).
-    lines → items; promo box "$500 OFF with code WINTER (+ Free Shipping when ≥ threshold)" + delivery range
+    lines → items; promo box "$500 OFF with code WINTER (+ Free Shipping when ≥ threshold; never while the threshold is blank / 0)" + delivery range
     (promotion line only while settings.promo_enabled is on; otherwise "Free Shipping" alone when ≥ threshold);
     reserve line present (property `_Order Type` = Deposit, product in settings.reserve_products, or product tag
     = reserve_tag; never by handle) → promo hidden, "Get it delivered by {month}" + "Estimated Pre-order Delivery".
@@ -49,9 +49,11 @@
     endif
   endfor
 
+  # Free shipping only while Theme settings > Free shipping threshold is above 0 (blank / 0 = off: standard $199 rate).
   assign free_shipping = false
-  if settings.free_shipping_threshold != blank
-    assign threshold = settings.free_shipping_threshold | times: 100
+  assign fs_dollars = settings.free_shipping_threshold | default: 0 | plus: 0
+  if fs_dollars > 0
+    assign threshold = fs_dollars | times: 100
     if cart.original_total_price >= threshold
       assign free_shipping = true
     endif

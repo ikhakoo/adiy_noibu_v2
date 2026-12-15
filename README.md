@@ -124,7 +124,7 @@ Theme settings (`config/settings_schema.json`). Groups and ids:
 | Promotion and announcement | `promo_enabled`, `announcement_text`, `promo_code`, `promo_amount`, `promo_products`, `free_shipping_threshold` |
 | Cart and delivery | `cart_type`, `show_vendor`, `show_cart_note`, `delivery_min_days`, `delivery_max_days`, `financing_months`, `affirm_public_key`, `affirm_logo_color`, `states_not_served` |
 | Reserve and split payments | `reserve_deposit`, `reserve_months_ahead`, `reserve_products`, `reserve_terms_page`, `reserve_error_text`, `split_default_plan`, `split_eta_text` |
-| Reviews summary | `rating_value`, `rating_count`, `rating_distribution`, `reviews_page` |
+| Reviews summary | `rating_value`, `rating_count`, `rating_distribution`, `reviews_page`, `rating_product_source` |
 | Search | `predictive_search_enabled`, `predictive_search_show_vendor`, `predictive_search_show_price` |
 | Product cards (collection and search) | `card_style`, `card_text_alignment`, `card_color_scheme`, `collection_card_*`, `blog_card_*`, `badge_position`, `sale_badge_color_scheme`, `sold_out_badge_color_scheme`, `currency_code_enabled` (scheme selects use the 5 named schemes) |
 | SEO and structured data | `seo_org_name`, `seo_legal_name`, `seo_org_logo`, `seo_share_image`, `seo_same_as`; Product offer shipping and returns: `seo_ship_country`, `seo_ship_days_min`, `seo_ship_days_max`, `seo_ship_rate`, `seo_return_days`, `seo_return_fees` (nothing is emitted while `seo_ship_country` is empty) |
@@ -185,10 +185,11 @@ Check: `palette-check` ([§9](#9-developer-qa-tools)) fails on any colour litera
 | `rating_count` | `30,215` | `[count]` token, "Based on [count] reviews" |
 | `rating_distribution` | `91,9,0,0,0` | Distribution bars (5 to 1 stars) when a section has no bar values |
 | `reviews_page` | – | Link of the rating in the announcement bar |
+| `rating_product_source` | `storewide` | Rating line on product pages: the store-wide values above (owner decision) or `product` = the product's own `reviews.rating` only |
 
 - These are the live site numbers. Copy never types them: it uses `[rating]` and `[count]` (snippet `review-tokens` in announcement-bar, landing-topbar, landing-reviews, icon-strip, stat-band, hero-split; `review-summary` in reviews-wall).
 - An empty setting hides the whole sentence on the storefront and shows `[To be supplied]` in the editor.
-- These values are marketing copy only. They never reach JSON-LD. Product AggregateRating comes only from the product metafields `reviews.rating` / `reviews.rating_count`.
+- These values are marketing copy only. They never reach JSON-LD. Product AggregateRating comes only from the product metafields `reviews.rating` / `reviews.rating_count` (left out when the product has no own reviews), even though product pages show the store-wide rating.
 
 ### 2.3 Phone
 
@@ -208,7 +209,7 @@ Check: `palette-check` ([§9](#9-developer-qa-tools)) fails on any colour litera
   - announcement bar: the message block text, else `announcement_text`;
   - cart drawer: section `cart-drawer` setting `promo_text` (`[amount]` = `promo_amount`, `[code]` = `promo_code`; needs `promo_amount`) and `free_shipping_text`;
   - product and size pages: the promo block / setting texts of `main-product` and `size-hero`.
-- The free-shipping line in the cart drawer uses `free_shipping_threshold` and the `cart-drawer` section's `free_shipping_text`.
+- The free-shipping line in the cart drawer uses `free_shipping_threshold` and the `cart-drawer` section's `free_shipping_text`. The threshold is blank by default (owner: standard shipping is $199; free shipping from $4,000 was a limited offer). Blank / 0 hides every free-shipping badge and line. `seo_ship_rate` = `199` in Offer shippingDetails.
 - The rule is in `snippets/deck-sale`:
   - Promotion is live when `promo_enabled` is on and a code exists (product metafield `custom.promo_code`, else `promo_code`).
   - Discount = variant metafield `custom.discount_value` (money or number, dollars); else `promo_amount`, but only for products in `promo_products`.

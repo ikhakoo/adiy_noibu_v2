@@ -5,6 +5,8 @@
   - reserve  → templates/product.250-products.json ($250 reservation: reserve_form, no price/promo/financing)
   - split    → templates/product.split-payments.json (payment_plans from product.selling_plan_groups)
   Blocks that do not belong to the chosen mode are skipped, so one block list works for all three.
+  Block assurance_card (reserve + split templates): the wireframe in-flow card under the accordions with the
+  owner's "25-Year Structural Warranty · 30-Day Money Back" line; its button submits product_form_id.
 
   Dependencies
   - Dawn JS kept as is: product-info.js (variant change → section re-render, URL ?variant=),
@@ -156,12 +158,14 @@
 
           {%- when 'rating' -%}
             {%- liquid
-              # The product's own reviews only (review M-1). The store-wide Theme settings > Reviews summary values
-              # stand in only when Theme settings > Reviews summary > "Show store-wide rating when a product has no
-              # reviews" is on (default off).
-              assign rating = product.metafields.reviews.rating.value.rating
-              assign rating_count = product.metafields.reviews.rating_count.value
-              if rating == blank and settings.rating_storewide_fallback
+              # Theme settings > Reviews summary > "Rating shown on product pages" (owner decision: store-wide).
+              # storewide (default): the global Average rating / Review count on every product page.
+              # product: the product's own reviews.rating metafield only; no line when it has none.
+              # Structured data is separate: snippets/json-ld-product only ever uses the product's own reviews.
+              if settings.rating_product_source == 'product'
+                assign rating = product.metafields.reviews.rating.value.rating
+                assign rating_count = product.metafields.reviews.rating_count.value
+              else
                 assign rating = settings.rating_value
                 assign rating_count = settings.rating_count
               endif
@@ -201,11 +205,13 @@
 
           {%- when 'price' -%}
             {%- liquid
-              assign threshold = block.settings.threshold | default: settings.free_shipping_threshold | default: 4000 | times: 100
+              # Free-shipping badge only while Theme settings > Free shipping threshold is above 0 (blank / 0 = off).
+              assign fs_dollars = settings.free_shipping_threshold | default: 0 | plus: 0
+              assign threshold = block.settings.threshold | default: fs_dollars | times: 100
             -%}
             <div class="pdp-price" id="price-{{ section.id }}" role="status" {{ block.shopify_attributes }}>
               <span class="pdp-price__amount">{{ variant.price | money }}</span>
-              {%- if mode == 'standard' and block.settings.badge_label != blank and variant.price >= threshold -%}
+              {%- if mode == 'standard' and fs_dollars > 0 and block.settings.badge_label != blank and variant.price >= threshold -%}
                 <span class="pdp-price__badge">
                   {%- if block.settings.badge_icon != blank -%}{%- render 'responsive-image', image: block.settings.badge_icon, widths: '28,56', sizes: '14px', class: 'pdp-price__badge-icon', alt: '' -%}{%- endif -%}
                   {{ block.settings.badge_label }}
@@ -407,6 +413,53 @@
                 <div class="pdp-tab__body rte">{{ tab_content }}</div>
               </details>
             {%- endif -%}
+
+          {%- when 'assurance_card' -%}
+            {%- liquid
+              # Wireframe in-flow card under the accordions (ProductReserve / ReserveComp / ProductSplit / SplitComp):
+              # price(s), the warranty · money-back line and an Add to cart that submits the main product form.
+              # Reserve: struck deck price (custom.deck_price, promo-aware) + the deposit; other modes: the variant price.
+              assign card_struck = 0
+              if mode == 'reserve'
+                capture card_rec
+                  render 'deck-sale', variant: variant, use_deck_price: true, deck_only: true
+                endcapture
+                assign card_rec = card_rec | strip | split: ','
+                assign card_struck = card_rec[1] | plus: 0
+                if card_struck == 0
+                  assign card_struck = card_rec[0] | plus: 0
+                endif
+              endif
+            -%}
+            <div class="pdp-assure{% unless block.settings.show_mobile %} pdp-assure--desktop{% endunless %}" id="Assure-{{ block.id }}" data-adiy-refresh {{ block.shopify_attributes }}>
+              <div class="pdp-assure__main">
+                <p class="pdp-assure__prices">
+                  {%- if card_struck > 0 -%}<s class="pdp-assure__struck">{{ card_struck | money }}</s> {% endif -%}
+                  <span class="pdp-assure__price">{{ variant.price | money }}</span>
+                </p>
+                {%- if block.settings.warranty_text != blank or block.settings.guarantee_text != blank -%}
+                  <p class="pdp-assure__line">
+                    {%- if block.settings.warranty_text != blank -%}
+                      <span class="pdp-assure__item">
+                        <svg class="pdp-assure__icon" width="15" height="17" viewBox="0 0 21 24" aria-hidden="true" focusable="false"><path d="M19.8238 9.11206C19.8238 15.2808 16.068 20.8518 10.3404 23.1429C4.61289 20.8518 0.857178 15.2808 0.857178 9.11206V2.73013L10.3404 0.857178L19.8238 2.73013V9.11206Z" stroke="currentColor" stroke-miterlimit="10" fill="none" stroke-width="1"/></svg>
+                        {{- block.settings.warranty_text | escape -}}
+                      </span>
+                    {%- endif -%}
+                    {%- if block.settings.guarantee_text != blank -%}
+                      <span class="pdp-assure__item">
+                        <svg class="pdp-assure__icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.37075 11.2583C10.4598 12.579 12.0207 14.939 12.0207 14.939H12.052C12.052 14.939 15.368 9.0712 21.5286 5.4624" stroke="currentColor" stroke-linecap="square" fill="none" stroke-width="1"/><path d="M11.7212 21.25C16.8298 21.25 20.9712 17.1086 20.9712 12C20.9712 6.89137 16.8298 2.75 11.7212 2.75C6.61256 2.75 2.47119 6.89137 2.47119 12C2.47119 17.1086 6.61256 21.25 11.7212 21.25Z" stroke="currentColor" stroke-linecap="round" fill="none" stroke-width="1"/></svg>
+                        {{- block.settings.guarantee_text | escape -}}
+                      </span>
+                    {%- endif -%}
+                  </p>
+                {%- endif -%}
+              </div>
+              {%- if block.settings.button_label != blank -%}
+                <button type="submit" name="add" form="{{ product_form_id }}" class="pdp-assure__atc"{% unless variant.available %} disabled{% endunless %}>
+                  {%- if variant.available -%}{{ block.settings.button_label | escape }}{%- else -%}{{ 'products.product.sold_out' | t }}{%- endif -%}
+                </button>
+              {%- endif -%}
+            </div>
 
           {%- when 'text' -%}
             {%- if block.settings.text != blank -%}
@@ -749,7 +802,7 @@
       "settings": [
         {
           "type": "paragraph",
-          "content": "Reads product metafields reviews.rating / reviews.rating_count, then the Reviews theme settings. Stars are brand green."
+          "content": "Shows the store-wide rating or this product's own (Theme settings > Reviews summary > Rating shown on product pages). Google structured data always uses only the product's own reviews. Stars are brand green."
         },
         {
           "type": "header",
@@ -880,7 +933,7 @@
           "type": "text",
           "id": "badge_label",
           "label": "Badge text",
-          "info": "Pill next to the price when the price reaches the threshold.",
+          "info": "Pill next to the price when the price reaches the threshold. Hidden while Theme settings > Free shipping threshold is blank or 0.",
           "default": "Free Shipping included"
         },
         {
@@ -893,7 +946,7 @@
           "type": "number",
           "id": "threshold",
           "label": "Badge threshold ($)",
-          "info": "Blank = theme setting Free shipping threshold (4000)."
+          "info": "Blank = Theme settings > Free shipping threshold. The badge never shows while that theme setting is blank or 0 (free shipping off)."
         }
       ]
     },
@@ -1533,6 +1586,53 @@
           "id": "page",
           "label": "Page",
           "info": "Used when the source is Page."
+        }
+      ]
+    },
+    {
+      "type": "assurance_card",
+      "name": "Price and warranty card",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "White card under the accordions: price (Reserve: struck deck price and the deposit), the warranty and money-back line, and an Add to cart that submits the buy box form."
+        },
+        {
+          "type": "header",
+          "content": "Content"
+        },
+        {
+          "type": "text",
+          "id": "warranty_text",
+          "label": "Warranty text",
+          "info": "After the shield icon. Must match the Warranty policy. Blank hides it.",
+          "default": "25-Year Structural Warranty"
+        },
+        {
+          "type": "text",
+          "id": "guarantee_text",
+          "label": "Money-back text",
+          "info": "After the check icon. Must match the Refund policy. Blank hides it.",
+          "default": "30-Day Money Back"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label",
+          "info": "Submits the buy box form (the Reserve month check still applies). Blank hides the button.",
+          "default": "Add to cart"
+        },
+        {
+          "type": "header",
+          "content": "Layout"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_mobile",
+          "label": "Show on phones",
+          "info": "The wireframe shows this card on desktop only (phones have the buy box button just above).",
+          "default": false
         }
       ]
     },

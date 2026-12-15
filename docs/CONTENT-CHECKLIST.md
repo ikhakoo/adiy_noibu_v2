@@ -125,7 +125,7 @@ Do this right after publishing, not before: the old theme does not have these te
 ### 1.11 Other site-wide settings — Nice to have
 - **Default share image** (Theme settings › SEO and structured data › Default share image): empty. Pages without their own image show no picture when shared on Facebook or in messages.
 - **Other profiles (sameAs)** (same place): empty. These are the links that tell Google which social accounts are yours.
-- **Partners email** (Theme settings › Contact and chat): empty. The Partners FAQ contact pill falls back to the general email. partners@a-diy.com was proposed but never confirmed.
+- **Partners email** (Theme settings › Contact and chat): empty. Owner decision: the Partners FAQ shows support@a-diy.com, read from the Support email setting (page.partners `contact_email_source` = `email`).
 - **Delivery text per plan** (Theme settings › Reserve and split payments): empty. No extra delivery note shows per payment plan.
 - **Announcement bar phone avatar** (Theme editor › Announcement bar › Phone block › Avatar): empty. Optional.
 - **Header menus** (Online Store › Navigation): the header reads `a-diy-header-left`, `a-diy-header-right` and `a-diy-header-mobile`. The right and phone menus are typed **by handle** in Theme editor › Header › Right menu (handle) / Phone menu (handle), so renaming a menu's handle in Navigation hides its links until the setting is changed too. Check they exist (runbook B8).
@@ -147,7 +147,7 @@ Do this right after publishing, not before: the old theme does not have these te
 | 2.8 | Photo gallery "A-DIY, in real life" (29 photos) | Home › Photo gallery › Photo 1–29 › **Image** | **Filled (build/media):** 29 live gallery photos (one live photo, `image_1_3da9fcff-….png`, is not in Files and was skipped). Was: 29 slots, **0 photos** | the whole section is **hidden** until photos are added (agreed) | Looks incomplete |
 | 2.9 | Source logos on the review wall (Google, Trustpilot, Facebook) | Home › Reviews wall › **Google / Trustpilot / Facebook logo** | empty | optional. The source name shows as text | Nice to have |
 
-Claims on this page to confirm (Nice to have): "The World's First and Only…", "A-DIY **Patented** Deck System". The How-to page and an SEO text say "**patent-pending**". Pick one wording.
+Claims on this page to confirm (Nice to have): "The World's First and Only…", "A-DIY **Patented** Deck System". Owner decision: "**patented**". The theme's How-to text now says "patented"; an SEO text in store content (not the theme) may still say "patent-pending".
 
 ---
 
@@ -302,7 +302,7 @@ Claims on this page to confirm (Nice to have): "The World's First and Only…", 
 | 17.2 | Crate card images (8) on Why Customers; "paths", "stories" and "options" card images on both | … › Multicolumn › cards › Image | **Partly filled (build/media):** How-to: 3 stories cards (Anthony, Monica, Megan photos from the live page) and the built/custom/financing images. Why Customers and the path/option cards: still empty (icon cards, or no live image). Was: empty | text-only cards | Looks incomplete |
 | 17.3 | Trustpilot logo in the top bar | … › Landing top bar › Logo | empty | rating line shows without the logo | Nice to have |
 | 17.4 | 2 photo strips (How-to) | … › Photo gallery (strip_1, strip_2) | 0 photos | hidden | Nice to have |
-| 17.5 | Claims to confirm | "Rated Excellent on Trustpilot • 5,000+ Decks Built", "patent-pending" (How-to) vs "Patented" (Home, products) | | confirm the wording | (grouped with 1.5) |
+| 17.5 | Claims to confirm | "Rated Excellent on Trustpilot • 5,000+ Decks Built"; patent wording settled: "patented" everywhere in the theme | | confirm the wording | (grouped with 1.5) |
 
 ## 18. Reviews (page and every review wall)
 
