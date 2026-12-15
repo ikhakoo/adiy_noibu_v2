@@ -40,7 +40,7 @@
 -%}
 
 <div
-  class="section cmp scheme-{{ s.color_scheme | default: 'white' }} cmp--{{ layout }} cmp--{{ s.type_scale | default: 'default' }}{% if s.boxed %} cmp--boxed{% endif %}"
+  class="section cmp scheme-{{ s.color_scheme | default: 'white' }} cmp--{{ layout }} cmp--{{ s.type_scale | default: 'default' }} cmp--head-{{ s.header_style | default: 'plain' }} cmp--width-{{ s.content_width | default: 'page' }}{% if s.boxed %} cmp--boxed{% endif %}"
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handle }}"
   {% endif %}
@@ -51,9 +51,12 @@
       heading: s.heading,
       tag: s.heading_tag,
       subheading: s.text,
-      align: 'center',
+      align: s.heading_align | default: 'center',
       class: 'cmp__heading'
     %}
+    {%- if s.side_note != blank and s.side_note_position == 'callout' -%}
+      <div class="cmp__side-note cmp__side-note--callout rte">{{ s.side_note }}</div>
+    {%- endif -%}
 
     {%- case layout -%}
       {%- when 'table' -%}
@@ -223,7 +226,7 @@
     {%- if s.footnote != blank -%}
       <p class="cmp__footnote">{{ s.footnote }}</p>
     {%- endif -%}
-    {%- if s.side_note != blank -%}
+    {%- if s.side_note != blank and s.side_note_position != 'callout' -%}
       <div class="cmp__side-note rte">{{ s.side_note }}</div>
     {%- endif -%}
 
@@ -272,6 +275,11 @@
     { "type": "text", "id": "vs_label", "label": "VS badge", "default": "VS", "info": "Visual layout: round badge between the two columns." },
     { "type": "textarea", "id": "footnote", "label": "Footnote", "info": "Small print under the comparison." },
     { "type": "richtext", "id": "side_note", "label": "Side note", "info": "Extra note under the comparison (rich text)." },
+    {
+      "type": "select", "id": "side_note_position", "label": "Side note position",
+      "options": [ { "value": "below", "label": "Under the comparison" }, { "value": "callout", "label": "Callout above the comparison" } ],
+      "default": "below", "info": "Callout = green-tinted box with a brand bar on the left, between the intro and the table (Why customers choose A-DIY)."
+    },
     { "type": "header", "content": "Pricing" },
     { "type": "product", "id": "price_product", "label": "Price product", "info": "Table layout: a column with Computed price on shows this product's price minus each row's discount %." },
     { "type": "text", "id": "price_variant_match", "label": "Variant to price", "info": "Part of the variant name to use, e.g. 12x12. Blank = first variant." },
@@ -295,6 +303,27 @@
       "default": "default", "info": "Compact uses smaller table text."
     },
     { "type": "checkbox", "id": "boxed", "label": "Boxed", "default": false, "info": "Puts the table in a white rounded box." },
+    {
+      "type": "select", "id": "heading_align", "label": "Heading alignment",
+      "options": [ { "value": "center", "label": "Centred" }, { "value": "left", "label": "Left" } ],
+      "default": "center", "info": "Left = landing pages (42px heading over a left intro)."
+    },
+    {
+      "type": "select", "id": "content_width", "label": "Content width",
+      "options": [ { "value": "page", "label": "Page width" }, { "value": "narrow", "label": "Narrow (1052px)" } ],
+      "default": "page", "info": "Narrow = landing pages."
+    },
+    {
+      "type": "select", "id": "header_style", "label": "Table header row",
+      "options": [
+        { "value": "plain", "label": "Plain" },
+        { "value": "brand", "label": "Brand green row" },
+        { "value": "ink", "label": "Dark row, rounded white table" },
+        { "value": "tint", "label": "Grey row, highlighted column in green" }
+      ],
+      "default": "plain",
+      "info": "Table layout only. Brand = Financing options table; Dark = Why A-DIY; Grey = Why customers choose A-DIY and Partners. With a filled row, row labels are bold and a highlighted column gets a light green fill."
+    },
     { "type": "header", "content": "Style" },
     {
       "type": "select", "id": "color_scheme", "label": "Colour scheme",
