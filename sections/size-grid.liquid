@@ -21,9 +21,13 @@
   assign dm = metaobjects[dm_ref[0]][dm_ref[1]]
   comment
     Live material collections point custom.deck_size at their material entry (no width): that entry is dm, not a size.
+    The width is read through default so a missing field counts as blank everywhere (also in the local preview).
   endcomment
-  if ds.width.value == blank
+  assign ds_width = ds.width.value | default: ''
+  assign on_size_page = true
+  if ds_width == ''
     assign ds = null
+    assign on_size_page = false
   endif
 
   assign items = ss.size_pages
@@ -340,7 +344,7 @@
 
       {%- capture all_label -%}{%- render 'deck-tokens', text: ss.all_link_label, ds: ds, dm: dm -%}{%- endcapture -%}
       {%- assign all_url = ss.all_link | default: dm.collection.value.url -%}
-      {%- if ds != blank and all_label != blank and all_url != blank -%}
+      {%- if on_size_page and all_label != blank and all_url != blank -%}
         <a class="size-grid__all" href="{{ all_url }}">{{ all_label | escape }}{% render 'icon', name: 'arrow', size: 14 %}</a>
       {%- endif -%}
     {%- endif -%}
