@@ -1,142 +1,265 @@
-{{ 'component-article-card.css' | asset_url | stylesheet_tag }}
-{{ 'component-card.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  main-blog (#8, DAWN-A rewrite) — blog index: H1 = blog.title, collage grid of 6 posts per page
+  (post 1, 4, 7… full width; others half; a lone last half card goes full width), clustered pagination
+  with a max width, Blog JSON-LD (blogPost list of the current page) and optional breadcrumbs.
+  Used by: templates/blog.json (/blogs/news, ?page=2, ?page=3).
+  Dependencies: assets/section-main-blog.css; snippets section-style, responsive-image, icon, breadcrumbs (foundation).
+{% endcomment %}
 {{ 'section-main-blog.css' | asset_url | stylesheet_tag }}
+{% render 'section-style', section: section %}
 
-{%- style -%}
-  .section-{{ section.id }}-padding {
-    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
-    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
-  }
-
-  @media screen and (min-width: 750px) {
-    .section-{{ section.id }}-padding {
-      padding-top: {{ section.settings.padding_top }}px;
-      padding-bottom: {{ section.settings.padding_bottom }}px;
-    }
-  }
-{%- endstyle -%}
+{%- assign heading_tag = section.settings.heading_tag | default: 'h1' -%}
+{%- assign card_heading_tag = 'h2' -%}
+{%- if heading_tag != 'h1' -%}{%- assign card_heading_tag = 'h3' -%}{%- endif -%}
 
 {%- paginate blog.articles by 6 -%}
-  <div class="main-blog page-width section-{{ section.id }}-padding">
-    <h1 class="title--primary{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
-      {{ blog.title | escape }}
-    </h1>
+  <div class="adiy-blog scheme-{{ section.settings.color_scheme }}">
+    {%- if section.settings.show_breadcrumbs -%}
+      {%- capture bc_items -%}{{ section.settings.breadcrumb_home_label | escape }}::{{ routes.root_url }}||{{ blog.title }}::{%- endcapture -%}
+      <div class="adiy-blog__breadcrumbs">
+        {% render 'breadcrumbs', items: bc_items %}
+      </div>
+    {%- endif -%}
 
-    <div class="blog-articles {% if section.settings.layout == 'collage' %}blog-articles--collage{% endif %}">
-      {%- for article in blog.articles -%}
-        <div
-          class="blog-articles__article article{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-          {% if settings.animations_reveal_on_scroll %}
-            data-cascade
-            style="--animation-order: {{ forloop.index }};"
-          {% endif %}
-        >
-          {%- render 'article-card',
-            article: article,
-            media_height: section.settings.image_height,
-            media_aspect_ratio: article.image.aspect_ratio,
-            show_image: section.settings.show_image,
-            show_date: section.settings.show_date,
-            show_author: section.settings.show_author,
-            show_excerpt: true
-          -%}
-        </div>
-      {%- endfor -%}
-    </div>
+    <{{ heading_tag }} class="adiy-blog__title">{{ blog.title | escape }}</{{ heading_tag }}>
+
+    {%- if blog.articles.size > 0 -%}
+      <ul class="adiy-blog__grid adiy-blog__grid--{{ section.settings.layout }}" role="list">
+        {%- for article in blog.articles -%}
+          <li class="adiy-blog-card">
+            <div class="adiy-blog-card__media">
+              {%- if article.image -%}
+                {% render 'responsive-image',
+                  image: article.image,
+                  widths: '375,750,1100,1500',
+                  sizes: '(min-width: 750px) 50vw, 100vw',
+                  eager: false,
+                  class: 'adiy-blog-card__img'
+                %}
+              {%- endif -%}
+            </div>
+            <div class="adiy-blog-card__body">
+              <{{ card_heading_tag }} class="adiy-blog-card__title">
+                <a href="{{ article.url }}" class="adiy-blog-card__link">{{ article.title | escape }}</a>
+              </{{ card_heading_tag }}>
+              {%- if section.settings.show_date -%}
+                <div class="adiy-blog-card__date">{{ article.published_at | time_tag: format: 'date' }}</div>
+              {%- endif -%}
+              {%- if section.settings.show_excerpt -%}
+                {%- liquid
+                  if article.excerpt != blank
+                    assign excerpt = article.excerpt | strip_html
+                  else
+                    assign excerpt = article.content | strip_html | truncatewords: section.settings.excerpt_words
+                  endif
+                -%}
+                {%- if excerpt != blank -%}
+                  <p class="adiy-blog-card__excerpt">{{ excerpt }}</p>
+                {%- endif -%}
+              {%- endif -%}
+            </div>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
 
     {%- if paginate.pages > 1 -%}
-      {%- render 'pagination', paginate: paginate -%}
+      <nav class="adiy-pagination" aria-label="{{ 'general.pagination.label' | t }}">
+        <ul class="adiy-pagination__list" role="list">
+          {%- if paginate.previous -%}
+            <li>
+              <a
+                class="adiy-pagination__item adiy-pagination__item--prev"
+                href="{{ paginate.previous.url }}"
+                aria-label="{{ 'general.pagination.previous' | t }}"
+              >
+                {%- render 'icon', name: 'chevron', size: 12 -%}
+              </a>
+            </li>
+          {%- endif -%}
+          {%- for part in paginate.parts -%}
+            <li>
+              {%- if part.is_link -%}
+                <a
+                  class="adiy-pagination__item"
+                  href="{{ part.url }}"
+                  aria-label="{{ 'general.pagination.page' | t: number: part.title }}"
+                >
+                  {{- part.title -}}
+                </a>
+              {%- elsif part.title == paginate.current_page -%}
+                <span
+                  class="adiy-pagination__item adiy-pagination__item--current"
+                  aria-current="page"
+                  aria-label="{{ 'general.pagination.page' | t: number: part.title }}"
+                >
+                  {{- part.title -}}
+                </span>
+              {%- else -%}
+                <span class="adiy-pagination__item">{{ part.title }}</span>
+              {%- endif -%}
+            </li>
+          {%- endfor -%}
+          {%- if paginate.next -%}
+            <li>
+              <a
+                class="adiy-pagination__item adiy-pagination__item--next"
+                href="{{ paginate.next.url }}"
+                aria-label="{{ 'general.pagination.next' | t }}"
+              >
+                {%- render 'icon', name: 'chevron', size: 12 -%}
+              </a>
+            </li>
+          {%- endif -%}
+        </ul>
+      </nav>
     {%- endif -%}
   </div>
+
+  {%- comment -%} Blog JSON-LD: one emitter (this section); BreadcrumbList comes from the breadcrumbs snippet. {%- endcomment -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Blog",
+      "@id": {{ canonical_url | append: '#blog' | json }},
+      "name": {{ blog.title | json }},
+      "url": {{ request.origin | append: blog.url | json }},
+      "publisher": { "@id": {{ request.origin | append: '/#organization' | json }} },
+      "blogPost": [
+        {%- for article in blog.articles -%}
+          {
+            "@type": "BlogPosting",
+            "headline": {{ article.title | json }},
+            "url": {{ request.origin | append: article.url | json }},
+            "datePublished": {{ article.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }}
+            {%- if article.image -%},
+            "image": {{ article.image | image_url: width: 1200 | prepend: 'https:' | json }}
+            {%- endif %}
+          }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]
+    }
+  </script>
 {%- endpaginate -%}
 
 {% schema %}
 {
-  "name": "t:sections.main-blog.name",
+  "name": "Blog posts",
   "tag": "section",
-  "class": "section",
+  "class": "section section-main-blog",
   "settings": [
     {
-      "type": "select",
-      "id": "layout",
-      "options": [
-        {
-          "value": "grid",
-          "label": "t:sections.main-blog.settings.layout.options__1.label"
-        },
-        {
-          "value": "collage",
-          "label": "t:sections.main-blog.settings.layout.options__2.label"
-        }
-      ],
-      "default": "collage",
-      "label": "t:sections.main-blog.settings.layout.label"
+      "type": "header",
+      "content": "Content"
     },
     {
-      "type": "checkbox",
-      "id": "show_image",
-      "default": true,
-      "label": "t:sections.main-blog.settings.show_image.label"
+      "type": "paragraph",
+      "content": "The heading is the blog title (Admin > Blog posts > Manage blogs). 6 posts per page."
     },
     {
       "type": "select",
-      "id": "image_height",
+      "id": "heading_tag",
+      "label": "Heading tag",
+      "info": "HTML tag of the blog title. Keep H1: it is the only H1 on the blog page. Post titles are H2.",
       "options": [
-        {
-          "value": "adapt",
-          "label": "t:sections.main-blog.settings.image_height.options__1.label"
-        },
-        {
-          "value": "small",
-          "label": "t:sections.main-blog.settings.image_height.options__2.label"
-        },
-        {
-          "value": "medium",
-          "label": "t:sections.main-blog.settings.image_height.options__3.label"
-        },
-        {
-          "value": "large",
-          "label": "t:sections.main-blog.settings.image_height.options__4.label"
-        }
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "p", "label": "Paragraph" }
       ],
-      "default": "medium",
-      "label": "t:sections.main-blog.settings.image_height.label"
+      "default": "h1"
     },
     {
       "type": "checkbox",
       "id": "show_date",
-      "default": true,
-      "label": "t:sections.main-blog.settings.show_date.label"
+      "label": "Show date",
+      "info": "Publish date under each post title.",
+      "default": true
     },
     {
       "type": "checkbox",
-      "id": "show_author",
-      "default": false,
-      "label": "t:sections.main-blog.settings.show_author.label"
+      "id": "show_excerpt",
+      "label": "Show excerpt",
+      "info": "The post excerpt (Admin > Blog posts > Excerpt), or the start of the post when no excerpt is set.",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "excerpt_words",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "label": "Excerpt length (words)",
+      "info": "Words taken from the post body when the post has no excerpt of its own.",
+      "default": 30
+    },
+    {
+      "type": "checkbox",
+      "id": "show_breadcrumbs",
+      "label": "Show breadcrumbs",
+      "info": "Home › News row above the title, with BreadcrumbList structured data (decision 8.11).",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "breadcrumb_home_label",
+      "label": "Breadcrumb home label",
+      "info": "Text of the first breadcrumb, which links to the home page.",
+      "default": "Home"
     },
     {
       "type": "header",
-      "content": "t:sections.all.padding.section_padding_heading"
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Grid layout",
+      "info": "Collage: posts 1, 4, 7… span the full width (wireframe). Grid: two equal columns.",
+      "options": [
+        { "value": "collage", "label": "Collage" },
+        { "value": "grid", "label": "Grid" }
+      ],
+      "default": "collage"
     },
     {
       "type": "range",
       "id": "padding_top",
       "min": 0,
-      "max": 100,
+      "max": 120,
       "step": 4,
       "unit": "px",
-      "label": "t:sections.all.padding.padding_top",
+      "label": "Top padding",
+      "info": "Space above the title on desktop; phones use 75% of this value.",
       "default": 36
     },
     {
       "type": "range",
       "id": "padding_bottom",
       "min": 0,
-      "max": 100,
+      "max": 120,
       "step": 4,
       "unit": "px",
-      "label": "t:sections.all.padding.padding_bottom",
+      "label": "Bottom padding",
+      "info": "Space below the pagination on desktop; phones use 75% of this value.",
       "default": 36
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "info": "Background and text colours of this section, from the theme palette.",
+      "options": [
+        { "value": "white", "label": "White" },
+        { "value": "surface", "label": "Surface (light grey)" },
+        { "value": "brand-soft", "label": "Brand soft (mint)" },
+        { "value": "brand", "label": "Brand (green)" },
+        { "value": "ink", "label": "Ink (black)" }
+      ],
+      "default": "surface"
     }
   ]
 }

@@ -1,0 +1,376 @@
+{% comment %}
+  before-after (#37, NEW) — "The long view": centred heading, two side-by-side panels of photo tiles
+  (left = before / the alternative, right = after / A-DIY), a bottom-line banner with two buttons, and a sources note.
+  Used by: templates/page.deck-vs-patio.json (DeckVsPatio `long_view`). Reusable on any page.
+  Blocks: tile (panel left/right, image, title, text) — up to 4 per panel by default layout (2×2 grid).
+  Dependencies: assets/section-before-after.css; snippets section-style, section-heading, responsive-image, button (foundation).
+{% endcomment %}
+{{ 'section-before-after.css' | asset_url | stylesheet_tag }}
+{% render 'section-style', section: section %}
+
+{%- liquid
+  assign s = section.settings
+-%}
+
+<div class="adiy-ba scheme-{{ s.color_scheme }}">
+  <div class="adiy-ba__inner">
+    {%- if s.heading != blank or s.eyebrow != blank or s.text != blank -%}
+      {% render 'section-heading',
+        eyebrow: s.eyebrow,
+        heading: s.heading,
+        tag: s.heading_tag,
+        subheading: s.text,
+        align: 'center',
+        class: 'adiy-ba__head'
+      %}
+    {%- endif -%}
+
+    <div class="adiy-ba__panels">
+      {%- for side in (1..2) -%}
+        {%- liquid
+          if side == 1
+            assign panel_key = 'left'
+            assign chip = s.left_label
+            assign title = s.left_heading
+          else
+            assign panel_key = 'right'
+            assign chip = s.right_label
+            assign title = s.right_heading
+          endif
+        -%}
+        <div class="adiy-ba__panel adiy-ba__panel--{{ panel_key }}">
+          {%- if chip != blank or title != blank -%}
+            <div class="adiy-ba__panel-head">
+              {%- if chip != blank -%}
+                <span class="adiy-ba__chip">{{ chip | escape }}</span>
+              {%- endif -%}
+              {%- if title != blank -%}
+                <{{ s.panel_heading_tag }} class="adiy-ba__panel-title">{{ title | escape }}</{{ s.panel_heading_tag }}>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+          <ul class="adiy-ba__tiles" role="list">
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'tile' and block.settings.panel == panel_key -%}
+                <li class="adiy-ba__tile" {{ block.shopify_attributes }}>
+                  <div class="adiy-ba__tile-media">
+                    {% render 'responsive-image',
+                      image: block.settings.image,
+                      widths: '375,750,1100',
+                      sizes: '(min-width: 750px) 300px, calc(100vw - 80px)',
+                      eager: false,
+                      class: 'adiy-ba__tile-img'
+                    %}
+                  </div>
+                  <div class="adiy-ba__tile-body">
+                    {%- if block.settings.title != blank -%}
+                      <{{ block.settings.title_tag }} class="adiy-ba__tile-title">{{ block.settings.title | escape }}</{{ block.settings.title_tag }}>
+                    {%- endif -%}
+                    {%- if block.settings.text != blank -%}
+                      <p class="adiy-ba__tile-text">{{ block.settings.text | escape }}</p>
+                    {%- endif -%}
+                  </div>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- endfor -%}
+    </div>
+
+    {%- if s.banner_statement != blank or s.banner_text != blank or s.button_label != blank -%}
+      <div class="adiy-ba__banner">
+        {%- if s.banner_image != blank -%}
+          <div class="adiy-ba__banner-bg" aria-hidden="true">
+            {% render 'responsive-image',
+              image: s.banner_image,
+              widths: '750,1100,1500',
+              sizes: '(min-width: 1440px) 1360px, 100vw',
+              eager: false,
+              alt: ''
+            %}
+          </div>
+        {%- endif -%}
+        <div class="adiy-ba__banner-copy">
+          {%- if s.banner_eyebrow != blank -%}
+            <p class="adiy-ba__banner-eyebrow">{{ s.banner_eyebrow | escape }}</p>
+          {%- endif -%}
+          {%- if s.banner_statement != blank -%}
+            <p class="adiy-ba__banner-statement">{{ s.banner_statement | escape | newline_to_br }}</p>
+          {%- endif -%}
+          {%- if s.banner_text != blank -%}
+            <p class="adiy-ba__banner-text">{{ s.banner_text | escape }}</p>
+          {%- endif -%}
+        </div>
+        {%- if s.button_label != blank or s.button_label_2 != blank -%}
+          <div class="adiy-ba__banner-actions">
+            {%- if s.button_label != blank -%}
+              {% render 'button', label: s.button_label, link: s.button_link, style: 'primary' %}
+            {%- endif -%}
+            {%- if s.button_label_2 != blank -%}
+              {% render 'button', label: s.button_label_2, link: s.button_link_2, style: 'outline' %}
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if s.sources != blank -%}
+      <div class="adiy-ba__sources">{{ s.sources }}</div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Before and after",
+  "tag": "section",
+  "class": "section section-before-after",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "info": "Small uppercase line above the heading.",
+      "default": "The long view"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Centred section heading.",
+      "default": "10 Years Later: Deck vs. Patio"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading tag",
+      "info": "HTML tag of the heading. This section never holds the page H1.",
+      "options": [
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" },
+        { "value": "h4", "label": "H4" },
+        { "value": "p", "label": "Paragraph" }
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Intro",
+      "info": "Centred paragraph under the heading.",
+      "default": "Both can still be standing at year 10. What separates a paver or concrete patio from a backyard deck is how each one ages, and where the work happens when something needs fixing."
+    },
+    {
+      "type": "text",
+      "id": "left_label",
+      "label": "Left panel label",
+      "info": "Pill above the left panel title (the alternative, \"before\").",
+      "default": "Common by year 10"
+    },
+    {
+      "type": "text",
+      "id": "left_heading",
+      "label": "Left panel title",
+      "info": "Title of the left panel. Its tiles are the Tile blocks set to Left.",
+      "default": "The patio at year 10"
+    },
+    {
+      "type": "text",
+      "id": "right_label",
+      "label": "Right panel label",
+      "info": "Pill above the right panel title (A-DIY, \"after\").",
+      "default": "With routine care"
+    },
+    {
+      "type": "text",
+      "id": "right_heading",
+      "label": "Right panel title",
+      "info": "Title of the right (green) panel. Its tiles are the Tile blocks set to Right.",
+      "default": "The deck at year 10"
+    },
+    {
+      "type": "select",
+      "id": "panel_heading_tag",
+      "label": "Panel title tag",
+      "info": "HTML tag of the two panel titles (one level below the section heading).",
+      "options": [
+        { "value": "h3", "label": "H3" },
+        { "value": "h4", "label": "H4" },
+        { "value": "p", "label": "Paragraph" }
+      ],
+      "default": "h3"
+    },
+    {
+      "type": "header",
+      "content": "Bottom-line banner"
+    },
+    {
+      "type": "text",
+      "id": "banner_eyebrow",
+      "label": "Banner eyebrow",
+      "info": "Small uppercase line at the top of the banner under the panels.",
+      "default": "The bottom line"
+    },
+    {
+      "type": "textarea",
+      "id": "banner_statement",
+      "label": "Banner statement",
+      "info": "Large bold statement in the banner. Line breaks are kept.",
+      "default": "A patio’s repairs happen underground.\nA deck’s upkeep stays on the surface."
+    },
+    {
+      "type": "textarea",
+      "id": "banner_text",
+      "label": "Banner text",
+      "info": "Supporting line under the statement.",
+      "default": "Build the deck you’ll still love in ten years. A-DIY composite kits come with a 25-year board warranty."
+    },
+    {
+      "type": "image_picker",
+      "id": "banner_image",
+      "label": "Banner texture image",
+      "info": "Optional photo shown very faintly (6% opacity) behind the banner. Decorative."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button 1 label",
+      "info": "Filled button in the banner. Blank hides it.",
+      "default": "Explore Composite Deck Kits"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button 1 link",
+      "info": "Where button 1 goes (wireframe: the composite deck kit product)."
+    },
+    {
+      "type": "text",
+      "id": "button_label_2",
+      "label": "Button 2 label",
+      "info": "Outline button in the banner. Blank hides it.",
+      "default": "Explore Wood Deck Kits"
+    },
+    {
+      "type": "url",
+      "id": "button_link_2",
+      "label": "Button 2 link",
+      "info": "Where button 2 goes (wireframe: the wood deck kit product)."
+    },
+    {
+      "type": "richtext",
+      "id": "sources",
+      "label": "Sources note",
+      "info": "Small centred note under the banner citing the data used in the panels.",
+      "default": "<p>Sources: NAHB Study of Life Expectancy of Home Components; InterNACHI Standard Estimated Life Expectancy Chart; JLC 2025 Cost vs. Value report (national averages). Lifespans vary with climate, installation and upkeep.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "info": "Section background. The right panel is always brand green and the left panel light grey.",
+      "options": [
+        { "value": "white", "label": "White" },
+        { "value": "surface", "label": "Surface (light grey)" },
+        { "value": "brand-soft", "label": "Brand soft (mint)" }
+      ],
+      "default": "white"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "info": "Space above the heading on desktop; phones use at most 64px.",
+      "default": 140
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "info": "Space below the sources note on desktop; phones use at most 64px.",
+      "default": 140
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tile",
+      "name": "Tile",
+      "settings": [
+        {
+          "type": "select",
+          "id": "panel",
+          "label": "Panel",
+          "info": "Left = the alternative (before), right = the A-DIY panel (after).",
+          "options": [
+            { "value": "left", "label": "Left" },
+            { "value": "right", "label": "Right" }
+          ],
+          "default": "left"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image",
+          "info": "Tile photo, cropped to about 13:10. Set the alt text on the file."
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "info": "Short bold line under the photo."
+        },
+        {
+          "type": "select",
+          "id": "title_tag",
+          "label": "Title tag",
+          "info": "HTML tag of the tile title (one level below the panel title).",
+          "options": [
+            { "value": "h4", "label": "H4" },
+            { "value": "h3", "label": "H3" },
+            { "value": "p", "label": "Paragraph" }
+          ],
+          "default": "h4"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text",
+          "info": "One or two sentences under the tile title."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Before and after",
+      "blocks": [
+        { "type": "tile", "settings": { "panel": "left", "title": "Sinking, uneven pavers", "text": "The base settles or washes out, leaving trip edges." } },
+        { "type": "tile", "settings": { "panel": "left", "title": "Weeds in the joints", "text": "Seeds take root in the joint sand and return every season." } },
+        { "type": "tile", "settings": { "panel": "right", "title": "Composite still looks new", "text": "Capped boards resist fading and stains, backed by a 25-year board warranty." } },
+        { "type": "tile", "settings": { "panel": "right", "title": "Frame stays above the soil", "text": "Footings keep it off the ground; a yearly check keeps it level." } }
+      ]
+    }
+  ]
+}
+{% endschema %}
