@@ -42,6 +42,7 @@
 
 <div
   class="adiy-cta adiy-cta--{{ style }} adiy-cta--{{ layout }}{% if section.settings.boxed %} adiy-cta--boxed{% endif %}"
+  {% if section.settings.anchor_id != blank %}id="{{ section.settings.anchor_id | handle }}"{% endif %}
 >
   <div class="adiy-cta__container">
     <div class="adiy-cta__card">
@@ -118,11 +119,18 @@
               assign phone_display = block.settings.phone_display | default: settings.phone_display
               assign phone_tel = block.settings.phone_tel | default: settings.phone_tel | default: phone_display
             -%}
-            <p class="adiy-cta__phone" {{ block.shopify_attributes }}>
-              {{ block.settings.text | escape }}
-              {% if phone_display != blank -%}
+            {%- capture phone_link -%}
+              {%- if phone_display != blank -%}
                 <a href="tel:{{ phone_tel | remove: ' ' | remove: '(' | remove: ')' | remove: '-' }}">{{ phone_display | escape }}</a>
-              {%- endif %}
+              {%- endif -%}
+            {%- endcapture -%}
+            <p class="adiy-cta__phone" {{ block.shopify_attributes }}>
+              {%- if block.settings.text contains '[phone]' -%}
+                {{ block.settings.text | escape | replace: '[phone]', phone_link }}
+              {%- else -%}
+                {{ block.settings.text | escape }}
+                {% if phone_link != blank %}{{ phone_link }}{% endif %}
+              {%- endif -%}
             </p>
           {%- when 'note' -%}
             {%- capture t %}{% render 'token-replace', text: block.settings.text %}{% endcapture -%}
@@ -205,6 +213,12 @@
       "step": 4,
       "unit": "px",
       "default": 36
+    },
+    {
+      "type": "text",
+      "id": "anchor_id",
+      "label": "Anchor ID",
+      "info": "Optional id so in-page links (e.g. #cta) can scroll to this banner."
     }
   ],
   "blocks": [
@@ -395,7 +409,7 @@
           "type": "text",
           "id": "text",
           "label": "Text",
-          "info": "Line before the phone number.",
+          "info": "Line before the phone number. Put [phone] to place the number inside the line.",
           "default": "Prefer to talk? Call our deck specialist"
         },
         {
