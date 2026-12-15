@@ -1,0 +1,367 @@
+{%- comment -%}
+  location-permits (#40): permit and building-code guidance for a location page. Never shows invented facts:
+  every factual string comes from the page metafields; the section renders nothing when they are empty
+  (the theme editor shows a "[To be supplied]" note instead).
+
+  layout = state (page.state-seo `permits`): settings are bound in the template to the live page metafields
+    state_seo.permits_heading / permits_lead (rt) / permits_body (rt) / permits_callout / permits_card_heading /
+    permits_questions (rt, one per line) / permits_city_heading / permits_city_text (rt).
+    Shown when lead or body has text. Layout: copy + callout | framed diagram figure; questions card (surface,
+    2-col list) + optional brand card (city exception, e.g. "New York City") when its heading is filled.
+
+  layout = city (page.city-seo `permits`): read in Liquid from page.metafields.city_seo (live keys):
+    permits_heading, permits_intro, permits_rule, permits_note, jurisdictions_heading,
+    jurisdictions (JSON [{tag,title,text}]), jurisdiction_images (list of files, same order),
+    process_heading, process_steps (JSON [{icon,title,text}]), permit_questions (one per line).
+    Shown when intro, jurisdictions or steps exist. The "Permit quick check" figure (generic branches from the
+    settings) is shown only when the city has a rule of thumb or footnote (permits_rule / permits_note), so a city
+    without researched permit data never shows threshold claims.
+    Then: jurisdiction cards, 4-step process, questions + specialist box | diagram card, disclaimer.
+
+  [state]/[city] tokens are replaced (token-replace) in headings and settings copy.
+  Templates: page.state-seo, page.city-seo.
+  Dependencies: section-style, responsive-image, icon, button, token-replace, location-context,
+  assets/section-location-permits.css.
+{%- endcomment -%}
+{%- liquid
+  capture loc
+    render 'location-context'
+  endcapture
+  assign loc = loc | split: '~~'
+  assign lp_layout = section.settings.layout
+  assign lp_tag = section.settings.heading_tag | default: 'h2'
+  case lp_tag
+    when 'h2'
+      assign lp_sub = 'h3'
+      assign lp_sub2 = 'h4'
+    else
+      assign lp_sub = 'h4'
+      assign lp_sub2 = 'h5'
+  endcase
+  assign lp_show = false
+  assign lp_icons = ',arrow,chevron,close,menu,cart,search,play,pause,star,check,plus,minus,phone,mail,chat,truck,shield,tool,map-pin,lock,user,info,alert,'
+
+  if lp_layout == 'city'
+    assign m = page.metafields.city_seo
+    assign lp_heading_src = m.permits_heading.value | default: section.settings.heading
+    assign lp_intro = m.permits_intro.value
+    assign lp_rule = m.permits_rule.value
+    assign lp_note = m.permits_note.value
+    assign lp_j_heading_src = m.jurisdictions_heading.value | default: section.settings.jurisdictions_heading
+    assign lp_juris = m.jurisdictions.value
+    assign lp_j_imgs = m.jurisdiction_images.value
+    assign lp_p_heading_src = m.process_heading.value | default: section.settings.process_heading
+    assign lp_steps = m.process_steps.value
+    assign lp_qs_raw = m.permit_questions.value | default: section.settings.city_questions
+    if lp_intro != blank or lp_juris.size > 0 or lp_steps.size > 0
+      assign lp_show = true
+    endif
+  else
+    assign lp_heading_src = section.settings.heading
+    assign lp_lead = section.settings.lead | strip_html | strip
+    assign lp_body = section.settings.body | strip_html | strip
+    if lp_lead != blank or lp_body != blank
+      assign lp_show = true
+    endif
+    assign lp_qs_raw = section.settings.questions | replace: '<br />', '%%' | replace: '<br/>', '%%' | replace: '<br>', '%%' | replace: '</p>', '%%' | replace: '</li>', '%%' | strip_html
+  endif
+
+  if lp_layout == 'city'
+    assign lp_qs = lp_qs_raw | newline_to_br | split: '<br />'
+  else
+    assign lp_qs = lp_qs_raw | split: '%%'
+  endif
+-%}
+
+{%- if lp_show or request.design_mode -%}
+  {{ 'section-location-permits.css' | asset_url | stylesheet_tag }}
+  {%- render 'section-style', section: section -%}
+
+  <div class="section lp lp--{{ lp_layout }} scheme-{{ section.settings.color_scheme }}"{% if section.settings.anchor_id != blank %} id="{{ section.settings.anchor_id | handle }}"{% endif %}>
+    <div class="lp__inner">
+      {%- capture lp_heading -%}{%- render 'token-replace', text: lp_heading_src, state: loc[0], city: loc[1] -%}{%- endcapture -%}
+
+      {%- unless lp_show -%}
+        <p class="lp__placeholder">[To be supplied] Permit copy for this page is empty, so this section is hidden on the storefront. Fill the {% if lp_layout == 'city' %}City SEO · Permits{% else %}State SEO · Permits{% endif %} page metafields. This note is only visible in the theme editor.</p>
+      {%- else -%}
+
+      {%- if lp_layout == 'state' -%}
+        {%- comment -%} ===== State layout ===== {%- endcomment -%}
+        <div class="lp__top">
+          <div class="lp__copy">
+            <{{ lp_tag }} class="lp__title">{{ lp_heading | strip_html | escape }}</{{ lp_tag }}>
+            {%- if lp_lead != blank -%}<div class="lp__lead">{{ section.settings.lead }}</div>{%- endif -%}
+            {%- if lp_body != blank -%}<div class="lp__body">{{ section.settings.body }}</div>{%- endif -%}
+            {%- if section.settings.callout != blank -%}
+              <p class="lp-note">{%- render 'icon', name: 'info', size: 26 -%}<span>{{ section.settings.callout | escape }}</span></p>
+            {%- endif -%}
+          </div>
+          {%- if section.settings.image != blank -%}
+            <figure class="lp__figure">
+              <div class="lp__figure-media">
+                {%- render 'responsive-image', image: section.settings.image, widths: '375,550,750,1100,1300', sizes: '(min-width: 750px) 607px, calc(100vw - 74px)', alt: section.settings.image_alt, class: 'lp__figure-img' -%}
+              </div>
+            </figure>
+          {%- endif -%}
+        </div>
+
+        <div class="lp__cards{% if section.settings.city_heading == blank %} lp__cards--single{% endif %}">
+          <div class="lp-qcard">
+            <div class="lp-qcard__head">
+              <span class="lp-icon">{%- render 'icon', name: 'search', size: 22 -%}</span>
+              {%- if section.settings.card_heading != blank -%}<{{ lp_sub }} class="lp__h3">{{ section.settings.card_heading | escape }}</{{ lp_sub }}>{%- endif -%}
+            </div>
+            <ul class="lp-qlist" role="list">
+              {%- for q in lp_qs -%}
+                {%- assign qq = q | strip -%}
+                {%- if qq != blank -%}<li class="lp-qlist__item">{%- render 'icon', name: 'check', size: 22 -%}<span>{{ qq }}</span></li>{%- endif -%}
+              {%- endfor -%}
+            </ul>
+          </div>
+          {%- if section.settings.city_heading != blank -%}
+            <div class="lp-ccard">
+              <span class="lp-icon lp-icon--on-brand">{%- render 'icon', name: 'shield', size: 22 -%}</span>
+              <{{ lp_sub }} class="lp__h3">{{ section.settings.city_heading | escape }}</{{ lp_sub }}>
+              <span class="lp-ccard__rule" aria-hidden="true"></span>
+              <div class="lp-ccard__text">{{ section.settings.city_text }}</div>
+            </div>
+          {%- endif -%}
+        </div>
+
+      {%- else -%}
+        {%- comment -%} ===== City layout ===== {%- endcomment -%}
+        {%- assign lp_branch = section.settings.branch_labels | split: '|' -%}
+        {%- assign lp_yes = lp_branch[0] | default: 'Yes' | strip -%}
+        {%- assign lp_no = lp_branch[1] | default: 'No' | strip -%}
+        {%- assign lp_quick = false -%}
+        {%- if section.settings.show_quick_check and lp_rule != blank or section.settings.show_quick_check and lp_note != blank -%}
+          {%- assign lp_quick = true -%}
+        {%- endif -%}
+        <div class="lp__top lp__top--city{% unless lp_quick %} lp__top--single{% endunless %}">
+          <div class="lp__copy">
+            <{{ lp_tag }} class="lp__title">{{ lp_heading | strip_html | escape }}</{{ lp_tag }}>
+            {%- if lp_intro != blank -%}
+              {%- capture lp_intro_t -%}{%- render 'token-replace', text: lp_intro, state: loc[0], city: loc[1] -%}{%- endcapture -%}
+              <p class="lp__lead lp__lead--city">{{ lp_intro_t | strip_html | escape }}</p>
+            {%- endif -%}
+            {%- if lp_rule != blank -%}
+              <p class="lp-note lp-note--rule">{%- render 'icon', name: 'tool', size: 24 -%}<span>{{ lp_rule | escape }}</span></p>
+            {%- endif -%}
+          </div>
+          {%- if lp_quick -%}
+            {%- capture lp_qsub -%}{%- render 'token-replace', text: section.settings.quick_sub, state: loc[0], city: loc[1] -%}{%- endcapture -%}
+            <figure class="lp-quick" aria-labelledby="lp-quick-{{ section.id }}">
+              <{{ lp_sub }} class="lp-quick__title" id="lp-quick-{{ section.id }}">{{ section.settings.quick_title | escape }}</{{ lp_sub }}>
+              <p class="lp-quick__sub">{{ lp_qsub | escape }}</p>
+              <div class="lp-quick__q">{{ section.settings.q1 | escape }}</div>
+              <div class="lp-quick__branches">
+                <div class="lp-quick__branch">
+                  <span class="lp-quick__pill">{{ lp_yes | escape }}</span>
+                  <div class="lp-quick__out">{%- render 'icon', name: 'check', size: 18 -%}{{ section.settings.q1_yes | escape }}</div>
+                </div>
+                <div class="lp-quick__branch">
+                  <span class="lp-quick__pill">{{ lp_no | escape }}</span>
+                  <div class="lp-quick__q">{{ section.settings.q2 | escape }}</div>
+                  <div class="lp-quick__pair">
+                    <div class="lp-quick__branch">
+                      <span class="lp-quick__pill">{{ lp_yes | escape }}</span>
+                      <div class="lp-quick__out">{%- render 'icon', name: 'check', size: 18 -%}{{ section.settings.q2_yes | escape }}</div>
+                    </div>
+                    <div class="lp-quick__branch">
+                      <span class="lp-quick__pill">{{ lp_no | escape }}</span>
+                      <div class="lp-quick__out lp-quick__out--alt">{%- render 'icon', name: 'check', size: 18 -%}{{ section.settings.q2_no | escape }}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              {%- if lp_note != blank -%}<figcaption class="lp-quick__note">{{ lp_note | escape }}</figcaption>{%- endif -%}
+            </figure>
+          {%- endif -%}
+        </div>
+
+        {%- if lp_juris.size > 0 -%}
+          {%- capture lp_j_heading -%}{%- render 'token-replace', text: lp_j_heading_src, state: loc[0], city: loc[1] -%}{%- endcapture -%}
+          <{{ lp_sub }} class="lp__h3 lp__h3--center">{{ lp_j_heading | strip_html | escape }}</{{ lp_sub }}>
+          <div class="lp-juris">
+            {%- for j in lp_juris -%}
+              {%- liquid
+                assign idx = forloop.index0
+                assign ji = blank
+                for f in lp_j_imgs
+                  if forloop.index0 == idx
+                    assign ji = f
+                  endif
+                endfor
+                capture j_title
+                  render 'token-replace', text: j.title, state: loc[0], city: loc[1]
+                endcapture
+                capture j_text
+                  render 'token-replace', text: j.text, state: loc[0], city: loc[1]
+                endcapture
+              -%}
+              <article class="lp-jcard">
+                <div class="lp-jcard__media">
+                  {%- if ji != blank -%}
+                    {%- render 'responsive-image', image: ji, widths: '400,600,900', sizes: '(min-width: 750px) 433px, calc(100vw - 42px)', alt: j_title, class: 'lp-jcard__img' -%}
+                  {%- endif -%}
+                  {%- if j.tag != blank -%}<span class="lp-jcard__tag">{{ j.tag | escape }}</span>{%- endif -%}
+                </div>
+                <div class="lp-jcard__body">
+                  <{{ lp_sub2 }} class="lp-jcard__title">{{ j_title | escape }}</{{ lp_sub2 }}>
+                  <p class="lp-jcard__text">{{ j_text | escape }}</p>
+                </div>
+              </article>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+
+        {%- if lp_steps.size > 0 -%}
+          {%- capture lp_p_heading -%}{%- render 'token-replace', text: lp_p_heading_src, state: loc[0], city: loc[1] -%}{%- endcapture -%}
+          <div class="lp-process">
+            <{{ lp_sub }} class="lp__h3">{{ lp_p_heading | strip_html | escape }}</{{ lp_sub }}>
+            <ol class="lp-process__steps" role="list">
+              {%- for s in lp_steps -%}
+                {%- liquid
+                  assign s_icon = 'check'
+                  assign s_key = ',' | append: s.icon | append: ','
+                  if s.icon != blank and lp_icons contains s_key
+                    assign s_icon = s.icon
+                  endif
+                  capture s_text
+                    render 'token-replace', text: s.text, state: loc[0], city: loc[1]
+                  endcapture
+                -%}
+                <li class="lp-process__step">
+                  {%- unless forloop.last -%}<i class="lp-process__line" aria-hidden="true"></i>{%- endunless -%}
+                  <span class="lp-process__node">{%- render 'icon', name: s_icon, size: 24 -%}</span>
+                  <span class="lp-process__kicker">{{ section.settings.step_label | replace: '[n]', forloop.index | escape }}</span>
+                  <strong class="lp-process__title">{{ s.title | escape }}</strong>
+                  <p class="lp-process__text">{{ s_text | escape }}</p>
+                </li>
+              {%- endfor -%}
+            </ol>
+          </div>
+        {%- endif -%}
+
+        <div class="lp__pair">
+          <div class="lp-qbox">
+            {%- if section.settings.questions_heading != blank -%}<{{ lp_sub }} class="lp__h3">{{ section.settings.questions_heading | escape }}</{{ lp_sub }}>{%- endif -%}
+            <ul class="lp-checklist" role="list">
+              {%- for q in lp_qs -%}
+                {%- assign qq = q | strip -%}
+                {%- if qq != blank -%}<li>{%- render 'icon', name: 'check', size: 20 -%}<span>{{ qq | escape }}</span></li>{%- endif -%}
+              {%- endfor -%}
+            </ul>
+            {%- if section.settings.specialist_title != blank -%}
+              <div class="lp-specialist">
+                <div>
+                  <strong class="lp-specialist__title">{{ section.settings.specialist_title | escape }}</strong>
+                  <p class="lp-specialist__text">{{ section.settings.specialist_text | escape }}</p>
+                </div>
+                {%- render 'button', label: section.settings.specialist_label, link: section.settings.specialist_link, style: 'primary', class: 'lp-specialist__btn' -%}
+              </div>
+            {%- endif -%}
+          </div>
+          {%- if section.settings.diagram_heading != blank -%}
+            <div class="lp-diagram">
+              <div class="lp-blueprint">
+                <svg class="lp-blueprint__svg" viewBox="0 0 480 220" fill="none" aria-hidden="true" focusable="false">
+                  <g stroke="currentColor" stroke-opacity=".08">
+                    {%- for x in (1..23) -%}<path d="M{{ x | times: 20 }} 0V220"/>{%- endfor -%}
+                    {%- for y in (1..10) -%}<path d="M0 {{ y | times: 20 }}H480"/>{%- endfor -%}
+                  </g>
+                  <g stroke="currentColor" stroke-opacity=".85" stroke-width="2">
+                    <rect x="60" y="40" width="360" height="140" rx="2"/>
+                    <path d="M60 80H420M60 120H420M60 160H420"/>
+                    {%- for x in (0..8) -%}<path d="M{{ x | times: 45 | plus: 60 }} 40V180" stroke-opacity=".35" stroke-width="1"/>{%- endfor -%}
+                  </g>
+                  <g fill="currentColor">
+                    <circle cx="60" cy="40" r="6"/><circle cx="240" cy="40" r="6"/><circle cx="420" cy="40" r="6"/>
+                    <circle cx="60" cy="180" r="6"/><circle cx="240" cy="180" r="6"/><circle cx="420" cy="180" r="6"/>
+                  </g>
+                  <g stroke="currentColor" stroke-opacity=".6"><path d="M60 205H420M60 199V211M420 199V211"/></g>
+                </svg>
+                {%- assign lp_legend = section.settings.diagram_legend | newline_to_br | split: '<br />' -%}
+                <ul class="lp-blueprint__legend" role="list">
+                  {%- for l in lp_legend -%}{%- assign ll = l | strip -%}{%- if ll != blank -%}<li>{{ ll | escape }}</li>{%- endif -%}{%- endfor -%}
+                </ul>
+              </div>
+              <{{ lp_sub }} class="lp__h3">{{ section.settings.diagram_heading | escape }}</{{ lp_sub }}>
+              <p class="lp-diagram__text">{{ section.settings.diagram_text | escape }}</p>
+              {%- render 'button', label: section.settings.diagram_label, link: section.settings.diagram_link, style: 'light', class: 'lp-diagram__btn' -%}
+            </div>
+          {%- endif -%}
+        </div>
+
+        {%- if section.settings.disclaimer != blank -%}
+          <p class="lp-note lp-note--full">{%- render 'icon', name: 'info', size: 24 -%}<span>{{ section.settings.disclaimer | escape }}</span></p>
+        {%- endif -%}
+      {%- endif -%}
+      {%- endunless -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Location permits",
+  "tag": "section",
+  "class": "section-location-permits",
+  "enabled_on": { "templates": ["page"] },
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "select", "id": "layout", "label": "Layout", "default": "state", "info": "State: copy + diagram, questions card and city card (settings bound to State SEO · Permits). City: reads City SEO · Permits metafields (rule, quick check, jurisdictions, steps).", "options": [
+      { "value": "state", "label": "State page" },
+      { "value": "city", "label": "City page" }
+    ] },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "[state] Deck Permits", "info": "State: bind to State SEO · Permits heading. City: City SEO · Permits heading wins when filled. [state]/[city] are replaced." },
+    { "type": "select", "id": "heading_tag", "label": "Heading tag", "default": "h2", "info": "HTML level of the heading; card titles step down from it.", "options": [
+      { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }
+    ] },
+    { "type": "header", "content": "Content: state layout" },
+    { "type": "richtext", "id": "lead", "label": "Lead", "info": "Bind to State SEO · Permits lead. The section is hidden when lead and body are both empty." },
+    { "type": "richtext", "id": "body", "label": "Body", "info": "Bind to State SEO · Permits body." },
+    { "type": "text", "id": "callout", "label": "Callout", "info": "Bind to State SEO · Permits callout. Mint note under the body; empty hides it." },
+    { "type": "image_picker", "id": "image", "label": "Diagram image", "info": "Framed figure to the right (607 × 406, contained). Empty hides the figure." },
+    { "type": "text", "id": "image_alt", "label": "Diagram alt text", "default": "Exploded engineering diagram of an A-DIY deck kit showing decking, joists, beams and footings", "info": "Describes the diagram for screen readers." },
+    { "type": "text", "id": "card_heading", "label": "Questions card heading", "default": "Questions to Ask the Building Department", "info": "Bind to State SEO · Permits card heading." },
+    { "type": "richtext", "id": "questions", "label": "Questions (one per line)", "default": "<p>Does the proposed deck require a permit?<br>Is zoning approval, a site plan or a survey required?<br>What setbacks apply?<br>Are stamped plans required?<br>What footing information must be submitted?<br>What inspections are required?<br>Are stairs or railings required at the proposed height?<br>Can the homeowner perform the work?</p>", "info": "Bind to State SEO · Permits questions. One question per line." },
+    { "type": "text", "id": "city_heading", "label": "City card heading", "info": "Bind to State SEO · Permits city heading (e.g. a city with its own code). Empty hides the green card." },
+    { "type": "richtext", "id": "city_text", "label": "City card text", "info": "Bind to State SEO · Permits city text." },
+    { "type": "header", "content": "Content: city layout" },
+    { "type": "checkbox", "id": "show_quick_check", "label": "Show permit quick check", "default": true, "info": "Shown only when the city has a rule of thumb or footnote metafield, so no threshold is shown without researched data." },
+    { "type": "text", "id": "quick_title", "label": "Quick check title", "default": "Permit quick check", "info": "Title of the decision figure." },
+    { "type": "text", "id": "quick_sub", "label": "Quick check subtitle", "default": "General guidance for [city]-area decks", "info": "[city] is replaced." },
+    { "type": "text", "id": "q1", "label": "Question 1", "default": "Is the deck attached to your house?", "info": "First decision box." },
+    { "type": "text", "id": "q1_yes", "label": "Question 1 · Yes", "default": "A permit is usually required", "info": "Outcome when the answer is yes." },
+    { "type": "text", "id": "q2", "label": "Question 2", "default": "Is it more than 30 in. above grade?", "info": "Second decision box (after No)." },
+    { "type": "text", "id": "q2_yes", "label": "Question 2 · Yes", "default": "Permit usually required", "info": "Outcome when yes." },
+    { "type": "text", "id": "q2_no", "label": "Question 2 · No", "default": "Often exempt*", "info": "Outcome when no (the * points to the city footnote)." },
+    { "type": "text", "id": "branch_labels", "label": "Branch labels", "default": "Yes|No", "info": "Yes and No pill labels, separated by |." },
+    { "type": "text", "id": "jurisdictions_heading", "label": "Jurisdictions heading", "default": "Deck Permits & Building Codes in [city]", "info": "Fallback when City SEO · Jurisdictions heading is empty." },
+    { "type": "text", "id": "process_heading", "label": "Process heading", "default": "How to Get a Deck Permit in [city]", "info": "Fallback when City SEO · Process heading is empty." },
+    { "type": "text", "id": "step_label", "label": "Step label", "default": "Step [n]", "info": "[n] is the step number." },
+    { "type": "text", "id": "questions_heading", "label": "Questions heading", "default": "Questions to Ask Your Building Department", "info": "Checklist title." },
+    { "type": "textarea", "id": "city_questions", "label": "Questions fallback (one per line)", "default": "Does my deck need a permit?\nWhat setbacks apply to my lot?\nIs a site plan or survey required?\nHow deep must the footings be?\nAre stamped plans required?\nWhich inspections are required?\nAre guards required at this height?\nCan the homeowner do the work?", "info": "Used when City SEO · Permit questions is empty." },
+    { "type": "text", "id": "specialist_title", "label": "Specialist title", "default": "Not sure what your lot allows?", "info": "Mint box under the checklist. Empty hides it." },
+    { "type": "text", "id": "specialist_text", "label": "Specialist text", "default": "Our deck specialists can help you plan size, height and placement before you apply.", "info": "Line under the title." },
+    { "type": "text", "id": "specialist_label", "label": "Specialist button", "default": "Talk to a Specialist", "info": "Button label." },
+    { "type": "url", "id": "specialist_link", "label": "Specialist link", "info": "E.g. the design consultation page." },
+    { "type": "text", "id": "diagram_heading", "label": "Diagram card heading", "default": "Can A-DIY Diagrams Help With My Permit?", "info": "Green card. Empty hides it." },
+    { "type": "textarea", "id": "diagram_text", "label": "Diagram card text", "default": "Yes. Engineering diagrams for applicable A-DIY configurations show dimensions, structural layout, beam and joist sizes and post locations to support your application. Your department may still ask for a survey, site plan or stamped documents.", "info": "Paragraph in the green card." },
+    { "type": "textarea", "id": "diagram_legend", "label": "Diagram legend (one per line)", "default": "Dimensions\n2x8 joists\nBeams\nPost locations", "info": "Chips under the blueprint drawing." },
+    { "type": "text", "id": "diagram_label", "label": "Diagram button", "default": "Ask About Permit Diagrams", "info": "White button." },
+    { "type": "url", "id": "diagram_link", "label": "Diagram link", "info": "E.g. the contact page." },
+    { "type": "textarea", "id": "disclaimer", "label": "Disclaimer", "default": "Requirements change and can differ between neighboring municipalities. Always confirm current rules with your local building department before you build.", "info": "Full-width mint note at the end. Empty hides it." },
+    { "type": "header", "content": "Style" },
+    { "type": "select", "id": "color_scheme", "label": "Colour scheme", "default": "white", "info": "Section background.", "options": [
+      { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface (light grey)" }
+    ] },
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 72, "info": "Space above the section (desktop; phone scales down)." },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 72, "info": "Space below the section." },
+    { "type": "text", "id": "anchor_id", "label": "Anchor ID", "default": "permits", "info": "Lets links jump here, e.g. #permits." }
+  ],
+  "presets": [{ "name": "Location permits" }]
+}
+{% endschema %}

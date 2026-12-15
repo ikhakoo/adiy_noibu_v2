@@ -1,7 +1,7 @@
 /*
   location-directory.js — location pages behaviour (specs/interactions.md F: I-53 … I-58).
   - <location-directory> (#38, page.deck-builders-near-me): region tabs (aria-pressed filter), "Only states with
-    city guides" toggle, and the hero "Find my guide" search: any form[data-location-search] on the page
+    city guides" toggle, and the hero "Find my guide" search: any form[data-location-search] or form inside [data-location-search] (hero-split `search` block)
     (hero-split `search` block). Search follows the PROTOTYPE boards (DiSearch / DiNone): submit, then jump to the
     matching state tile (outline), with the message injected after the form. SpecMedia's "filter as you type"
     is NOT implemented (spec conflict, see report). City names are searched too (JSON index from city_seo_state).
@@ -28,7 +28,7 @@
         }
         this.tabs.forEach((tab) => tab.addEventListener('click', () => this.setRegion(tab.dataset.ldTab)));
         if (this.toggle) this.toggle.addEventListener('change', () => this.apply());
-        document.querySelectorAll('form[data-location-search]').forEach((form) => this.bindSearch(form));
+        document.querySelectorAll('form[data-location-search], [data-location-search] form').forEach((form) => this.bindSearch(form));
       }
 
       setRegion(key) {
@@ -97,19 +97,19 @@
           this.querySelectorAll('.ld-tile.is-found').forEach((t) => t.classList.remove('is-found'));
           if (!value.trim()) {
             msg.className = 'ld-search-msg ld-search-msg--error';
-            msg.textContent = this.dataset.msgEmpty || '';
+            msg.textContent = (form.dataset.msgEmpty || this.dataset.msgEmpty) || '';
             if (input) input.focus();
             return;
           }
           const hit = this.find(value);
           if (!hit) {
             msg.className = 'ld-search-msg ld-search-msg--error';
-            msg.textContent = this.dataset.msgNone || '';
+            msg.textContent = (form.dataset.msgNone || this.dataset.msgNone) || '';
             return;
           }
           msg.className = 'ld-search-msg ld-search-msg--ok';
           msg.textContent = '';
-          const text = (this.dataset.msgFound || '[name]').split('[name]');
+          const text = ((form.dataset.msgFound || this.dataset.msgFound) || '[name]').split('[name]');
           msg.append(document.createTextNode(text[0] || ''));
           const link = document.createElement('a');
           link.href = hit.url;

@@ -1,0 +1,193 @@
+{%- comment -%}
+  location-cities (#39): city photo cards for a location page.
+  Modes:
+    state    — page.state-seo "Building a Deck Across [state]". Cards: the state's city SEO pages first
+               (city_seo_state entry whose handle = page handle without "deck-builders-", field "cities",
+               each linked to /pages/<page_handle>), then the "City cards" metaobject list (bind to the page
+               metafield state_seo.cities → state_seo_city: name, link, image, image_alt), skipping names
+               already shown. The first "Cards before Load more" are visible; the rest are revealed by
+               <location-load-more> (assets/location-directory.js). Button only when there are more.
+    siblings — page.city-seo "Service area": every city page of the same state except this one
+               (city_seo.state → city_seo_state.cities), else city_seo.service_cities (state_seo_city list).
+               Heading/intro: city_seo.service_heading / city_seo.service_intro, else the settings.
+  Empty data → the section renders nothing on the storefront (editor shows a "[To be supplied]" note).
+  [state] / [city] tokens are replaced via token-replace.
+  Templates: page.state-seo, page.city-seo.
+  Dependencies: section-style, token-replace, location-context, location-city-card, icon,
+  assets/section-location-cities.css, assets/location-directory.js (load more).
+{%- endcomment -%}
+{%- liquid
+  capture loc
+    render 'location-context'
+  endcapture
+  assign loc = loc | split: '~~'
+  assign lc_mode = section.settings.mode
+  assign lc_visible = section.settings.initial_count
+  assign lc_count = 0
+
+  if lc_mode == 'siblings'
+    assign lc_entry = page.metafields.city_seo.state.value
+    assign lc_linked = lc_entry.cities.value
+    assign lc_list = blank
+    if lc_linked == blank or lc_linked.size == 0
+      assign lc_list = page.metafields.city_seo.service_cities.value
+    endif
+    assign lc_heading_src = page.metafields.city_seo.service_heading.value | default: section.settings.heading
+    assign lc_intro_src = page.metafields.city_seo.service_intro.value | default: section.settings.text
+  else
+    assign lc_linked = blank
+    if section.settings.link_city_pages and page.handle != blank
+      assign lc_state_handle = page.handle | remove_first: 'deck-builders-'
+      assign lc_entry = metaobjects.city_seo_state[lc_state_handle]
+      if lc_entry != blank
+        assign lc_linked = lc_entry.cities.value
+      endif
+    endif
+    assign lc_list = section.settings.cities
+    assign lc_heading_src = section.settings.heading
+    assign lc_intro_src = section.settings.text
+  endif
+
+  if lc_linked != blank
+    for c in lc_linked
+      assign lc_ph = c.page_handle.value | default: c.page_handle
+      if lc_mode == 'siblings' and lc_ph == page.handle
+        continue
+      endif
+      assign lc_count = lc_count | plus: 1
+    endfor
+  endif
+  if lc_list != blank
+    assign lc_count = lc_count | plus: lc_list.size
+  endif
+
+  assign lc_tag = section.settings.heading_tag | default: 'h2'
+-%}
+
+{%- if lc_count > 0 or request.design_mode -%}
+  {{ 'section-location-cities.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'location-directory.js' | asset_url }}" defer="defer"></script>
+  {%- render 'section-style', section: section -%}
+
+  <div class="section lc lc--{{ lc_mode }} scheme-{{ section.settings.color_scheme }}"{% if section.settings.anchor_id != blank %} id="{{ section.settings.anchor_id | handle }}"{% endif %} data-lc-root>
+    <div class="lc__inner">
+      <div class="lc__head">
+        {%- if lc_heading_src != blank -%}
+          {%- capture lc_heading -%}{%- render 'token-replace', text: lc_heading_src, state: loc[0], city: loc[1] -%}{%- endcapture -%}
+          <{{ lc_tag }} class="lc__title">{{ lc_heading | strip_html | escape }}</{{ lc_tag }}>
+        {%- endif -%}
+        {%- if lc_mode == 'siblings' -%}<span class="lc__bar" aria-hidden="true"></span>{%- endif -%}
+        {%- if lc_intro_src != blank -%}
+          {%- capture lc_intro -%}{%- render 'token-replace', text: lc_intro_src, state: loc[0], city: loc[1] -%}{%- endcapture -%}
+          {%- if lc_intro contains '<p' -%}
+            <div class="lc__text">{{ lc_intro }}</div>
+          {%- else -%}
+            <p class="lc__text">{{ lc_intro | strip | escape }}</p>
+          {%- endif -%}
+        {%- endif -%}
+      </div>
+
+      {%- if lc_count == 0 -%}
+        <p class="lc__placeholder">[To be supplied] No city cards for this page yet. Connect “City cards” to the page metafield, or add city pages to the state’s City SEO · State entry. This note is only visible in the theme editor.</p>
+      {%- else -%}
+        {%- assign lc_index = 0 -%}
+        {%- assign lc_hidden = 0 -%}
+        {%- assign lc_names = '|' -%}
+        <ul class="lc__grid" role="list">
+          {%- if lc_linked != blank -%}
+            {%- for c in lc_linked -%}
+              {%- liquid
+                assign lc_ph = c.page_handle.value | default: c.page_handle
+                if lc_mode == 'siblings' and lc_ph == page.handle
+                  continue
+                endif
+                assign lc_index = lc_index | plus: 1
+                assign lc_hide = false
+                if lc_mode == 'state' and lc_index > lc_visible
+                  assign lc_hide = true
+                  assign lc_hidden = lc_hidden | plus: 1
+                endif
+                assign lc_name = c.name.value | default: c.name
+                assign lc_key = lc_name | downcase | strip
+                assign lc_names = lc_names | append: lc_key | append: '|'
+                assign lc_alt = c.image_alt.value | default: c.image_alt
+                assign lc_ph = c.page_handle.value | default: c.page_handle
+                assign lc_url = c.page.value.url
+                if lc_url == blank and lc_ph != blank
+                  assign lc_url = '/pages/' | append: lc_ph
+                endif
+              -%}
+              {%- render 'location-city-card', name: lc_name, url: lc_url, image: c.image.value, alt: lc_alt, abbr: loc[2], hidden: lc_hide, variant: lc_mode -%}
+            {%- endfor -%}
+          {%- endif -%}
+          {%- if lc_list != blank -%}
+            {%- for c in lc_list -%}
+              {%- liquid
+                assign lc_name = c.name.value
+                assign lc_key = '|' | append: lc_name | downcase | strip | append: '|'
+                if lc_names contains lc_key
+                  continue
+                endif
+                assign lc_index = lc_index | plus: 1
+                assign lc_hide = false
+                if lc_mode == 'state' and lc_index > lc_visible
+                  assign lc_hide = true
+                  assign lc_hidden = lc_hidden | plus: 1
+                endif
+              -%}
+              {%- render 'location-city-card', name: lc_name, url: c.link.value, image: c.image.value, alt: c.image_alt.value, abbr: loc[2], hidden: lc_hide, variant: lc_mode -%}
+            {%- endfor -%}
+          {%- endif -%}
+        </ul>
+
+        {%- if lc_hidden > 0 and section.settings.more_label != blank -%}
+          <location-load-more class="lc__more">
+            <button type="button" class="lc__more-btn" data-lc-more aria-label="{{ section.settings.more_label | escape }} ({{ lc_hidden }})">
+              {{ section.settings.more_label | escape }} <i aria-hidden="true">↓</i>
+            </button>
+          </location-load-more>
+        {%- endif -%}
+      {%- endif -%}
+
+      {%- if section.settings.footnote != blank -%}
+        {%- capture lc_foot -%}{%- render 'token-replace', text: section.settings.footnote, state: loc[0], city: loc[1] -%}{%- endcapture -%}
+        <p class="lc__foot">{{ lc_foot | strip_html | escape }}</p>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Location cities",
+  "tag": "section",
+  "class": "section-location-cities",
+  "enabled_on": { "templates": ["page"] },
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "select", "id": "mode", "label": "Source", "default": "state", "info": "State page: the state’s city pages, then the City cards list, with Load more. City page: the other city pages of the same state (service area).", "options": [
+      { "value": "state", "label": "State page — cities in this state" },
+      { "value": "siblings", "label": "City page — other cities in the state" }
+    ] },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Building a Deck Across [state]", "info": "Bind to State SEO · Cities heading. [state]/[city] are replaced. On city pages City SEO · Service heading wins when filled." },
+    { "type": "select", "id": "heading_tag", "label": "Heading tag", "default": "h2", "info": "HTML level of the heading.", "options": [
+      { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }, { "value": "p", "label": "Paragraph" }
+    ] },
+    { "type": "richtext", "id": "text", "label": "Intro", "info": "Bind to State SEO · Cities intro (rich text). On city pages City SEO · Service intro wins when filled. Leave empty to hide." },
+    { "type": "metaobject_list", "id": "cities", "label": "City cards", "metaobject_type": "state_seo_city", "info": "State mode: bind to the page metafield State SEO · City cards (name, link, image, image alt). Cards already shown as city pages are skipped." },
+    { "type": "checkbox", "id": "link_city_pages", "label": "Show linked city pages first", "default": true, "info": "State mode: lists the city SEO pages of the City SEO · State entry matching this page before the City cards." },
+    { "type": "range", "id": "initial_count", "label": "Cards before Load more", "min": 5, "max": 50, "step": 5, "default": 10, "info": "State mode: further cards are revealed by the button." },
+    { "type": "text", "id": "more_label", "label": "Load more label", "default": "Load more cities", "info": "Shown only when more cards exist." },
+    { "type": "text", "id": "footnote", "label": "Footnote", "default": "Don’t see your community? A-DIY can still deliver to your area.", "info": "Bind to State SEO · Cities footnote. Leave empty to hide." },
+    { "type": "header", "content": "Style" },
+    { "type": "select", "id": "color_scheme", "label": "Colour scheme", "default": "surface", "info": "Section background (State: surface, City: white).", "options": [
+      { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface (light grey)" }, { "value": "brand-soft", "label": "Brand soft" }
+    ] },
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 72, "info": "Space above the section (desktop; phone scales down)." },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 72, "info": "Space below the section." },
+    { "type": "text", "id": "anchor_id", "label": "Anchor ID", "default": "cities", "info": "Lets links jump here, e.g. #cities." }
+  ],
+  "presets": [{ "name": "Location cities" }]
+}
+{% endschema %}

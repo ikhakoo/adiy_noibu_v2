@@ -1,0 +1,36 @@
+{%- comment -%}
+  location-city-card: one city tile for location-cities (#39).
+  Params:
+    name   (string, required) city name
+    url    (string) link; no link → plain card
+    image  (image) photo; missing → empty tinted box (no placeholder art on the storefront)
+    alt    (string) image alt, defaults to "<name>, <abbr>"
+    abbr   (string) state abbreviation for the default alt
+    hidden (boolean) starts hidden until "Load more cities" (adds data-lc-extra)
+    variant ('state'|'siblings') card style
+  Used by: sections/location-cities.liquid. Dependencies: responsive-image, icon.
+{%- endcomment -%}
+{%- liquid
+  assign lcc_alt = alt
+  if lcc_alt == blank
+    assign lcc_alt = name
+    if abbr != blank
+      assign lcc_alt = lcc_alt | append: ', ' | append: abbr
+    endif
+  endif
+  if variant == 'siblings'
+    assign lcc_sizes = '(min-width: 750px) 256px, 45vw'
+  else
+    assign lcc_sizes = '(min-width: 1440px) 235px, (min-width: 750px) 17vw, 43vw'
+  endif
+-%}
+<li class="lc-item"{% if hidden %} data-lc-extra hidden{% endif %}>
+  {%- if url != blank -%}<a class="lc-card" href="{{ url }}">{%- else -%}<div class="lc-card">{%- endif -%}
+    <span class="lc-card__media">
+      {%- if image != blank -%}
+        {%- render 'responsive-image', image: image, widths: '300,450,600', sizes: lcc_sizes, alt: lcc_alt, class: 'lc-card__img' -%}
+      {%- endif -%}
+    </span>
+    <span class="lc-card__name">{{ name | escape }}{%- render 'icon', name: 'arrow', size: 18 -%}</span>
+  {%- if url != blank -%}</a>{%- else -%}</div>{%- endif -%}
+</li>
