@@ -1,6 +1,7 @@
 {% comment %}
   rich-text (#18) — centred heading/text/buttons/quote band (Dawn's rich-text, rewritten in place).
   Containers: plain (DeckKits H1 intro, State/City intro, Consultation CTA, Contact/FAQ/Type intros),
+  boxed (plain only): the scheme colour fills a 1300 px box (360 on phones) with the text 40 px inside (deck-type intro/detail/cta).
   dark-panel (DeckVsPatio answer: brand panel with chip list on the right).
   Templates: collection.deck-kits (H1 "Which deck is right for you?"), page.state-seo, page.city-seo, page.contact-us,
   page.deck-type, page.deck-vs-patio, page.faq, page.free-design-consultation, page.why-a-diy.
@@ -29,7 +30,7 @@
 -%}
 
 <div
-  class="rich-text rich-text--{{ ss.container }} rich-text--w{{ ss.width }} rich-text--{{ ss.align }} scheme-{{ ss.color_scheme }}"
+  class="rich-text rich-text--{{ ss.container }} rich-text--w{{ ss.width }} rich-text--{{ ss.align }}{% if ss.boxed and ss.container == 'plain' %} rich-text--boxed{% endif %} scheme-{{ ss.color_scheme }}"
   {% if ss.anchor_id != blank %}id="{{ ss.anchor_id | handle }}"{% endif %}
 >
   <div class="rich-text__inner">
@@ -130,6 +131,7 @@
       "options": [ { "value": "780", "label": "780 px" }, { "value": "900", "label": "900 px" }, { "value": "1152", "label": "1152 px (quotes)" } ] },
     { "type": "select", "id": "align", "visible_if": "{{ section.settings.container == 'plain' }}", "label": "Alignment", "info": "Text alignment (the brand panel is always left-aligned).", "default": "center",
       "options": [ { "value": "center", "label": "Centre" }, { "value": "left", "label": "Left" } ] },
+    { "type": "checkbox", "id": "boxed", "visible_if": "{{ section.settings.container == 'plain' }}", "label": "Boxed band", "info": "The colour fills a box inside the page width (1300 px, 15 px from the phone edges) and the text keeps 40 px inside it: 280 px text column on phones (deck-type pages).", "default": false },
     { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id for in-page links." },
     { "type": "header", "content": "Style" },
     { "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Section background from the palette.", "default": "surface",

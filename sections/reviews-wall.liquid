@@ -5,7 +5,7 @@
   Cards: `review` metaobject entries from the `reviews` list setting; when the list is empty and "Use all reviews" is on,
   every review entry (metaobjects.review.values) is used. Filters: featured only, current product only.
   Summary: section values first, then the global Reviews settings (rating_value, rating_count, rating_distribution).
-  Templates: index, product, product.250-products, product.split-payments, page.reviews (heading h1), page.free-design-consultation, page.why-a-diy,
+  Templates: index, product, product.250-products, product.split-payments, page.reviews (heading h1, heading_size page = 56 px bold), page.free-design-consultation, page.why-a-diy,
   collection.deck-material-hub, collection.deck-material, collection.deck-size-master, page.modular-rv-deck, page.deck-vs-patio.
   Depends on: snippets/section-css, section-style, review-card, review-summary, stars, video-card, button;
   assets/section-reviews-wall.css, component-video-card.css, adiy-reviews-wall.js, adiy-video-card.js (loaded by snippets/layout-scripts).
@@ -47,7 +47,7 @@
       <p class="reviews-wall__eyebrow">{{ s.eyebrow | escape }}</p>
     {%- endif -%}
     {%- if s.heading != blank -%}
-      <{{ heading_tag }} class="reviews-wall__heading">{{ s.heading | escape }}</{{ heading_tag }}>
+      <{{ heading_tag }} class="reviews-wall__heading{% if s.heading_size == 'page' %} reviews-wall__heading--page{% endif %}">{{ s.heading | escape }}</{{ heading_tag }}>
     {%- endif -%}
 
     {%- if s.show_summary -%}
@@ -104,6 +104,11 @@
     { "type": "header", "content": "Content" },
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "info": "Optional small line above the heading." },
     { "type": "text", "id": "heading", "label": "Heading", "info": "Section heading.", "default": "The Deck Gets The Compliments. The Experience Earns The Reviews." },
+    {
+      "type": "select", "id": "heading_size", "label": "Heading size", "info": "Page heading = 56 px bold (25 px bold on phones), the Reviews page title. Standard = 40 px semibold (25 px).",
+      "options": [ { "value": "standard", "label": "Standard" }, { "value": "page", "label": "Page heading" } ],
+      "default": "standard"
+    },
     { "type": "metaobject_list", "id": "reviews", "metaobject_type": "review", "label": "Reviews", "info": "Pick Review entries in display order. Empty + 'Use all reviews' shows every entry." },
     { "type": "checkbox", "id": "use_all", "label": "Use all reviews", "info": "When the list above is empty, show all Review entries.", "default": true },
     {

@@ -12,6 +12,8 @@
   Phone slides are a CSS scroll-snap strip (I-45), no JS.
   Heading block: tokens via token-replace + location-context; fallback_heading, then the page title for an H1.
   Breadcrumb block: source "location" renders snippets/location-crumbs (city/state trail) through breadcrumbs.
+  content_inset: left margin of the text on desktop (About 52 = wireframe 72 + 50); eyebrow block style caps | plain (About).
+  heading_underline: About hero, 120 x 5 rule; heading 30 px (phone 20) above the text, text letter-spacing normal.
 {% endcomment %}
 {% render 'section-css', file: 'section-image-banner.css', section: section %}
 {%- render 'section-style', section: section -%}
@@ -25,6 +27,9 @@
     --ib-h1-m: {{ section.settings.heading_size_mobile }}px;
     {%- if section.settings.content_width > 0 %}
     --ib-content-w: {{ section.settings.content_width }}px;
+    {%- endif %}
+    {%- if section.settings.content_inset > 0 %}
+    --ib-inset: {{ section.settings.content_inset }}px;
     {%- endif %}
   }
 {%- endstyle -%}
@@ -178,7 +183,7 @@
               {%- endif -%}
             {%- when 'eyebrow' -%}
               {%- if block.settings.text != blank -%}
-                <p class="image-banner__eyebrow" {{ block.shopify_attributes }}>{{ block.settings.text }}</p>
+                <p class="image-banner__eyebrow{% if block.settings.style == 'plain' %} image-banner__eyebrow--plain{% endif %}" {{ block.shopify_attributes }}>{{ block.settings.text }}</p>
               {%- endif -%}
             {%- when 'rating' -%}
               <div class="image-banner__rating" {{ block.shopify_attributes }}>
@@ -313,6 +318,7 @@
     { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "info": "Space above the text block on phones.", "min": 0, "max": 300, "step": 4, "unit": "px", "default": 200 },
     { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (phone)", "info": "Space below the text block on phones.", "min": 0, "max": 300, "step": 4, "unit": "px", "default": 40 },
     { "type": "range", "id": "content_width", "label": "Text block width (desktop)", "info": "Maximum width of the heading and text on screens 750px and wider. 0 = full page width (Why A-DIY 680, Consultation 750).", "min": 0, "max": 1000, "step": 10, "unit": "px", "default": 0 },
+    { "type": "range", "id": "content_inset", "label": "Text inset (desktop)", "info": "Extra space between the page edge and left-aligned text on screens 750px and wider (About 52).", "min": 0, "max": 100, "step": 2, "unit": "px", "default": 0 },
     { "type": "checkbox", "id": "center_mobile", "visible_if": "{{ section.settings.text_align == 'left' }}", "label": "Centre text on phones", "info": "Left-aligned heroes (Why A-DIY, Consultation, About) centre their text on phones.", "default": false },
     { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id for in-page links, e.g. hero." },
     { "type": "header", "content": "Style" },
@@ -356,7 +362,14 @@
     },
     {
       "type": "eyebrow", "name": "Eyebrow", "limit": 1,
-      "settings": [ { "type": "text", "id": "text", "label": "Eyebrow", "info": "Short uppercase line above the heading." } ]
+      "settings": [
+        { "type": "text", "id": "text", "label": "Eyebrow", "info": "Short uppercase line above the heading." },
+        {
+          "type": "select", "id": "style", "label": "Style", "info": "Plain = the About hero line above the heading.",
+          "options": [ { "value": "caps", "label": "Small caps (14 px semibold)" }, { "value": "plain", "label": "Plain line (18 px, muted)" } ],
+          "default": "caps"
+        }
+      ]
     },
     {
       "type": "rating", "name": "Rating", "limit": 1,
