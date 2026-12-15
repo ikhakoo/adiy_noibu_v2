@@ -1,0 +1,147 @@
+/* logo-bar. Spec: specs/css-commerce.md §10, I-43. Palette tokens only (logos keep their own colours). */
+.logo-bar {
+  padding: var(--pad-top) 0 var(--pad-bottom);
+  overflow: hidden;
+}
+.logo-bar__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 0;
+  border-radius: 15px;
+  background-color: var(--c-white);
+  overflow: hidden;
+}
+.logo-bar__quote-wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-height: 105px;
+  padding: 20px 15px 0;
+  overflow: hidden;
+}
+.logo-bar__quote {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 20px;
+  line-height: 28px;
+  font-style: italic;
+  letter-spacing: 0.6px;
+  color: var(--c-text);
+  text-align: center;
+}
+.logo-bar__quote.is-in {
+  animation: adiy-quote-in-below 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.logo-bar__quote.is-in[data-from='above'] {
+  animation-name: adiy-quote-in-above;
+}
+@keyframes adiy-quote-in-below {
+  from {
+    opacity: 0;
+    transform: translateY(90%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes adiy-quote-in-above {
+  from {
+    opacity: 0;
+    transform: translateY(-90%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.logo-bar__viewport {
+  width: 100%;
+  overflow: hidden;
+}
+.logo-bar__rail {
+  display: flex;
+  align-items: center;
+  transform: translateX(var(--rail-x, 0));
+  transition: transform 0.5s ease-in-out;
+}
+.logo-bar__item {
+  flex: 0 0 calc(100% / 3);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 68px;
+  padding: 10px 15px;
+  border: 0;
+  background: none;
+  color: var(--c-text);
+  cursor: pointer;
+  text-decoration: none;
+}
+.logo-bar__logo {
+  display: block;
+  max-width: 180px;
+  max-height: 102px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  opacity: 0.35;
+  filter: grayscale(1);
+  transition: all 0.4s ease;
+}
+.logo-bar__item.is-active .logo-bar__logo {
+  opacity: 1;
+  filter: grayscale(0);
+  transform: scale(1.08);
+}
+.logo-bar__logo--empty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 180px;
+  height: 52px;
+  background-color: var(--c-surface);
+  font-size: 12px;
+}
+.logo-bar__name {
+  font-size: 16px;
+  font-weight: 600;
+}
+.logo-bar__item:focus-visible {
+  outline: 2px solid var(--c-brand);
+  outline-offset: 2px;
+}
+
+@media screen and (max-width: 749px) {
+  .logo-bar__card {
+    padding: 20px 10px;
+  }
+  .logo-bar__quote-wrap {
+    min-height: 0;
+    padding: 20px 0 10px;
+  }
+  .logo-bar__quote {
+    font-size: 17px;
+    line-height: 23.8px;
+  }
+  .logo-bar__item {
+    flex-basis: 50%;
+    min-height: 57px;
+  }
+  .logo-bar__logo {
+    max-width: 140px;
+    max-height: 79px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-bar__rail,
+  .logo-bar__logo {
+    transition: none;
+  }
+  .logo-bar__quote.is-in {
+    animation: none;
+  }
+}

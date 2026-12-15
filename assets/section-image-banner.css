@@ -1,3 +1,195 @@
+/* image-banner (rewritten Dawn file). Spec: specs/css-commerce.md §8 (Main / MMain). Colours: palette tokens only. */
+.image-banner {
+  position: relative;
+}
+.image-banner--overlap {
+  margin-top: calc(-1 * var(--header-overlap, 150px));
+}
+.image-banner__frame {
+  position: relative;
+  display: flex;
+  min-height: var(--ib-height);
+  overflow: hidden;
+  background-color: color-mix(in srgb, var(--c-text) 10%, transparent);
+}
+.image-banner--card {
+  padding: 0 0 var(--pad-bottom);
+}
+.image-banner--card .image-banner__frame {
+  max-width: var(--page-width, 1400px);
+  margin: 0 auto;
+  border-radius: 32px;
+}
+.image-banner__media,
+.image-banner__placeholder,
+.image-banner__overlay {
+  position: absolute;
+  inset: 0;
+}
+.image-banner__media--mobile {
+  display: none;
+}
+.image-banner__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.4s;
+}
+.image-banner__overlay {
+  z-index: 1;
+  pointer-events: none;
+}
+.image-banner__overlay--solid {
+  background-color: var(--c-ink);
+  opacity: var(--ib-overlay);
+}
+.image-banner__overlay--fade {
+  background-image: linear-gradient(180deg, transparent 30%, var(--c-ink) 100%);
+  opacity: var(--ib-overlay);
+}
+.image-banner__inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.image-banner--v-center .image-banner__inner {
+  align-items: center;
+}
+.image-banner--v-bottom .image-banner__inner {
+  align-items: flex-end;
+}
+.image-banner__content {
+  padding: var(--pad-top) 0 var(--pad-bottom);
+  max-width: 100%;
+  color: var(--c-white);
+  text-align: center;
+}
+.image-banner--align-left .image-banner__inner {
+  justify-content: flex-start;
+}
+.image-banner--align-left .image-banner__content {
+  text-align: left;
+}
+.image-banner--dark-text .image-banner__content {
+  color: var(--c-text);
+}
+.image-banner__heading {
+  margin: 0;
+  font-size: 56px;
+  line-height: 72.8px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: inherit;
+  white-space: nowrap;
+}
+.image-banner__text {
+  margin: 0;
+  font-size: 18px;
+  line-height: 32.4px;
+  font-weight: 400;
+  color: inherit;
+}
+.image-banner__eyebrow {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+.image-banner__pill {
+  display: inline-block;
+  margin: 0 0 16px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 21.6px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  background-color: color-mix(in srgb, var(--c-white) 18%, transparent);
+}
+.image-banner__rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+.image-banner__breadcrumb {
+  margin: 0 0 16px;
+}
+.image-banner__buttons {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+.image-banner__slides {
+  display: none;
+}
+
+@media screen and (max-width: 749px) {
+  .image-banner--overlap {
+    margin-top: calc(-1 * var(--header-overlap-mobile, 116px));
+  }
+  .image-banner__frame {
+    min-height: var(--ib-height-m);
+  }
+  .image-banner--card .image-banner__frame {
+    margin: 0 15px;
+    border-radius: 16px;
+  }
+  .image-banner__media--desktop {
+    display: none;
+  }
+  .image-banner__media--mobile {
+    display: block;
+  }
+  .image-banner__slides {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .image-banner__slides::-webkit-scrollbar {
+    display: none;
+  }
+  .image-banner__slide {
+    position: relative;
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+  }
+  .image-banner--has-slides .image-banner__inner {
+    pointer-events: none;
+  }
+  .image-banner--has-slides .image-banner__content a,
+  .image-banner--has-slides .image-banner__content button {
+    pointer-events: auto;
+  }
+  .image-banner__heading {
+    font-size: 34px;
+    line-height: 44.2px;
+    white-space: normal;
+  }
+  .image-banner__text br {
+    display: none;
+  }
+  .image-banner__buttons {
+    margin-top: 20px;
+  }
+}
+
+/* ---- Dawn .banner rules kept below: still used by sections/email-signup-banner (password page) and sections/slideshow until their removal is approved. ---- */
 .banner {
   display: flex;
   position: relative;
@@ -388,7 +580,7 @@
   content: '';
   position: absolute;
   top: 0;
-  background: #000000;
+  background: var(--c-ink);
   opacity: 0;
   z-index: 1;
   width: 100%;

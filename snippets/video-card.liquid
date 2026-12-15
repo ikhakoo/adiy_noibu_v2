@@ -1,0 +1,128 @@
+{% comment %}
+  video-card: one customer video with poster, play/pause, mute and a progress bar.
+  Used by: sections/video-carousel (mode 'player'), sections/reviews-wall via snippets/review-card (mode 'hover'),
+  sections/image-with-text (mode 'inview', decorative background video). Later: multicolumn video cards.
+  Depends on: assets/adiy-video-card.js (custom element <adiy-video-card>), snippets/responsive-image, snippets/icon.
+  CSS: assets/component-video-card.css (load it from every section that renders this snippet).
+
+  Params:
+  - video: video object (file_reference / video setting / metaobject field value) – required
+  - poster: image (optional; falls back to the video's preview image)
+  - title: accessible name for the video (caption title)
+  - caption: optional caption text shown under the card when show_caption is true
+  - show_caption: boolean
+  - mode: 'player' (default, click to play, controls) | 'hover' (review cards) | 'inview' (muted loop while visible)
+  - play_label / mute_label: aria labels (defaults 'Play / Pause', 'Mute / Unmute')
+  - sizes: sizes attribute for the poster
+  - class: extra classes
+{% endcomment %}
+{%- liquid
+  assign mode = mode | default: 'player'
+  assign play_label = play_label | default: 'Play / Pause'
+  assign mute_label = mute_label | default: 'Mute / Unmute'
+  assign card_sizes = sizes | default: '(min-width: 750px) 310px, 270px'
+  assign poster_image = poster | default: video.preview_image
+-%}
+{%- if video != blank -%}
+  <adiy-video-card
+    class="video-card video-card--{{ mode }} {{ class }}"
+    data-mode="{{ mode }}"
+    {% if mode == 'inview' %}
+      aria-hidden="true"
+    {% endif %}
+  >
+    <div class="video-card__media">
+      {%- if mode == 'inview' -%}
+        {{
+          video
+          | video_tag:
+            image_size: '1100x',
+            class: 'video-card__video',
+            muted: true,
+            loop: true,
+            playsinline: true,
+            preload: 'none'
+        }}
+      {%- else -%}
+        {{
+          video
+          | video_tag:
+            image_size: '620x',
+            class: 'video-card__video',
+            muted: true,
+            loop: true,
+            playsinline: true,
+            preload: 'none'
+        }}
+      {%- endif -%}
+      {%- if poster_image != blank -%}
+        {%- render 'responsive-image',
+          image: poster_image,
+          widths: '310,540,620,1080',
+          sizes: card_sizes,
+          class: 'video-card__poster',
+          alt: ''
+        -%}
+      {%- endif -%}
+
+      {%- case mode -%}
+        {%- when 'player' -%}
+          <div class="video-card__controls">
+            <button
+              type="button"
+              class="video-card__btn"
+              data-action="toggle"
+              aria-pressed="false"
+              aria-label="{{ play_label | escape }}{% if title != blank %}: {{ title | escape }}{% endif %}"
+            >
+              <span class="video-card__icon-play">{% render 'icon', name: 'play', size: 16 %}</span>
+              <span class="video-card__icon-pause">{% render 'icon', name: 'pause', size: 16 %}</span>
+            </button>
+            <button
+              type="button"
+              class="video-card__btn"
+              data-action="mute"
+              aria-pressed="true"
+              aria-label="{{ mute_label | escape }}"
+            >
+              {% render 'icon', name: 'mute', size: 16, class: 'video-card__icon-muted' %}
+              {% render 'icon', name: 'volume', size: 16, class: 'video-card__icon-sound' %}
+            </button>
+            <div class="video-card__progress" aria-hidden="true">
+              <div class="video-card__track"><span class="video-card__fill"></span><span class="video-card__thumb"></span></div>
+            </div>
+          </div>
+        {%- when 'hover' -%}
+          <button
+            type="button"
+            class="video-card__play-badge"
+            data-action="toggle"
+            aria-pressed="false"
+            aria-label="{{ play_label | escape }}{% if title != blank %}: {{ title | escape }}{% endif %}"
+          >
+            <span class="video-card__triangle"></span>
+          </button>
+          <button
+            type="button"
+            class="video-card__mute-badge"
+            data-action="mute"
+            aria-pressed="true"
+            aria-label="{{ mute_label | escape }}"
+          >
+            {% render 'icon', name: 'mute', size: 20, class: 'video-card__icon-muted' %}
+            {% render 'icon', name: 'volume', size: 20, class: 'video-card__icon-sound' %}
+          </button>
+      {%- endcase -%}
+    </div>
+    {%- if show_caption and mode == 'player' -%}
+      {%- if title != blank or caption != blank -%}
+        <div class="video-card__caption">
+          {%- if title != blank %}<p class="video-card__caption-title">{{ title }}</p>{% endif -%}
+          {%- if caption != blank %}<p class="video-card__caption-text">{{ caption }}</p>{% endif -%}
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+  </adiy-video-card>
+{%- elsif request.design_mode -%}
+  <div class="video-card video-card--placeholder"><span class="placeholder-text">{{ 'adiy.general.to_be_supplied' | t }}</span></div>
+{%- endif -%}

@@ -1,0 +1,116 @@
+{% comment %}
+  icon-strip (NEW): a row of icon + 1–2 text lines. Layouts: row, marquee, row on desktop + marquee on phone (I-44,
+  CSS only). Container: plain (Home trust icons) or pill (DeckKits / which-deck band).
+  Templates: index (Home, row + phone marquee). Later: collection.deck-kits (pill), collection.deck-material-hub
+  (kit-promise band), page.state-seo, page.city-seo, page.deck-type (marquee), page.how-to-build-a-deck.
+  Depends on: snippets/section-style, responsive-image; assets/section-icon-strip.css.
+{% endcomment %}
+{{ 'section-icon-strip.css' | asset_url | stylesheet_tag }}
+{%- render 'section-style', section: section -%}
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    --is-speed: {{ section.settings.speed }}s;
+  }
+{%- endstyle -%}
+{%- liquid
+  assign s = section.settings
+  assign items = section.blocks | where: 'type', 'item'
+-%}
+{%- capture item_list -%}
+  {%- for block in items -%}
+    <li class="icon-strip__item" {{ block.shopify_attributes }}>
+      {%- if block.settings.icon != blank -%}
+        {%- render 'responsive-image',
+          image: block.settings.icon,
+          widths: '32,64,96',
+          sizes: '32px',
+          class: 'icon-strip__icon',
+          alt: ''
+        -%}
+      {%- elsif request.design_mode -%}
+        <span class="icon-strip__icon icon-strip__icon--empty" aria-hidden="true"></span>
+      {%- endif -%}
+      <span class="icon-strip__text">
+        {%- if block.settings.line_1 != blank -%}
+          <span class="icon-strip__l1">{{ block.settings.line_1 }}</span>
+        {%- endif -%}
+        {%- if block.settings.line_2 != blank -%}
+          <span class="icon-strip__l2">{{ block.settings.line_2 }}</span>
+        {%- endif -%}
+      </span>
+    </li>
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if items.size > 0 -%}
+  <div
+    class="icon-strip icon-strip--{{ s.layout }} icon-strip--{{ s.container }} scheme-{{ s.color_scheme }}"
+    {% if s.anchor_id != blank %}
+      id="{{ s.anchor_id | handleize }}"
+    {% endif %}
+  >
+    <div class="icon-strip__wrap page-width">
+      <div class="icon-strip__box">
+        <div class="icon-strip__viewport">
+          <ul class="icon-strip__group" role="list">
+            {{- item_list -}}
+          </ul>
+          {%- if s.layout != 'row' -%}
+            <ul class="icon-strip__group icon-strip__group--clone" role="list" aria-hidden="true">
+              {{- item_list -}}
+            </ul>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Icon strip",
+  "tag": "section",
+  "class": "section-icon-strip",
+  "max_blocks": 8,
+  "settings": [
+    { "type": "header", "content": "Layout" },
+    {
+      "type": "select", "id": "layout", "label": "Layout", "info": "Static row, continuous marquee, or row on desktop with a marquee on phones (Home).",
+      "options": [ { "value": "row", "label": "Row" }, { "value": "marquee", "label": "Marquee" }, { "value": "row-marquee", "label": "Row (desktop) + marquee (phone)" } ],
+      "default": "row-marquee"
+    },
+    {
+      "type": "select", "id": "container", "label": "Container", "info": "Plain (Home) or a rounded pill band (Deck kits).",
+      "options": [ { "value": "plain", "label": "Plain" }, { "value": "pill", "label": "Pill band" } ],
+      "default": "plain"
+    },
+    { "type": "range", "id": "speed", "label": "Marquee loop time", "info": "Seconds for one full marquee loop (stops under reduced motion).", "min": 10, "max": 60, "step": 1, "unit": "s", "default": 20 },
+    { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "info": "Space above the strip on screens 750px and wider.", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 50 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "info": "Space below the strip on screens 750px and wider.", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 50 },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "info": "Space above the strip on phones.", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 20 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (phone)", "info": "Space below the strip on phones.", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 20 },
+    { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id for in-page links." },
+    { "type": "header", "content": "Style" },
+    {
+      "type": "select", "id": "color_scheme", "label": "Background", "info": "Section colour scheme (palette tokens).",
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface grey" }, { "value": "brand-soft", "label": "Brand soft" }, { "value": "brand", "label": "Brand green" }, { "value": "ink", "label": "Ink black" } ],
+      "default": "surface"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "item", "name": "Item",
+      "settings": [
+        { "type": "header", "content": "Media" },
+        { "type": "image_picker", "id": "icon", "label": "Icon", "info": "32×32 icon image (SVG or PNG). Decorative: the text carries the meaning." },
+        { "type": "header", "content": "Content" },
+        { "type": "text", "id": "line_1", "label": "Line 1", "info": "First text line." },
+        { "type": "text", "id": "line_2", "label": "Line 2", "info": "Optional second text line." }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Icon strip", "blocks": [ { "type": "item" }, { "type": "item" }, { "type": "item" }, { "type": "item" } ] }
+  ]
+}
+{% endschema %}

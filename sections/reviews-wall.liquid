@@ -1,0 +1,170 @@
+{% comment %}
+  reviews-wall: rating summary + wall of customer review cards (text / photo / video / screenshot).
+  layout masonry: 4 columns desktop / 1 phone, collapsed at `collapse_height` with a fade (I-40); grid: up to 6 cards.
+  button_mode: link ("See More" to the Reviews page) | expand (opens the wall in place) | none.
+  Cards: `review` metaobject entries from the `reviews` list setting; when the list is empty and "Use all reviews" is on,
+  every review entry (shop.metaobjects.review.values) is used. Filters: featured only, current product only.
+  Summary: section values first, then the global Reviews settings (rating_value, rating_count, rating_distribution).
+  Templates: index. Later: products, page.reviews (heading h1), page.free-design-consultation, page.why-a-diy,
+  page.by-material, collection.deck-material, collection.deck-size-master, page.modular-rv-deck, page.deck-vs-patio, landing.
+  Depends on: snippets/section-style, review-card, review-summary, stars, video-card, button;
+  assets/section-reviews-wall.css, component-video-card.css, adiy-reviews-wall.js, adiy-video-card.js.
+{% endcomment %}
+{{ 'section-reviews-wall.css' | asset_url | stylesheet_tag }}
+{{ 'component-video-card.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'adiy-reviews-wall.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'adiy-video-card.js' | asset_url }}" defer="defer"></script>
+{%- render 'section-style', section: section -%}
+{%- liquid
+  assign s = section.settings
+  assign heading_tag = s.heading_tag | default: 'h2'
+  if s.reviews != blank and s.reviews.size > 0
+    assign source_list = s.reviews
+  elsif s.use_all
+    assign source_list = shop.metaobjects.review.values
+  endif
+  assign card_limit = s.card_limit
+  if s.layout == 'grid'
+    assign card_limit = s.card_limit | at_most: 6
+  endif
+  assign shown = 0
+-%}
+<div
+  class="reviews-wall reviews-wall--{{ s.layout }} scheme-{{ s.color_scheme }}"
+  {% if s.anchor_id != blank %}
+    id="{{ s.anchor_id | handleize }}"
+  {% endif %}
+>
+  <adiy-reviews-wall
+    class="reviews-wall__inner page-width"
+    data-layout="{{ s.layout }}"
+    data-mode="{{ s.button_mode }}"
+    {% if s.layout == 'masonry' and s.button_mode != 'none' %}
+      data-collapse="{{ s.collapse_height }}"
+    {% endif %}
+    style="--rw-collapse: {{ s.collapse_height }}px;"
+  >
+    {%- if s.eyebrow != blank -%}
+      <p class="reviews-wall__eyebrow">{{ s.eyebrow | escape }}</p>
+    {%- endif -%}
+    {%- if s.heading != blank -%}
+      <{{ heading_tag }} class="reviews-wall__heading">{{ s.heading | escape }}</{{ heading_tag }}>
+    {%- endif -%}
+
+    {%- if s.show_summary -%}
+      {%- render 'review-summary', rating_value: s.rating_value, count_text: s.count_text, count_format: s.summary_format, show_bars: s.show_distribution, bars: section.blocks -%}
+    {%- endif -%}
+
+    <div class="reviews-wall__wall" data-wall>
+      {%- for review in source_list -%}
+        {%- if shown >= card_limit -%}{%- break -%}{%- endif -%}
+        {%- if s.filter == 'featured' and review.featured.value != true -%}{%- continue -%}{%- endif -%}
+        {%- if s.filter == 'product' and product != blank and review.product.value.id != product.id -%}{%- continue -%}{%- endif -%}
+        {%- assign shown = shown | plus: 1 -%}
+        {%- render 'review-card',
+          review: review,
+          logos: s,
+          read_more_label: s.read_more_label,
+          read_less_label: s.read_less_label,
+          play_label: s.play_label,
+          mute_label: s.mute_label,
+          index: forloop.index,
+          section_id: section.id
+        -%}
+      {%- endfor -%}
+      {%- if shown == 0 and request.design_mode -%}
+        <span class="placeholder-text">{{ 'adiy.general.to_be_supplied' | t }}</span>
+      {%- endif -%}
+    </div>
+
+    {%- if s.button_mode == 'link' and s.button_label != blank -%}
+      <div class="reviews-wall__actions">
+        {%- render 'button', label: s.button_label, link: s.button_link, style: 'seemore', class: 'reviews-wall__btn' -%}
+      </div>
+    {%- elsif s.button_mode == 'expand' and s.button_label != blank -%}
+      <div class="reviews-wall__actions">
+        {%- capture toggle_attrs -%}data-toggle aria-expanded="false" data-more-label="{{ s.button_label | escape }}" data-less-label="{{ s.less_label | escape }}"{%- endcapture -%}
+        {%- render 'button', label: s.button_label, style: 'seemore', class: 'reviews-wall__btn', attrs: toggle_attrs -%}
+      </div>
+    {%- endif -%}
+  </adiy-reviews-wall>
+</div>
+
+{% schema %}
+{
+  "name": "Reviews wall",
+  "tag": "section",
+  "class": "section-reviews-wall",
+  "max_blocks": 5,
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "info": "Optional small line above the heading." },
+    { "type": "text", "id": "heading", "label": "Heading", "info": "Section heading.", "default": "The Deck Gets The Compliments. The Experience Earns The Reviews." },
+    { "type": "metaobject_list", "id": "reviews", "metaobject_type": "review", "label": "Reviews", "info": "Pick Review entries in display order. Empty + 'Use all reviews' shows every entry." },
+    { "type": "checkbox", "id": "use_all", "label": "Use all reviews", "info": "When the list above is empty, show all Review entries.", "default": true },
+    {
+      "type": "select", "id": "filter", "label": "Filter", "info": "Featured = only entries with 'featured' on; Product = only reviews linked to the current product (product pages).",
+      "options": [ { "value": "all", "label": "All" }, { "value": "featured", "label": "Featured" }, { "value": "product", "label": "Current product" } ],
+      "default": "all"
+    },
+    { "type": "range", "id": "card_limit", "label": "Maximum cards", "info": "Grid layout shows at most 6.", "min": 1, "max": 100, "step": 1, "default": 99 },
+    { "type": "header", "content": "Summary" },
+    { "type": "checkbox", "id": "show_summary", "label": "Show rating summary", "info": "Average, stars, review count and the distribution bars (Bar blocks or the global Reviews settings).", "default": true },
+    { "type": "text", "id": "rating_value", "label": "Average rating", "info": "Leave empty to use Theme settings > Reviews. Verify before launch." },
+    { "type": "text", "id": "count_text", "label": "Review count text", "info": "e.g. Based on 1,865 reviews. Leave empty to build it from Theme settings > Reviews." },
+    { "type": "text", "id": "summary_format", "label": "Review count format", "info": "Used with Theme settings > Reviews > Review count; [count] is replaced.", "default": "Based on [count] reviews" },
+    { "type": "checkbox", "id": "show_distribution", "label": "Show distribution bars", "info": "The 5-to-1 star bars next to the average.", "default": true },
+    { "type": "header", "content": "Button" },
+    {
+      "type": "select", "id": "button_mode", "label": "Button", "info": "Link to the Reviews page, expand the wall in place, or no button (wall not collapsed).",
+      "options": [ { "value": "link", "label": "Link (See More)" }, { "value": "expand", "label": "Expand in place" }, { "value": "none", "label": "None" } ],
+      "default": "link"
+    },
+    { "type": "text", "id": "button_label", "label": "Button label", "info": "Text of the See More button.", "default": "See More" },
+    { "type": "url", "id": "button_link", "label": "Button link", "info": "Usually the Reviews page (link mode)." },
+    { "type": "text", "id": "less_label", "label": "Collapse label", "info": "Expand mode: label once the wall is open.", "default": "See Less" },
+    { "type": "text", "id": "read_more_label", "label": "Read more label", "info": "Shown under long review texts.", "default": "Read More" },
+    { "type": "text", "id": "read_less_label", "label": "Read less label", "info": "Shown when a long review is open.", "default": "Read Less" },
+    { "type": "text", "id": "play_label", "label": "Video play label", "info": "Screen-reader name of video play buttons.", "default": "Play / Pause" },
+    { "type": "text", "id": "mute_label", "label": "Video mute label", "info": "Screen-reader name of video mute buttons.", "default": "Mute / Unmute" },
+    { "type": "header", "content": "Media" },
+    { "type": "image_picker", "id": "logo_trustpilot", "label": "Trustpilot logo", "info": "Shown on Trustpilot review cards (70×20)." },
+    { "type": "image_picker", "id": "logo_google", "label": "Google logo", "info": "Shown on Google review cards (20×20)." },
+    { "type": "image_picker", "id": "logo_facebook", "label": "Facebook logo", "info": "Shown on Facebook review cards." },
+    { "type": "header", "content": "Layout" },
+    {
+      "type": "select", "id": "layout", "label": "Layout", "info": "Masonry wall (4 columns, collapsed) or a simple grid of up to 6 cards.",
+      "options": [ { "value": "masonry", "label": "Masonry" }, { "value": "grid", "label": "Grid" } ],
+      "default": "masonry"
+    },
+    { "type": "range", "id": "collapse_height", "label": "Collapsed height", "info": "Masonry wall height before See More.", "min": 400, "max": 2000, "step": 20, "unit": "px", "default": 1000 },
+    { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "info": "Space above the section on screens 750px and wider.", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 20 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "info": "Space below the section on screens 750px and wider.", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 60 },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "info": "Space above the section on phones.", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 15 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (phone)", "info": "Space below the section on phones.", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 45 },
+    { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id for in-page links." },
+    { "type": "header", "content": "Style" },
+    {
+      "type": "select", "id": "color_scheme", "label": "Background", "info": "Section colour scheme; the fade uses the same colour.",
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface grey" }, { "value": "brand-soft", "label": "Brand soft" } ],
+      "default": "surface"
+    },
+    { "type": "header", "content": "SEO" },
+    {
+      "type": "select", "id": "heading_tag", "label": "Heading tag", "info": "H1 only on the Reviews page, where this is the page heading.",
+      "options": [ { "value": "h1", "label": "H1" }, { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }, { "value": "p", "label": "Paragraph" } ],
+      "default": "h2"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "bar", "name": "Distribution bar",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "info": "e.g. 5 stars." },
+        { "type": "range", "id": "percent", "label": "Percent", "info": "Share of reviews with this rating. Verify before launch.", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 0 }
+      ]
+    }
+  ],
+  "presets": [ { "name": "Reviews wall" } ]
+}
+{% endschema %}

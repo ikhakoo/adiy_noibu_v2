@@ -1,0 +1,167 @@
+/* icon-strip. Spec: specs/css-commerce.md §9 (9a Home plain, 9b DeckKits pill), I-44 marquee. Palette tokens only. */
+.icon-strip {
+  padding: var(--pad-top) 0 var(--pad-bottom);
+  overflow: hidden;
+  color: var(--c-text);
+}
+.icon-strip--plain .icon-strip__wrap {
+  padding: 0 20px;
+}
+.icon-strip--pill .icon-strip__box {
+  padding: 24px 30px;
+  border-radius: 16px;
+  background-color: var(--c-surface);
+}
+.icon-strip__viewport {
+  display: flex;
+}
+.icon-strip__group {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.icon-strip__group--clone {
+  display: none;
+}
+.icon-strip--plain .icon-strip__group {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-auto-flow: column;
+  gap: 30px;
+}
+.icon-strip--pill .icon-strip__group {
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  gap: 20px;
+}
+.icon-strip__item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin: 0;
+}
+.icon-strip--plain .icon-strip__item {
+  justify-content: center;
+}
+.icon-strip--pill .icon-strip__item {
+  gap: 12px;
+}
+.icon-strip__icon {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+.icon-strip__icon--empty {
+  display: block;
+  background-color: var(--c-line);
+}
+.icon-strip__text {
+  display: flex;
+  flex-direction: column;
+}
+.icon-strip__l1,
+.icon-strip__l2 {
+  font-size: 14px;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+  color: var(--c-text);
+}
+.icon-strip__l1 {
+  margin: 0 0 2px;
+  line-height: 16.8px;
+}
+.icon-strip__l2 {
+  line-height: 18.2px;
+}
+.icon-strip--pill .icon-strip__l1,
+.icon-strip--pill .icon-strip__l2 {
+  font-size: 13px;
+  line-height: 16.25px;
+}
+.icon-strip--pill .icon-strip__l1 {
+  margin: 0;
+  font-weight: 500;
+}
+.icon-strip--pill .icon-strip__l2 {
+  margin-top: 2px;
+  font-weight: 400;
+}
+
+/* Marquee (layout marquee on all widths; row-marquee on phones only) */
+.icon-strip--marquee .icon-strip__wrap,
+.icon-strip--marquee .icon-strip__box {
+  padding-left: 0;
+  padding-right: 0;
+}
+.icon-strip--marquee .icon-strip__group {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  gap: 40px;
+  padding-right: 40px;
+  animation: adiy-icon-marquee var(--is-speed, 20s) linear infinite;
+}
+.icon-strip--marquee .icon-strip__group--clone {
+  display: flex;
+}
+@keyframes adiy-icon-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@media screen and (max-width: 749px) {
+  .icon-strip--pill .icon-strip__box {
+    padding: 0;
+    border-radius: 0;
+    background-color: transparent;
+  }
+  .icon-strip--plain .icon-strip__wrap {
+    padding: 0;
+  }
+  .icon-strip--pill .icon-strip__wrap {
+    padding: 0 15px;
+  }
+  .icon-strip--row .icon-strip__group {
+    flex-wrap: wrap;
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .icon-strip--row-marquee .icon-strip__group {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    gap: 40px;
+    padding-right: 40px;
+    animation: adiy-icon-marquee var(--is-speed, 20s) linear infinite;
+  }
+  .icon-strip--row-marquee .icon-strip__group--clone {
+    display: flex;
+  }
+  .icon-strip--pill .icon-strip__l1,
+  .icon-strip--pill .icon-strip__l2 {
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-strip .icon-strip__group {
+    animation: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 16px;
+  }
+  .icon-strip .icon-strip__group--clone {
+    display: none;
+  }
+}

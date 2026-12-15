@@ -1,0 +1,126 @@
+{% comment %}
+  review-card: one card of the reviews wall, rendered from a `review` metaobject entry.
+  Types (review.type): text | photo (text + photo below) | video (hover-play card) | screenshot (image only).
+  Used by: sections/reviews-wall. Later: rich-text quote, multicolumn fits quote.
+  Depends on: snippets/stars, snippets/responsive-image, snippets/video-card, assets/adiy-reviews-wall.js (Read More),
+  CSS in assets/section-reviews-wall.css.
+
+  Params:
+  - review: metaobject `review` (author, title, source, rating, body, photos, video, poster, product, size_label, type, featured, date)
+  - logos: object with image settings keyed by source name (pass the section settings: logo_trustpilot, logo_google, logo_facebook)
+  - read_more_label / read_less_label: button labels
+  - play_label / mute_label: video labels
+  - index: position, section_id: calling section id (both used for unique ids)
+{% endcomment %}
+{%- liquid
+  assign review_type = review.type.value | default: 'text' | downcase
+  assign author = review.author.value
+  assign source = review.source.value
+  assign rating = review.rating.value.rating | default: review.rating.value
+  assign headline = review.title.value | default: review.size_label.value
+  assign body = review.body.value
+  assign photos = review.photos.value
+  assign first_photo = photos | first
+  assign card_id = 'review-' | append: section_id | append: '-' | append: index
+
+  case source
+    when 'Trustpilot'
+      assign source_logo = logos.logo_trustpilot
+    when 'Google'
+      assign source_logo = logos.logo_google
+    when 'Facebook'
+      assign source_logo = logos.logo_facebook
+    else
+      assign source_logo = blank
+  endcase
+-%}
+{%- case review_type -%}
+  {%- when 'video' -%}
+    {%- if review.video.value != blank -%}
+      <article class="review-card review-card--video" data-card>
+        {%- assign video_name = author | default: headline -%}
+        {%- render 'video-card',
+          video: review.video.value,
+          poster: review.poster.value,
+          title: video_name,
+          mode: 'hover',
+          play_label: play_label,
+          mute_label: mute_label,
+          sizes: '(min-width: 750px) 311px, 100vw'
+        -%}
+      </article>
+    {%- endif -%}
+
+  {%- when 'screenshot' -%}
+    {%- if first_photo != blank -%}
+      <article class="review-card review-card--screenshot" data-card>
+        <div class="review-card__shot">
+          {%- render 'responsive-image',
+            image: first_photo,
+            widths: '311,622,720',
+            sizes: '(min-width: 750px) 311px, 100vw',
+            class: 'review-card__shot-img'
+          -%}
+        </div>
+      </article>
+    {%- endif -%}
+
+  {%- else -%}
+    {%- if body != blank or headline != blank -%}
+      <article class="review-card review-card--text" data-card>
+        <div class="review-card__inner">
+          <div class="review-card__head">
+            {%- if author != blank -%}
+              <p class="review-card__author">{{ author }}</p>
+            {%- endif -%}
+            {%- if source_logo != blank -%}
+              <span class="review-card__source review-card__source--{{ source | handleize }}">
+                {%- render 'responsive-image',
+                  image: source_logo,
+                  widths: '40,70,140',
+                  sizes: '70px',
+                  class: 'review-card__source-img',
+                  alt: source
+                -%}
+              </span>
+            {%- elsif source != blank -%}
+              <span class="review-card__source-text">{{ source }}</span>
+            {%- endif -%}
+          </div>
+          {%- if rating != blank -%}
+            <div class="review-card__stars">{% render 'stars', rating: rating, size: 18 %}</div>
+          {%- endif -%}
+          {%- if headline != blank -%}
+            <p class="review-card__title">{{ headline }}</p>
+          {%- endif -%}
+          {%- if body != blank -%}
+            <div class="review-card__body">
+              <p class="review-card__text" id="{{ card_id }}-text">{{ body | newline_to_br }}</p>
+              <button
+                type="button"
+                class="review-card__more"
+                data-readmore
+                aria-expanded="false"
+                aria-controls="{{ card_id }}-text"
+                data-more-label="{{ read_more_label | escape }}"
+                data-less-label="{{ read_less_label | escape }}"
+                hidden
+              >
+                {{ read_more_label }}
+              </button>
+            </div>
+          {%- endif -%}
+        </div>
+        {%- if first_photo != blank -%}
+          <div class="review-card__photo">
+            {%- render 'responsive-image',
+              image: first_photo,
+              widths: '279,558,720',
+              sizes: '(min-width: 750px) 279px, calc(100vw - 64px)',
+              class: 'review-card__photo-img'
+            -%}
+          </div>
+        {%- endif -%}
+      </article>
+    {%- endif -%}
+{%- endcase -%}

@@ -1,0 +1,172 @@
+/* photo-gallery. Spec: specs/css-commerce.md §14, interactions I-38/I-39 (GalMore, GalBox). Palette tokens only. */
+.photo-gallery {
+  padding-top: var(--pad-top);
+  padding-bottom: var(--pad-bottom);
+}
+
+.photo-gallery__header { margin-bottom: 20px; text-align: left; }
+
+.photo-gallery__heading {
+  margin: 0 0 5px;
+  font-size: 28px;
+  line-height: 33.6px;
+  font-weight: 600;
+  color: var(--c-text);
+}
+
+.photo-gallery__label {
+  margin: 0;
+  font-size: 18px;
+  line-height: 32.4px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+
+.photo-gallery__groups {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.photo-gallery__group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.photo-gallery__group[hidden] { display: none; }
+.photo-gallery__group.is-new { animation: adiy-gallery-in 0.5s ease both; }
+
+@keyframes adiy-gallery-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.photo-gallery__item {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--c-line);
+}
+
+.photo-gallery__item--feature {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.photo-gallery__open {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.photo-gallery__img,
+.photo-gallery__item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.photo-gallery__open:hover .photo-gallery__img,
+.photo-gallery__item img { transform: scale(1.03); }
+
+.photo-gallery__actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.photo-gallery__btn[hidden] { display: none; }
+
+/* strip */
+.photo-gallery--strip .photo-gallery__groups { flex-direction: row; overflow-x: auto; scrollbar-width: none; }
+.photo-gallery--strip .photo-gallery__group { display: flex; gap: 8px; }
+.photo-gallery--strip .photo-gallery__item,
+.photo-gallery--strip .photo-gallery__item--feature { flex: 0 0 160px; }
+
+/* lightbox */
+.photo-gallery__lightbox {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100vh;
+  max-height: 100vh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.photo-gallery__lightbox::backdrop { background: color-mix(in srgb, var(--c-ink) 88%, transparent); }
+
+.photo-gallery__lb-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 100%;
+  padding: 60px 15px;
+  pointer-events: none;
+}
+
+.photo-gallery__lb-img {
+  max-width: 100%;
+  max-height: calc(100vh - 140px);
+  border-radius: 4px;
+  object-fit: contain;
+  pointer-events: auto;
+}
+
+.photo-gallery__lb-count { margin: 0; font-size: 14px; color: var(--c-white); }
+
+.photo-gallery__lb-btn {
+  position: fixed;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c-white) 15%, transparent);
+  color: var(--c-white);
+  cursor: pointer;
+}
+
+.photo-gallery__lb-btn:hover { background: var(--c-white); color: var(--c-ink); }
+.photo-gallery__lb-close { top: 16px; right: 16px; }
+.photo-gallery__lb-prev { top: 50%; left: 16px; transform: translateY(-50%); }
+.photo-gallery__lb-next { top: 50%; right: 16px; transform: translateY(-50%); }
+
+html.adiy-scroll-lock { overflow: hidden; }
+
+@media screen and (max-width: 749px) {
+  .photo-gallery__inner { padding-inline: 15px; }
+}
+
+@media screen and (min-width: 750px) {
+  .photo-gallery__heading { font-size: 40px; line-height: 48px; }
+  .photo-gallery__groups { gap: 16px; }
+
+  .photo-gallery__group {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .photo-gallery__group--right .photo-gallery__item--feature { grid-column: 4 / span 2; grid-row: 1 / span 2; }
+
+  .photo-gallery--strip .photo-gallery__item,
+  .photo-gallery--strip .photo-gallery__item--feature { flex: 1 1 0; }
+
+  .photo-gallery__lb-prev { left: 30px; }
+  .photo-gallery__lb-next { right: 30px; }
+}
+.photo-gallery__text { margin: 6px 0 0; font-size: 16px; line-height: 25.6px; color: var(--c-muted); }
