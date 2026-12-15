@@ -6,7 +6,7 @@
   Templates: page.deck-financing, page.partners, page.state-seo, page.rv-decks, page.deck-builders-near-me,
   page.how-to-build-a-deck, page.why-customers-choose-adiy.
   Dependencies: snippets section-style, responsive-image, button, icon, stars, breadcrumbs, json-ld-breadcrumbs;
-  assets section-hero-split.css; global settings rating_value, rating_count, financing_months.
+  assets section-hero-split.css; global settings rating_value, rating_count; price card: snippets/affirm-promo (Affirm live message).
   The directory `search` block only renders markup (data-location-search); location-directory.js wires it.
   Breadcrumb labels and the heading go through token-replace ([state], [abbr], [city], [city_state]) with the place
   resolved by snippets location-context, so one State template serves every state page.
@@ -74,19 +74,17 @@
                       endif
                     -%}
                     {%- if pc_variant != nil -%}
-                      {%- liquid
-                        assign months = settings.financing_months | default: 24 | at_least: 1
-                        assign monthly_cents = pc_variant.price | times: 1.0 | divided_by: months | divided_by: 100 | ceil | times: 100
-                        assign monthly = monthly_cents | money_without_trailing_zeros
-                        assign monthly_text = block.settings.monthly_text | escape | replace: '[monthly]', monthly
-                      -%}
+                      {%- assign pc_affirm_id = 'HeroAffirm-' | append: block.id -%}
                       <div class="hero-split__price-card" {{ block.shopify_attributes }}>
                         {%- if block.settings.label != blank -%}
                           <p class="hero-split__price-label">{{ block.settings.label | escape }}</p>
                         {%- endif -%}
                         <p class="hero-split__price">{{ pc_variant.price | money_without_trailing_zeros }}</p>
-                        {%- if block.settings.monthly_text != blank -%}
-                          <p class="hero-split__price-monthly">{{ monthly_text }}</p>
+                        {%- if block.settings.show_affirm -%}
+                          {%- comment -%} Affirm's live "as low as" message for this variant (no theme maths); empty line if Affirm does not load {%- endcomment -%}
+                          <p class="hero-split__price-monthly">
+                            {%- render 'affirm-promo', amount: pc_variant.price, id: pc_affirm_id, before: block.settings.affirm_before -%}
+                          </p>
                         {%- endif -%}
                         {%- if block.settings.note != blank -%}
                           <p class="hero-split__price-note">{{ block.settings.note | escape }}</p>
@@ -294,12 +292,17 @@
               -%}
               {%- capture chips_html -%}
                 {%- if chip_menu != blank and chip_menu.links.size > 0 -%}
+                  {%- comment -%} States not served (Theme settings; Alaska) are never linked, even if the menu lists them {%- endcomment -%}
                   {%- for link in chip_menu.links -%}
+                    {%- capture chip_off -%}{%- render 'state-not-served', name: link.title, url: link.url -%}{%- endcapture -%}
+                    {%- if chip_off == 'true' -%}{%- continue -%}{%- endif -%}
                     <a class="hero-split__chip" href="{{ link.url }}">{{ link.title | escape }}</a>
                   {%- endfor -%}
                 {%- else -%}
                   {%- for state in metaobjects.city_seo_state.values -%}
-                    {%- if state.popular.value == true and state.page.value != blank -%}
+                    {%- if state.popular.value == true and state.page.value != blank and state.delivery_available.value != false -%}
+                      {%- capture chip_off -%}{%- render 'state-not-served', name: state.name.value, url: state.page.value.url -%}{%- endcapture -%}
+                      {%- if chip_off == 'true' -%}{%- continue -%}{%- endif -%}
                       <a class="hero-split__chip" href="{{ state.page.value.url }}">{{ state.name.value | escape }}</a>
                     {%- endif -%}
                   {%- endfor -%}
@@ -955,17 +958,23 @@
           "default": "Wood Deck 12×12"
         },
         {
+          "type": "checkbox",
+          "id": "show_affirm",
+          "label": "Show Affirm message",
+          "info": "Affirm's live \"as low as\" line for this variant's price (Theme settings > Cart and delivery > Affirm public key). Affirm writes the amount and terms.",
+          "default": true
+        },
+        {
           "type": "text",
-          "id": "monthly_text",
-          "label": "Monthly line",
-          "info": "[monthly] = variant price ÷ Theme settings › Financing months, rounded up to the dollar.",
-          "default": "Starting at [monthly]/mo or 0% APR with Affirm"
+          "id": "affirm_before",
+          "label": "Text before Affirm's message",
+          "info": "Optional lead-in. Don't add rates or months: Affirm's message shows its own."
         },
         {
           "type": "text",
           "id": "note",
           "label": "Note",
-          "info": "Small print under the monthly line.",
+          "info": "Small print under the Affirm line.",
           "default": "Subject to eligibility. Estimate excludes taxes and shipping."
         }
       ]

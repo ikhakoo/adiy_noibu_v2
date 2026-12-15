@@ -2,7 +2,7 @@
   header (DAWN-A, rewritten in place; library #2).
   Green rounded bar: left menu (Shop + Why A-DIY), logo (centre), right menu (Reviews, Design Consultation), Cart.
   Shop opens the mega panel (blocks `mega_card`, snippet mega-card). Phone: Dawn <header-drawer> restyled as the
-  white drawer (MMenu / MMenu2) with the Shop cards inline and a phone + chat row. Floating "Chat with us" pill.
+  white drawer (MMenu / MMenu2) with the Shop cards inline and a phone + chat row. Floating chat button (icon only on phones, "Chat with us" text on desktop).
   Used by: sections/header-group.json (every template on layout/theme.liquid).
   Never outputs a heading (no H1): titles are <p>/<span> with heading styles.
   Keeps for Dawn JS: section class `section-header`, `.header-wrapper` ancestor + <header-drawer>/<details
@@ -31,6 +31,11 @@
   assign drawer_phone_display = section.settings.drawer_phone_display | default: settings.phone_display
   assign logo_alt = section.settings.logo_alt | default: settings.logo.alt | default: shop.name
 -%}
+
+{%- comment -%} Width cap of the announcement + header stack (wireframe .hwr max-width) {%- endcomment -%}
+{%- style -%}
+  :root { --adiy-header-max: {{ section.settings.max_width | default: 1440 }}px; }
+{%- endstyle -%}
 
 <div class="adiy-header-spacer" aria-hidden="true"></div>
 
@@ -366,6 +371,17 @@
       "content": "Layout"
     },
     {
+      "type": "range",
+      "id": "max_width",
+      "label": "Maximum width",
+      "info": "Widest the announcement bar and header bar get, side gutters included. Wider screens centre them.",
+      "min": 1000,
+      "max": 1920,
+      "step": 20,
+      "unit": "px",
+      "default": 1440
+    },
+    {
       "type": "checkbox",
       "id": "home_dark",
       "label": "Dark bar on the home page",
@@ -405,7 +421,7 @@
       "type": "checkbox",
       "id": "show_chat_pill",
       "label": "Show floating chat pill",
-      "info": "Bottom-right \"Chat with us\" button on phones. Turn off if the chat app shows its own launcher.",
+      "info": "Bottom-right chat button on phones (icon only; Pill text is its accessible name). Turn off if the chat app shows its own launcher.",
       "default": true
     },
     {
@@ -421,7 +437,7 @@
       "id": "chat_pill_label",
       "visible_if": "{{ section.settings.show_chat_pill }}",
       "label": "Pill text",
-      "info": "Visible label of the floating chat button.",
+      "info": "Text of the floating chat button on desktop. Phones show the chat icon only; this text stays its accessible name (aria-label).",
       "default": "Chat with us"
     },
     {

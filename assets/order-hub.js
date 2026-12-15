@@ -1,6 +1,6 @@
 /*
   order-hub.js — <order-hub> custom element for sections/order-hub.liquid (#44, page.tracking).
-  Flow: search (order number [+ email]) → GET endpoint?order=N[&email=E] (or POST JSON {order, email} when
+  Flow: search (order number only — owner decision, no email) → GET endpoint?order=N (or POST JSON {order} when
   data-method="post") → found view (order card + resources)
   → "View Live Progress" → live view (step 1 / step 2, % bar, stages, step blocks). Back returns to an empty search.
   Progress logic mirrors the live tracking widget and specs/interactions.md G:
@@ -61,7 +61,6 @@
       this.form = this.querySelector('[data-hub-form]');
       if (!this.form) return;
       this.orderInput = this.querySelector('[data-hub-order]');
-      this.emailInput = this.querySelector('[data-hub-email]');
       this.submitBtn = this.querySelector('[data-hub-submit]');
       this.msg = this.querySelector('[data-hub-msg]');
       this.views = {};
@@ -71,14 +70,14 @@
         e.preventDefault();
         this.lookup();
       });
-      [this.orderInput, this.emailInput].forEach((i) => i && i.addEventListener('input', () => this.clearError(i)));
+      if (this.orderInput) this.orderInput.addEventListener('input', () => this.clearError(this.orderInput));
       if (this.submitBtn) this.submitBtn.disabled = false;
     }
 
     setError(text, input) {
       this.msg.textContent = text;
       this.msg.hidden = !text;
-      [this.orderInput, this.emailInput].forEach((i) => i && i.removeAttribute('aria-invalid'));
+      if (this.orderInput) this.orderInput.removeAttribute('aria-invalid');
       if (input) {
         input.setAttribute('aria-invalid', 'true');
         input.focus();
@@ -106,25 +105,23 @@
 
     async lookup() {
       const order = this.orderInput.value.trim().replace(/^#/, '');
-      const email = this.emailInput ? this.emailInput.value.trim() : '';
       if (!order) return this.setError(this.dataset.msgRequired, this.orderInput);
-      if (this.emailInput && (!email || !this.emailInput.checkValidity()))
-        return this.setError(this.dataset.msgRequired, this.emailInput);
       this.setError('');
       this.setBusy(true);
       try {
+        // Only the order number is sent. The tracker endpoint must therefore not return personal details
+        // (name, email, phone, address) for a guessed order number: that protection lives in the worker,
+        // not here (docs/LAUNCH.md §6). This page shows whatever the worker returns.
         const url = new URL(this.dataset.endpoint, window.location.href);
-        const emailKey = this.dataset.emailParam || 'email';
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 15000);
         const init = { headers: { Accept: 'application/json' }, cache: 'no-store', credentials: 'omit', signal: ctrl.signal };
         if (this.dataset.method === 'post') {
           init.method = 'POST';
           init.headers['Content-Type'] = 'application/json';
-          init.body = JSON.stringify(email ? { order, [emailKey]: email } : { order });
+          init.body = JSON.stringify({ order });
         } else {
           url.searchParams.set('order', order);
-          if (email) url.searchParams.set(emailKey, email);
         }
         let res;
         try {
@@ -136,9 +133,6 @@
         if (!res.ok) throw new Error('failed');
         const data = await res.json();
         if (!data || !data.success || !data.order) throw new Error('not-found');
-        // Client-side check only: the worker should also verify the email (see section notes).
-        const got = String((data.customer && data.customer.email) || '').trim().toLowerCase();
-        if (this.dataset.requireEmail === 'true' && got !== email.toLowerCase()) throw new Error('not-found');
         this.data = data;
         if (this.dataset.redirectMode === 'lookup' && this.redirectIfFulfilled()) return;
         this.showFound();
@@ -165,7 +159,6 @@
       const focus = view && view.querySelector('[data-hub-focus]');
       if (name === 'search') {
         this.orderInput.value = '';
-        if (this.emailInput) this.emailInput.value = '';
         this.setError('');
         this.orderInput.focus();
       } else if (focus) {

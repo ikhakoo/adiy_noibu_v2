@@ -1,6 +1,7 @@
 {% comment %}
   product-cards: product kit cards (wood / composite) in five card styles.
-  - feature  : Home "A real deck, engineered to come together." (12a) - text on top, 4 icon features, square image at the bottom.
+  - feature  : Home "A real deck, engineered to come together." (12a) - text on top, 4 icon features, landscape image at the bottom
+    (height: setting feature_image_height, wireframe 640 × 460).
   - detailed : DeckKits/FAQ comparison (12b) - image on top, features as an icon list with title + text.
   - selection: material selection (About/WhyADIY full) - image with chip, "From" price in brand, checklist, two full-width buttons.
   - compact  : material selection compact - selection without the checklist.
@@ -33,6 +34,9 @@
 -%}
 <div
   class="product-cards product-cards--{{ style }}{% if s.scroll_mobile %} product-cards--scroll{% endif %} scheme-{{ s.color_scheme }}"
+  {% if style == 'feature' %}
+    style="--pc-feature-ratio: 100 / {{ s.feature_image_height | default: 72 }}"
+  {% endif %}
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handleize }}"
   {% endif %}
@@ -49,7 +53,7 @@
         <div class="product-cards__intro">
           {%- if s.eyebrow != blank -%}<p class="product-cards__eyebrow">{{ s.eyebrow }}</p>{%- endif -%}
           {%- if s.heading != blank -%}
-            <{{ heading_tag }} class="product-cards__heading">{{ s.heading | escape }}</{{ heading_tag }}>
+            <{{ heading_tag }} class="product-cards__heading{% if s.heading_size == 'display' or s.heading_size == 'display_s' %} product-cards__heading--{{ s.heading_size }}{% endif %}{% if s.heading_color == 'brand' %} product-cards__heading--brand{% endif %}">{{ s.heading | escape }}</{{ heading_tag }}>
           {%- endif -%}
           {%- if s.text != blank -%}<div class="product-cards__text rte">{{ s.text }}</div>{%- endif -%}
         </div>
@@ -59,7 +63,7 @@
       </div>
     {%- endif -%}
 
-    <adiy-carousel class="product-cards__carousel">
+    <adiy-carousel class="product-cards__carousel" data-drag>
       <div class="product-cards__track" data-track>
         {%- for block in section.blocks -%}
           {%- if block.type != 'card' -%}{%- continue -%}{%- endif -%}
@@ -262,6 +266,10 @@
       "default": "feature"
     },
     {
+      "type": "range", "id": "feature_image_height", "visible_if": "{{ section.settings.card_style == 'feature' }}", "label": "Feature card image height", "info": "Feature style only: image height as a % of its width. 72 = the wireframe's landscape crop (640 × 460); 100 = square.",
+      "min": 50, "max": 100, "step": 1, "unit": "%", "default": 72
+    },
+    {
       "type": "select", "id": "header_align", "visible_if": "{{ section.settings.show_heading }}", "label": "Header alignment", "info": "Split puts the link to the right of the heading on desktop.",
       "options": [ { "value": "split", "label": "Split" }, { "value": "center", "label": "Center" } ],
       "default": "split"
@@ -278,6 +286,12 @@
       "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" } ],
       "default": "white"
     },
+    { "type": "select", "id": "heading_size", "label": "Heading size", "info": "Standard 40 px. Display sizes are for editorial pages: Deck vs Patio uses 56 px, RV decks 52 px (32 px on phones).",
+      "options": [ { "value": "standard", "label": "Standard (40 px)" }, { "value": "display", "label": "Display (56 px)" }, { "value": "display_s", "label": "Display small (52 px)" } ],
+      "default": "standard" },
+    { "type": "select", "id": "heading_color", "label": "Heading colour", "info": "Brand = green heading (editorial pages). On green or black backgrounds keep Text: the scheme sets white.",
+      "options": [ { "value": "text", "label": "Text" }, { "value": "brand", "label": "Brand green" } ],
+      "default": "text" },
     { "type": "header", "content": "SEO" },
     {
       "type": "select", "id": "heading_tag", "visible_if": "{{ section.settings.show_heading }}", "label": "Heading tag", "info": "H1 only when this is the page's first section (deck kits by material hub); otherwise H2.",

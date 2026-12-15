@@ -148,9 +148,17 @@
 }
 .size-hero__financing {
   margin: 0;
+  min-height: 22.4px; /* one line reserved for Affirm's live message (snippets/affirm-promo): no shift when it loads */
   font-size: 16px;
   line-height: 22.4px;
   color: var(--c-text);
+}
+.size-hero__financing .adiy-affirm.is-affirm-off .adiy-affirm__before {
+  visibility: hidden;
+}
+.size-hero__financing .adiy-affirm__msg a {
+  color: inherit;
+  text-decoration: underline;
 }
 .size-hero__toggle {
   display: inline-flex;
@@ -242,7 +250,20 @@
 .size-hero__atc.loading > svg { visibility: hidden; }
 .size-hero__atc .loading__spinner { position: absolute; inset: 0; display: grid; place-items: center; }
 .size-hero__atc .loading__spinner.hidden { display: none; }
-.size-hero__atc .loading__spinner svg { width: 20px; height: 20px; }
+.size-hero__atc .loading__spinner { width: auto; }
+.size-hero__atc .loading__spinner svg { display: none; }
+/* I-25 / I-71: 20px ring spinner, 3px white track with a white top, .8s linear (replaces Dawn's SVG) */
+.size-hero__atc .loading__spinner::before {
+  content: '';
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  border: 3px solid var(--c-line-on-dark);
+  border-top-color: var(--c-white);
+  border-radius: 50%;
+  animation: adiy-atc-spin var(--dur-spin, 0.8s) linear infinite;
+}
+@keyframes adiy-atc-spin { to { transform: rotate(360deg); } }
 .size-hero__more {
   display: inline-flex;
   align-items: center;
@@ -264,7 +285,12 @@
   .size-hero__price-value { font-size: 32px; line-height: 32px; }
   .size-hero__promo { font-size: 15px; line-height: 19.5px; }
   .size-hero__code-button { padding: 6px 10px; font-size: 12px; }
-  .size-hero__financing { font-size: 14px; line-height: 19.6px; }
+  .size-hero__financing { min-height: 19.6px; font-size: 14px; line-height: 19.6px; }
+}
+
+/* narrow phones: Affirm's sentence wraps to two lines; reserve both (no shift when it loads) */
+@media screen and (max-width: 374px) {
+  .size-hero__financing { min-height: 39.2px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

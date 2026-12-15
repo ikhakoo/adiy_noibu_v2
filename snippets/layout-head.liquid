@@ -43,19 +43,26 @@
   <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
 {%- endunless -%}
 
+{%- comment -%}
+  Title as plain text, escaped exactly once on output (title, og:title, twitter:title). Some store SEO titles
+  (state/city pages) were saved with HTML entities typed in ("… &ndash; A-DIY"), which Shopify escapes again, so
+  browsers showed a literal "&ndash;". Entities are decoded here (&amp; first, twice for doubly escaped text),
+  the separator is a real en dash, and every output uses | escape.
+{%- endcomment -%}
 {%- liquid
-  assign seo_title = page_title | default: shop.name
+  assign seo_base = page_title | default: shop.name | replace: '&amp;', '&' | replace: '&amp;', '&' | replace: '&ndash;', '–' | replace: '&mdash;', '—' | replace: '&nbsp;', ' ' | replace: '&#39;', "'" | replace: '&apos;', "'" | replace: '&rsquo;', '’' | replace: '&lsquo;', '‘' | replace: '&quot;', '"' | replace: '&ldquo;', '“' | replace: '&rdquo;', '”' | replace: '&#8211;', '–' | replace: '&#x27;', "'" | replace: '&lt;', '<' | replace: '&gt;', '>'
+  assign seo_title = seo_base
   if current_tags
     assign tags_label = current_tags | join: ', '
     assign tags_label = 'general.meta.tags' | t: tags: tags_label
-    assign seo_title = seo_title | append: ' &ndash; ' | append: tags_label
+    assign seo_title = seo_title | append: ' – ' | append: tags_label
   endif
   if current_page != 1
     assign page_label = 'general.meta.page' | t: page: current_page
-    assign seo_title = seo_title | append: ' &ndash; ' | append: page_label
+    assign seo_title = seo_title | append: ' – ' | append: page_label
   endif
   unless seo_title contains shop.name
-    assign seo_title = seo_title | append: ' &ndash; ' | append: shop.name
+    assign seo_title = seo_title | append: ' – ' | append: shop.name
   endunless
 
   comment
@@ -85,6 +92,8 @@
     assign seo_description = page.metafields.custom.meta_description.value | default: page.metafields.custom.meta_description
   endif
   assign seo_description = seo_description | default: shop.description | default: settings.seo_org_name
+  # Same entity clean-up as the title: the description is escaped once on output (meta description, og/twitter).
+  assign seo_description = seo_description | replace: '&amp;', '&' | replace: '&amp;', '&' | replace: '&ndash;', '–' | replace: '&mdash;', '—' | replace: '&nbsp;', ' ' | replace: '&#39;', "'" | replace: '&rsquo;', '’' | replace: '&quot;', '"'
 
   comment
     noindex: search, password, the consultation thank-you page (template suffix dc-ty-page), and any page,
@@ -114,7 +123,7 @@
     assign seo_hidden = true
   endif
 -%}
-<title>{{ seo_title }}</title>
+<title>{{ seo_title | escape }}</title>
 {%- if seo_description != blank %}
   <meta name="description" content="{{ seo_description | strip_html | strip_newlines | escape }}">
 {%- endif %}
@@ -122,7 +131,7 @@
   <meta name="robots" content="noindex">
 {%- endif %}
 
-{% render 'meta-tags', description: seo_description, canonical: seo_canonical %}
+{% render 'meta-tags', description: seo_description, canonical: seo_canonical, title: seo_base %}
 {%- if page_image == blank and settings.seo_share_image != blank -%}
   {%- comment -%} meta-tags prints og:image only when the page has an image; fall back to the default share image. {%- endcomment -%}
   <meta property="og:image" content="http:{{ settings.seo_share_image | image_url: width: 1200 }}">

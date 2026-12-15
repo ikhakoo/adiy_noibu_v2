@@ -41,7 +41,32 @@ function onIntersection(entries, observer) {
   });
 }
 
+/*
+  A-DIY sections (I-67): every section in <main> fades in and rises as a whole. The Shopify section wrapper gets
+  .scroll-trigger.animate--slide-in here, so no section file or schema has to carry it. Kept Dawn sections that
+  already mark their own inner elements are left as they are. Not in the theme editor (everything shows there).
+*/
+function tagRevealSections() {
+  if (prefersReducedMotion() || !('IntersectionObserver' in window)) return;
+  document.querySelectorAll('#MainContent > .shopify-section').forEach((section) => {
+    if (section.classList.contains(SCROLL_ANIMATION_TRIGGER_CLASSNAME)) return;
+    if (section.querySelector(`.${SCROLL_ANIMATION_TRIGGER_CLASSNAME}`)) return;
+    if (!section.offsetHeight || getComputedStyle(section).position === 'fixed') return;
+    section.classList.add(SCROLL_ANIMATION_TRIGGER_CLASSNAME, 'animate--slide-in');
+    section.dataset.revealSection = '';
+  });
+}
+
+// Once a section has risen, drop the reveal state: the animation keeps a transform (fill: forwards), which would
+// make the section a containing block for fixed descendants (modals, sticky bars) and a stacking context.
+document.addEventListener('animationend', (event) => {
+  const element = event.target;
+  if (!element.classList?.contains(SCROLL_ANIMATION_REVEALED_CLASSNAME) || !('revealSection' in element.dataset)) return;
+  element.classList.remove(SCROLL_ANIMATION_REVEALED_CLASSNAME, SCROLL_ANIMATION_TRIGGER_CLASSNAME, 'animate--slide-in');
+});
+
 function initializeScrollAnimationTrigger(rootEl = document, isDesignModeEvent = false) {
+  if (rootEl === document && !isDesignModeEvent && !window.Shopify?.designMode) tagRevealSections();
   const animationTriggerElements = Array.from(rootEl.getElementsByClassName(SCROLL_ANIMATION_TRIGGER_CLASSNAME));
   if (animationTriggerElements.length === 0) return;
 

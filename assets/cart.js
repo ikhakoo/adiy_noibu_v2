@@ -121,7 +121,9 @@ class CartItems extends CartItemsBase {
   }
 
   resetQuantityInput(id) {
-    const input = this.querySelector(`#Quantity-${id}`);
+    // Cart page inputs are #Quantity-N, cart drawer inputs are #Drawer-quantity-N (I-8).
+    const input = this.querySelector(`#Quantity-${id}`) || this.querySelector(`#Drawer-quantity-${id}`);
+    if (!input) return;
     input.value = input.getAttribute('value');
     this.isEnterPressed = false;
   }
@@ -141,7 +143,8 @@ class CartItems extends CartItemsBase {
     const index = event.target.dataset.index;
     let message = '';
 
-    if (inputValue < event.target.dataset.min) {
+    // 0 removes the line ("−" at the minimum, I-8 / I-14); only other values below the minimum are errors.
+    if (inputValue !== 0 && inputValue < event.target.dataset.min) {
       message = window.quickOrderListStrings.min_error.replace('[min]', event.target.dataset.min);
     } else if (inputValue > parseInt(event.target.max)) {
       message = window.quickOrderListStrings.max_error.replace('[max]', event.target.max);
@@ -340,6 +343,10 @@ class CartItems extends CartItemsBase {
       })
       .catch((e) => {
         this.querySelectorAll('.loading__spinner').forEach((overlay) => overlay.classList.add('hidden'));
+        // CartErr: "The old number is kept." Put the input back to the last saved quantity (I-10).
+        const failedInput =
+          document.getElementById(`Quantity-${line}`) || document.getElementById(`Drawer-quantity-${line}`);
+        if (failedInput) failedInput.value = failedInput.getAttribute('value');
         const errors = document.getElementById('cart-errors') || document.getElementById('CartDrawer-CartErrors');
         if (errors) errors.textContent = window.cartStrings.error;
         this.dispatchCartErrorEvent(window.cartStrings.error, 'SERVICE_UNAVAILABLE');
