@@ -175,14 +175,16 @@ References in `restructure` and in the preview: the checksums of `product.json`,
 | 10 | MediaImage/55333636112406 | `Untitled_design_32.png-2.png` → `logo-affirm.png` | product.json only: `financing.settings.row_1_logo` |
 | 11 | MediaImage/55333704499222 | `Untitled_design_32_png_f393bc2c-1b8e-45f6-9e17-3bc9f47c23e7.png` → `logo-affirm-financing.png` | **none.** Commit 53bfe3b removed its last 2 uses from product.json |
 | 12 | MediaImage/56036407869462 | `image_51.png` → `support-specialist-headset.png` | same 3: `sections.main.blocks.help_card.settings.avatar` |
-| 13 | MediaImage/56034743517206 | `magnific_remove-the-deck-underneat_rgwzURBxtc.png` → `elevated-wood-deck-railing-stairs.png` | same 3: `sections.tailored.blocks.deck_height.settings.image` |
-| 14 | MediaImage/56034743549974 | `magnific_remove-the-front-tree-and_dtvjtN9XSL.png` → `composite-deck-wooded-slope.png` | same 3: `tailored.blocks.uneven_ground.settings.image` |
+| 13 | MediaImage/56034743517206 | `magnific_remove-the-deck-underneat_rgwzURBxtc.png` → `elevated-wood-deck-railing-stairs.png` | same 3: `sections.tailored.blocks.deck_height.settings.image`; **+ collection.deck-material, collection.deck-size-master: `sections.tailored.blocks.card_1.settings.image`** (added by build/media) |
+| 14 | MediaImage/56034743549974 | `magnific_remove-the-front-tree-and_dtvjtN9XSL.png` → `composite-deck-wooded-slope.png` | same 3: `tailored.blocks.uneven_ground.settings.image`; **+ collection.deck-material, collection.deck-size-master: `sections.tailored.blocks.card_2.settings.image`** (added by build/media) |
 | 15 | MediaImage/55333402116118 | `responsive_image_png.png` → `deck-kit-lumber-notched-joints.png` | same 3: `sections.product_details.settings.image` |
 | V1 | Video/55298237104150 | `202606280055 (1).mp4` → `backyard-retreat.mp4` (**Admin only**) | same 3: `sections.outdoor_moments.blocks.card_1.settings.video` = `shopify://files/videos/202606280055 (1).mp4` |
 | V2 | Video/55298237169686 | `202606280055.mp4` → `made-for-gathering.mp4` (**Admin only**) | same 3: `card_2.settings.video` |
 | V3 | Video/55298237235222 | `IMG_2698 2.MOV` → `room-to-reset.mov` (**Admin only**) | same 3: `card_3.settings.video` |
 
 That is 41 setting values in 4 files: page.tracking 1, product.json 16, 250-products 12, split-payments 12. Of these, 32 are image values and 9 are video values.
+
+**build/media addition (2026-12-15):** #13 and #14 are also set in `templates/collection.deck-material.json` and `templates/collection.deck-size-master.json` (2 values each, the Tailored cards, as on the live size/material pages). That makes 45 setting values in 6 files (36 image values). The index.json real-life gallery uses the `_1.jpg` siblings (`magnific_remove-the-deck-underneat_rgwzURBxtc_1.jpg`, `magnific_remove-the-front-tree-and_dtvjtN9XSL_1.jpg`), which are separate files and are **not** renamed.
 
 **Recommendation for #11:** the new theme doesn't use it, so renaming it gains nothing for the launch. The old theme still uses it in about 5 templates, so renaming it would break those templates if you roll back. Leave it out of the batch, or rename it at T+1 week. The mutation below therefore has **14 images**; #11 is listed separately.
 
@@ -232,7 +234,7 @@ Run this from a clean checkout of `restructure`, after the mutation in 2.3 retur
 
 ```bash
 cd /home/user/adiy_noibu_v2
-FILES="templates/product.json templates/product.250-products.json templates/product.split-payments.json templates/page.tracking.json"
+FILES="templates/product.json templates/product.250-products.json templates/product.split-payments.json templates/page.tracking.json templates/collection.deck-material.json templates/collection.deck-size-master.json"
 while IFS='|' read -r OLD NEW; do
   OLD="$OLD" NEW="$NEW" perl -pi -e 's/\Qshopify:\/\/shop_images\/$ENV{OLD}"\E/shopify:\/\/shop_images\/$ENV{NEW}"/g' $FILES
 done <<'MAP'
@@ -251,7 +253,7 @@ magnific_remove-the-deck-underneat_rgwzURBxtc.png|elevated-wood-deck-railing-sta
 magnific_remove-the-front-tree-and_dtvjtN9XSL.png|composite-deck-wooded-slope.png
 responsive_image_png.png|deck-kit-lumber-notched-joints.png
 MAP
-# Verify: expect 0 old names left and 32 new image refs (1 + 13 + 9 + 9)
+# Verify: expect 0 old names left; 36 renamed image refs (1 + 13 + 9 + 9 + 2 + 2). grep -c counts all shop_images refs, not only renamed ones
 grep -c 'shopify://shop_images/' $FILES
 for f in $FILES; do sed '/^\/\*/,/\*\//d' "$f" | jq empty || echo "BAD JSON $f"; done
 git diff --stat
@@ -259,7 +261,7 @@ git diff --stat
 
 Matching includes the closing `"`, so `Group_1597879819.png` can't match inside `Group_1597879819_1.png`. `\Q…\E` makes the dots, `-` and `_` literal.
 
-Expected `git diff --stat`: page.tracking 1 line, product.json 13 lines, product.250-products 10 lines, product.split-payments 10 lines.
+Expected `git diff --stat`: page.tracking 1 line, product.json 13 lines, product.250-products 10 lines, product.split-payments 10 lines, collection.deck-material 2 lines, collection.deck-size-master 2 lines.
 
 **Videos (V1–V3):**
 
@@ -281,7 +283,8 @@ Push to the live new theme. It is MAIN after T-0, so the push needs `--allow-liv
 ```bash
 shopify theme push --store a-diy.myshopify.com --theme 324555735062 --allow-live --nodelete \
   --only templates/product.json --only templates/product.250-products.json \
-  --only templates/product.split-payments.json --only templates/page.tracking.json
+  --only templates/product.split-payments.json --only templates/page.tracking.json \
+  --only templates/collection.deck-material.json --only templates/collection.deck-size-master.json
 git commit -am "Launch: point theme image settings at renamed files" && git push origin restructure
 ```
 
@@ -290,6 +293,7 @@ Check afterwards:
 - `/products/a-diy-composite-deck-kit` shows the 4 included icons, 2 swatches, 3 financing logos, the help avatar, the specs image and the 2 tailored images.
 - `/products/250-a-diy-composite-deck-kit` and `/products/a-diy-composite-deck-kit-split-payments` show the same.
 - `/pages/tracking` shows the hub logo.
+- A material page (`/collections/<material>?view=deck-material`) and a size page (`?view=deck-size-master`) show the 2 Tailored card images.
 
 ---
 
