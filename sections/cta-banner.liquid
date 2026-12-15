@@ -79,7 +79,7 @@
 -%}
 
 <{{ wrapper_tag }}
-  class="adiy-cta adiy-cta--{{ style }} adiy-cta--{{ layout }}{% if section.settings.boxed %} adiy-cta--boxed{% endif %}{% if cta_inset %} adiy-cta--inset{% endif %}"
+  class="adiy-cta adiy-cta--{{ style }} adiy-cta--{{ layout }}{% if section.settings.mobile_align == 'left' %} adiy-cta--m-left{% endif %}{% if section.settings.boxed %} adiy-cta--boxed{% endif %}{% if cta_inset %} adiy-cta--inset{% endif %}"
   {% if section.settings.anchor_id != blank %}id="{{ section.settings.anchor_id | handle }}"{% endif %}
   {% if heading_block != blank %}aria-labelledby="{{ heading_id }}"{% endif %}
 >
@@ -139,6 +139,11 @@
                   assign link_key = 'link_' | append: n
                   assign style_key = 'style_' | append: n
                   assign source_key = 'source_' | append: n
+                  assign arrow_key = 'arrow_' | append: n
+                  assign btn_icon = ''
+                  if block.settings[arrow_key]
+                    assign btn_icon = 'arrow'
+                  endif
                   assign btn_label = block.settings[label_key] | replace: '[phone]', settings.phone_display
                   assign btn_link = block.settings[link_key]
                   case block.settings[source_key]
@@ -164,6 +169,7 @@
                       label: btn_label,
                       link: btn_link,
                       style: block.settings[style_key],
+                      icon: btn_icon,
                       class: btn_class
                     -%}
                   {%- elsif request.design_mode -%}
@@ -235,6 +241,17 @@
       "label": "Boxed",
       "info": "Shows the band as a rounded card inside the page width on a white section (Partners final CTA).",
       "default": false
+    },
+    {
+      "type": "select",
+      "id": "mobile_align",
+      "label": "Phone alignment",
+      "info": "How the stacked text and buttons line up on phones. Centred = most bands. Left = the slim landing band on Why customers choose A-DIY.",
+      "options": [
+        { "value": "center", "label": "Centred" },
+        { "value": "left", "label": "Left" }
+      ],
+      "default": "center"
     },
     {
       "type": "text",
@@ -512,6 +529,21 @@
             { "value": "phone", "label": "Use the store phone" }
           ],
           "default": "custom"
+        },
+        { "type": "header", "content": "Style" },
+        {
+          "type": "checkbox",
+          "id": "arrow_1",
+          "label": "Arrow after button 1 label",
+          "info": "Adds a right arrow after the first button's text (landing bands on How-to and Why customers, Partners closing band).",
+          "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "arrow_2",
+          "label": "Arrow after button 2 label",
+          "info": "Adds a right arrow after the second button's text.",
+          "default": false
         }
       ]
     },
