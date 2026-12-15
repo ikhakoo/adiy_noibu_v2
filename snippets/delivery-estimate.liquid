@@ -1,0 +1,67 @@
+{% comment %}
+  delivery-estimate (snippet)
+  What: a delivery date range "December 24–28", counted in business days (Mon–Fri) from today.
+    Liquid prints the range at render time (shop time zone, no layout shift); assets/delivery-estimate.js
+    recounts it in the browser so cached pages stay current.
+  Used by: snippets/cart-drawer.liquid (promo box), main-product delivery_estimate block, size-hero.
+  Depends: assets/delivery-estimate.js (custom element <delivery-estimate>, loaded here with defer).
+  Params:
+    min    {number} first business day (default settings.delivery_min_days, else 10)
+    max    {number} last business day  (default settings.delivery_max_days, else 14)
+    class  {string} extra classes on the element
+  Output: <delivery-estimate class="delivery-estimate" data-min data-max>December 24–28</delivery-estimate>
+  Usage: {% render 'delivery-estimate' %} or {% render 'delivery-estimate', min: 10, max: 14 %}
+{% endcomment %}
+{%- liquid
+  assign d_min = min | default: settings.delivery_min_days | default: 10 | plus: 0
+  assign d_max = max | default: settings.delivery_max_days | default: 14 | plus: 0
+  if d_max < d_min
+    assign d_max = d_min
+  endif
+
+  assign now_s = 'now' | date: '%s' | plus: 0
+  assign now_year = 'now' | date: '%Y'
+  assign counted = 0
+  assign start_s = now_s
+  assign end_s = now_s
+  for n in (1..60)
+    assign t = n | times: 86400 | plus: now_s
+    assign dow = t | date: '%u' | plus: 0
+    if dow < 6
+      assign counted = counted | plus: 1
+      if counted == d_min
+        assign start_s = t
+      endif
+      if counted == d_max
+        assign end_s = t
+        break
+      endif
+    endif
+  endfor
+
+  assign start_month = start_s | date: '%m'
+  assign end_month = end_s | date: '%m'
+  assign end_year = end_s | date: '%Y'
+  if start_s == end_s
+    assign range = start_s | date: '%B %-d'
+  elsif start_month == end_month
+    assign range = start_s | date: '%B %-d' | append: '–'
+    assign range_end = end_s | date: '%-d'
+    assign range = range | append: range_end
+  else
+    assign range = start_s | date: '%B %-d' | append: ' – '
+    assign range_end = end_s | date: '%B %-d'
+    assign range = range | append: range_end
+  endif
+  if end_year != now_year
+    assign range = range | append: ', ' | append: end_year
+  endif
+-%}
+<script src="{{ 'delivery-estimate.js' | asset_url }}" defer="defer"></script>
+<delivery-estimate
+  class="delivery-estimate{% if class != blank %} {{ class }}{% endif %}"
+  data-min="{{ d_min }}"
+  data-max="{{ d_max }}"
+>
+  {{- range -}}
+</delivery-estimate>

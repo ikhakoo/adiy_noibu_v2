@@ -1,0 +1,150 @@
+{% comment %}
+  deck-price (snippet)
+  What: the A-DIY price block. Every amount comes from variant data through money filters:
+    - price            variant.price
+    - compare-at       variant.compare_at_price (only when higher than the price)
+    - sale (WINTER)    price − variant.metafields.custom.discount_value, only while the promotion is on
+                       (settings.promo_code set and settings.sale_end not passed). Hidden when discount_value is blank.
+    - "Save $X"        the discount_value
+    - monthly          ceil(sale-or-price ÷ settings.financing_months), e.g. "$205"
+    - reserve mode     variant.metafields.custom.deck_price (full deck price on the $250 deposit variant),
+                       minus the discount while the promotion is on, next to the deposit (variant.price)
+    - free-shipping badge when the price ≥ settings.free_shipping_threshold (dollars)
+  custom.discount_value / custom.deck_price may be money or number (dollars) metafields; both are handled.
+  Used by: main-product (price block), size-hero, size-grid, product-cards, kit-card (style 'feature').
+  Depends: assets/snippet-deck-price.css (loaded here).
+  Params:
+    product        {product}  required
+    variant        {variant}  default product.selected_or_first_available_variant
+    layout         {string}   'pdp' | 'card' | 'inline' (default 'inline')
+    mode           {string}   'standard' | 'reserve' (default 'standard')
+    from_label     {string}   e.g. "From"; printed before the price when set
+    show_sale      {boolean}  default true
+    show_save      {boolean}  default false; save_label e.g. "Save" → "Save $500"
+    show_badge     {boolean}  default false; badge_label e.g. "Free Shipping included"
+    show_monthly   {boolean}  default false; monthly_label e.g. "/mo"
+    deck_label     {string}   reserve mode label, e.g. "Deck Price:"
+    deposit_label  {string}   reserve mode label, e.g. "Due Today"
+  Output data attributes (for JS repaint on variant change): data-price, data-sale (cents).
+  Usage: {% render 'deck-price', product: product, variant: v, layout: 'card', from_label: 'From' %}
+{% endcomment %}
+{%- liquid
+  assign v = variant | default: product.selected_or_first_available_variant
+  assign layout = layout | default: 'inline'
+  assign mode = mode | default: 'standard'
+  if show_sale == false
+    assign sale_on = false
+  else
+    assign sale_on = true
+  endif
+
+  assign price = v.price
+  assign compare = 0
+  if v.compare_at_price > v.price
+    assign compare = v.compare_at_price
+  endif
+
+  # Promotion window: settings.sale_end is an ISO date-time with offset (2026-12-20T23:59:00-05:00).
+  assign promo_live = false
+  if settings.promo_code != blank
+    assign promo_live = true
+    if settings.sale_end != blank
+      assign now_s = 'now' | date: '%s' | plus: 0
+      assign end_s = settings.sale_end | date: '%s' | plus: 0
+      if end_s > 0 and now_s > end_s
+        assign promo_live = false
+      endif
+    endif
+  endif
+
+  assign discount = 0
+  assign dv = v.metafields.custom.discount_value.value
+  if dv != blank
+    if dv.amount != blank
+      assign discount = dv.amount | times: 100 | round
+    else
+      assign discount = dv | times: 100 | round
+    endif
+  endif
+
+  assign base = price
+  assign deck_full = 0
+  if mode == 'reserve'
+    assign dp = v.metafields.custom.deck_price.value
+    if dp != blank
+      if dp.amount != blank
+        assign deck_full = dp.amount | times: 100 | round
+      else
+        assign deck_full = dp | times: 100 | round
+      endif
+      assign base = deck_full
+    endif
+  endif
+
+  assign sale = 0
+  if sale_on and promo_live and discount > 0 and discount < base
+    assign sale = base | minus: discount
+  endif
+
+  assign pay_amount = base
+  if sale > 0
+    assign pay_amount = sale
+  endif
+
+  assign monthly = 0
+  if show_monthly and settings.financing_months > 0
+    assign monthly = pay_amount | divided_by: 100.0 | divided_by: settings.financing_months | ceil | times: 100
+  endif
+
+  assign badge = false
+  if show_badge and settings.free_shipping_threshold != blank
+    assign threshold = settings.free_shipping_threshold | times: 100
+    if price >= threshold
+      assign badge = true
+    endif
+  endif
+-%}
+{{ 'snippet-deck-price.css' | asset_url | stylesheet_tag }}
+<div
+  class="deck-price deck-price--{{ layout }}{% if sale > 0 %} deck-price--sale{% endif %}{% if mode == 'reserve' %} deck-price--reserve{% endif %}"
+  data-deck-price
+  data-price="{{ base }}"
+  data-sale="{{ sale }}"
+>
+  {%- if mode == 'reserve' and deck_full > 0 -%}
+    <p class="deck-price__row">
+      {%- if deck_label != blank -%}<span class="deck-price__label">{{ deck_label }}</span>{%- endif -%}
+      <span class="deck-price__deck">{{ pay_amount | money }}</span>
+    </p>
+    <p class="deck-price__row">
+      {%- if deposit_label != blank -%}<span class="deck-price__label">{{ deposit_label }}</span>{%- endif -%}
+      <span class="deck-price__deposit">{{ price | money }}</span>
+    </p>
+  {%- else -%}
+    {%- if from_label != blank -%}
+      <span class="deck-price__from">{{ from_label }}</span>
+    {%- endif -%}
+    {%- if sale > 0 or compare > 0 -%}
+      <span class="visually-hidden">{{ 'products.product.price.regular_price' | t }}</span>
+    {%- endif -%}
+    <span class="deck-price__regular">
+      {%- if compare > 0 -%}<s class="deck-price__compare">{{ compare | money }}</s> {% endif -%}
+      {{- price | money -}}
+    </span>
+    {%- if badge -%}
+      <span class="deck-price__badge">{{ badge_label }}</span>
+    {%- endif -%}
+    {%- if sale > 0 -%}
+      <span class="deck-price__sale-wrap">
+        <span class="visually-hidden">{{ 'products.product.price.sale_price' | t }}</span>
+        <span class="deck-price__sale">{{ sale | money }}</span>
+        {%- if show_save and save_label != blank -%}
+          <span class="deck-price__save">{{ save_label }} {{ discount | money_without_trailing_zeros }}</span>
+        {%- endif -%}
+      </span>
+    {%- endif -%}
+  {%- endif -%}
+  {%- if monthly > 0 -%}
+    <span class="deck-price__monthly">{{ monthly | money_without_trailing_zeros }}{{ monthly_label }}</span>
+  {%- endif -%}
+</div>
