@@ -234,17 +234,20 @@
 {% schema %}
 {
   "name": "Product cards",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
   "tag": "section",
   "class": "section-product-cards",
   "max_blocks": 24,
   "settings": [
     { "type": "header", "content": "Content" },
     { "type": "checkbox", "id": "show_heading", "label": "Show heading row", "info": "Untick to hide the eyebrow, heading, intro and header link (Deck vs Patio cards sit under another section's heading).", "default": true },
-    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "info": "Optional small line above the heading." },
-    { "type": "text", "id": "heading", "label": "Heading", "info": "Section heading.", "default": "A real deck, engineered to come together." },
-    { "type": "richtext", "id": "text", "label": "Intro", "info": "Optional text under the heading." },
-    { "type": "text", "id": "link_label", "label": "Header link label", "info": "Text link next to the heading (desktop) / under it (phone).", "default": "In-Depth Deck Comparison →" },
-    { "type": "url", "id": "link", "label": "Header link", "info": "Usually the deck kits collection." },
+    { "type": "text", "id": "eyebrow", "visible_if": "{{ section.settings.show_heading }}", "label": "Eyebrow", "info": "Optional small line above the heading." },
+    { "type": "text", "id": "heading", "visible_if": "{{ section.settings.show_heading }}", "label": "Heading", "info": "Section heading.", "default": "A real deck, engineered to come together." },
+    { "type": "richtext", "id": "text", "visible_if": "{{ section.settings.show_heading }}", "label": "Intro", "info": "Optional text under the heading." },
+    { "type": "text", "id": "link_label", "visible_if": "{{ section.settings.show_heading }}", "label": "Header link label", "info": "Text link next to the heading (desktop) / under it (phone).", "default": "In-Depth Deck Comparison →" },
+    { "type": "url", "id": "link", "visible_if": "{{ section.settings.show_heading }}", "label": "Header link", "info": "Usually the deck kits collection." },
     { "type": "header", "content": "Layout" },
     {
       "type": "select", "id": "card_style", "label": "Card style", "info": "feature = Home; detailed = deck kits comparison; selection / compact = material choice in framed cards; material choice = open cards, badge bottom-left on the image, price beside the title (About, Why A-DIY, deck materials); overlay = image cards.",
@@ -259,7 +262,7 @@
       "default": "feature"
     },
     {
-      "type": "select", "id": "header_align", "label": "Header alignment", "info": "Split puts the link to the right of the heading on desktop.",
+      "type": "select", "id": "header_align", "visible_if": "{{ section.settings.show_heading }}", "label": "Header alignment", "info": "Split puts the link to the right of the heading on desktop.",
       "options": [ { "value": "split", "label": "Split" }, { "value": "center", "label": "Center" } ],
       "default": "split"
     },
@@ -271,13 +274,13 @@
     { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id for in-page links." },
     { "type": "header", "content": "Style" },
     {
-      "type": "select", "id": "color_scheme", "label": "Background", "info": "Section colour scheme (palette tokens).",
-      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface grey" }, { "value": "brand-soft", "label": "Brand soft" } ],
+      "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Section colour scheme (palette tokens).",
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" } ],
       "default": "white"
     },
     { "type": "header", "content": "SEO" },
     {
-      "type": "select", "id": "heading_tag", "label": "Heading tag", "info": "H1 only when this is the page's first section (deck kits by material hub); otherwise H2.",
+      "type": "select", "id": "heading_tag", "visible_if": "{{ section.settings.show_heading }}", "label": "Heading tag", "info": "H1 only when this is the page's first section (deck kits by material hub); otherwise H2.",
       "options": [ { "value": "h1", "label": "H1" }, { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }, { "value": "h4", "label": "H4" }, { "value": "p", "label": "Paragraph" } ],
       "default": "h2"
     },
@@ -295,24 +298,24 @@
         { "type": "product", "id": "product", "label": "Product", "info": "Gives the title, the 'From' price (lowest variant), link and image unless overridden below." },
         { "type": "text", "id": "title", "label": "Title", "info": "Overrides the product title." },
         { "type": "text", "id": "badge", "label": "Badge / chip", "info": "e.g. LOW MAINTENANCE. Empty keeps the space so cards line up." },
-        { "type": "select", "id": "badge_tone", "label": "Badge colour", "info": "Material choice cards: light = beige chip (Classic), brand = green chip (Modern).",
+        { "type": "select", "id": "badge_tone", "visible_if": "{{ section.settings.card_style != 'feature' and section.settings.card_style != 'detailed' }}", "label": "Badge colour", "info": "Material choice cards: light = beige chip (Classic), brand = green chip (Modern).",
           "options": [ { "value": "light", "label": "Light" }, { "value": "brand", "label": "Brand green" } ], "default": "light" },
-        { "type": "checkbox", "id": "hide_badge", "label": "Hide badge row", "info": "Removes the badge line instead of keeping its space.", "default": false },
-        { "type": "text", "id": "badge_placeholder", "label": "Hidden badge spacer", "info": "Invisible text used to keep the badge height when the badge is empty." },
+        { "type": "checkbox", "id": "hide_badge", "visible_if": "{{ section.settings.card_style == 'feature' or section.settings.card_style == 'detailed' }}", "label": "Hide badge row", "info": "Removes the badge line instead of keeping its space.", "default": false },
+        { "type": "text", "id": "badge_placeholder", "visible_if": "{{ block.settings.hide_badge == false }}", "label": "Hidden badge spacer", "info": "Invisible text used to keep the badge height when the badge is empty." },
         { "type": "checkbox", "id": "show_price", "label": "Show price", "info": "Shows the product's lowest price.", "default": true },
         { "type": "text", "id": "price_prefix", "label": "Price prefix", "info": "Shown before the price.", "default": "From" },
         { "type": "text", "id": "price_text", "label": "Price override", "info": "Leave empty to use the product price." },
-        { "type": "text", "id": "sizes_label", "label": "Size count label", "info": "Overlay cards: shown after the price, e.g. \"[count] sizes\". [count] = number of values in the product's Size option. Leave blank to hide." },
+        { "type": "text", "id": "sizes_label", "visible_if": "{{ section.settings.card_style == 'overlay' }}", "label": "Size count label", "info": "Overlay cards: shown after the price, e.g. \"[count] sizes\". [count] = number of values in the product's Size option. Leave blank to hide." },
         { "type": "richtext", "id": "text", "label": "Text", "info": "Overrides the product short description." },
         { "type": "text", "id": "button_label", "label": "Button label", "info": "Main button.", "default": "Shop Now →" },
         { "type": "url", "id": "button_link", "label": "Button link", "info": "Defaults to the product page." },
         {
-          "type": "select", "id": "button_style", "label": "Button style", "info": "Auto follows the card style (not used by the feature style).",
+          "type": "select", "id": "button_style", "visible_if": "{{ section.settings.card_style != 'feature' }}", "label": "Button style", "info": "Auto follows the card style (not used by the feature style).",
           "options": [ { "value": "auto", "label": "Auto" }, { "value": "primary", "label": "Primary" }, { "value": "outline", "label": "Outline" }, { "value": "card", "label": "Card" } ],
           "default": "auto"
         },
-        { "type": "text", "id": "button_label_2", "label": "Second button label", "info": "Selection style only (e.g. Add to cart page link)." },
-        { "type": "url", "id": "button_link_2", "label": "Second button link", "info": "Selection style only." },
+        { "type": "text", "id": "button_label_2", "visible_if": "{{ section.settings.card_style != 'feature' }}", "label": "Second button label", "info": "Selection style only (e.g. Add to cart page link)." },
+        { "type": "url", "id": "button_link_2", "visible_if": "{{ section.settings.card_style != 'feature' }}", "label": "Second button link", "info": "Selection style only." },
         {
           "type": "select", "id": "title_tag", "label": "Title tag", "info": "Overrides the section's card title tag (H2 when the section heading is the page H1).",
           "options": [ { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }, { "value": "h4", "label": "H4" }, { "value": "p", "label": "Paragraph" } ],
@@ -335,7 +338,7 @@
       "settings": [
         { "type": "image_picker", "id": "icon", "label": "Icon", "info": "Decorative icon (40px). Belongs to the card above it." },
         { "type": "text", "id": "label", "label": "Label", "info": "Feature label." },
-        { "type": "richtext", "id": "text", "label": "Text", "info": "Detailed style only." }
+        { "type": "richtext", "id": "text", "visible_if": "{{ section.settings.card_style == 'detailed' }}", "label": "Text", "info": "Detailed style only." }
       ]
     }
   ],
