@@ -1,0 +1,398 @@
+/*
+  A-DIY design tokens — the ONLY file in the theme that holds colour values.
+  Loaded first by layout/theme.liquid, layout/theme.landing.liquid and layout/password.liquid.
+  Theme settings (Theme settings > Colours, Typography, Layout, Buttons) override some of these
+  custom properties from layout/theme.liquid via snippets/head-styles.liquid.
+
+  Rules (BUILD_CONTRACT.md):
+  - Palette below is final. Every wireframe colour collapses to one of these 11 tokens.
+  - Transparency of a token is allowed (color-mix with transparent); new hues/shades are not.
+  - One breakpoint: max-width 749px (mobile) / min-width 750px (desktop).
+  - Hover: brand -> ink. Focus ring: 2px solid brand, offset 2px (white on ink/brand).
+*/
+
+:root {
+  /* ---------- Palette (only these colours) ---------- */
+  --c-brand: #194636;          /* all greens, links, stars, rating bars, primary buttons */
+  --c-brand-soft: #eff9f5;     /* mint/green tints, beige chips, secondary buttons */
+  --c-ink: #000000;            /* footer, CTA banner, near-blacks, primary hover */
+  --c-text: #121212;           /* headings and body text */
+  --c-muted: #6f6f6f;          /* secondary text on light backgrounds */
+  --c-muted-on-dark: #a0a0a0;  /* secondary text on ink/brand */
+  --c-line: #e0e0e0;           /* borders, dividers, tracks */
+  --c-surface: #f5f5f5;        /* page grey, beige/sand/grey backgrounds */
+  --c-white: #ffffff;
+  --c-error: #b3261e;          /* error text and borders */
+  --c-error-soft: #fdecea;     /* error backgrounds */
+
+  /* ---------- Derived (transparency of palette tokens only) ---------- */
+  --c-body: color-mix(in srgb, var(--c-text) 75%, transparent);          /* body copy rgba(18,18,18,.75) */
+  --c-line-on-dark: color-mix(in srgb, var(--c-white) 15%, transparent); /* borders on ink/brand */
+  --c-overlay: color-mix(in srgb, var(--c-ink) 50%, transparent);        /* drawer/modal backdrop */
+  --c-muted-on-brand: color-mix(in srgb, var(--c-white) 80%, transparent); /* secondary text on brand (AA; #a0a0a0 fails there) */
+  --c-placeholder: var(--c-surface);                                     /* empty image boxes */
+
+  /* ---------- Typography ---------- */
+  /* --font-body-family / --font-heading-family / --font-heading-weight are printed by snippets/head-styles.liquid */
+  --ff-body: var(--font-body-family, 'Outfit', sans-serif);
+  --ff-heading: var(--font-heading-family, var(--ff-body));
+
+  --fw-light: 300;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fw-heading: var(--font-heading-weight, 600);
+
+  /* Desktop scale (>= 750px). Mobile values are set in the media query below. */
+  --fs-h1: 56px;   --lh-h1: 72.8px; --fw-h1: var(--fw-bold);
+  --fs-h2: 40px;   --lh-h2: 52px;   --fw-h2: var(--fw-heading);
+  --fs-h3: 28px;   --lh-h3: 36.4px; --fw-h3: var(--fw-heading);
+  --fs-h4: 17px;   --lh-h4: 1.35;   --fw-h4: var(--fw-heading);
+  --fs-body: 18px; --lh-body: 32.4px; --ls-body: 0.6px;
+  --fs-small: 14px; --lh-small: 25.2px;
+  --fs-xs: 12.5px;  --lh-xs: 1.5;
+  --fs-eyebrow: 13px; --lh-eyebrow: 1.4; --ls-eyebrow: 0.06em; --fw-eyebrow: var(--fw-semibold);
+  --ls-button: 1px;
+
+  /* ---------- Spacing scale (--sp-1 ... --sp-15) ---------- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-7: 28px;
+  --sp-8: 32px;
+  --sp-9: 40px;
+  --sp-10: 48px;
+  --sp-11: 56px;
+  --sp-12: 64px;
+  --sp-13: 72px;
+  --sp-14: 96px;
+  --sp-15: 112px;
+  --gap-grid: 20px;
+  --stack-s: 8px;
+  --stack-m: 16px;
+  --stack-l: 32px;
+
+  /* ---------- Section padding presets (desktop; mobile below) ---------- */
+  --pad-s: 36px;   /* live standard */
+  --pad-wf: 46px;  /* wireframe .sec */
+  --pad-m: 72px;   /* location pages */
+  --pad-l: 112px;  /* size/material bands */
+  --pad-xl: 120px; /* deck vs patio */
+  --pad-top: var(--pad-s);    /* overridden per section by snippets/section-style.liquid */
+  --pad-bottom: var(--pad-s);
+
+  /* ---------- Containers ---------- */
+  --page: 1400px;          /* overridden by Theme settings > Layout > Page width */
+  --page-gutter: 50px;
+  --wide: 1360px;
+  --narrow: 900px;
+  --text: 780px;
+  --header-frame: 1440px;
+  --header-spacer: 119px;
+
+  /* ---------- Radius ---------- */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-card: 10px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --r-review: 18px;
+  --r-2xl: 24px;
+  --r-hero: 32px;
+  --r-pill: 999px;
+  --r-btn: var(--r-md);    /* overridden by Theme settings > Buttons > Corner radius */
+
+  /* ---------- Shadows (rgba of palette tokens only) ---------- */
+  --sh-mega: 0 20px 40px -10px color-mix(in srgb, var(--c-ink) 15%, transparent),
+    0 10px 20px -5px color-mix(in srgb, var(--c-ink) 4%, transparent);
+  --sh-glow: 0 0 10px 0 var(--c-brand), 0 0 2px 0 var(--c-ink),
+    0 0 30px 0 color-mix(in srgb, var(--c-brand) 60%, transparent);
+  --sh-raise: 0 4px 12px color-mix(in srgb, var(--c-ink) 15%, transparent);
+  --sh-chat: 0 2px 10px color-mix(in srgb, var(--c-ink) 20%, transparent);
+  --sh-card-hover: 0 2px 10px color-mix(in srgb, var(--c-brand) 12%, transparent);
+  --sh-review: 2px 2px 12px color-mix(in srgb, var(--c-ink) 5%, transparent);
+  --sh-soft: 0 30px 30px color-mix(in srgb, var(--c-ink) 8%, transparent);
+  --sh-search: 0 8px 24px color-mix(in srgb, var(--c-ink) 8%, transparent);
+
+  /* ---------- Motion ---------- */
+  --dur-fast: 200ms;
+  --dur-base: 300ms;
+  --dur-drawer: 350ms;
+  --dur-mega: 250ms;
+  --dur-swap: 350ms;
+  --dur-reveal: 600ms;
+  --dur-spin: 800ms;
+  --ease-base: ease;
+  --ease-drawer: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-reveal: cubic-bezier(0, 0, 0.3, 1);
+  --delay-mega-close: 160ms;
+  --reveal-distance: 20px;
+  --lift: translateY(-2px);
+  --press-transform: scale(0.98);
+  --press-filter: brightness(0.88);
+  --t-button: background-color var(--dur-base) var(--ease-base), color var(--dur-base) var(--ease-base),
+    border-color var(--dur-base) var(--ease-base), box-shadow var(--dur-base) var(--ease-base),
+    transform var(--dur-base) var(--ease-base);
+
+  /* ---------- Breakpoint (reference only: custom properties cannot be used in @media) ---------- */
+  --bp-mobile-max: 749px;
+
+  /* ---------- Focus ring ---------- */
+  --focus-color: var(--c-brand);
+  --focus-width: 2px;
+  --focus-offset: 2px;
+  --focus-ring: var(--focus-width) solid var(--focus-color);
+
+  /* ---------- Stars (Trustpilot-like green) ---------- */
+  --stars-on: var(--c-brand);
+  --stars-off: var(--c-line);
+
+  /* ---------- Default scheme values (same as .scheme-white) ---------- */
+  --scheme-bg: var(--c-white);
+  --scheme-text: var(--c-text);
+  --scheme-body: var(--c-body);
+  --scheme-muted: var(--c-muted);
+  --scheme-line: var(--c-line);
+  --scheme-link: var(--c-brand);
+  --scheme-btn-bg: var(--c-brand);
+  --scheme-btn-text: var(--c-white);
+  --scheme-btn-border: var(--c-brand);
+  --scheme-btn-hover-bg: var(--c-ink);
+  --scheme-btn-hover-text: var(--c-white);
+  --scheme-btn2-bg: var(--c-brand-soft);
+  --scheme-btn2-text: var(--c-ink);
+  --scheme-btn2-border: var(--c-brand);
+  --scheme-outline: var(--c-brand);
+  --scheme-card-bg: var(--c-white);
+}
+
+@media screen and (max-width: 749px) {
+  :root {
+    --fs-h1: 34px;   --lh-h1: 44.2px;
+    --fs-h2: 28px;   --lh-h2: 36.4px;
+    --fs-h3: 24px;   --lh-h3: 31.2px;
+    --gap-grid: 10px;
+    --pad-s: 27px;
+    --pad-wf: 40px;
+    --pad-m: 56px;
+    --pad-l: 72px;
+    --pad-xl: 56px;
+    --page-gutter: 15px;
+    --header-spacer: 116px;
+  }
+}
+
+/* ---------- Colour schemes (section setting `color_scheme`: white | surface | brand-soft | brand | ink) ---------- */
+.scheme-white,
+.scheme-surface,
+.scheme-brand-soft,
+.scheme-brand,
+.scheme-ink {
+  background-color: var(--scheme-bg);
+  color: var(--scheme-body);
+}
+
+.scheme-white {
+  --scheme-bg: var(--c-white);
+  --scheme-card-bg: var(--c-surface);
+}
+
+.scheme-surface {
+  --scheme-bg: var(--c-surface);
+  --scheme-card-bg: var(--c-white);
+}
+
+.scheme-brand-soft {
+  --scheme-bg: var(--c-brand-soft);
+  --scheme-card-bg: var(--c-white);
+}
+
+.scheme-white,
+.scheme-surface,
+.scheme-brand-soft {
+  --scheme-text: var(--c-text);
+  --scheme-body: var(--c-body);
+  --scheme-muted: var(--c-muted);
+  --scheme-line: var(--c-line);
+  --scheme-link: var(--c-brand);
+  --scheme-btn-bg: var(--c-brand);
+  --scheme-btn-text: var(--c-white);
+  --scheme-btn-border: var(--c-brand);
+  --scheme-btn-hover-bg: var(--c-ink);
+  --scheme-btn-hover-text: var(--c-white);
+  --scheme-btn2-bg: var(--c-brand-soft);
+  --scheme-btn2-text: var(--c-ink);
+  --scheme-btn2-border: var(--c-brand);
+  --scheme-outline: var(--c-brand);
+  --focus-color: var(--c-brand);
+  --stars-on: var(--c-brand);
+  --stars-off: var(--c-line);
+}
+
+/* secondary buttons would vanish on the same tint: separate with white */
+.scheme-brand-soft {
+  --scheme-btn2-bg: var(--c-white);
+}
+
+.scheme-brand {
+  --scheme-bg: var(--c-brand);
+  --scheme-btn-bg: var(--c-white);
+  --scheme-btn-text: var(--c-ink);
+  --scheme-btn-border: var(--c-white);
+  --scheme-card-bg: var(--c-ink);
+  --stars-on: var(--c-white);
+}
+
+.scheme-ink {
+  --scheme-bg: var(--c-ink);
+  --scheme-btn-bg: var(--c-brand);
+  --scheme-btn-text: var(--c-white);
+  --scheme-btn-border: var(--c-brand);
+  --scheme-card-bg: var(--c-brand);
+  --stars-on: var(--c-brand);
+}
+
+.scheme-brand,
+.scheme-ink {
+  --scheme-text: var(--c-white);
+  --scheme-body: var(--c-white);
+  --scheme-muted: var(--c-muted-on-dark);
+  --scheme-line: var(--c-line-on-dark);
+  --scheme-link: var(--c-white);
+  --scheme-btn-hover-bg: var(--c-ink);
+  --scheme-btn-hover-text: var(--c-white);
+  --scheme-btn2-bg: transparent;
+  --scheme-btn2-text: var(--c-white);
+  --scheme-btn2-border: var(--c-white);
+  --scheme-outline: var(--c-white);
+  --focus-color: var(--c-white);
+  --stars-off: var(--c-line-on-dark);
+}
+
+/* #a0a0a0 on brand green fails AA: secondary text on brand is white at 80%. #a0a0a0 stays for text on ink. */
+.scheme-brand {
+  --scheme-muted: var(--c-muted-on-brand);
+}
+
+/*
+  ---------- Dawn compatibility (static values for kept Dawn CSS: base.css, component-*.css) ----------
+  The colour triplets (--color-foreground, --color-background, --color-button ...) are printed per
+  Dawn colour scheme by snippets/head-styles.liquid from Theme settings > Colours > Dawn section schemes.
+*/
+:root {
+  --font-body-scale: 1;
+  --font-heading-scale: 1;
+
+  --media-padding: 0px;
+  --media-border-opacity: 0;
+  --media-border-width: 0px;
+  --media-radius: var(--r-card);
+  --media-shadow-opacity: 0;
+  --media-shadow-horizontal-offset: 0px;
+  --media-shadow-vertical-offset: 0px;
+  --media-shadow-blur-radius: 0px;
+  --media-shadow-visible: 0;
+
+  --page-width-margin: 0rem;
+
+  --product-card-image-padding: 0rem;
+  --product-card-corner-radius: 1rem;
+  --product-card-text-alignment: left;
+  --product-card-border-width: 0.1rem;
+  --product-card-border-opacity: 0.12;
+  --product-card-shadow-opacity: 0;
+  --product-card-shadow-visible: 0;
+  --product-card-shadow-horizontal-offset: 0rem;
+  --product-card-shadow-vertical-offset: 0rem;
+  --product-card-shadow-blur-radius: 0rem;
+
+  --collection-card-image-padding: 0rem;
+  --collection-card-corner-radius: 1rem;
+  --collection-card-text-alignment: left;
+  --collection-card-border-width: 0.1rem;
+  --collection-card-border-opacity: 0.12;
+  --collection-card-shadow-opacity: 0;
+  --collection-card-shadow-visible: 0;
+  --collection-card-shadow-horizontal-offset: 0rem;
+  --collection-card-shadow-vertical-offset: 0rem;
+  --collection-card-shadow-blur-radius: 0rem;
+
+  --blog-card-image-padding: 0rem;
+  --blog-card-corner-radius: 1rem;
+  --blog-card-text-alignment: left;
+  --blog-card-border-width: 0.1rem;
+  --blog-card-border-opacity: 0.12;
+  --blog-card-shadow-opacity: 0;
+  --blog-card-shadow-visible: 0;
+  --blog-card-shadow-horizontal-offset: 0rem;
+  --blog-card-shadow-vertical-offset: 0rem;
+  --blog-card-shadow-blur-radius: 0rem;
+
+  --badge-corner-radius: 4rem;
+
+  --popup-border-width: 1px;
+  --popup-border-opacity: 0.1;
+  --popup-corner-radius: var(--r-lg);
+  --popup-shadow-opacity: 0.15;
+  --popup-shadow-horizontal-offset: 0px;
+  --popup-shadow-vertical-offset: 20px;
+  --popup-shadow-blur-radius: 40px;
+
+  --drawer-border-width: 0px;
+  --drawer-border-opacity: 0;
+  --drawer-shadow-opacity: 0;
+  --drawer-shadow-horizontal-offset: 0px;
+  --drawer-shadow-vertical-offset: 0px;
+  --drawer-shadow-blur-radius: 0px;
+
+  --spacing-sections-desktop: 0px;
+  --spacing-sections-mobile: 0px;
+
+  --grid-desktop-vertical-spacing: 20px;
+  --grid-desktop-horizontal-spacing: 20px;
+  --grid-mobile-vertical-spacing: 10px;
+  --grid-mobile-horizontal-spacing: 10px;
+
+  --text-boxes-border-opacity: 0;
+  --text-boxes-border-width: 0px;
+  --text-boxes-radius: var(--r-card);
+  --text-boxes-shadow-opacity: 0;
+  --text-boxes-shadow-visible: 0;
+  --text-boxes-shadow-horizontal-offset: 0px;
+  --text-boxes-shadow-vertical-offset: 0px;
+  --text-boxes-shadow-blur-radius: 0px;
+
+  --buttons-radius: var(--r-btn);
+  --buttons-radius-outset: calc(var(--r-btn) + 1px);
+  --buttons-border-width: 1px;
+  --buttons-border-opacity: 1;
+  --buttons-shadow-opacity: 0;
+  --buttons-shadow-visible: 0;
+  --buttons-shadow-horizontal-offset: 0px;
+  --buttons-shadow-vertical-offset: 0px;
+  --buttons-shadow-blur-radius: 0px;
+  --buttons-border-offset: 0.3px;
+
+  --inputs-radius: var(--r-md);
+  --inputs-border-width: 1px;
+  --inputs-border-opacity: 0.55;
+  --inputs-shadow-opacity: 0;
+  --inputs-shadow-horizontal-offset: 0px;
+  --inputs-margin-offset: 0px;
+  --inputs-shadow-vertical-offset: 0px;
+  --inputs-shadow-blur-radius: 0px;
+  --inputs-radius-outset: calc(var(--r-md) + 1px);
+
+  --variant-pills-radius: var(--r-md);
+  --variant-pills-border-width: 1px;
+  --variant-pills-border-opacity: 0.55;
+  --variant-pills-shadow-opacity: 0;
+  --variant-pills-shadow-horizontal-offset: 0px;
+  --variant-pills-shadow-vertical-offset: 0px;
+  --variant-pills-shadow-blur-radius: 0px;
+}

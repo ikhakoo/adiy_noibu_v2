@@ -1,0 +1,39 @@
+{% comment %}
+  theme.landing.liquid: landing-page layout without header and footer groups (decision 8.12).
+  Used by: templates/page.how-to-build-a-deck.json and templates/page.why-customers-choose-adiy.json (layout set in
+  the template JSON with "layout": "theme.landing"), plus any future campaign landing page.
+  Same head and scripts as layout/theme.liquid (snippets/layout-head, snippets/layout-scripts), so tokens, Outfit,
+  meta and Organization/WebSite JSON-LD are identical. The cart drawer is kept so Add to cart still works.
+  Top bar: section group sections/landing-group.json (announcement-bar, style landing; added by the landing agent).
+{% endcomment %}
+<!doctype html>
+<html class="js" lang="{{ request.locale.iso_code }}">
+  <head>
+    {%- render 'layout-head' -%}
+    {{ content_for_header }}
+  </head>
+
+  <body class="landing{% if settings.button_hover_glow %} btn-glow{% endif %}">
+    <a class="skip-to-content-link button visually-hidden" href="#MainContent">
+      {{ 'accessibility.skip_to_text' | t }}
+    </a>
+
+    {%- if settings.cart_type == 'drawer' -%}
+      {%- render 'cart-drawer' -%}
+    {%- endif -%}
+
+    {% sections 'landing-group' %}
+
+    <main
+      id="MainContent"
+      class="content-for-layout focus-none"
+      role="main"
+      tabindex="-1"
+      data-template="{{ template.name }}"
+    >
+      {{ content_for_layout }}
+    </main>
+
+    {%- render 'layout-scripts' -%}
+  </body>
+</html>

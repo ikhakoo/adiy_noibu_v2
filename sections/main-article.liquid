@@ -1,373 +1,287 @@
-{{ 'section-blog-post.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  main-article (#9, DAWN-A rewrite) — blog post: hero image (eager), H1 = article.title, date, Share,
+  article.content with the shared A-DIY RTE typography (same as main-page), "Back to blog" link,
+  optional breadcrumbs, Dawn comment form when the blog has comments enabled.
+  Used by: templates/article.json (all 17 /blogs/news/* articles).
+  Dependencies: assets/section-content.css, assets/adiy-share.js; snippets section-style, responsive-image,
+  icon, breadcrumbs, json-ld-article (foundation). Replaces Dawn's {{ article | structured_data }} with json-ld-article.
+{% endcomment %}
+{{ 'section-content.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'adiy-share.js' | asset_url }}" defer="defer"></script>
+{% render 'section-style', section: section %}
 
-<article class="article-template">
+<article class="adiy-article scheme-{{ section.settings.color_scheme }}">
+  {%- if section.settings.show_breadcrumbs -%}
+    {%- capture bc_items -%}{{ section.settings.breadcrumb_home_label | escape }}::{{ routes.root_url }}||{{ blog.title }}::{{ blog.url }}||{{ article.title }}::{%- endcapture -%}
+    <div class="adiy-article__breadcrumbs">
+      {% render 'breadcrumbs', items: bc_items %}
+    </div>
+  {%- endif -%}
+
   {%- for block in section.blocks -%}
     {%- case block.type -%}
       {%- when '@app' -%}
-        <div class="page-width page-width--narrow">
-          {% render block %}
-        </div>
+        {% render block %}
+
       {%- when 'featured_image' -%}
         {%- if article.image -%}
-          <div
-            class="article-template__hero-container{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
-            {{ block.shopify_attributes }}
-          >
-            <div
-              class="article-template__hero-{{ block.settings.image_height }} media"
-              {% if block.settings.image_height == 'adapt' and article.image %}
-                style="padding-bottom: {{ 1 | divided_by: article.image.aspect_ratio | times: 100 }}%;"
-              {% endif %}
-            >
-              <img
-                srcset="
-                  {% if article.image.width >= 350 %}{{ article.image | image_url: width: 350 }} 350w,{% endif %}
-                  {% if article.image.width >= 750 %}{{ article.image | image_url: width: 750 }} 750w,{% endif %}
-                  {% if article.image.width >= 1100 %}{{ article.image | image_url: width: 1100 }} 1100w,{% endif %}
-                  {% if article.image.width >= 1500 %}{{ article.image | image_url: width: 1500 }} 1500w,{% endif %}
-                  {% if article.image.width >= 2200 %}{{ article.image | image_url: width: 2200 }} 2200w,{% endif %}
-                  {% if article.image.width >= 3000 %}{{ article.image | image_url: width: 3000 }} 3000w,{% endif %}
-                  {{ article.image | image_url }} {{ article.image.width }}w
-                "
-                sizes="(min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 100 }}px, (min-width: 750px) calc(100vw - 10rem), 100vw"
-                src="{{ article.image | image_url: width: 1100 }}"
-                loading="eager"
-                fetchpriority="high"
-                width="{{ article.image.width }}"
-                height="{{ article.image.height }}"
-                alt="{{ article.image.alt | escape }}"
-              >
-            </div>
+          <div class="adiy-article__hero" {{ block.shopify_attributes }}>
+            {% render 'responsive-image',
+              image: article.image,
+              widths: '375,750,1100,1500,1880',
+              sizes: '(min-width: 1440px) 1260px, (min-width: 750px) calc(100vw - 180px), calc(100vw - 26px)',
+              eager: true,
+              class: 'adiy-article__hero-img'
+            %}
           </div>
         {%- endif -%}
 
       {%- when 'title' -%}
-        <header
-          class="page-width page-width--narrow{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
-          {{ block.shopify_attributes }}
-        >
-          <h1
-            class="article-template__title"
-          >
-            {{ article.title | escape }}
-          </h1>
-          {%- if block.settings.blog_show_date -%}
-            <span class="circle-divider caption-with-letter-spacing">
+        <header class="adiy-article__header" {{ block.shopify_attributes }}>
+          <h1 class="adiy-article__title">{{ article.title | escape }}</h1>
+          {%- if block.settings.show_date -%}
+            <span class="adiy-article__date">
               {{- article.published_at | time_tag: format: 'date' -}}
-            </span>
-          {%- endif -%}
-          {%- if block.settings.blog_show_author -%}
-            <span class="caption-with-letter-spacing">
-              <span>{{ article.author }}</span>
             </span>
           {%- endif -%}
         </header>
 
-      {%- when 'content' -%}
-        <div
-          class="article-template__content page-width page-width--narrow rte{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-          {{ block.shopify_attributes }}
-        >
-          {{ article.content }}
-        </div>
-
       {%- when 'share' -%}
-        <div
-          class="article-template__social-sharing page-width page-width--narrow{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-          {{ block.shopify_attributes }}
-        >
-          {% assign share_url = request.origin | append: article.url %}
-          {% render 'share-button', block: block, share_link: share_url %}
+        {%- if block.settings.share_label != blank -%}
+          <div class="adiy-article__share" {{ block.shopify_attributes }}>
+            <adiy-share
+              class="adiy-share"
+              data-url="{{ request.origin }}{{ article.url }}"
+              data-title="{{ article.title | escape }}"
+              data-copied-label="{{ block.settings.copied_label | escape }}"
+            >
+              <button type="button" class="adiy-share__button">
+                {% render 'icon', name: 'share', size: 12 %}
+                {{ block.settings.share_label | escape }}
+              </button>
+              <span class="adiy-share__status" role="status"></span>
+            </adiy-share>
+          </div>
+        {%- endif -%}
+
+      {%- when 'content' -%}
+        <div class="adiy-rte adiy-article__content" {{ block.shopify_attributes }}>
+          {{ article.content }}
         </div>
     {%- endcase -%}
   {%- endfor -%}
 
-  <div class="article-template__back element-margin-top center{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
-    <a href="{{ blog.url }}" class="article-template__link link animate-arrow">
-      <span class="icon-wrap">
-        <span class="svg-wrapper">
-          {{- 'icon-arrow.svg' | inline_asset_content -}}
-        </span>
-      </span>
-      {{ 'blogs.article.back_to_blog' | t: title: blog.title | escape }}
-    </a>
-  </div>
+  {%- if section.settings.back_label != blank -%}
+    <div class="adiy-article__back">
+      <a href="{{ blog.url }}">
+        <span class="adiy-article__back-icon">{% render 'icon', name: 'arrow', size: 20 %}</span>
+        {{ section.settings.back_label | escape }}
+      </a>
+    </div>
+  {%- endif -%}
+
   {%- if blog.comments_enabled? -%}
-    <div class="article-template__comment-wrapper background-secondary">
-      <div
-        id="comments"
-        class="page-width page-width--narrow{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-      >
-        {%- if article.comments_count > 0 -%}
-          {%- assign anchorId = '#Comments-' | append: article.id -%}
-
-          <h2 id="Comments-{{ article.id }}" tabindex="-1">
-            {{ 'blogs.article.comments' | t: count: article.comments_count }}
-          </h2>
-          {% paginate article.comments by 5 %}
-            <div class="article-template__comments">
-              {%- if comment.status == 'pending' and comment.content -%}
-                <article id="{{ comment.id }}" class="article-template__comments-comment">
-                  {{ comment.content }}
-                  <footer class="right">
-                    <span class="circle-divider caption-with-letter-spacing">{{ comment.author }}</span>
-                  </footer>
-                </article>
+    <div class="adiy-article__comments" id="comments">
+      {%- if article.comments_count > 0 -%}
+        {%- assign anchor_id = '#Comments-' | append: article.id -%}
+        <h2 id="Comments-{{ article.id }}" tabindex="-1">
+          {{ 'blogs.article.comments' | t: count: article.comments_count }}
+        </h2>
+        {%- paginate article.comments by 5 -%}
+          {%- for comment in article.comments -%}
+            <div class="adiy-comment" id="{{ comment.id }}">
+              {{ comment.content }}
+              <p class="adiy-comment__meta">
+                {{ comment.author | escape }} · {{ comment.created_at | time_tag: format: 'date' }}
+              </p>
+            </div>
+          {%- endfor -%}
+          {%- if paginate.previous or paginate.next -%}
+            <p>
+              {%- if paginate.previous -%}
+                <a href="{{ paginate.previous.url }}{{ anchor_id }}">{{ 'general.pagination.previous' | t }}</a>
+              {%- endif %}
+              {% if paginate.next -%}
+                <a href="{{ paginate.next.url }}{{ anchor_id }}">{{ 'general.pagination.next' | t }}</a>
               {%- endif -%}
-
-              {%- for comment in article.comments -%}
-                <article id="{{ comment.id }}" class="article-template__comments-comment">
-                  {{ comment.content }}
-                  <footer class="right">
-                    <span class="circle-divider caption-with-letter-spacing">{{ comment.author }}</span
-                    ><span class="caption-with-letter-spacing">
-                      {{- comment.created_at | time_tag: format: 'date' -}}
-                    </span>
-                  </footer>
-                </article>
-              {%- endfor -%}
-              {% render 'pagination', paginate: paginate, anchor: anchorId %}
-            </div>
-          {% endpaginate %}
-        {%- endif -%}
-        {% form 'new_comment', article %}
-          {%- liquid
-            assign post_message = 'blogs.article.success'
-            if blog.moderated? and comment.status == 'unapproved'
-              assign post_message = 'blogs.article.success_moderated'
-            endif
-          -%}
-          <h2>{{ 'blogs.article.comment_form_title' | t }}</h2>
-          {%- if form.errors -%}
-            <div class="form__message" role="alert">
-              <h3 class="form-status caption-large text-body" tabindex="-1" autofocus>
-                <span class="svg-wrapper">
-                  {{- 'icon-error.svg' | inline_asset_content -}}
-                </span>
-                {{ 'templates.contact.form.error_heading' | t }}
-              </h3>
-            </div>
-            <ul class="form-status-list caption-large">
-              {%- for field in form.errors -%}
-                <li>
-                  <a href="#CommentForm-{{ field }}" class="link">
-                    {%- if form.errors.translated_fields[field] contains 'author' -%}
-                      {{ 'blogs.article.name' | t }}
-                    {%- elsif form.errors.translated_fields[field] contains 'body' -%}
-                      {{ 'blogs.article.message' | t }}
-                    {%- else -%}
-                      {{ form.errors.translated_fields[field] }}
-                    {%- endif -%}
-                    {{ form.errors.messages[field] }}
-                  </a>
-                </li>
-              {%- endfor -%}
-            </ul>
-          {%- elsif form.posted_successfully? -%}
-            <div class="form-status-list form__message" role="status">
-              <h3 class="form-status" tabindex="-1" autofocus>
-                <span class="svg-wrapper">
-                  {{- 'icon-success.svg' | inline_asset_content -}}
-                </span>
-                {{ post_message | t }}
-              </h3>
-            </div>
+            </p>
           {%- endif -%}
+        {%- endpaginate -%}
+      {%- endif -%}
 
-          <div
-            {% if blog.moderated? == false %}
-              class="article-template__comments-fields"
-            {% endif %}
-          >
-            <div class="article-template__comment-fields">
-              <div class="field field--with-error">
-                <input
-                  type="text"
-                  name="comment[author]"
-                  id="CommentForm-author"
-                  class="field__input"
-                  autocomplete="name"
-                  value="{{ form.author }}"
-                  aria-required="true"
-                  required
-                  {% if form.errors contains 'author' %}
-                    aria-invalid="true"
-                    aria-describedby="CommentForm-author-error"
-                  {% endif %}
-                  placeholder="{{ 'blogs.article.name' | t }}"
-                >
-                <label class="field__label" for="CommentForm-author">
-                  {{- 'blogs.article.name' | t }}
-                  <span aria-hidden="true">*</span></label
-                >
-                {%- if form.errors contains 'author' -%}
-                  <small id="CommentForm-author-error">
-                    <span class="form__message">
-                      <span class="svg-wrapper">
-                        {{- 'icon-error.svg' | inline_asset_content -}}
-                      </span>
-                      {{- 'blogs.article.name' | t }}
-                      {{ form.errors.messages.author }}.</span
-                    >
-                  </small>
-                {%- endif -%}
-              </div>
-              <div class="field field--with-error">
-                <input
-                  type="email"
-                  name="comment[email]"
-                  id="CommentForm-email"
-                  autocomplete="email"
-                  class="field__input"
-                  value="{{ form.email }}"
-                  autocorrect="off"
-                  autocapitalize="off"
-                  aria-required="true"
-                  required
-                  {% if form.errors contains 'email' %}
-                    aria-invalid="true"
-                    aria-describedby="CommentForm-email-error"
-                  {% endif %}
-                  placeholder="{{ 'blogs.article.email' | t }}"
-                >
-                <label class="field__label" for="CommentForm-email">
-                  {{- 'blogs.article.email' | t }}
-                  <span aria-hidden="true">*</span></label
-                >
-                {%- if form.errors contains 'email' -%}
-                  <small id="CommentForm-email-error">
-                    <span class="form__message">
-                      <span class="svg-wrapper">
-                        {{- 'icon-error.svg' | inline_asset_content -}}
-                      </span>
-                      {{- 'blogs.article.email' | t }}
-                      {{ form.errors.messages.email }}.</span
-                    >
-                  </small>
-                {%- endif -%}
-              </div>
-            </div>
-            <div class="field field--with-error">
-              <textarea
-                rows="5"
-                name="comment[body]"
-                id="CommentForm-body"
-                class="text-area field__input"
-                aria-required="true"
-                required
-                {% if form.errors contains 'body' %}
-                  aria-invalid="true"
-                  aria-describedby="CommentForm-body-error"
-                {% endif %}
-                placeholder="{{ 'blogs.article.message' | t }}"
-              >{{ form.body }}</textarea>
-              <label class="form__label field__label" for="CommentForm-body">
-                {{- 'blogs.article.message' | t }}
-                <span aria-hidden="true">*</span></label
-              >
-            </div>
-            {%- if form.errors contains 'body' -%}
-              <small id="CommentForm-body-error">
-                <span class="form__message">
-                  <span class="svg-wrapper">
-                    {{- 'icon-error.svg' | inline_asset_content -}}
-                  </span>
-                  {{- 'blogs.article.message' | t }}
-                  {{ form.errors.messages.body }}.</span
-                >
-              </small>
+      {%- form 'new_comment', article -%}
+        <h2>{{ 'blogs.article.comment_form_title' | t }}</h2>
+        {%- if form.errors -%}
+          <ul class="adiy-form-error" role="alert">
+            {%- for field in form.errors -%}
+              <li>{{ form.errors.translated_fields[field] }} {{ form.errors.messages[field] }}</li>
+            {%- endfor -%}
+          </ul>
+        {%- elsif form.posted_successfully? -%}
+          <p role="status">
+            {%- if blog.moderated? -%}
+              {{ 'blogs.article.success_moderated' | t }}
+            {%- else -%}
+              {{ 'blogs.article.success' | t }}
             {%- endif -%}
-          </div>
-          {%- if blog.moderated? -%}
-            <p class="article-template__comment-warning caption">{{ 'blogs.article.moderated' | t }}</p>
-          {%- endif -%}
-          <input type="submit" class="button" value="{{ 'blogs.article.post' | t }}">
-        {% endform %}
-      </div>
+          </p>
+        {%- endif -%}
+        <label for="CommentForm-author">{{ 'blogs.article.name' | t }}</label>
+        <input
+          type="text"
+          name="comment[author]"
+          id="CommentForm-author"
+          autocomplete="name"
+          value="{{ form.author }}"
+          required
+        >
+        <label for="CommentForm-email">{{ 'blogs.article.email' | t }}</label>
+        <input
+          type="email"
+          name="comment[email]"
+          id="CommentForm-email"
+          autocomplete="email"
+          value="{{ form.email }}"
+          required
+        >
+        <label for="CommentForm-body">{{ 'blogs.article.message' | t }}</label>
+        <textarea rows="5" name="comment[body]" id="CommentForm-body" required>{{ form.body }}</textarea>
+        {%- if blog.moderated? -%}
+          <p>{{ 'blogs.article.moderated' | t }}</p>
+        {%- endif -%}
+        {%- assign post_label = 'blogs.article.post' | t -%}
+        {% render 'button', label: post_label, style: 'primary', attrs: 'type="submit"' %}
+      {%- endform -%}
     </div>
   {%- endif -%}
 </article>
 
-<script type="application/ld+json">
-  {{ article | structured_data }}
-</script>
+{% render 'json-ld-article', article: article %}
 
 {% schema %}
 {
-  "name": "t:sections.main-article.name",
+  "name": "Blog post",
   "tag": "section",
-  "class": "section",
+  "class": "section section-main-article",
   "blocks": [
     {
       "type": "@app"
     },
     {
       "type": "featured_image",
-      "name": "t:sections.main-article.blocks.featured_image.name",
+      "name": "Featured image",
+      "limit": 1
+    },
+    {
+      "type": "title",
+      "name": "Title and date",
       "limit": 1,
       "settings": [
         {
-          "type": "select",
-          "id": "image_height",
-          "options": [
-            {
-              "value": "adapt",
-              "label": "t:sections.main-article.blocks.featured_image.settings.image_height.options__1.label"
-            },
-            {
-              "value": "small",
-              "label": "t:sections.main-article.blocks.featured_image.settings.image_height.options__2.label"
-            },
-            {
-              "value": "medium",
-              "label": "t:sections.main-article.blocks.featured_image.settings.image_height.options__3.label"
-            },
-            {
-              "value": "large",
-              "label": "t:sections.main-article.blocks.featured_image.settings.image_height.options__4.label"
-            }
-          ],
-          "default": "adapt",
-          "label": "t:sections.main-article.blocks.featured_image.settings.image_height.label"
+          "type": "checkbox",
+          "id": "show_date",
+          "label": "Show date",
+          "info": "Shows the publish date (Admin > Blog posts) under the H1.",
+          "default": true
         }
       ]
     },
     {
-      "type": "title",
-      "name": "t:sections.main-article.blocks.title.name",
+      "type": "share",
+      "name": "Share",
       "limit": 1,
       "settings": [
         {
-          "type": "checkbox",
-          "id": "blog_show_date",
-          "default": true,
-          "label": "t:sections.main-article.blocks.title.settings.blog_show_date.label"
+          "type": "text",
+          "id": "share_label",
+          "label": "Button label",
+          "info": "Text of the Share button under the title. Opens the phone share sheet, or copies the link on desktop.",
+          "default": "Share"
         },
         {
-          "type": "checkbox",
-          "id": "blog_show_author",
-          "default": false,
-          "label": "t:sections.main-article.blocks.title.settings.blog_show_author.label"
+          "type": "text",
+          "id": "copied_label",
+          "label": "Copied message",
+          "info": "Short message read out and shown for 1.8 s after the link is copied (desktop).",
+          "default": "Link copied"
         }
       ]
     },
     {
       "type": "content",
-      "name": "t:sections.main-article.blocks.content.name",
+      "name": "Content",
       "limit": 1
+    }
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
     },
     {
-      "type": "share",
-      "name": "t:sections.main-article.blocks.share.name",
-      "limit": 2,
-      "settings": [
-        {
-          "type": "text",
-          "id": "share_label",
-          "label": "t:sections.main-article.blocks.share.settings.text.label",
-          "default": "t:sections.main-article.blocks.share.settings.text.default"
-        }
-      ]
+      "type": "text",
+      "id": "back_label",
+      "label": "Back link label",
+      "info": "Centred link under the post that returns to the blog index. Blank hides it.",
+      "default": "Back to blog"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_breadcrumbs",
+      "label": "Show breadcrumbs",
+      "info": "Home › News › post title row above the hero image, with BreadcrumbList structured data (decision 8.11).",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "breadcrumb_home_label",
+      "label": "Breadcrumb home label",
+      "info": "Text of the first breadcrumb, which links to the home page.",
+      "default": "Home"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "info": "Background and text colours of the post area, from the theme palette.",
+      "options": [
+        { "value": "white", "label": "White" },
+        { "value": "surface", "label": "Surface (light grey)" },
+        { "value": "brand-soft", "label": "Brand soft (mint)" },
+        { "value": "brand", "label": "Brand (green)" },
+        { "value": "ink", "label": "Ink (black)" }
+      ],
+      "default": "surface"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "info": "Space above the hero image on desktop; phones use 75% of this value.",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "info": "Space under the back link on desktop; phones use 75% of this value.",
+      "default": 0
     }
   ]
 }

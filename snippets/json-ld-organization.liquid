@@ -1,0 +1,74 @@
+{% comment %}
+  json-ld-organization: Organization structured data (once per page, from layout-head).
+  Used by: snippets/layout-head (theme.liquid, theme.landing.liquid). Do not render it again in sections.
+  Depends on: settings seo_org_name, seo_legal_name, seo_org_logo / logo, social_*_link, seo_same_as,
+  phone_tel, contact_email, contact_address. TinySEO's JSON-LD must be off (decision 8.9).
+{% endcomment %}
+{%- liquid
+  assign org_name = settings.seo_org_name | default: shop.name
+  assign org_logo = settings.seo_org_logo | default: settings.logo
+  assign extra_profiles = settings.seo_same_as | newline_to_br | replace: '<br />', ' '
+  assign profile_source = settings.social_facebook_link | append: ' ' | append: settings.social_instagram_link | append: ' ' | append: settings.social_tiktok_link | append: ' ' | append: settings.social_youtube_link | append: ' ' | append: extra_profiles
+  assign profiles = profile_source | strip_newlines | split: ' '
+  assign same_as = ''
+  for url in profiles
+    assign clean_url = url | strip
+    if clean_url contains 'http'
+      assign same_as = same_as | append: clean_url | append: ' '
+    endif
+  endfor
+  assign same_as_list = same_as | strip | split: ' '
+  assign address_parts = settings.contact_address | strip_newlines | split: ','
+-%}
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": {{ request.origin | append: '/#organization' | json }},
+    "name": {{ org_name | json }},
+    {%- if settings.seo_legal_name != blank %}
+    "legalName": {{ settings.seo_legal_name | json }},
+    {%- endif %}
+    "url": {{ request.origin | append: routes.root_url | json }}
+    {%- if org_logo != blank -%},
+    "logo": {
+      "@type": "ImageObject",
+      "url": {{ org_logo | image_url: width: 600 | prepend: 'https:' | json }},
+      "width": 600,
+      "height": {{ 600 | divided_by: org_logo.aspect_ratio | round }}
+    }
+    {%- endif -%}
+    {%- if same_as_list.size > 0 -%},
+    "sameAs": {{ same_as_list | json }}
+    {%- endif -%}
+    {%- if settings.phone_tel != blank or settings.email != blank -%},
+    "contactPoint": [{
+      "@type": "ContactPoint",
+      "contactType": "customer service",
+      {%- if settings.phone_tel != blank %}
+      "telephone": {{ settings.phone_tel | json }},
+      {%- endif %}
+      {%- if settings.email != blank %}
+      "email": {{ settings.email | json }},
+      {%- endif %}
+      "areaServed": "US",
+      "availableLanguage": "en"
+    }]
+    {%- endif -%}
+    {%- if address_parts.size > 0 -%},
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": {{ address_parts[0] | strip | json }},
+      {%- if address_parts.size > 2 -%}
+        {%- assign region_postal = address_parts[2] | strip | split: ' ' %}
+      "addressLocality": {{ address_parts[1] | strip | json }},
+      "addressRegion": {{ region_postal[0] | json }},
+      {%- if region_postal.size > 1 %}
+      "postalCode": {{ region_postal[1] | json }},
+      {%- endif -%}
+      {%- endif %}
+      "addressCountry": "US"
+    }
+    {%- endif %}
+  }
+</script>

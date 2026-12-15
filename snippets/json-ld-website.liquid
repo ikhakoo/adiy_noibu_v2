@@ -1,0 +1,23 @@
+{% comment %}
+  json-ld-website: WebSite structured data with a site search action (once per page, from layout-head).
+  Used by: snippets/layout-head. Do not render it again in sections.
+  Depends on: settings.seo_org_name, routes.search_url.
+{% endcomment %}
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": {{ request.origin | append: '/#website' | json }},
+    "name": {{ settings.seo_org_name | default: shop.name | json }},
+    "url": {{ request.origin | append: routes.root_url | json }},
+    "publisher": { "@id": {{ request.origin | append: '/#organization' | json }} },
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": {
+        "@type": "EntryPoint",
+        "urlTemplate": {{ request.origin | append: routes.search_url | append: '?q={search_term_string}' | json }}
+      },
+      "query-input": "required name=search_term_string"
+    }
+  }
+</script>
