@@ -46,10 +46,12 @@
   assign seo_title = page_title | default: shop.name
   if current_tags
     assign tags_label = current_tags | join: ', '
-    assign seo_title = seo_title | append: ' &ndash; tagged "' | append: tags_label | append: '"'
+    assign tags_label = 'general.meta.tags' | t: tags: tags_label
+    assign seo_title = seo_title | append: ' &ndash; ' | append: tags_label
   endif
   if current_page != 1
-    assign seo_title = seo_title | append: ' &ndash; Page ' | append: current_page
+    assign page_label = 'general.meta.page' | t: page: current_page
+    assign seo_title = seo_title | append: ' &ndash; ' | append: page_label
   endif
   unless seo_title contains shop.name
     assign seo_title = seo_title | append: ' &ndash; ' | append: shop.name

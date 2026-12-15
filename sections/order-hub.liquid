@@ -43,7 +43,7 @@
   data-msg-not-found="{{ section.settings.msg_not_found | escape }}"
   data-msg-failed="{{ section.settings.msg_failed | escape }}"
   data-busy-label="{{ section.settings.busy_label | escape }}"
-  data-na="N/A"
+  data-na="{{ section.settings.na_label | escape }}"
   data-found-heading="{{ section.settings.found_heading | escape }}"
   data-resources-heading="{{ section.settings.resources_heading | escape }}"
 >
@@ -122,10 +122,10 @@
       <h2 class="oh-res__title" data-r="title"></h2>
       {%- if section.settings.resources_text != blank -%}<p class="oh-res__text">{{ section.settings.resources_text | escape }}</p>{%- endif -%}
       <ul class="oh-res__grid" role="list">
-        <li class="oh-res__card" data-r="manual"><span class="oh-res__icon">{%- render 'icon', name: 'info', size: 20 -%}</span><h3 class="oh-res__name">{{ oh_r[0] | escape }}</h3><a class="btn btn--outline oh-res__btn" download data-r-link>{{ oh_r[4] | escape }} PDF</a></li>
-        <li class="oh-res__card" data-r="footing"><span class="oh-res__icon">{%- render 'icon', name: 'info', size: 20 -%}</span><h3 class="oh-res__name">{{ oh_r[1] | escape }}</h3><a class="btn btn--outline oh-res__btn" download data-r-link>{{ oh_r[4] | escape }} PDF</a></li>
-        <li class="oh-res__card" data-r="video"><span class="oh-res__icon">{%- render 'icon', name: 'play', size: 20 -%}</span><h3 class="oh-res__name">{{ oh_r[2] | escape }}</h3><a class="btn btn--outline oh-res__btn" target="_blank" rel="noopener" data-r-link>{{ oh_r[5] | escape }} <span class="visually-hidden">(opens in a new tab)</span></a></li>
-        <li class="oh-res__card" data-r="app"><span class="oh-res__icon">{%- render 'icon', name: 'share', size: 20 -%}</span><h3 class="oh-res__name">{{ oh_r[3] | escape }}</h3><a class="btn btn--outline oh-res__btn" target="_blank" rel="noopener" data-r-link>{{ oh_r[6] | escape }} <span class="visually-hidden">(opens in a new tab)</span></a></li>
+        <li class="oh-res__card" data-r="manual"><span class="oh-res__icon">{%- render 'icon', name: 'info', size: 20 -%}</span><h3 class="oh-res__name">{{ oh_r[0] | escape }}</h3><a class="btn btn--outline oh-res__btn" download data-r-link>{{ oh_r[4] | escape }} {{ section.settings.pdf_label | escape }}</a></li>
+        <li class="oh-res__card" data-r="footing"><span class="oh-res__icon">{%- render 'icon', name: 'info', size: 20 -%}</span><h3 class="oh-res__name">{{ oh_r[1] | escape }}</h3><a class="btn btn--outline oh-res__btn" download data-r-link>{{ oh_r[4] | escape }} {{ section.settings.pdf_label | escape }}</a></li>
+        <li class="oh-res__card" data-r="video"><span class="oh-res__icon">{%- render 'icon', name: 'play', size: 20 -%}</span><h3 class="oh-res__name">{{ oh_r[2] | escape }}</h3><a class="btn btn--outline oh-res__btn" target="_blank" rel="noopener" data-r-link>{{ oh_r[5] | escape }} <span class="visually-hidden">({{ 'adiy.accessibility.opens_new_tab' | t }})</span></a></li>
+        <li class="oh-res__card" data-r="app"><span class="oh-res__icon">{%- render 'icon', name: 'share', size: 20 -%}</span><h3 class="oh-res__name">{{ oh_r[3] | escape }}</h3><a class="btn btn--outline oh-res__btn" target="_blank" rel="noopener" data-r-link>{{ oh_r[6] | escape }} <span class="visually-hidden">({{ 'adiy.accessibility.opens_new_tab' | t }})</span></a></li>
       </ul>
     </section>
   </template>
@@ -200,7 +200,7 @@
             {%- if block.settings.video_url != blank -%}
               <a class="oh-video" href="{{ block.settings.video_url }}" target="_blank" rel="noopener" data-step-only="{{ block.settings.step }}" {{ block.shopify_attributes }}>
                 {%- render 'responsive-image', image: block.settings.poster, widths: '600,900,1200', sizes: '(min-width: 750px) 912px, 100vw', alt: block.settings.alt, class: 'oh-video__img' -%}
-                <span class="oh-video__play">{%- render 'icon', name: 'play', size: 28 -%}<span class="visually-hidden">{{ block.settings.alt | escape }} (opens in a new tab)</span></span>
+                <span class="oh-video__play">{%- render 'icon', name: 'play', size: 28 -%}<span class="visually-hidden">{{ block.settings.alt | escape }} ({{ 'adiy.accessibility.opens_new_tab' | t }})</span></span>
               </a>
             {%- endif -%}
           {%- when 'delivery' -%}
@@ -263,6 +263,8 @@
     { "type": "text", "id": "resources_heading", "label": "Resources heading", "default": "Everything You Need to Build Your Deck — [product]", "info": "One block per ordered item; [product] = product | (variant)." },
     { "type": "text", "id": "resources_text", "label": "Resources text", "default": "Your plans, instructions, videos, and interactive 3D guide for this variant.", "info": "Under the resources heading." },
     { "type": "textarea", "id": "resource_labels", "label": "Resource labels", "default": "Installation Guide|Footing Plan|Composite Installation|3D Instructional App|Download|Watch video|Open app", "info": "Card titles (4) then button labels (download, video, app), separated by |. A card is hidden when the order has no link for it." },
+    { "type": "text", "id": "pdf_label", "label": "Download file type", "default": "PDF", "info": "Printed after the download button label on the installation-guide and footing-plan cards (e.g. Download PDF)." },
+    { "type": "text", "id": "na_label", "label": "Missing value", "default": "N/A", "info": "Shown on the order card when the tracker returns no value (and for [name] in the heading)." },
     { "type": "text", "id": "back_label", "label": "Back link", "default": "Back to Search", "info": "Returns to an empty search box." },
     { "type": "header", "content": "Data (order tracker)" },
     { "type": "text", "id": "endpoint", "label": "Tracker endpoint", "default": "https://adiy-order-tracker.a-diy.workers.dev/track", "info": "The live order-tracker worker; called as ?order=N. Never put API keys here." },
