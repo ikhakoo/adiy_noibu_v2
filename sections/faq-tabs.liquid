@@ -69,10 +69,17 @@
           >
             <adiy-accordion class="faq-tabs__accordion" data-exclusive="true" data-first-open="false">
               {%- for item in cat_items -%}
-                {%- assign item_id = 'Faq-' | append: uid | append: '-' | append: anchor | append: '-' | append: forloop.index -%}
+                {%- liquid
+                  assign item_id = 'Faq-' | append: uid | append: '-' | append: anchor | append: '-' | append: forloop.index
+                  if item.answer.type contains 'rich_text'
+                    assign answer_html = item.answer | metafield_tag
+                  else
+                    assign answer_html = item.answer.value
+                  endif
+                -%}
                 {%- render 'faq-item',
                   question: item.question.value,
-                  answer: item.answer.value,
+                  answer: answer_html,
                   item_id: item_id,
                   question_tag: s.question_tag
                 -%}

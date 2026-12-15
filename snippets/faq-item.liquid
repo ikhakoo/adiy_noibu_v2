@@ -6,7 +6,8 @@
 
   Params:
   - question: plain text question
-  - answer: answer HTML (rich text) or plain text (newline_to_br applied when it has no tags)
+  - answer: answer HTML (rich text: the caller renders it with metafield_tag) or plain text
+    (escaped and newline_to_br applied when it has no tags)
   - item_id: unique id (string)
   - question_tag: wrapper tag for the question: 'p' (default), 'h3' or 'h4'
   - open: boolean, open on load
@@ -15,7 +16,7 @@
   assign q_tag = question_tag | default: 'p'
   assign answer_html = answer
   unless answer contains '<'
-    assign answer_html = answer | newline_to_br | prepend: '<p>' | append: '</p>'
+    assign answer_html = answer | escape | newline_to_br | prepend: '<p>' | append: '</p>'
   endunless
 -%}
 <div class="faq-item{% if open %} is-open{% endif %}" data-acc-item>
@@ -28,7 +29,7 @@
       aria-controls="{{ item_id }}-a"
       data-acc-trigger
     >
-      <span class="faq-item__question">{{ question }}</span>
+      <span class="faq-item__question">{{ question | escape }}</span>
       <span class="faq-item__icon" aria-hidden="true">{% render 'icon', name: 'chevron', size: 22 %}</span>
     </button>
   </{{ q_tag }}>
