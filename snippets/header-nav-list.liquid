@@ -1,0 +1,95 @@
+{% comment %}
+  header-nav-list: one desktop menu list of the header (left or right of the logo).
+  The link whose handle matches `mega_handle` opens the deck-card mega panel (blocks `mega_card`); any other link
+  with child links opens a small dropdown. Both use <adiy-mega-menu> (assets/adiy-mega-menu.js): hover opens,
+  160ms close delay, separate chevron <button aria-expanded aria-controls> for keyboard and touch, Esc closes.
+  Used by: sections/header.liquid only. Dependencies: snippets mega-card, icon.
+
+  @param menu        {linklist} section.settings.menu_left / menu_right
+  @param mega_handle {string}   handle of the link that opens the mega panel
+  @param mega_blocks {array}    the header's mega_card blocks
+  @param section_id  {string}   section.id (unique ids)
+  @param prefix      {string}   'L' | 'R' (unique ids)
+  @param offset      {number}   optional: skip the first n links (one menu split around the logo)
+  @param limit       {number}   optional: show at most n links
+{% endcomment %}
+{%- liquid
+  assign from = offset | default: 0
+  assign max = limit | default: 50
+-%}
+{%- if menu != blank and menu.links.size > from -%}
+  <ul class="adiy-nav" role="list">
+    {%- for link in menu.links offset: from limit: max -%}
+      {%- liquid
+        assign is_mega = false
+        if link.handle == mega_handle and mega_blocks.size > 0
+          assign is_mega = true
+        endif
+        assign panel_id = 'HeaderPanel-' | append: section_id | append: '-' | append: prefix | append: forloop.index
+      -%}
+      {%- if is_mega or link.links != blank -%}
+        <li class="adiy-nav__item{% if is_mega %} adiy-nav__item--mega{% else %} adiy-nav__item--dropdown{% endif %}">
+          <adiy-mega-menu class="adiy-mega" data-close-delay="160">
+            <a
+              class="adiy-nav__link"
+              href="{{ link.url }}"
+              {% if link.current %}
+                aria-current="page"
+              {% endif %}
+            >
+              <span class="adiy-nav__text">{{ link.title | escape }}</span>
+            </a>
+            <button
+              type="button"
+              class="adiy-nav__toggle"
+              aria-expanded="false"
+              aria-controls="{{ panel_id }}"
+            >
+              <span class="visually-hidden">{{ link.title | escape }}</span>
+              <span class="adiy-nav__chevron" aria-hidden="true">{%- render 'icon', name: 'chevron', size: 20 -%}</span>
+            </button>
+            <div class="adiy-mega__panel" id="{{ panel_id }}">
+              {%- if is_mega -%}
+                <div class="adiy-mega__card">
+                  {%- for block in mega_blocks -%}
+                    {%- render 'mega-card', block: block, variant: 'desktop' -%}
+                  {%- endfor -%}
+                </div>
+              {%- else -%}
+                <ul class="adiy-mega__list" role="list">
+                  {%- for child in link.links -%}
+                    <li>
+                      <a
+                        class="adiy-mega__link"
+                        href="{{ child.url }}"
+                        {% if child.current %}
+                          aria-current="page"
+                        {% endif %}
+                      >
+                        {{- child.title | escape -}}
+                      </a>
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              {%- endif -%}
+            </div>
+          </adiy-mega-menu>
+        </li>
+      {%- else -%}
+        <li class="adiy-nav__item">
+          <a
+            class="adiy-nav__link"
+            href="{{ link.url }}"
+            {% if link.current %}
+              aria-current="page"
+            {% endif %}
+          >
+            <span class="adiy-nav__text">{{ link.title | escape }}</span>
+          </a>
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  </ul>
+{%- elsif request.design_mode and menu == blank -%}
+  <span class="adiy-placeholder">[Choose a menu]</span>
+{%- endif -%}

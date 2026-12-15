@@ -1,0 +1,18 @@
+{% comment %}
+  Header cart link contents: cart icon, the "Cart" label and the "(n)" count bubble (empty at 0).
+  Used by: sections/header.liquid (inside <a id="cart-icon-bubble">) and sections/cart-icon-bubble.liquid
+  (Section Rendering target that cart.js / cart-drawer.js / quick-add use to refresh the bubble).
+  Both must output exactly this markup, so keep it in this one snippet.
+  Dependencies: snippet icon (name: cart), locale keys templates.cart.cart and sections.header.cart_count.
+{% endcomment %}
+<span class="adiy-cart-link__icon" aria-hidden="true">{%- render 'icon', name: 'cart', size: 19 -%}</span>
+<span class="adiy-cart-link__item">
+  <span class="adiy-cart-link__label" aria-hidden="true">{{ 'templates.cart.cart' | t }}</span>
+  <span class="adiy-cart-link__bubble" aria-hidden="true">
+    {%- if cart.item_count > 0 -%}({{ cart.item_count }}){%- endif -%}
+  </span>
+</span>
+<span class="visually-hidden">
+  {{- 'templates.cart.cart' | t -}}
+  {%- if cart.item_count > 0 %}, {{ 'sections.header.cart_count' | t: count: cart.item_count }}{%- endif -%}
+</span>
