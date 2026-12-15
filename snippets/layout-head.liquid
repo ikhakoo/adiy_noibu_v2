@@ -39,7 +39,11 @@
 {%- if seo_description != blank %}
   <meta name="description" content="{{ seo_description | strip_html | strip_newlines | escape }}">
 {%- endif %}
-{%- if template.name == 'search' or template.name == 'password' %}
+{%- comment -%}
+  noindex: search, password, the consultation thank-you page (template suffix dc-ty-page), and any page whose
+  Shopify SEO metafield seo.hidden = 1 (Admin: page > Search engine listing > hide, or the metafield itself).
+{%- endcomment -%}
+{%- if template.name == 'search' or template.name == 'password' or template.suffix == 'dc-ty-page' or page.metafields.seo.hidden == 1 %}
   <meta name="robots" content="noindex">
 {%- endif %}
 

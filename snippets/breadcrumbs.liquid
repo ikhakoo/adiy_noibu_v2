@@ -4,10 +4,10 @@
   Depends on: snippets/json-ld-breadcrumbs, snippets/icon (chevron-right), base.css (.breadcrumbs), locales adiy.breadcrumbs.*.
 
   Accepts:
-  - items {string} either format:
-      A) trail AFTER "Home", entries separated by '::', each 'Label|URL', e.g. 'Blog|/blogs/news::Post title'
-      B) Home explicit, entries separated by '||', each 'Label::URL', e.g. 'Home::/||News::/blogs/news||Post title::'
-    In both, The last entry is the current
+  - items {string} CANONICAL: entries separated by '||', each 'Label::URL', e.g.
+      'Home::/||News::/blogs/news||Post title::'  (Home entry optional; last entry = current page, URL may be empty)
+    Also accepted: 'Label|URL||Current|' (pipe inside entries) and legacy 'Label|URL::Current' (Home implicit).
+    In all formats, The last entry is the current
     page: its URL may be omitted (canonical_url is used) and it renders as text with aria-current="page".
     Example: 'Deck Builders Near Me|/pages/deck-builders-near-me::New York'
   - class {string} extra classes
@@ -18,16 +18,28 @@
     {% render 'breadcrumbs', items: crumbs %}
 {% endcomment %}
 {%- liquid
-  # Accept both formats: 'Label|/url::Current' (Home implicit) and 'Home::/||Label::/url||Current::' (Home explicit).
+  # Canonical format: 'Home::/||Label::/url||Current::' (entries '||', label/url '::'; Home optional, last = current).
+  # Also accepted: 'Label|/url||Current|' and legacy 'Label|/url::Current' (Home implicit).
   assign crumb_source = items
+  assign canonical_format = false
   if items contains '||'
+    assign canonical_format = true
+  endif
+  unless items contains '|'
+    assign canonical_format = true
+  endunless
+  if canonical_format
     assign crumb_source = ''
     assign raw_entries = items | split: '||'
     for raw in raw_entries
-      assign raw_parts = raw | split: '::'
+      if raw contains '::'
+        assign raw_parts = raw | split: '::'
+      else
+        assign raw_parts = raw | split: '|'
+      endif
       assign raw_label = raw_parts[0] | strip
       assign raw_url = raw_parts[1] | strip
-      if forloop.first and raw_url == routes.root_url
+      if forloop.first and raw_url == routes.root_url or forloop.first and raw_url == '/'
         continue
       endif
       if raw_label == blank

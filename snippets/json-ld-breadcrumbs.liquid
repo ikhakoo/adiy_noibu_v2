@@ -1,23 +1,55 @@
 {% comment %}
   json-ld-breadcrumbs: BreadcrumbList structured data (Home + items).
   Used by: snippets/breadcrumbs (automatically), or directly by templates that need the markup without a visible trail.
-  Depends on: nothing. Same `items` formats as snippets/breadcrumbs (A 'Label|URL::Current' or B 'Home::/||Label::URL||Current::'):
-  - items {string} 'Label|URL::Label|URL::Current label' (Home is added first; last URL defaults to canonical_url).
-    Relative URLs are made absolute with request.origin.
-
-  Usage: {% render 'json-ld-breadcrumbs', items: 'Blog|/blogs/news::Article title' %}
+  Depends on: nothing. Same `items` formats as snippets/breadcrumbs (canonical 'Home::/||Label::URL||Current::'; also 'Label|URL||Current|' and 'Label|URL::Current'):
+  - items {string} optional. Home is always first; last URL defaults to canonical_url.
+    Without items the trail is built from the template: Home > product / collection / page / blog / policy title,
+    or Home > blog > article.
+  Usage: {% render 'json-ld-breadcrumbs' %}  or  {% render 'json-ld-breadcrumbs', items: 'News::/blogs/news||Post title::' %}
+  Relative URLs are made absolute with request.origin.
 {% endcomment %}
 {%- liquid
-  # Accept both formats: 'Label|/url::Current' (Home implicit) and 'Home::/||Label::/url||Current::' (Home explicit).
+  # No items: build the trail from the current template.
+  if items == blank
+    case request.page_type
+      when 'product'
+        assign items = product.title | append: '::'
+      when 'collection'
+        assign items = collection.title | append: '::'
+      when 'page'
+        assign items = page.title | append: '::'
+      when 'blog'
+        assign items = blog.title | append: '::'
+      when 'article'
+        assign items = blog.title | append: '::' | append: blog.url | append: '||' | append: article.title | append: '::'
+      when 'policy'
+        assign items = policy.title | append: '::'
+    endcase
+  endif
+-%}
+{%- liquid
+  # Canonical format: 'Home::/||Label::/url||Current::' (entries '||', label/url '::'; Home optional, last = current).
+  # Also accepted: 'Label|/url||Current|' and legacy 'Label|/url::Current' (Home implicit).
   assign crumb_source = items
+  assign canonical_format = false
   if items contains '||'
+    assign canonical_format = true
+  endif
+  unless items contains '|'
+    assign canonical_format = true
+  endunless
+  if canonical_format
     assign crumb_source = ''
     assign raw_entries = items | split: '||'
     for raw in raw_entries
-      assign raw_parts = raw | split: '::'
+      if raw contains '::'
+        assign raw_parts = raw | split: '::'
+      else
+        assign raw_parts = raw | split: '|'
+      endif
       assign raw_label = raw_parts[0] | strip
       assign raw_url = raw_parts[1] | strip
-      if forloop.first and raw_url == routes.root_url
+      if forloop.first and raw_url == routes.root_url or forloop.first and raw_url == '/'
         continue
       endif
       if raw_label == blank

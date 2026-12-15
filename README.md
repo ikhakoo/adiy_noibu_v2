@@ -57,6 +57,7 @@ Hover: brand → ink. Focus ring: 2px solid brand, offset 2px (white on ink/bran
 - Copy defaults are the exact strings from `copy/<page>.json`. Missing facts are never invented: an empty value shows
   `[To be supplied]` in the theme editor only and is hidden on the storefront.
 - Prices always come from product/variant data with money filters.
+- noindex: search, password, template suffix `dc-ty-page`, and pages with the `seo.hidden` metafield = 1.
 
 ## Core snippets (API)
 
@@ -67,14 +68,15 @@ Hover: brand → ink. Focus ring: 2px solid brand, offset 2px (white on ink/bran
 | `section-heading` | `eyebrow`, `heading`, `tag` (h1–h4, p), `visual` (size class), `subheading`, `align` (left · center), `class` |
 | `icon` | `name`, `size` (20), `class`, `label` (else decorative) |
 | `stars` | `rating`, `size` (16), `class` — brand green, accessible name "Rated X out of 5" |
-| `breadcrumbs` | `items` = `'Label|/url::Label|/url::Current'` (Home added; last = current), `class`, `schema` (default true → BreadcrumbList) |
+| `breadcrumbs` | `items` CANONICAL `'Home::/||Label::/url||Current::'` (entries `||`, label/url `::`, Home optional and always shown, last = current, URL may be empty); also accepts `'Label|/url||Current|'` and `'Label|/url::Current'`. Visible labels truncated to 50 chars, JSON-LD keeps them whole. `class`, `schema` (default true → BreadcrumbList) |
 | `section-style` | `section` |
 | `token-replace` | `text`, `state`, `city`, `abbr`, `wood_from`, `composite_from` — `[state] [abbr] [city] [city_state] [wood_from] [composite_from]` |
 | `json-ld-organization`, `json-ld-website` | none — already rendered once per page by `layout-head`; never render them in sections |
-| `json-ld-breadcrumbs` | `items` (same format as `breadcrumbs`) |
+| `json-ld-breadcrumbs` | `items` optional (same formats as `breadcrumbs`); without it the trail is built from the template (product / collection / page / blog / policy title, or blog > article) |
 | `json-ld-faq` | `items` (FAQ item metaobjects or blocks with `question`/`answer`; blank or "[… to be supplied]" answers skipped) |
 | `json-ld-product` | `product`, `use_deck_price` (reserve), `price_valid_until`, `url`. AggregateRating only from `reviews.rating` + `reviews.rating_count` > 0 |
 | `json-ld-article` | `article` |
+| Global settings ids (selection) | `email`, `phone_display`, `phone_tel`, `partners_email`, `partner_apply_url`, `partner_login_url`, `tracking_phone`, `rating_value`, `rating_count`, `rating_distribution`, `financing_months`, `promo_code`, `promo_amount`, `sale_end`, `delivery_min_days`, `delivery_max_days`, `chat_selector` |
 | Layout helpers | `layout-head`, `layout-scripts`, `head-styles` (used by the layouts only) |
 
 ## Adding pages
