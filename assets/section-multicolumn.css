@@ -104,6 +104,15 @@
 .multicolumn__grid--classic { --mc-ratio: 406 / 284; }
 .multicolumn__grid--square { --mc-ratio: 1 / 1; }
 .multicolumn__grid--portrait { --mc-ratio: 421 / 632; }
+.multicolumn__grid--circle { --mc-ratio: 1 / 1; }
+/* Round icon (Consultation c223/c224): 96px circle centred above the text */
+.multicolumn__grid--circle .mc-card__media {
+  aspect-ratio: var(--mc-ratio);
+  align-self: center;
+  width: 96px;
+  margin: 0 0 26px;
+  border-radius: 50%;
+}
 
 .multicolumn__grid:not(.multicolumn__grid--auto) .mc-card__img,
 .multicolumn__grid:not(.multicolumn__grid--auto) .mc-card__media > img,
@@ -529,11 +538,14 @@
   background: var(--c-white);
 }
 
+/* Consultation "Plan your deck" c104/c105: cards 8px apart, 1px border in body colour, square corners, pad 16 16 10 */
 .multicolumn--bordered .mc-card {
-  padding: 24px;
-  border: 1px solid var(--scheme-line, var(--c-line));
-  border-radius: 12px;
+  padding: 16px 16px 10px;
+  border: 1px solid var(--scheme-body, var(--c-body));
+  border-radius: 0;
 }
+
+.multicolumn--plain.multicolumn--bordered .multicolumn__grid { gap: 8px; }
 
 .multicolumn--compact .mc-card__title {
   font-size: 20px;
@@ -842,6 +854,56 @@
   .multicolumn--choice .mc-card__title { font-size: 19px; line-height: 23.75px; letter-spacing: -0.19px; }
 }
 
+/* ---------- Editor-only note when a metafield-driven section is empty ---------- */
+.multicolumn__placeholder { margin: 0 auto; padding: 18px 22px; border: 1px dashed var(--c-line); border-radius: 12px; text-align: center; font-size: 15px; }
+
+/* ---------- Text sizes: medium (ByMaterial "Still deciding?" c106/c107: title 24/28.8 600, list 16/24, card gap 18)
+   and large (deck-type c96-c97, Consultation c111/c226: title 28/42 500, text 18/32.4 body colour 10px under the title) ---------- */
+.multicolumn--medium .mc-card__body { gap: 18px; }
+.multicolumn--medium .mc-card__title { font-size: 24px; line-height: 28.8px; font-weight: 600; letter-spacing: normal; }
+.multicolumn--medium .mc-card__text,
+.multicolumn--medium .mc-card__list { font-size: 16px; line-height: 24px; }
+.multicolumn--medium .mc-card__list { gap: 12px; color: var(--scheme-text, var(--c-text)); }
+.multicolumn--medium .mc-card__list li { gap: 12px; }
+.multicolumn--large .mc-card__body { gap: 10px; }
+.multicolumn--large .mc-card__title { font-size: 28px; line-height: 42px; font-weight: 500; letter-spacing: var(--ls-body); }
+.multicolumn--large .mc-card__text { color: var(--scheme-body, var(--c-body)); font-size: 18px; line-height: 32.4px; letter-spacing: normal; }
+.multicolumn--large .mc-card__text p { margin: 0; }
+.multicolumn--large .multicolumn__grid--center .mc-card__text { text-align: center; }
+
+/* ---------- Text cards (deck-type c92-c99): 3 across 1300 with 8px gaps, white + 4% text tint, square corners, pad 25 ---------- */
+.multicolumn--text .multicolumn__grid { gap: 8px; }
+.multicolumn--text .mc-card {
+  padding: 25px;
+  border-radius: 0;
+  background-color: var(--c-white);
+  background-image: linear-gradient(var(--c-tint), var(--c-tint));
+}
+.multicolumn--text .mc-card__media { margin-bottom: 15px; }
+
+/* ---------- Contained side-by-side panels (WhyADIY c75-c83): two grey panels in the page width, 20px apart,
+   radius 16, pad 25/20; panel title H2 40/52 600 15px above the items; items 15px apart, title 16/20.8 600, text 14/21 muted ---------- */
+.multicolumn--split-panels.multicolumn--contained .multicolumn__inner { max-width: var(--page, 1400px); padding: 0 var(--page-gutter, 50px); }
+.multicolumn--split-panels.multicolumn--contained .multicolumn__grid { gap: 20px; }
+.multicolumn--split-panels.multicolumn--contained .mc-card { padding: 25px 20px; border-radius: 16px; background-color: var(--c-surface); }
+.multicolumn--split-panels.multicolumn--contained .mc-card__title { margin-bottom: 15px; font-size: var(--fs-h2, 40px); line-height: var(--lh-h2, 52px); font-weight: 600; letter-spacing: normal; }
+.mc-card__features { display: flex; flex-direction: column; gap: 15px; margin: 0; padding: 0; list-style: none; }
+.mc-card__features .mc-feature { padding: 0; border-radius: 0; background: none; }
+.mc-card__features .mc-feature__title { margin: 0 0 2.5px; font-size: 16px; line-height: 20.8px; font-weight: 600; color: var(--scheme-text, var(--c-text)); }
+.mc-card__features .mc-feature__text { font-size: 14px; line-height: 21px; color: var(--scheme-muted, var(--c-muted)); }
+@media screen and (max-width: 749px) {
+  /* MFloating c74-c77: title 22/33, text stays 18/32.4; cards 4px apart */
+  .multicolumn--large .mc-card__title { font-size: 22px; line-height: 33px; }
+  .multicolumn--text .multicolumn__grid { gap: 4px; }
+  /* MWhyADIY c55-c61: panels stacked 15px apart, pad 17.5/12.5, title 28/36.4, item 15/19.5 + 13/19.5 */
+  .multicolumn--split-panels.multicolumn--contained .multicolumn__inner { padding: 0 var(--page-gutter, 15px); }
+  .multicolumn--split-panels.multicolumn--contained .multicolumn__grid { gap: 15px; }
+  .multicolumn--split-panels.multicolumn--contained .mc-card { padding: 17.5px 12.5px; }
+  .multicolumn--split-panels.multicolumn--contained .mc-card__title { font-size: 28px; line-height: 36.4px; }
+  .mc-card__features .mc-feature__title { font-size: 15px; line-height: 19.5px; }
+  .mc-card__features .mc-feature__text { font-size: 13px; line-height: 19.5px; }
+}
+
 /* ---------- Contact cards (card_style contact; FAQ contact_cards_pEMcBK) ----------
    Wireframe: 3 × 384px white cards, gap 24, centred; pad 32/28 (phone 22/18), radius 16, shadow 0 4 15 (--c-shadow);
    24px icon + title 20/26 500 on one row (gap 12, 16 below); first paragraph 16/28.8 (phone 18/32.4), then
@@ -940,3 +1002,12 @@
   .multicolumn--contact .mc-card__text p:first-child { font-size: 18px; line-height: 32.4px; }
 }
 
+@media screen and (max-width: 749px) {
+  /* MConsultation c84-c91 (plan): 2 columns 4px apart, bordered cards pad 10, 30px icons, title 18/27 */
+  .multicolumn--plain.multicolumn--bordered .multicolumn__grid { gap: 4px; }
+  .multicolumn--bordered .mc-card { padding: 10px; }
+  .multicolumn--bordered.multicolumn--large .mc-card__title { font-size: 18px; line-height: 27px; }
+  /* MConsultation c201-c208 (why build): 80px icon, radius 15 */
+  .multicolumn__grid--circle .mc-card__media { width: 80px; margin-bottom: 0; border-radius: 15px; }
+  .multicolumn--large .multicolumn__grid--circle { gap: 4px; }
+}

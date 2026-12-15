@@ -67,16 +67,20 @@
 
 {%- if items.size > 0 -%}
   <div
-    class="icon-strip icon-strip--{{ s.layout }} icon-strip--{{ s.container }} scheme-{{ s.color_scheme }}"
+    class="icon-strip icon-strip--{{ s.layout }} icon-strip--{{ s.container }}{% if s.container == 'pill' %} icon-strip--box-{{ s.box_color | default: 'line' }}{% endif %} scheme-{{ s.color_scheme }}"
     {% if s.anchor_id != blank %}
       id="{{ s.anchor_id | handleize }}"
     {% endif %}
   >
     <div class="icon-strip__wrap page-width">
-      {%- if s.heading != blank -%}
+      {%- if s.heading != blank and s.container != 'card' -%}
         {%- render 'section-heading', heading: s.heading, tag: s.heading_tag, visual: 'h3', align: 'center', class: 'icon-strip__heading' -%}
       {%- endif -%}
       <div class="icon-strip__box">
+        {%- comment -%} Brand card (ByMaterial kit-promise band): the heading sits inside the green card. {%- endcomment -%}
+        {%- if s.heading != blank and s.container == 'card' -%}
+          {%- render 'section-heading', heading: s.heading, tag: s.heading_tag, visual: 'h3', align: 'center', class: 'icon-strip__heading' -%}
+        {%- endif -%}
         <div class="icon-strip__viewport">
           <ul class="icon-strip__group" role="list">
             {{- item_list -}}
@@ -126,9 +130,14 @@
       "default": "row-marquee"
     },
     {
-      "type": "select", "id": "container", "label": "Container", "info": "Plain (Home) or a rounded pill band (Deck kits).",
-      "options": [ { "value": "plain", "label": "Plain" }, { "value": "pill", "label": "Pill band" } ],
+      "type": "select", "id": "container", "label": "Container", "info": "Plain (Home), a rounded pill band (Deck kits), or a brand-green card with the heading inside and the items as a 4-column grid, icon above text (By material kit-promise band; use Row layout).",
+      "options": [ { "value": "plain", "label": "Plain" }, { "value": "pill", "label": "Pill band" }, { "value": "card", "label": "Brand card" } ],
       "default": "plain"
+    },
+    {
+      "type": "select", "id": "box_color", "visible_if": "{{ section.settings.container == 'pill' }}", "label": "Pill band colour", "info": "Fill of the rounded band (desktop). Line grey stands out on a Light grey section (Deck kits, State, City); Light grey suits a white section.",
+      "options": [ { "value": "line", "label": "Line grey" }, { "value": "surface", "label": "Light grey" }, { "value": "white", "label": "White" }, { "value": "brand-soft", "label": "Brand tint" } ],
+      "default": "line"
     },
     { "type": "range", "id": "speed", "visible_if": "{{ section.settings.layout != 'row' }}", "label": "Marquee loop time", "info": "Seconds for one full marquee loop (stops under reduced motion).", "min": 10, "max": 60, "step": 1, "unit": "s", "default": 20 },
     { "type": "text", "id": "pause_label", "visible_if": "{{ section.settings.layout != 'row' }}", "label": "Pause button label", "info": "Screen-reader name of the small pause/play button on the marquee (checked = paused). The marquee also pauses on hover and keyboard focus.", "default": "Pause scrolling" },

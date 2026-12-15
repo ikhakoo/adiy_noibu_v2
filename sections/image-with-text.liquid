@@ -100,8 +100,8 @@
   {%- endcase -%}
 {%- endcapture -%}
 
-{%- capture content_html -%}
-  {%- comment -%} Section-level content (optional): rendered before the blocks. {%- endcomment -%}
+{%- capture head_html -%}
+  {%- comment -%} Section-level content (optional): rendered before the blocks, or centred above media and text (head_above). {%- endcomment -%}
   {%- if s.eyebrow != blank -%}<p class="iwt__eyebrow">{{ s.eyebrow | escape }}</p>{%- endif -%}
   {%- if s.heading != blank or s.heading_accent != blank -%}
     {%- assign stag = s.heading_tag | default: 'h2' -%}
@@ -111,6 +111,13 @@
     </{{ stag }}>
   {%- endif -%}
   {%- if s.text != blank -%}<div class="iwt__text rte">{{ s.text }}</div>{%- endif -%}
+{%- endcapture -%}
+{%- assign head_html = head_html | strip -%}
+{%- assign head_above = false -%}
+{%- if s.head_above and s.layout != 'rows' and head_html != blank -%}{%- assign head_above = true -%}{%- endif -%}
+
+{%- capture content_html -%}
+  {%- unless head_above -%}{{ head_html }}{%- endunless -%}
   {%- assign prev_type = '' -%}
   {%- assign photo_done = false -%}
   {%- for block in section.blocks -%}
@@ -235,9 +242,9 @@
 {%- endcapture -%}
 
 {%- assign content_html = content_html | strip -%}
-{%- if has_media or content_html != blank or rows.size > 0 -%}
+{%- if has_media or content_html != blank or head_above or rows.size > 0 -%}
   <div
-    class="iwt iwt--{{ s.layout }} iwt--media-{{ s.media_side }} iwt--mw-{{ s.media_width }} iwt--ratio-{{ s.media_ratio }} iwt--fit-{{ s.media_fit }} iwt--align-{{ s.text_align }}{% if s.mobile_media_first %} iwt--m-media-first{% endif %} scheme-{{ s.color_scheme }}"
+    class="iwt iwt--{{ s.layout }} iwt--media-{{ s.media_side }} iwt--mw-{{ s.media_width }} iwt--ratio-{{ s.media_ratio }} iwt--fit-{{ s.media_fit }} iwt--align-{{ s.text_align }}{% if s.mobile_media_first %} iwt--m-media-first{% endif %}{% if head_above %} iwt--head-above{% endif %} scheme-{{ s.color_scheme }}"
     {% if s.anchor_id != blank %}
       id="{{ s.anchor_id | handleize }}"
     {% endif %}
@@ -301,6 +308,7 @@
           {%- endfor -%}
         </div>
       {%- else -%}
+        {%- if head_above -%}<div class="iwt__head">{{ head_html }}</div>{%- endif -%}
         <div class="iwt__card iwt__card--{{ s.card_scheme }}">
           <div class="iwt__grid">
             {%- if has_media -%}
@@ -392,6 +400,7 @@
       "options": [ { "value": "center", "label": "Center" }, { "value": "left", "label": "Left" } ],
       "default": "center"
     },
+    { "type": "checkbox", "id": "head_above", "label": "Heading above media and text", "info": "Split and card layouts: the section eyebrow, heading and text sit centred above the media and the blocks (State 'Engineering, Strength and Warranty').", "default": false },
     { "type": "checkbox", "id": "mobile_media_first", "label": "Media first on phones", "info": "Off = text above the media on phones (Home).", "default": false },
     { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "info": "Space above the section on screens 750px and wider.", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 52 },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "info": "Space below the section on screens 750px and wider.", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 52 },
