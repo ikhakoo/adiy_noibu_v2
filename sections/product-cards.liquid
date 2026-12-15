@@ -78,6 +78,10 @@
             endif
             # Overlay cards (material hub): "From $3,699 · 15 sizes". [count] = values of the product's Size option.
             assign sizes_text = ''
+            assign overlay_price = bs.price_text
+            if overlay_price == blank and product != blank
+              assign overlay_price = product.price_min | money_without_trailing_zeros
+            endif
             if bs.sizes_label != blank and product != blank
               assign size_count = 0
               for opt in product.options_with_values
@@ -133,10 +137,10 @@
                   {%- endif -%}
                 </{{ ctag }}>
               {%- endif -%}
-              {%- if style == 'overlay' and bs.show_price and price_text != blank -%}
+              {%- if style == 'overlay' and bs.show_price and overlay_price != blank -%}
                 <p class="pc-card__price">
                   {%- if bs.price_prefix != blank -%}<span class="pc-card__from">{{ bs.price_prefix | escape }}</span> {% endif -%}
-                  <span class="pc-card__amount">{{ price_text }}</span>
+                  <span class="pc-card__amount">{{ overlay_price }}</span>
                   {%- if sizes_text != blank %} · {{ sizes_text | escape }}{%- endif -%}
                 </p>
               {%- endif -%}
