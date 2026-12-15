@@ -1,0 +1,34 @@
+{% comment %}
+  deck-extra — resolves the deck_size_extra entry of a deck_size_page entry and prints its reference as
+  "deck_size_extra/<handle>" (nothing when there is none). Capture the output and look it up, like material-context:
+
+    {%- liquid
+      capture dx_ref
+        render 'deck-extra', ds: ds
+      endcapture
+      assign dx_ref = dx_ref | strip | split: '/'
+      assign dx = metaobjects[dx_ref[0]][dx_ref[1]]
+    -%}
+
+  Why: the live deck_size_page definition is at Shopify's 40-field maximum, so the fields added for this theme
+  (eyebrow, card_image, fit_heading, timeline_intro; material entries: crate_items, layers, layers_image, timeline,
+  warranty_stat, warranty_stat_label) live on the companion metaobject deck_size_extra, one entry per deck_size_page
+  entry with the SAME handle (wood-12x12-seo … wood-material). Callers read dx first, then the old deck_size_page key.
+  Params: ds = a deck_size_page entry (a size, or the material entry wood-material / composite-material).
+  Resolution order:
+    1. ds.collection → collection custom.deck_size_extra (set in Admin on every size and material collection);
+    2. metaobjects.deck_size_extra[ds.system.handle] (same handle, e.g. a size card whose collection link is missing).
+  Used by: size-hero, size-card, steps, deck-layers, kit-inclusions, stat-band.
+{% endcomment %}
+{%- liquid
+  assign dx_out = null
+  if ds != blank
+    assign dx_out = ds.collection.value.metafields.custom.deck_size_extra.value
+    if dx_out == blank and ds.system.handle != blank
+      assign dx_out = metaobjects.deck_size_extra[ds.system.handle]
+    endif
+  endif
+  if dx_out != blank and dx_out.system.handle != blank
+    echo 'deck_size_extra/' | append: dx_out.system.handle
+  endif
+-%}

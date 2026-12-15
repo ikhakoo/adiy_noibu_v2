@@ -2,11 +2,13 @@
   steps (#31) — numbered process.
   Layouts: timeline (Material/Size "How to build", icon discs + "Step n"), cards (State/City "How it works" 6 cards
   with phase chip and optional video poster; Financing 5 cards; DvP kit), image-list (WhyADIY: image + numbered list).
-  Data: source "material" = deck_material.timeline (content_card: title, text, icon, eyebrow) of the page's material
-  (collection.metafields.custom.deck_material, or the size page's deck_material), else `step` blocks.
+  Data: source "material" = the material's deck_size_extra.timeline (snippet deck-extra; content_card: title, text,
+  icon, eyebrow), else the planned deck_material.timeline, else `step` blocks. Intro (use_page_intro): the size's
+  deck_size_extra.timeline_intro, then the material's, then the old deck_size_page keys, then the Intro setting.
   Size pages: `step_1_text` replaces the first step's text (tokens [size], [material]).
   Templates: collection.deck-material, collection.deck-size-master; others by the location/content builds.
-  Depends on: section-style, icon, responsive-image, button (core), deck-tokens; assets/section-steps.css.
+  Depends on: section-style, icon, responsive-image, button (core), deck-tokens, material-context, deck-extra;
+  assets/section-steps.css.
 {% endcomment %}
 {% render 'section-css', file: 'section-steps.css', section: section %}
 {%- render 'section-style', section: section -%}
@@ -19,15 +21,25 @@
   endcapture
   assign dm_ref = dm_ref | strip | split: '/'
   assign dm = metaobjects[dm_ref[0]][dm_ref[1]]
+  capture dmx_ref
+    render 'deck-extra', ds: dm
+  endcapture
+  assign dmx_ref = dmx_ref | strip | split: '/'
+  assign dmx = metaobjects[dmx_ref[0]][dmx_ref[1]]
   comment
     Live material collections point custom.deck_size at their material entry (no width): that entry is dm, not a size.
   endcomment
   if ds.width.value == blank
     assign ds = null
   endif
+  capture dx_ref
+    render 'deck-extra', ds: ds
+  endcapture
+  assign dx_ref = dx_ref | strip | split: '/'
+  assign dx = metaobjects[dx_ref[0]][dx_ref[1]]
   assign cards = null
-  if ss.source == 'material' and dm != blank and dm.timeline.value != blank
-    assign cards = dm.timeline.value
+  if ss.source == 'material' and dm != blank
+    assign cards = dmx.timeline.value | default: dm.timeline.value
   endif
   assign layout = ss.layout
   assign item_tag = 'h3'
@@ -36,8 +48,12 @@
   endif
   assign intro_src = ss.text
   if ss.use_page_intro
-    if ds != blank and ds.timeline_intro.value != blank
+    if dx.timeline_intro.value != blank
+      assign intro_src = dx.timeline_intro.value
+    elsif ds != blank and ds.timeline_intro.value != blank
       assign intro_src = ds.timeline_intro.value
+    elsif dmx.timeline_intro.value != blank
+      assign intro_src = dmx.timeline_intro.value
     elsif dm != blank and dm.timeline_intro.value != blank
       assign intro_src = dm.timeline_intro.value
     endif
@@ -137,6 +153,9 @@
 {% schema %}
 {
   "name": "Steps",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
   "tag": "section",
   "class": "section section--steps",
   "settings": [
@@ -144,31 +163,31 @@
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "info": "Small line above the heading. Tokens: [size], [material]." },
     { "type": "text", "id": "heading", "label": "Heading", "info": "Tokens: [size], [material].", "default": "How to Build Your [material] Deck with A-DIY" },
     { "type": "richtext", "id": "text", "label": "Intro", "info": "Text under the heading. Tokens allowed." },
-    { "type": "checkbox", "id": "use_page_intro", "label": "Use the page's timeline intro", "info": "The size page's or deck material's timeline_intro replaces the intro above when set.", "default": true },
+    { "type": "checkbox", "id": "use_page_intro", "label": "Use the page's timeline intro", "info": "The size page's or deck material's timeline_intro (deck_size_extra) replaces the intro above when set.", "default": true },
     { "type": "text", "id": "step_label", "label": "Step label", "info": "[n] becomes the step number. Blank hides the label.", "default": "Step [n]" },
     { "type": "textarea", "id": "step_1_text", "label": "First step text override", "info": "Size pages: replaces the first step's text. Tokens: [size], [material], [deposit] (reserve deposit from theme settings)." },
     { "type": "text", "id": "button_label", "label": "Button label", "info": "Optional button under the steps." },
-    { "type": "text", "id": "button_link", "label": "Button link", "info": "A URL, or #chat to open the chat." },
+    { "type": "url", "id": "button_link", "label": "Button link", "info": "Page, product or collection link, or #chat to open the chat." },
     { "type": "select", "id": "source", "label": "Steps source", "info": "Material: the deck material's timeline cards; else the Step blocks.", "default": "blocks",
       "options": [ { "value": "material", "label": "Deck material timeline" }, { "value": "blocks", "label": "Step blocks" } ] },
     { "type": "header", "content": "Media" },
-    { "type": "image_picker", "id": "image", "label": "Image", "info": "Image-list layout only (square, 610 px)." },
-    { "type": "image_picker", "id": "video_poster", "label": "Video poster", "info": "Cards row layout: optional wide video poster under the cards." },
-    { "type": "url", "id": "video_url", "label": "Video link", "info": "Opens the video (YouTube or file URL)." },
-    { "type": "text", "id": "video_label", "label": "Video button label", "info": "Screen-reader label of the play button.", "default": "Play video" },
-    { "type": "text", "id": "video_kicker", "label": "Video caption kicker", "info": "Cards row layout: small uppercase line on the video poster (e.g. WATCH). Blank hides it." },
-    { "type": "text", "id": "video_title", "label": "Video caption title", "info": "Cards row layout: title on the bottom-left of the video poster. Blank hides it." },
+    { "type": "image_picker", "id": "image", "visible_if": "{{ section.settings.layout == 'image-list' }}", "label": "Image", "info": "Image-list layout only (square, 610 px)." },
+    { "type": "image_picker", "id": "video_poster", "visible_if": "{{ section.settings.layout == 'cards-row' }}", "label": "Video poster", "info": "Cards row layout: optional wide video poster under the cards." },
+    { "type": "url", "id": "video_url", "visible_if": "{{ section.settings.layout == 'cards-row' }}", "label": "Video link", "info": "Opens the video (YouTube or file URL)." },
+    { "type": "text", "id": "video_label", "visible_if": "{{ section.settings.layout == 'cards-row' }}", "label": "Video button label", "info": "Screen-reader label of the play button.", "default": "Play video" },
+    { "type": "text", "id": "video_kicker", "visible_if": "{{ section.settings.layout == 'cards-row' }}", "label": "Video caption kicker", "info": "Cards row layout: small uppercase line on the video poster (e.g. WATCH). Blank hides it." },
+    { "type": "text", "id": "video_title", "visible_if": "{{ section.settings.layout == 'cards-row' }}", "label": "Video caption title", "info": "Cards row layout: title on the bottom-left of the video poster. Blank hides it." },
     { "type": "header", "content": "Layout" },
     { "type": "select", "id": "layout", "label": "Layout", "info": "Timeline (icon discs), cards row (numbered cards), image list (image + numbered list), two lists (Column blocks start each list).", "default": "timeline",
       "options": [ { "value": "timeline", "label": "Timeline" }, { "value": "cards-row", "label": "Cards row" }, { "value": "image-list", "label": "Image list" }, { "value": "two-lists", "label": "Two lists" } ] },
     { "type": "checkbox", "id": "boxed", "label": "Boxed", "info": "Puts the section content in a rounded card.", "default": false },
     { "type": "select", "id": "type_scale", "label": "Type scale", "info": "Compact uses smaller headings.", "default": "default",
       "options": [ { "value": "default", "label": "Default" }, { "value": "compact", "label": "Compact" } ] },
-    { "type": "range", "id": "columns", "label": "Columns (desktop)", "info": "Timeline and cards layouts.", "min": 2, "max": 6, "step": 1, "default": 4 },
+    { "type": "range", "id": "columns", "visible_if": "{{ section.settings.layout == 'timeline' or section.settings.layout == 'cards-row' }}", "label": "Columns (desktop)", "info": "Timeline and cards layouts.", "min": 2, "max": 6, "step": 1, "default": 4 },
     { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id for in-page links." },
     { "type": "header", "content": "Style" },
     { "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Section background from the palette.", "default": "white",
-      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface grey" }, { "value": "brand-soft", "label": "Brand soft" } ] },
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" } ] },
     { "type": "range", "id": "padding_top", "label": "Top padding", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 112 },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 112 },
     { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "info": "Phone px.", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 72 },
@@ -183,10 +202,10 @@
       "name": "Step",
       "limit": 8,
       "settings": [
-        { "type": "select", "id": "icon", "label": "Icon", "info": "Timeline layout disc icon.", "default": "cart",
+        { "type": "select", "id": "icon", "visible_if": "{{ section.settings.layout == 'timeline' }}", "label": "Icon", "info": "Timeline layout disc icon.", "default": "cart",
           "options": [ { "value": "cart", "label": "Cart" }, { "value": "truck", "label": "Truck" }, { "value": "tool", "label": "Tool" }, { "value": "shield", "label": "Shield" }, { "value": "check", "label": "Check" }, { "value": "chat", "label": "Chat" }, { "value": "phone", "label": "Phone" } ] },
         { "type": "text", "id": "label", "label": "Number label", "info": "Optional: replaces the automatic number (e.g. 01)." },
-        { "type": "text", "id": "phase", "label": "Phase chip", "info": "Cards row layout: small chip. Optional." },
+        { "type": "text", "id": "phase", "visible_if": "{{ section.settings.layout == 'cards-row' }}", "label": "Phase chip", "info": "Cards row layout: small chip. Optional." },
         { "type": "text", "id": "title", "label": "Title", "info": "Step title. Tokens: [size], [material].", "default": "Choose your deck" },
         { "type": "select", "id": "title_tag", "label": "Title tag", "info": "H3 under an H2 section heading.", "default": "h3",
           "options": [ { "value": "h3", "label": "H3" }, { "value": "h4", "label": "H4" }, { "value": "p", "label": "Paragraph" } ] },

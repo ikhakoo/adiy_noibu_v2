@@ -391,6 +391,9 @@
 {% schema %}
 {
   "name": "Hero split",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
   "tag": "div",
   "class": "section-hero-split",
   "settings": [
@@ -438,18 +441,21 @@
     {
       "type": "image_picker",
       "id": "image",
+      "visible_if": "{{ section.settings.media == 'image' }}",
       "label": "Image",
       "info": "Right-column photo, cropped to fill the rounded card. Alt text comes from the file in Files."
     },
     {
       "type": "text",
       "id": "image_alt",
+      "visible_if": "{{ section.settings.media == 'image' }}",
       "label": "Image alt text (fallback)",
       "info": "Used only when the image file has no alt text in Files. Can be connected to a page metafield (e.g. state_seo.hero_image_alt)."
     },
     {
       "type": "text",
       "id": "glance_title",
+      "visible_if": "{{ section.settings.media == 'glance_card' }}",
       "label": "At a Glance title",
       "info": "Card title shown above the glance rows when the right column is the At a Glance card.",
       "default": "At a Glance"
@@ -463,13 +469,7 @@
       "id": "color_scheme",
       "label": "Colour scheme",
       "info": "Section surface from the theme palette (white, grey surface, mint, brand green, ink).",
-      "options": [
-        { "value": "white", "label": "White" },
-        { "value": "surface", "label": "Surface (grey)" },
-        { "value": "brand-soft", "label": "Brand soft (mint)" },
-        { "value": "brand", "label": "Brand (green)" },
-        { "value": "ink", "label": "Ink (black)" }
-      ],
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" }, { "value": "brand", "label": "Brand green" }, { "value": "ink", "label": "Black" } ],
       "default": "white"
     },
     {
@@ -692,6 +692,7 @@
         {
           "type": "url",
           "id": "button_link",
+          "visible_if": "{{ block.settings.button_source == 'custom' }}",
           "label": "First button link",
           "info": "Page, product or #chat to open the chat."
         },
@@ -737,6 +738,7 @@
         {
           "type": "url",
           "id": "button_link_2",
+          "visible_if": "{{ block.settings.button_source_2 == 'custom' }}",
           "label": "Second button link",
           "info": "Page, product or #chat to open the chat."
         },

@@ -8,13 +8,14 @@
   Data: product layout reads product.metafields.custom.spec_cards (custom.specs only if it is a reference list) /
   custom.included (lists of content_card metaobjects: title, text, image; optional product custom.specs_image) when
   filled. Material layout: the material entry comes from snippet material-context (collection custom.deck_material,
-  else the live wood-/composite-material deck_size_page entry); crate cards = its crate_items; spec rows per setting
+  else the live wood-/composite-material deck_size_page entry); crate cards = its deck_size_extra.crate_items (snippet
+  deck-extra; deck_size_page is at the 40-field max), else the planned crate_items key; spec rows per setting
   specs_source (auto = live deck_size_page.specs "Label | Value" strings of the size, else the material entry's
   specs / spec_rows). The section's blocks are an editor-only placeholder: on the storefront a product/collection
   without that data shows nothing, never another material's facts.
   Texts (eyebrow, heading, intro, sub-headings) run the deck tokens [size], [material] … (snippet deck-tokens).
   Depends on: assets/section-kit-inclusions.css, snippets section-style, section-heading, responsive-image, button,
-  deck-tokens, material-context.
+  deck-tokens, material-context, deck-extra.
 {% endcomment %}
 {% render 'section-css', file: 'section-kit-inclusions.css', section: section %}
 {% render 'section-style', section: section %}
@@ -48,7 +49,12 @@
     assign dm_ref = dm_ref | strip | split: '/'
     assign material = metaobjects[dm_ref[0]][dm_ref[1]]
     if material != blank
-      assign included_list = material.crate_items.value
+      capture mx_ref
+        render 'deck-extra', ds: material
+      endcapture
+      assign mx_ref = mx_ref | strip | split: '/'
+      assign mx = metaobjects[mx_ref[0]][mx_ref[1]]
+      assign included_list = mx.crate_items.value | default: material.crate_items.value
     endif
     # Specification rows: setting specs_source (auto = this size's rows, else the material's rows).
     case s.specs_source
@@ -274,8 +280,8 @@
   "name": "Kit inclusions",
   "tag": "section",
   "class": "section-kit-inclusions",
-  "disabled_on": {
-    "groups": ["header", "footer"]
+  "enabled_on": {
+    "templates": ["product", "collection"]
   },
   "settings": [
     {
@@ -283,8 +289,13 @@
       "content": "Content"
     },
     {
+      "type": "paragraph",
+      "content": "The storefront always shows store data: on products the metafields custom.spec_cards (or custom.specs), custom.included and custom.specs_image; on material and size collections the deck material and size page entries. The Spec item, Included item and Spec table row blocks are an editor preview only and never appear on the live site."
+    },
+    {
       "type": "text",
       "id": "eyebrow",
+      "visible_if": "{{ section.settings.layout == 'material' }}",
       "label": "Eyebrow",
       "info": "Material layout only: small label above the heading, e.g. Kit inclusions."
     },
@@ -310,18 +321,21 @@
     {
       "type": "richtext",
       "id": "text",
+      "visible_if": "{{ section.settings.layout == 'material' }}",
       "label": "Intro text",
       "info": "Material layout only: paragraph under the heading."
     },
     {
       "type": "text",
       "id": "button_label",
+      "visible_if": "{{ section.settings.layout == 'material' }}",
       "label": "Button label",
       "info": "Material layout only, e.g. Choose your size. Leave blank to hide."
     },
     {
       "type": "url",
       "id": "button_link",
+      "visible_if": "{{ section.settings.layout == 'material' }}",
       "label": "Button link",
       "info": "Where the button goes, e.g. #sizes."
     },
@@ -342,12 +356,14 @@
     {
       "type": "text",
       "id": "crate_heading",
+      "visible_if": "{{ section.settings.layout == 'material' }}",
       "label": "Crate heading",
       "info": "Material layout: label above the crate items, e.g. In the crate. Tokens [size], [material]."
     },
     {
       "type": "select",
       "id": "specs_source",
+      "visible_if": "{{ section.settings.layout == 'material' }}",
       "label": "Specification rows source",
       "info": "Material layout: where the specifications table comes from. Auto = the size page's rows, else the material's.",
       "options": [
@@ -363,7 +379,7 @@
       "id": "use_metafields",
       "label": "Use store data when filled",
       "default": true,
-      "info": "Product layout: product metafields custom.specs / custom.included / custom.specs_image. Material layout: the deck material and size page entries. Blocks only preview in the editor when these are empty."
+      "info": "On: show the store data listed above. Off: the live site shows no specs or included items (the blocks below still preview in the editor only)."
     },
     {
       "type": "header",
@@ -398,11 +414,7 @@
       "type": "select",
       "id": "color_scheme",
       "label": "Colour scheme",
-      "options": [
-        { "value": "white", "label": "White" },
-        { "value": "surface", "label": "Light grey" },
-        { "value": "brand-soft", "label": "Soft green" }
-      ],
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" } ],
       "default": "surface",
       "info": "Section background."
     },
@@ -464,7 +476,7 @@
   "blocks": [
     {
       "type": "spec",
-      "name": "Spec item",
+      "name": "Preview: Spec item",
       "settings": [
         {
           "type": "text",
@@ -483,7 +495,7 @@
     },
     {
       "type": "included",
-      "name": "Included item",
+      "name": "Preview: Included item",
       "settings": [
         {
           "type": "image_picker",
@@ -508,7 +520,7 @@
     },
     {
       "type": "spec_row",
-      "name": "Spec table row",
+      "name": "Preview: Spec table row",
       "settings": [
         {
           "type": "text",

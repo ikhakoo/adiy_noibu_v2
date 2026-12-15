@@ -2,10 +2,12 @@
   stat-band (#32) — row of big numbers with labels (Size pages "numbers", Directory facts, landing "By the numbers",
   WhyCustomers / HowTo stats). Optional eyebrow + heading above, optional text under each stat.
   Stat values can come from the size page: source area ([area] sq ft), build (deck_size_page.build_stat / _label),
-  warranty (deck_material.warranty_stat / _label). Area and build fall back to the typed value. Warranty never does:
-  the warranty differs per material, so with no deck_material.warranty_stat the stat is hidden (editor placeholder only).
+  warranty (the material's deck_size_extra.warranty_stat / _label via snippet deck-extra, then the planned material
+  keys). Area and build fall back to the typed value. Warranty never does: the warranty differs per material, so
+  with no warranty_stat the stat is hidden (editor placeholder only).
   Templates: collection.deck-size-master; page.why-customers-choose-adiy, page.how-to-build-a-deck (content build).
-  Depends on: section-style (core), deck-tokens, review-tokens ([rating] / [count]); assets/section-stat-band.css.
+  Depends on: section-style (core), deck-tokens, review-tokens ([rating] / [count]), material-context, deck-extra;
+  assets/section-stat-band.css.
 {% endcomment %}
 {% render 'section-css', file: 'section-stat-band.css', section: section %}
 {%- render 'section-style', section: section -%}
@@ -18,6 +20,11 @@
   endcapture
   assign dm_ref = dm_ref | strip | split: '/'
   assign dm = metaobjects[dm_ref[0]][dm_ref[1]]
+  capture dmx_ref
+    render 'deck-extra', ds: dm
+  endcapture
+  assign dmx_ref = dmx_ref | strip | split: '/'
+  assign dmx = metaobjects[dmx_ref[0]][dmx_ref[1]]
   comment
     Live material collections point custom.deck_size at their material entry (no width): that entry is dm, not a size.
   endcomment
@@ -58,9 +65,10 @@
               endif
             when 'warranty'
               # No typed fallback: a typed "5 years" would be wrong for composite. Missing data hides the stat.
-              assign value = dm.warranty_stat.value
-              if dm.warranty_stat_label.value != blank
-                assign label = dm.warranty_stat_label.value
+              assign value = dmx.warranty_stat.value | default: dm.warranty_stat.value
+              assign w_label = dmx.warranty_stat_label.value | default: dm.warranty_stat_label.value
+              if w_label != blank
+                assign label = w_label
               endif
           endcase
         -%}
@@ -86,6 +94,9 @@
 {% schema %}
 {
   "name": "Stat band",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
   "tag": "section",
   "class": "section section--stat-band",
   "settings": [
@@ -98,7 +109,7 @@
     { "type": "range", "id": "columns_desktop", "label": "Columns (desktop)", "info": "Phones show 2 columns.", "min": 2, "max": 6, "step": 1, "default": 4 },
     { "type": "header", "content": "Style" },
     { "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Section background from the palette.", "default": "brand",
-      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface grey" }, { "value": "brand-soft", "label": "Brand soft" }, { "value": "brand", "label": "Brand" }, { "value": "ink", "label": "Ink" } ] },
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" }, { "value": "brand", "label": "Brand green" }, { "value": "ink", "label": "Black" } ] },
     { "type": "range", "id": "padding_top", "label": "Top padding", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 40 },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 40 },
     { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "info": "Phone px.", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 32 },
@@ -113,7 +124,7 @@
       "name": "Stat",
       "limit": 6,
       "settings": [
-        { "type": "select", "id": "source", "label": "Value source", "info": "Size pages: area uses [area]; build reads the size page and falls back to the fields below. Warranty reads deck material warranty_stat only and hides the stat when it is blank.", "default": "static",
+        { "type": "select", "id": "source", "label": "Value source", "info": "Size pages: area uses [area]; build reads the size page and falls back to the fields below. Warranty reads the material's warranty_stat (deck_size_extra) only and hides the stat when it is blank.", "default": "static",
           "options": [ { "value": "static", "label": "Typed below" }, { "value": "area", "label": "Deck area" }, { "value": "build", "label": "Build time" }, { "value": "warranty", "label": "Warranty" } ] },
         { "type": "text", "id": "value", "label": "Value", "info": "Big number. Tokens: [area], [size], [build]; [rating] / [count] from Theme settings > Reviews. Facts only; leave blank rather than invent." },
         { "type": "text", "id": "label", "label": "Label", "info": "Line under the number. [rating] and [count] are replaced by Theme settings > Reviews." },

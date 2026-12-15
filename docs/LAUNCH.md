@@ -5,7 +5,7 @@ Do every test on the preview (unpublished) theme first. Background: [README](../
 
 ## 1. Before the theme upload
 
-- [ ] **Create the IMPORT definitions** (README §5): the 4 new metaobject types (`content_card`, `review`, `customer_video`, `faq_category`), the new `city_seo_state` and `deck_size_page` fields, and the new product / page metafield definitions. Templates bind some of them as dynamic sources. Run order and files: `wireframe/import/README.md`.
+- [ ] **Create the IMPORT definitions** (README §5): the 5 new metaobject types (`content_card`, `review`, `customer_video`, `faq_category`, `deck_size_extra`), the new `city_seo_state` fields, and the new product / page / collection (`custom.deck_size_extra`) metafield definitions (`deck_size_page` is at the 40-field maximum and is not changed). Templates bind some of them as dynamic sources. Run order and files: `wireframe/import/README.md`.
 
 ## 2. Theme settings and apps
 

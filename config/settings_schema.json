@@ -144,70 +144,6 @@
         "label": "Error background",
         "info": "Error message backgrounds (--c-error-soft).",
         "default": "#FDECEA"
-      },
-      {
-        "type": "header",
-        "content": "Dawn section schemes"
-      },
-      {
-        "type": "paragraph",
-        "content": "Only used by Dawn sections that are still on the site (cart, search, product grid, password page). New A-DIY sections use the colour scheme select (White, Surface, Brand tint, Brand, Ink). Keep these values equal to the palette above: scheme 1 White, 2 Surface, 3 Brand, 4 Ink, 5 Brand tint."
-      },
-      {
-        "type": "color_scheme_group",
-        "id": "color_schemes",
-        "definition": [
-          {
-            "type": "color",
-            "id": "background",
-            "label": "Background",
-            "info": "Section background.",
-            "default": "#FFFFFF"
-          },
-          {
-            "type": "color",
-            "id": "text",
-            "label": "Text",
-            "info": "Headings and body text (body at 75%).",
-            "default": "#121212"
-          },
-          {
-            "type": "color",
-            "id": "button",
-            "label": "Solid button background",
-            "info": "Dawn primary button background.",
-            "default": "#194636"
-          },
-          {
-            "type": "color",
-            "id": "button_label",
-            "label": "Solid button label",
-            "info": "Dawn primary button text.",
-            "default": "#FFFFFF"
-          },
-          {
-            "type": "color",
-            "id": "secondary_button_label",
-            "label": "Outline button and links",
-            "info": "Dawn secondary button text/border and link colour.",
-            "default": "#194636"
-          }
-        ],
-        "role": {
-          "text": "text",
-          "background": {
-            "solid": "background",
-            "gradient": "background"
-          },
-          "links": "secondary_button_label",
-          "icons": "text",
-          "primary_button": "button",
-          "on_primary_button": "button_label",
-          "primary_button_border": "button",
-          "secondary_button": "background",
-          "on_secondary_button": "secondary_button_label",
-          "secondary_button_border": "secondary_button_label"
-        }
       }
     ]
   },
@@ -479,6 +415,7 @@
       {
         "type": "text",
         "id": "announcement_text",
+        "visible_if": "{{ settings.promo_enabled }}",
         "label": "Announcement sale text",
         "info": "Default sale line in the announcement bar (the section can override it).",
         "default": "Winter Sale is Live - $500 OFF + Free Shipping"
@@ -486,6 +423,7 @@
       {
         "type": "text",
         "id": "promo_code",
+        "visible_if": "{{ settings.promo_enabled }}",
         "label": "Promo code",
         "info": "Discount code shown next to prices and in the cart drawer. Create the same code in Discounts.",
         "default": "WINTER"
@@ -493,6 +431,7 @@
       {
         "type": "number",
         "id": "promo_amount",
+        "visible_if": "{{ settings.promo_enabled }}",
         "label": "Promo amount (USD)",
         "info": "Fallback saving for Promo products whose variant has no custom.discount_value metafield. Whole dollars.",
         "default": 500
@@ -747,6 +686,7 @@
       {
         "type": "checkbox",
         "id": "predictive_search_show_vendor",
+        "visible_if": "{{ settings.predictive_search_enabled }}",
         "label": "Show vendor",
         "info": "Shows the vendor in search suggestions.",
         "default": false
@@ -754,6 +694,7 @@
       {
         "type": "checkbox",
         "id": "predictive_search_show_price",
+        "visible_if": "{{ settings.predictive_search_enabled }}",
         "label": "Show price",
         "info": "Shows the price in search suggestions.",
         "default": true
@@ -761,11 +702,11 @@
     ]
   },
   {
-    "name": "Dawn cards and badges",
+    "name": "Product cards (collection and search)",
     "settings": [
       {
         "type": "paragraph",
-        "content": "Only used by Dawn product, collection and article cards (search results, product grid, blog list) until they are restyled."
+        "content": "Cards and badges on the collection product grid, collection list, search results and blog list. A-DIY sections have their own card settings."
       },
       {
         "type": "header",
@@ -810,11 +751,18 @@
         ]
       },
       {
-        "type": "color_scheme",
+        "type": "select",
         "id": "card_color_scheme",
-        "label": "Product card scheme",
-        "info": "Dawn colour scheme of product cards.",
-        "default": "scheme-2"
+        "label": "Product card colour scheme",
+        "info": "Background of product cards in collection grids and search results.",
+        "options": [
+          { "value": "white", "label": "White" },
+          { "value": "surface", "label": "Light grey" },
+          { "value": "brand-soft", "label": "Brand tint" },
+          { "value": "brand", "label": "Brand green" },
+          { "value": "ink", "label": "Black" }
+        ],
+        "default": "surface"
       },
       {
         "type": "select",
@@ -834,11 +782,18 @@
         ]
       },
       {
-        "type": "color_scheme",
+        "type": "select",
         "id": "collection_card_color_scheme",
-        "label": "Collection card scheme",
-        "info": "Dawn colour scheme of collection cards.",
-        "default": "scheme-2"
+        "label": "Collection card colour scheme",
+        "info": "Background of collection cards (collection list page).",
+        "options": [
+          { "value": "white", "label": "White" },
+          { "value": "surface", "label": "Light grey" },
+          { "value": "brand-soft", "label": "Brand tint" },
+          { "value": "brand", "label": "Brand green" },
+          { "value": "ink", "label": "Black" }
+        ],
+        "default": "surface"
       },
       {
         "type": "select",
@@ -858,11 +813,18 @@
         ]
       },
       {
-        "type": "color_scheme",
+        "type": "select",
         "id": "blog_card_color_scheme",
-        "label": "Article card scheme",
-        "info": "Dawn colour scheme of article cards.",
-        "default": "scheme-2"
+        "label": "Article card colour scheme",
+        "info": "Background of article cards (blog list and search results).",
+        "options": [
+          { "value": "white", "label": "White" },
+          { "value": "surface", "label": "Light grey" },
+          { "value": "brand-soft", "label": "Brand tint" },
+          { "value": "brand", "label": "Brand green" },
+          { "value": "ink", "label": "Black" }
+        ],
+        "default": "surface"
       },
       {
         "type": "select",
@@ -886,18 +848,32 @@
         ]
       },
       {
-        "type": "color_scheme",
+        "type": "select",
         "id": "sale_badge_color_scheme",
-        "label": "Sale badge scheme",
-        "info": "Dawn colour scheme of sale badges.",
-        "default": "scheme-5"
+        "label": "Sale badge colour scheme",
+        "info": "Colours of the Sale badge on product cards and prices.",
+        "options": [
+          { "value": "white", "label": "White" },
+          { "value": "surface", "label": "Light grey" },
+          { "value": "brand-soft", "label": "Brand tint" },
+          { "value": "brand", "label": "Brand green" },
+          { "value": "ink", "label": "Black" }
+        ],
+        "default": "brand-soft"
       },
       {
-        "type": "color_scheme",
+        "type": "select",
         "id": "sold_out_badge_color_scheme",
-        "label": "Sold out badge scheme",
-        "info": "Dawn colour scheme of sold out badges.",
-        "default": "scheme-3"
+        "label": "Sold out badge colour scheme",
+        "info": "Colours of the Sold out badge on product cards and prices.",
+        "options": [
+          { "value": "white", "label": "White" },
+          { "value": "surface", "label": "Light grey" },
+          { "value": "brand-soft", "label": "Brand tint" },
+          { "value": "brand", "label": "Brand green" },
+          { "value": "ink", "label": "Black" }
+        ],
+        "default": "brand"
       },
       {
         "type": "checkbox",
