@@ -27,7 +27,10 @@
       tabindex="-1"
       data-template="{{ template.name }}"
     >
-      {%- render 'layout-content', html: content_for_layout -%}
+      {%- comment -%} Shopify requires {{ content_for_layout }} printed in the layout itself: capture it here and let
+        snippets/layout-content print it (one FAQPage / ItemList JSON-LD per page). {%- endcomment -%}
+      {%- capture adiy_content -%}{{ content_for_layout }}{%- endcapture -%}
+      {%- render 'layout-content', html: adiy_content -%}
     </main>
 
     {% sections 'footer-group' %}
