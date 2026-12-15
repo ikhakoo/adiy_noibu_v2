@@ -35,7 +35,7 @@ No live item uses `deck-type` or `policy` yet (live check 2026-12-15). Pages on 
 Also check: the `deck-kit` collection (suffix `deck-kit-mac-version`) and one unlisted product (suffix `products-testing`) use templates the new theme does not have. Reassign them or accept the default template.
 
 - [ ] Deck-type pages: fill `custom.type_h1`, `custom.type_intro`, `custom.type_detail_heading`, `custom.type_detail_body` before or right after the switch (the H1 falls back to the page title).
-- [ ] **FAQ categories.** After the `faq_category` import, open the theme editor and pick the categories in the empty lists: FAQ tabs on the FAQ page, the consultation page and the 3 product templates, and the grouped FAQ on Deck Builders Near Me. Empty = all 12 categories.
+- [ ] **FAQ categories.** After the `faq_category` import, check the tabs show: the 7 `faq-tab-*` entries on home, the FAQ page, the consultation page and the 3 product templates, the 5 `directory-faq-*` groups on Deck Builders Near Me (the templates list these handles).
 
 ## 5. File renames (at launch time only)
 

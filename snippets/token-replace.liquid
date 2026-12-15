@@ -15,7 +15,10 @@
 
   [city_state] becomes "City, ABBR" (or "City, State" without an abbreviation; just the state when no city).
 
-  Usage: {% render 'token-replace', text: section.settings.heading, state: page.metafields.state_seo.state.value, city: page.metafields.city_seo.city.value %}
+  Usage (location sections resolve the place with snippets/location-context first):
+    {%- capture loc -%}{%- render 'location-context' -%}{%- endcapture -%}{%- assign loc = loc | split: '~~' -%}
+    {% render 'token-replace', text: section.settings.heading, state: loc[0], city: loc[1], abbr: loc[2] %}
+  Without state/city (e.g. cta-banner) the place tokens become empty strings.
 {% endcomment %}
 {%- liquid
   assign out = text | default: ''

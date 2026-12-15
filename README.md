@@ -166,6 +166,7 @@ Dawn's `color_schemes` (scheme-1 … scheme-5) are only for the Dawn sections st
 
 - `[phone]` in text is replaced by `phone_display`: announcement-bar phone label, footer contact text, cta-banner button labels and text, multicolumn card text.
 - Sections that have their own phone fields leave them empty, so the global number is used.
+- `tel:` links follow `phone_tel`: in the footer contact text a link to just `tel:` is filled with it, and cta-banner buttons have the link source **Use the store phone** (Directory CTA).
 
 ### 2.4 Promotion switch
 
@@ -199,8 +200,8 @@ Shared settings on A-DIY sections: `padding_top` / `padding_bottom` (+ `_mobile`
 |---|---|---|---|
 | `announcement-bar` | Top bar: rating link, sale message, "Message Us" chat, phone. Styles normal / home / landing | `header-group` | Settings `rating_value`, `rating_count`, `reviews_page`, `announcement_text`, `promo_enabled`, `phone_display`, `phone_tel`; tokens `[rating]` `[count]` `[phone]` |
 | `header` | Green bar: left menu, logo, right menu, cart; Shop mega panel; phone drawer; floating chat pill. Never outputs a heading | `header-group` | Section menus `menu_left`, `menu_right`, `menu_mobile`; `mega_card` blocks; settings `logo`, `phone_display`, `phone_tel`; section `show_chat_pill`, `chat_pill_label`, `chat_fallback_link` |
-| `footer` | Black footer: logo, newsletter (Shopify form or Klaviyo), social, link columns, contact column, legal line, payment icons | `footer-group` | `logo_footer`, `social_*`, `phone_display` (`[phone]`), `[year]`; payment icons from `shop.enabled_payment_types` |
-| `cta-banner` | Call-to-action band. Styles `consultant` (footer, every page), `brand`, `ink`, `landing` | `footer-group`, `page.city-seo`, `page.deck-builders-near-me`, `page.how-to-build-a-deck`, `page.partners`, `page.state-seo`, `page.why-customers-choose-adiy` | Blocks; `phone_*` (`[phone]`), `partner_apply_url`, `partner_login_url`; `[state]`/`[city]` tokens |
+| `footer` | Black footer: logo, newsletter (Shopify form or Klaviyo), social, link columns, contact column, legal line, payment icons | `footer-group` | `logo_footer`, `social_*`, `phone_display` (`[phone]`), `phone_tel` (a bare `tel:` link), `[year]`; payment icons from `shop.enabled_payment_types` |
+| `cta-banner` | Call-to-action band. Styles `consultant` (footer, every page), `brand`, `ink`, `landing` | `footer-group`, `page.city-seo`, `page.deck-builders-near-me`, `page.how-to-build-a-deck`, `page.partners`, `page.state-seo`, `page.why-customers-choose-adiy` | Blocks; `phone_*` (`[phone]`, button source `phone` → `tel:` + `phone_tel`), `partner_apply_url`, `partner_login_url`; `[state]`/`[city]` tokens |
 | `landing-topbar` | Slim dark bar on the landing pages: rating line, review count, message | `page.how-to-build-a-deck`, `page.why-customers-choose-adiy` | `[rating]`, `[count]` |
 | `cart-drawer` | Static section with the cart drawer copy; renders `snippets/cart-drawer` | both storefront layouts | Section texts; settings `promo_enabled`, `promo_code`, `promo_amount`, `free_shipping_threshold`, `delivery_min_days`, `delivery_max_days`, `reserve_products`, `phone_tel`, `show_cart_note` |
 | `cart-icon-bubble` | Section Rendering target for the cart count (no schema) | fetched by Dawn cart JS | – |
@@ -450,7 +451,7 @@ Where things are in Admin:
 | Where it should show | What to create | Where to attach it |
 |---|---|---|
 | Home / FAQ page / consultation / product tabs | `state_seo_faq` (`question`, `answer`, status Active) | `items` of a `faq_category` entry |
-| A new tab | `faq_category` (`title`, `anchor`, `items`) | Home: add it to the FAQ tabs `categories` list in the theme editor |
+| A new tab | `faq_category` (`title`, `anchor`, `items`) | Add it to the FAQ tabs `categories` list in the theme editor (home, FAQ page, consultation, 3 product templates; each lists the 7 `faq-tab-*` entries) |
 | Deck vs patio, RV, financing, partners | `state_seo_faq` | page metafield `custom.faqs` (after import) |
 | Landing pages (how-to, why customers) | – | `item` blocks of the FAQ section, in the theme editor |
 | A size page | `deck_faq` (`question`, `answer`) | that size's `deck_size_page.faqs` |
@@ -459,7 +460,7 @@ Where things are in Admin:
 | Blog post | `state_seo_faq` | article `custom.faqs` (after approval). Do not repeat it in the article body |
 
 FAQPage JSON-LD is built from the same list. Questions without an answer are skipped. Only one FAQPage is kept per page.
-Note: a `faq-tabs` or grouped `faq-accordion` with an empty `categories` list shows **every** category. See Known gaps.
+Note: a `faq-tabs` or grouped `faq-accordion` with an empty `categories` list shows **every** category. Every template lists its own: the 7 `faq-tab-*` tabs (home, FAQ page, consultation, 3 product templates) and the 5 `directory-faq-*` groups (Deck Builders Near Me).
 
 ### 6.6 Add a review
 
@@ -486,7 +487,7 @@ Note: a `faq-tabs` or grouped `faq-accordion` with an empty `categories` list sh
   - `phone_display` = what visitors read, in the live format `+1 (786) 358-2872`.
   - `phone_tel` = the same number for links, `+17863582872`.
   - Everything that uses `[phone]` or an empty phone field updates.
-  - Two links have the number typed in, so change them by hand: the footer contact text (`tel:` link around `[phone]` in `footer-group`) and the directory page CTA button (`page.deck-builders-near-me`, link `tel:+17863582872`).
+  - The footer contact link (`tel:` around `[phone]`) and the directory page CTA button (source "Use the store phone") dial `phone_tel`, so nothing is typed twice.
   - The tracking page support line uses a separate number, (551) 220-9220, typed in the `order-hub` setting `support_text`.
 - **Review numbers.** Theme settings > Reviews summary: `rating_value`, `rating_count` (written as shown, e.g. `30,215`), `rating_distribution` (five numbers, 5 to 1 stars). Every `[rating]` / `[count]` text and summary updates. Nothing goes to structured data.
 
@@ -538,8 +539,5 @@ Approved exceptions (owner decisions):
 
 ## 8. Known gaps
 
-- **FAQ category lists are empty on 6 templates.** `faq-tabs` on `page.faq`, `page.free-design-consultation` and the 3 product templates, and the grouped `faq-accordion` on `page.deck-builders-near-me`, have no `categories`. Empty means every `faq_category` entry. After the import (7 tab + 5 directory categories) they would all show 12. Pick the right categories in the theme editor after the import (see LAUNCH). Only `index` lists its 7 tabs.
-- `templates/gift_card.liquid` has no top `{% comment %}` (it starts with `{% layout none %}`; the dev-notes check covers layout, sections and snippets only).
-- Stale comments: `layout/theme.landing.liquid` and `sections/announcement-bar.liquid` say the landing group holds an announcement bar; the group is empty and the landing templates use `landing-topbar`. The usage line in `snippets/token-replace` names `state_seo.state` / `city_seo.city`; the keys actually read are in §5.4.
 - IMPORT items (§5) are not on the store yet. Until they are, the parts that read them stay empty: review walls, video carousels and FAQ tabs that point at entries, crate / layers / timeline on deck pages, deck-type intro text (the H1 falls back to the page title). Templates bind some of these definitions, so create them before the theme upload (import README, run order).
 - 40 of the 50 states have no `city_seo_state` entry yet; their state pages use the `region_name` fallback.
