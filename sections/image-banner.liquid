@@ -18,6 +18,9 @@
     --ib-overlay: {{ section.settings.overlay_opacity | divided_by: 100.0 }};
     --ib-h1: {{ section.settings.heading_size }}px;
     --ib-h1-m: {{ section.settings.heading_size_mobile }}px;
+    {%- if section.settings.content_width > 0 %}
+    --ib-content-w: {{ section.settings.content_width }}px;
+    {%- endif %}
   }
 {%- endstyle -%}
 
@@ -38,7 +41,7 @@
 -%}
 
 <div
-  class="image-banner image-banner--{{ s.layout }} image-banner--align-{{ s.text_align }} image-banner--v-{{ s.content_position }} scheme-{{ s.color_scheme }}{% if s.overlap_header %} image-banner--overlap{% endif %}{% if has_phone_slides %} image-banner--has-slides{% endif %}{% if s.text_tone == 'dark' %} image-banner--dark-text{% endif %}{% if s.center_mobile %} image-banner--center-mobile{% endif %}{% if s.heading_underline %} image-banner--underline{% endif %}"
+  class="image-banner image-banner--{{ s.layout }} image-banner--align-{{ s.text_align }} image-banner--v-{{ s.content_position }} scheme-{{ s.color_scheme }}{% if s.overlap_header %} image-banner--overlap{% elsif s.overlap_header_mobile %} image-banner--overlap-mobile{% endif %}{% if s.content_position_mobile != blank and s.content_position_mobile != 'inherit' %} image-banner--m-v-{{ s.content_position_mobile }}{% endif %}{% if has_phone_slides %} image-banner--has-slides{% endif %}{% if s.text_tone == 'dark' %} image-banner--dark-text{% endif %}{% if s.center_mobile %} image-banner--center-mobile{% endif %}{% if s.heading_underline %} image-banner--underline{% endif %}"
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handleize }}"
   {% endif %}
@@ -213,7 +216,7 @@
               {%- endif -%}
             {%- when 'text' -%}
               {%- if block.settings.text != blank -%}
-                <p class="image-banner__text" {{ block.shopify_attributes }}>
+                <p class="image-banner__text image-banner__text--{{ block.settings.tone | default: 'inherit' }}" {{ block.shopify_attributes }}>
                   {{- block.settings.text | escape | newline_to_br -}}
                 </p>
               {%- endif -%}
@@ -267,12 +270,18 @@
       "default": "full"
     },
     { "type": "checkbox", "id": "overlap_header", "label": "Slide under the header", "info": "Pulls the hero up behind a transparent header (Home). Uses the header height variables.", "default": true },
+    { "type": "checkbox", "id": "overlap_header_mobile", "label": "Slide under the header on phones only", "info": "Used when the option above is off: the hero sits below the header on desktop and slides under it on phones (Why A-DIY, Consultation).", "default": false },
     { "type": "range", "id": "height_desktop", "label": "Height (desktop)", "info": "Minimum hero height on screens 750px and wider.", "min": 400, "max": 900, "step": 5, "unit": "px", "default": 805 },
     { "type": "range", "id": "height_mobile", "label": "Height (phone)", "info": "Minimum hero height on phones.", "min": 400, "max": 800, "step": 4, "unit": "px", "default": 724 },
     {
       "type": "select", "id": "content_position", "label": "Content position", "info": "Vertical position of the text block.",
       "options": [ { "value": "top", "label": "Top" }, { "value": "center", "label": "Center" }, { "value": "bottom", "label": "Bottom" } ],
       "default": "top"
+    },
+    {
+      "type": "select", "id": "content_position_mobile", "label": "Content position (phone)", "info": "Vertical position of the text block on phones. Same as desktop by default.",
+      "options": [ { "value": "inherit", "label": "Same as desktop" }, { "value": "top", "label": "Top" }, { "value": "center", "label": "Center" }, { "value": "bottom", "label": "Bottom" } ],
+      "default": "inherit"
     },
     {
       "type": "select", "id": "text_align", "label": "Text alignment", "info": "Alignment of the text block.",
@@ -283,6 +292,7 @@
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "info": "Space below the text block on screens 750px and wider.", "min": 0, "max": 300, "step": 5, "unit": "px", "default": 90 },
     { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "info": "Space above the text block on phones.", "min": 0, "max": 300, "step": 4, "unit": "px", "default": 200 },
     { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (phone)", "info": "Space below the text block on phones.", "min": 0, "max": 300, "step": 4, "unit": "px", "default": 40 },
+    { "type": "range", "id": "content_width", "label": "Text block width (desktop)", "info": "Maximum width of the heading and text on screens 750px and wider. 0 = full page width (Why A-DIY 680, Consultation 750).", "min": 0, "max": 1300, "step": 10, "unit": "px", "default": 0 },
     { "type": "checkbox", "id": "center_mobile", "label": "Centre text on phones", "info": "Left-aligned heroes (Why A-DIY, Consultation, About) centre their text on phones.", "default": false },
     { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id for in-page links, e.g. hero." },
     { "type": "header", "content": "Style" },
@@ -348,7 +358,12 @@
     {
       "type": "text", "name": "Text", "limit": 1,
       "settings": [
-        { "type": "textarea", "id": "text", "label": "Text", "info": "Line breaks show on desktop only (phones reflow the text)." }
+        { "type": "textarea", "id": "text", "label": "Text", "info": "Line breaks show on desktop only (phones reflow the text)." },
+        {
+          "type": "select", "id": "tone", "label": "Text colour", "info": "Same colour as the heading, or the scheme's secondary text colour (Thank-you page).",
+          "options": [ { "value": "inherit", "label": "Heading colour" }, { "value": "muted", "label": "Secondary" } ],
+          "default": "inherit"
+        }
       ]
     },
     {
