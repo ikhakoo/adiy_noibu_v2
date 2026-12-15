@@ -9,7 +9,8 @@
   Data (never typed):
   - Due Today = variant.price (the $250 deposit variant).
   - Deck Price = variant.metafields.custom.deck_price − custom.discount_value (both numbers in dollars,
-    as on the live theme). The card is hidden when deck_price is blank.
+    as on the live theme); the discount is only taken off while settings.promo_enabled is on.
+    The card is hidden when deck_price is blank.
   Line-item properties (same keys as the live theme, so the cart drawer and order exports keep working):
   `Estimated Delivery Month` (YYYY-MM), `Price` (deck price shown), `_Order Type` = Deposit.
 
@@ -22,7 +23,10 @@
 {% endcomment %}
 {%- liquid
   assign deck_price = variant.metafields.custom.deck_price.value | default: 0 | times: 100 | round
-  assign discount = variant.metafields.custom.discount_value.value | default: 0 | times: 100 | round
+  assign discount = 0
+  if settings.promo_enabled
+    assign discount = variant.metafields.custom.discount_value.value | default: 0 | times: 100 | round
+  endif
   assign offered = deck_price | minus: discount
   if offered < 0
     assign offered = deck_price

@@ -4,7 +4,8 @@
     - price            variant.price
     - compare-at       variant.compare_at_price (only when higher than the price)
     - sale (WINTER)    price − variant.metafields.custom.discount_value, only while the promotion is on
-                       (settings.promo_code set and settings.sale_end not passed). Falls back to settings.promo_amount when the metafield is blank.
+                       (settings.promo_enabled checked and settings.promo_code set). Falls back to settings.promo_amount when the metafield is blank,
+                       only for products in settings.promo_products.
     - "Save $X"        the discount_value
     - monthly          ceil(sale-or-price ÷ settings.financing_months), e.g. "$205"
     - reserve mode     variant.metafields.custom.deck_price (full deck price on the $250 deposit variant),
@@ -44,17 +45,10 @@
     assign compare = v.compare_at_price
   endif
 
-  # Promotion window: settings.sale_end is 'YYYY-MM-DD HH:MM' (store time; an ISO offset also parses).
+  # Promotion on/off: Theme settings > Promotion > Promotion on (settings.promo_enabled) plus a promo code.
   assign promo_live = false
-  if settings.promo_code != blank
+  if settings.promo_enabled and settings.promo_code != blank
     assign promo_live = true
-    if settings.sale_end != blank
-      assign now_s = 'now' | date: '%s' | plus: 0
-      assign end_s = settings.sale_end | date: '%s' | plus: 0
-      if end_s > 0 and now_s > end_s
-        assign promo_live = false
-      endif
-    endif
   endif
 
   assign discount = 0
@@ -65,8 +59,14 @@
     else
       assign discount = dv | times: 100 | round
     endif
-  elsif settings.promo_amount != blank
-    assign discount = settings.promo_amount | times: 100 | round
+  elsif promo_live and settings.promo_amount != blank
+    # Fallback only for products listed in Theme settings > Promotion > Promo products (checkout honours the code there).
+    for pp in settings.promo_products
+      if pp.id == v.product.id
+        assign discount = settings.promo_amount | times: 100 | round
+        break
+      endif
+    endfor
   endif
 
   assign base = price

@@ -12,7 +12,6 @@
                            submit with no month: error + red border + scroll + focus (I-26).
   <adiy-delivery-estimate> "Get it delivered by" business-day range; with a payment plan of N payments the
                            range starts N−1 months from today (I-27).
-  <adiy-sale-timer>        dd/hh/mm/ss countdown to data-end, hides itself at zero (I-28).
   <adiy-gallery-nav>       prev/next arrows over the Dawn media gallery, disabled at the ends (I-17).
 
   Reduced motion: no smooth scrolling, no height animation.
@@ -301,71 +300,6 @@
           const plan = this.querySelector('[data-delivery-sub="plan"]');
           if (stock) stock.hidden = n > 1;
           if (plan) plan.hidden = n <= 1;
-        }
-      }
-    );
-  }
-
-  /* ---------- Sale countdown ---------- */
-  /* "YYYY-MM-DD HH:MM" (theme setting sale_end) is wall time in the sale time zone; ISO strings with an offset
-     are used as they are. */
-  function parseEnd(value, tz) {
-    if (!value) return NaN;
-    const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/.exec(value.trim());
-    if (!m) return Date.parse(value);
-    const guess = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0));
-    try {
-      const parts = new Intl.DateTimeFormat('en-US', {
-        timeZone: tz || 'America/New_York',
-        hourCycle: 'h23',
-        year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
-      }).formatToParts(new Date(guess));
-      const get = (type) => +parts.find((p) => p.type === type).value;
-      const asTz = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'), get('second'));
-      return guess - (asTz - guess);
-    } catch (e) {
-      return guess;
-    }
-  }
-
-  if (!customElements.get('adiy-sale-timer')) {
-    customElements.define(
-      'adiy-sale-timer',
-      class AdiySaleTimer extends HTMLElement {
-        connectedCallback() {
-          this.end = parseEnd(this.dataset.end, this.dataset.tz);
-          if (Number.isNaN(this.end)) return;
-          this.units = {};
-          this.querySelectorAll('[data-unit]').forEach((el) => {
-            this.units[el.dataset.unit] = el;
-          });
-          this.tick();
-          this.interval = setInterval(() => this.tick(), 1000);
-        }
-
-        disconnectedCallback() {
-          clearInterval(this.interval);
-        }
-
-        tick() {
-          const left = this.end - Date.now();
-          if (left <= 0) {
-            this.hidden = true;
-            clearInterval(this.interval);
-            return;
-          }
-          this.hidden = false;
-          const s = Math.floor(left / 1000);
-          const pad = (v) => String(v).padStart(2, '0');
-          const values = {
-            d: `${pad(Math.floor(s / 86400))}d`,
-            h: `${pad(Math.floor((s % 86400) / 3600))}h`,
-            m: `${pad(Math.floor((s % 3600) / 60))}m`,
-            s: `${pad(s % 60)}s`,
-          };
-          Object.keys(values).forEach((key) => {
-            if (this.units[key]) this.units[key].textContent = values[key];
-          });
         }
       }
     );

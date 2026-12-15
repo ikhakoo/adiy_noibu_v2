@@ -2,7 +2,7 @@
   main-product (DAWN-A, rewritten in place) — product gallery + buy box for every A-DIY deck kit.
   One section, three purchase modes set by `purchase_mode` (never copied per template):
   - standard → templates/product.json (Wood, Composite)
-  - reserve  → templates/product.250-products.json ($250 reservation: reserve_form, no price/promo/financing/timer)
+  - reserve  → templates/product.250-products.json ($250 reservation: reserve_form, no price/promo/financing)
   - split    → templates/product.split-payments.json (payment_plans from product.selling_plan_groups)
   Blocks that do not belong to the chosen mode are skipped, so one block list works for all three.
 
@@ -11,8 +11,10 @@
     product-form.js (add to cart, spinner, error, cart drawer), media-gallery.js + product-modal.js
     (gallery + lightbox), global.js (<variant-selects>, pubsub).
   - assets/adiy-purchase.js (promo copy chip, financing toggle, reserve month picker + validation,
-    split plan memory + plan ETA, delivery estimate, sale countdown, gallery arrows, refresh of the
+    split plan memory + plan ETA, delivery estimate, gallery arrows, refresh of the
     [data-adiy-refresh] parts after a variant change).
+  Promotion: sale prices and the promo line only show while Theme settings > Promotion > Promotion on
+  (settings.promo_enabled) is checked; otherwise every price is the regular variant / deck price.
   - CSS: assets/section-product.css (this section); Dawn assets/section-main-product.css is still
     loaded only for the gallery/lightbox plumbing it contains.
   - Snippets: product-media-gallery, product-media-modal, loading-spinner (Dawn); promo-line,
@@ -116,7 +118,7 @@
           case block.type
             when 'trust_badges'
               assign skip = true
-            when 'price', 'promo_code', 'financing', 'affirm_line', 'sale_timer', 'delivery_estimate'
+            when 'price', 'promo_code', 'financing', 'affirm_line', 'delivery_estimate'
               if mode == 'reserve'
                 assign skip = true
               endif
@@ -131,7 +133,7 @@
           endcase
           if mode == 'split'
             case block.type
-              when 'promo_code', 'financing', 'affirm_line', 'sale_timer'
+              when 'promo_code', 'financing', 'affirm_line'
                 assign skip = true
             endcase
           endif
@@ -196,6 +198,7 @@
 
           {%- when 'promo_code' -%}
             <div id="Promo-{{ block.id }}" data-adiy-refresh {{ block.shopify_attributes }}>
+              {%- comment -%} promo-line outputs nothing while settings.promo_enabled is off {%- endcomment -%}
               {%- render 'promo-line',
                 variant: variant,
                 code: block.settings.code,
@@ -252,7 +255,10 @@
                       {%- if block.settings.show_price -%}
                         {%- liquid
                           assign mat_deck = mat_variant.metafields.custom.deck_price.value | default: 0 | times: 100 | round
-                          assign mat_disc = mat_variant.metafields.custom.discount_value.value | default: 0 | times: 100 | round
+                          assign mat_disc = 0
+                          if settings.promo_enabled
+                            assign mat_disc = mat_variant.metafields.custom.discount_value.value | default: 0 | times: 100 | round
+                          endif
                           assign mat_price = mat_deck | minus: mat_disc
                           if mat_deck == 0
                             assign mat_price = mat_variant.price
@@ -519,29 +525,6 @@
             <div class="pdp-affirm" {{ block.shopify_attributes }}>
               {%- render 'payment-options', price: variant.price, opts: block.settings, id: block.id, compact: true -%}
             </div>
-
-          {%- when 'sale_timer' -%}
-            {%- assign sale_end = block.settings.end | default: settings.sale_end -%}
-            {%- if sale_end != blank -%}
-              <adiy-sale-timer
-                class="pdp-timer"
-                data-end="{{ sale_end | escape }}"
-                data-tz="{{ settings.sale_timezone | default: 'America/New_York' | escape }}"
-                hidden
-                {{ block.shopify_attributes }}
-              >
-                <span class="pdp-timer__lead">
-                  {%- if block.settings.badge != blank -%}<span class="pdp-timer__badge" aria-hidden="true">{{ block.settings.badge }}</span>{%- endif -%}
-                  <span class="pdp-timer__label">{{ block.settings.label | default: settings.sale_countdown_label }}</span>
-                </span>
-                <span class="pdp-timer__clock" aria-hidden="true">
-                  <span data-unit="d"></span> : <span data-unit="h"></span> : <span data-unit="m"></span> : <span data-unit="s"></span>
-                </span>
-                <span class="visually-hidden">{{ block.settings.a11y_text | default: sale_end }}</span>
-              </adiy-sale-timer>
-            {%- elsif request.design_mode -%}
-              <p class="pdp-placeholder" {{ block.shopify_attributes }}>[To be supplied] Sale end date</p>
-            {%- endif -%}
 
           {%- when 'help_card' -%}
             <div class="pdp-help" {{ block.shopify_attributes }}>
@@ -1094,7 +1077,7 @@
       "settings": [
         {
           "type": "paragraph",
-          "content": "Sale price = variant price − variant metafield custom.discount_value. Hidden for variants without a discount, and in Reserve/Split modes."
+          "content": "Sale price = variant price − variant metafield custom.discount_value. Hidden while Theme settings > Promotion on is off, for variants without a discount, and in Reserve/Split modes."
         },
         {
           "type": "header",
@@ -1340,7 +1323,7 @@
           "type": "checkbox",
           "id": "show_price",
           "label": "Show price under each card",
-          "info": "Reserve template: deck price − discount and the first size of each product.",
+          "info": "Reserve template: deck price (minus the discount while the promotion is on) and the first size of each product.",
           "default": false
         }
       ]
@@ -1381,7 +1364,7 @@
       "settings": [
         {
           "type": "paragraph",
-          "content": "Reserve mode only. Deck price = variant metafield custom.deck_price − custom.discount_value; Due Today = variant price."
+          "content": "Reserve mode only. Deck price = variant metafield custom.deck_price, minus custom.discount_value while Theme settings > Promotion on is checked; Due Today = variant price."
         },
         {
           "type": "header",
@@ -1679,46 +1662,6 @@
           "label": "Months",
           "info": "Blank = theme setting Financing months (24).",
           "default": 24
-        }
-      ]
-    },
-    {
-      "type": "sale_timer",
-      "name": "Sale countdown",
-      "limit": 1,
-      "settings": [
-        {
-          "type": "paragraph",
-          "content": "Counts down every second and hides itself when the date has passed. Hidden in Reserve/Split modes."
-        },
-        {
-          "type": "header",
-          "content": "Content"
-        },
-        {
-          "type": "text",
-          "id": "badge",
-          "label": "Badge",
-          "info": "Round badge at the start of the bar.",
-          "default": "%"
-        },
-        {
-          "type": "text",
-          "id": "label",
-          "label": "Label",
-          "info": "Empty uses the theme setting Sale countdown label (Winter Sale Ends in:)."
-        },
-        {
-          "type": "text",
-          "id": "end",
-          "label": "End date and time",
-          "info": "Format YYYY-MM-DD HH:MM in the sale time zone. Empty uses the theme setting Sale end."
-        },
-        {
-          "type": "text",
-          "id": "a11y_text",
-          "label": "Screen-reader text",
-          "info": "Read by screen readers instead of the ticking clock, e.g. Sale ends 20 December 2026, 11:59 pm ET. Empty reads the end date."
         }
       ]
     },

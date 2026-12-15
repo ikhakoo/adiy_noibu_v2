@@ -5,7 +5,8 @@
   assets/section-main-product.css (.promo-line styles), snippet 'icon' (name: 'check').
 
   The sale price is never typed: price − variant.metafields.custom.discount_value (number, in dollars).
-  Nothing is output when the variant has no discount_value (> 0) or no code is set, which is how
+  Nothing is output while Theme settings > Promotion on (settings.promo_enabled) is off, or when the
+  variant has no discount_value (> 0) or no code is set, which is how
   "the whole line is hidden for sizes with no discount" (SpecProduct) is met without hard-coded sizes.
 
   Params:
@@ -22,7 +23,7 @@
   assign discount = variant.metafields.custom.discount_value.value | default: 0 | times: 100 | round
   assign sale_price = variant.price | minus: discount
 -%}
-{%- if promo_code != blank and discount > 0 and sale_price > 0 -%}
+{%- if settings.promo_enabled and promo_code != blank and discount > 0 and sale_price > 0 -%}
   <div class="promo-line">
     {%- if prefix != blank -%}<span class="promo-line__text">{{ prefix }}</span>{%- endif -%}
     <span class="promo-line__price">{{ sale_price | money }}</span>
