@@ -62,7 +62,9 @@
       this.observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            if (entry.isIntersecting) {
+            // A video the visitor paused with the pause/play button (assets/adiy-video-toggle.js sets
+            // data-user-paused on the <video>) is never resumed by scrolling.
+            if (entry.isIntersecting && !this.video.hasAttribute('data-user-paused')) {
               this.video.preload = 'auto';
               this.video.play().catch(() => {});
             } else {
@@ -72,7 +74,8 @@
         },
         { threshold: 0.2 }
       );
-      this.observer.observe(this);
+      // Observe the video, not this element: in multicolumn the wrapper is display: contents (no box to intersect).
+      this.observer.observe(this.video);
     }
 
     toggle() {

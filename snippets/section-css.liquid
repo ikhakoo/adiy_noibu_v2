@@ -1,0 +1,43 @@
+{% comment %}
+  section-css: prints a section's stylesheet, render-blocking only where the section can be above the fold.
+  Used by: sections/*.liquid (each section's own `section-*.css` / shared component CSS), snippets/cart-drawer.
+
+  Params:
+    file     {string}  asset file name, e.g. 'section-steps.css' (required)
+    section  {object}  the section; its `index` and `location` decide (optional)
+    defer    {boolean} true: always non-blocking; false: always blocking (optional, overrides `section`)
+
+  Blocking (plain stylesheet_tag): the first two sections of the main content (location 'template') and of the
+  header group (location 'header'), static sections without an index, and everything in the theme editor.
+  Non-blocking otherwise (footer group, sections 3+): `media="print"` swapped to `all` on load, plus a <noscript>
+  fallback. No layout shift: while a `data-section-css` link is still media="print", its section is
+  visibility: hidden (assets/base.css, "Non-blocking section CSS"), so a short page never shows a section (e.g. the
+  footer CTA) unstyled and then restyled in the first viewport; it appears once styled. A failed load also swaps
+  (onerror), and snippets/layout-head undoes the hiding when JavaScript is off.
+{% endcomment %}
+{%- liquid
+  assign css_blocking = true
+  if defer == true
+    assign css_blocking = false
+  elsif defer == false
+    assign css_blocking = true
+  elsif section and section.index
+    assign css_loc = section.location | append: ''
+    if section.index > 2
+      assign css_blocking = false
+    elsif css_loc == 'template' or css_loc contains 'header'
+      assign css_blocking = true
+    else
+      assign css_blocking = false
+    endif
+  endif
+  if request.design_mode
+    assign css_blocking = true
+  endif
+-%}
+{%- if css_blocking -%}
+  {{ file | asset_url | stylesheet_tag }}
+{%- else -%}
+  <link rel="stylesheet" href="{{ file | asset_url }}" media="print" onload="this.media='all'" onerror="this.media='all'" data-section-css>
+  <noscript>{{ file | asset_url | stylesheet_tag }}</noscript>
+{%- endif -%}

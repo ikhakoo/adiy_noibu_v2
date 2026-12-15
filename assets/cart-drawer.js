@@ -52,7 +52,7 @@ class CartDrawer extends HTMLElement {
     // cart-drawer-items is a CartItems subclass that extends createViewEventElement.
     // Its `view-event-trigger="manual"` skips auto-dispatch on connect; we fire
     // it here when the drawer opens, with `context: 'dialog'` from the payload attribute.
-    this.querySelector('cart-drawer-items')?.dispatchViewEvent();
+    this.querySelector('cart-drawer-items')?.dispatchViewEvent?.();
   }
 
   close() {

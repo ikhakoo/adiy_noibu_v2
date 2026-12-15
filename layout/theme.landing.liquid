@@ -18,10 +18,6 @@
       {{ 'accessibility.skip_to_text' | t }}
     </a>
 
-    {%- if settings.cart_type == 'drawer' -%}
-      {%- section 'cart-drawer' -%}
-    {%- endif -%}
-
     {% sections 'landing-group' %}
 
     <main
@@ -33,6 +29,15 @@
     >
       {%- render 'layout-content', html: content_for_layout -%}
     </main>
+
+    {%- comment -%}
+      Cart drawer after the page content: it is a fixed overlay (hidden until opened), so its markup and CSS must
+      not hold back the first paint of the header and hero. Section id stays `cart-drawer` (Dawn cart.js,
+      cart-drawer.js and product-form.js re-render it through the Section Rendering API).
+    {%- endcomment -%}
+    {%- if settings.cart_type == 'drawer' -%}
+      {%- section 'cart-drawer' -%}
+    {%- endif -%}
 
     {%- render 'layout-scripts' -%}
   </body>
