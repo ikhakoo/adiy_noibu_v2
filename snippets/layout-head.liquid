@@ -46,10 +46,12 @@
   assign seo_title = page_title | default: shop.name
   if current_tags
     assign tags_label = current_tags | join: ', '
-    assign seo_title = seo_title | append: ' &ndash; tagged "' | append: tags_label | append: '"'
+    assign tags_label = 'general.meta.tags' | t: tags: tags_label
+    assign seo_title = seo_title | append: ' &ndash; ' | append: tags_label
   endif
   if current_page != 1
-    assign seo_title = seo_title | append: ' &ndash; Page ' | append: current_page
+    assign page_label = 'general.meta.page' | t: page: current_page
+    assign seo_title = seo_title | append: ' &ndash; ' | append: page_label
   endif
   unless seo_title contains shop.name
     assign seo_title = seo_title | append: ' &ndash; ' | append: shop.name
@@ -196,20 +198,29 @@
 {%- endif -%}
 
 {%- comment -%}
-  Cart CSS for the drawer: non-blocking (the drawer is a hidden overlay until opened; sections that show Dawn
-  prices load component-price.css themselves). Blocking on the cart page, where it styles the first screen.
+  Cart CSS for the drawer: non-blocking (the drawer is a hidden overlay until opened). Blocking on the cart page,
+  where it styles the first screen.
+  component-price.css (Dawn prices: cart drawer, cart page, Dawn product grid / search cards, predictive search) is
+  loaded once per page here and nowhere else; blocking on the pages whose first screen shows Dawn prices (cart, the
+  plain collection template, search).
 {%- endcomment -%}
 <link rel="stylesheet" href="{{ 'component-cart-items.css' | asset_url }}" media="print" onload="this.media='all'">
+{%- liquid
+  assign cart_css_defer = true
+  if template.name == 'cart'
+    assign cart_css_defer = false
+  endif
+  assign price_css_defer = cart_css_defer
+  if template.name == 'search'
+    assign price_css_defer = false
+  elsif template.name == 'collection' and template.suffix == blank
+    assign price_css_defer = false
+  endif
+-%}
 {%- if settings.cart_type == 'drawer' -%}
-  {%- liquid
-    assign cart_css_defer = true
-    if template.name == 'cart'
-      assign cart_css_defer = false
-    endif
-  -%}
   {%- render 'section-css', file: 'component-cart.css', defer: cart_css_defer -%}
-  {%- render 'section-css', file: 'component-price.css', defer: cart_css_defer -%}
 {%- endif -%}
+{%- render 'section-css', file: 'component-price.css', defer: price_css_defer -%}
 
 {%- if localization.available_countries.size > 1 or localization.available_languages.size > 1 -%}
   {{ 'component-localization-form.css' | asset_url | stylesheet_tag: preload: true }}

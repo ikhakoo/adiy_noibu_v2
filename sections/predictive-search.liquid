@@ -149,13 +149,8 @@
                       tabindex="-1"
                     >
                       {%- if product.featured_media != blank -%}
-                        <img
-                          class="predictive-search__image"
-                          src="{{ product.featured_media | image_url: width: 150 }}"
-                          alt="{{ product.featured_media.alt | escape }}"
-                          width="50"
-                          height="{{ 50 | divided_by: product.featured_media.preview_image.aspect_ratio }}"
-                        >
+                        {%- assign thumb_h = 50 | divided_by: product.featured_media.preview_image.aspect_ratio -%}
+                        {{ product.featured_media | image_url: width: 150 | image_tag: class: 'predictive-search__image', width: 50, height: thumb_h, alt: product.featured_media.alt }}
                       {%- endif -%}
                       <div class="predictive-search__item-content{% unless settings.predictive_search_show_vendor or settings.predictive_search_show_price %} predictive-search__item-content--centered{% endunless %}">
                         {%- if settings.predictive_search_show_vendor -%}

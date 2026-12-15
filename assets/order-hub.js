@@ -66,7 +66,7 @@
       this.msg = this.querySelector('[data-hub-msg]');
       this.views = {};
       this.querySelectorAll('[data-hub-view]').forEach((v) => (this.views[v.dataset.hubView] = v));
-      this.na = this.dataset.na || 'N/A';
+      this.na = this.dataset.na || '';
       this.form.addEventListener('submit', (e) => {
         e.preventDefault();
         this.lookup();

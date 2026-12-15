@@ -115,6 +115,13 @@ These come from `BUILD_CONTRACT.md` and apply to every A-DIY file.
 - **Copy.** Copy defaults are the exact wireframe strings. Missing facts are never invented. An empty value shows `[To be supplied]` in the theme editor only and is hidden on the storefront. Sections whose data is empty hide themselves.
 - **Prices.** Prices always come from product / variant data through money filters, never typed.
 - **Reuse.** Never create a per-page copy of a section or template. Reuse the canonical section and change its settings.
+- **Copy and labels.** No English in Liquid: merchant copy is a section / block setting (with `label` and `info`), accessibility and UI strings are keys in `locales/en.default.json` (A-DIY keys under `adiy.*`, e.g. `adiy.accessibility.opens_new_window`, `adiy.breadcrumbs.home`).
+- **Headings.** `h1` is offered in a `heading_tag` select only by sections that a template uses as the page title (hero / main sections, `rich-text`). Exactly one H1 per page.
+- **JS and styles.** Scripts never write `element.style` properties; they set a CSS custom property (`style.setProperty('--x', …)`) or toggle a class, and the section CSS reads it (e.g. `--acc-h` in `adiy-accordion.js`, `--thumb-w` / `--thumb-x` in `adiy-carousel.js` and `comparison-table.js`).
+- **Assets once per page.** A script or stylesheet shared by several sections is loaded once from `snippets/layout-scripts` (`adiy-chat.js`, `adiy-video-card.js`, `adiy-carousel.js`) or `snippets/layout-head` (`component-price.css`, cart CSS). A section's own CSS/JS can still appear twice when the same section is used twice on one template (inherent to section-scoped assets; the browser fetches it once).
+- **Approved exceptions (owner decisions).** These are the only images not chosen in settings:
+  - Footer payment icons: Shopify's automatic `payment_type_svg_tag` (they follow the payment methods enabled in Admin).
+  - Gift card page: Shopify's `gift-card/card.svg` (shown only when no logo is set) and Apple's "Add to Apple Wallet" badge (`gift-card/add-to-apple-wallet.svg`), both served by Shopify (`shopify_asset_url`) and required as they are.
 
 ---
 
@@ -469,9 +476,9 @@ Theme settings (`config/settings_schema.json`), with groups and setting ids:
 | Layout | `page_width`, `animations_reveal_on_scroll` |
 | Buttons | `button_radius`, `button_hover_glow` |
 | Social media | `social_handle`, `social_facebook_link`, `social_instagram_link`, `social_tiktok_link`, `social_youtube_link` |
-| Contact and chat | `phone_display`, `phone_tel`, `email`, `partners_email`, `contact_address`, `contact_hours`, `tracking_phone`, `partner_apply_url`, `partner_login_url`, `chat_provider`, `chat_selector`, `chat_pill_enabled`, `chat_pill_label` |
-| Promotion and announcement | `announcement_text`, `promo_code`, `promo_amount`, `promo_badge`, `promo_price_note`, `promo_eligible_note`, `sale_end`, `sale_timezone`, `sale_countdown_label`, `free_shipping_threshold`, `free_shipping_text` |
-| Cart and delivery | `cart_type`, `show_vendor`, `show_cart_note`, `cart_drawer_collection`, `cart_color_scheme`, `delivery_min_days`, `delivery_max_days`, `delivery_label`, `shipping_line`, `financing_months`, `financing_apr_text` |
+| Contact and chat | `phone_display`, `phone_tel`, `email`, `partners_email`, `contact_address`, `partner_apply_url`, `partner_login_url`, `chat_provider`, `chat_selector` (the chat pill itself is the header section's `show_chat_pill` / `chat_pill_label`) |
+| Promotion and announcement | `announcement_text`, `promo_code`, `promo_amount`, `sale_end`, `sale_timezone`, `sale_countdown_label`, `free_shipping_threshold` (the drawer's free-shipping text is the cart-drawer section setting) |
+| Cart and delivery | `cart_type`, `show_vendor`, `show_cart_note`, `delivery_min_days`, `delivery_max_days`, `financing_months` |
 | Reserve and split payments | `reserve_deposit`, `reserve_months_ahead`, `reserve_products`, `reserve_terms_page`, `reserve_error_text`, `split_default_plan`, `split_eta_text` |
 | Reviews summary | `rating_value`, `rating_count`, `rating_distribution`, `reviews_page` |
 | Search | `predictive_search_enabled`, `predictive_search_show_vendor`, `predictive_search_show_price` |
