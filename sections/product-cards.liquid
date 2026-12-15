@@ -99,8 +99,24 @@
                 </span>
               {%- endunless -%}{%- endif -%}
               {%- if card_title != blank -%}
-                {%- assign ctag = bs.title_tag | default: title_tag -%}
-                <{{ ctag }} class="pc-card__title">{{ card_title | escape }}</{{ ctag }}>
+                {%- liquid
+                  assign ctag = bs.title_tag | default: title_tag
+                  comment
+                    Keyboard reach (2.1.1): a card with a product/link but no button links its title instead, so the
+                    phone scroller always holds a focusable item and every card can be opened.
+                  endcomment
+                  assign title_link = blank
+                  if card_link != blank and bs.button_label == blank
+                    assign title_link = card_link
+                  endif
+                -%}
+                <{{ ctag }} class="pc-card__title">
+                  {%- if title_link != blank -%}
+                    <a class="pc-card__title-link" href="{{ title_link }}">{{ card_title | escape }}</a>
+                  {%- else -%}
+                    {{- card_title | escape -}}
+                  {%- endif -%}
+                </{{ ctag }}>
               {%- endif -%}
               {%- if style != 'overlay' and bs.show_price and price_text != blank -%}
                 <p class="pc-card__price">

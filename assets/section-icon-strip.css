@@ -159,10 +159,62 @@
   }
 }
 
-/* pause the marquee while the visitor points at or tabs into it */
+/* pause the marquee while the visitor points at or tabs into it, or with the pause control checked */
 .icon-strip__viewport:hover .icon-strip__group,
-.icon-strip__viewport:focus-within .icon-strip__group {
+.icon-strip__viewport:focus-within .icon-strip__group,
+.icon-strip__box:has(.icon-strip__pause-input:checked) .icon-strip__group {
   animation-play-state: paused;
+}
+
+/* pause/play control (WCAG 2.2.2): only where the marquee runs; checked = paused, so the play icon shows */
+.icon-strip__box {
+  position: relative;
+}
+.icon-strip__pause {
+  display: none;
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  z-index: 1;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--c-line);
+  border-radius: 50%;
+  background-color: var(--c-white);
+  color: var(--c-text);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+.icon-strip--marquee .icon-strip__pause {
+  display: inline-flex;
+}
+.icon-strip__pause:hover {
+  border-color: var(--c-text);
+}
+.icon-strip__pause:has(.icon-strip__pause-input:focus-visible) {
+  outline: 2px solid var(--c-brand);
+  outline-offset: 2px;
+}
+.scheme-brand .icon-strip__pause:has(.icon-strip__pause-input:focus-visible),
+.scheme-ink .icon-strip__pause:has(.icon-strip__pause-input:focus-visible) {
+  outline-color: var(--c-white);
+}
+.icon-strip__pause-icon {
+  display: inline-flex;
+}
+.icon-strip__pause-icon--play,
+.icon-strip__pause:has(.icon-strip__pause-input:checked) .icon-strip__pause-icon--pause {
+  display: none;
+}
+.icon-strip__pause:has(.icon-strip__pause-input:checked) .icon-strip__pause-icon--play {
+  display: inline-flex;
+}
+@media screen and (max-width: 749px) {
+  .icon-strip--row-marquee .icon-strip__pause {
+    display: inline-flex;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -172,7 +224,8 @@
     justify-content: center;
     row-gap: 16px;
   }
-  .icon-strip .icon-strip__group--clone {
+  .icon-strip .icon-strip__group--clone,
+  .icon-strip .icon-strip__pause {
     display: none;
   }
 }

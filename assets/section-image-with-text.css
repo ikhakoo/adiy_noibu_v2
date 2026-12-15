@@ -14,6 +14,25 @@
 .iwt__card--brand-soft { background: var(--c-brand-soft); }
 .iwt__card--ink { background: var(--c-ink); color: var(--c-white); }
 
+/* Text roles follow the section colour scheme (--scheme-*). In card / compact-banner layouts the card
+   has its own background, so the card tone resets the roles for its content (AA on every tone). */
+.iwt:not(.iwt--split) .iwt__card--white,
+.iwt:not(.iwt--split) .iwt__card--surface,
+.iwt:not(.iwt--split) .iwt__card--brand-soft {
+  --scheme-text: var(--c-text);
+  --scheme-muted: var(--c-muted);
+  --scheme-link: var(--c-brand);
+  --focus-color: var(--c-brand);
+  color: var(--c-body);
+}
+
+.iwt:not(.iwt--split) .iwt__card--ink {
+  --scheme-text: var(--c-white);
+  --scheme-muted: var(--c-muted-on-dark);
+  --scheme-link: var(--c-white);
+  --focus-color: var(--c-white);
+}
+
 .iwt--split .iwt__card {
   background: transparent;
   border: 0;
@@ -101,7 +120,7 @@
   font-weight: 500;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: var(--c-brand);
+  color: var(--scheme-link, var(--c-brand));
 }
 
 .iwt__eyebrow--lg {
@@ -111,27 +130,27 @@
   font-weight: 600;
   letter-spacing: 0.6px;
   text-transform: uppercase;
-  color: var(--c-muted);
+  color: var(--scheme-muted, var(--c-muted));
 }
 
 .iwt__heading {
   margin: 0;
   font-weight: 600;
   letter-spacing: 0.6px;
-  color: var(--c-text);
+  color: var(--scheme-text, var(--c-text));
 }
 
 .iwt__heading--xl { font-size: 28px; line-height: 36.4px; }
 .iwt__heading--md { font-size: 24px; line-height: 28.8px; font-weight: 500; letter-spacing: 0.3px; }
 
 .iwt__heading-line { display: block; }
-.iwt__heading-line--accent { color: var(--c-brand); }
+.iwt__heading-line--accent { color: var(--scheme-link, var(--c-brand)); }
 
 .iwt__text {
   margin-top: 12px;
   font-size: 18px;
   line-height: 32.4px;
-  color: var(--c-muted);
+  color: var(--scheme-muted, var(--c-muted));
 }
 
 .iwt__text--small { font-size: 15px; line-height: 21px; }
@@ -175,14 +194,14 @@
   line-height: 19.2px;
   font-weight: 500;
   text-transform: uppercase;
-  color: var(--c-brand);
+  color: var(--scheme-link, var(--c-brand));
 }
 
 .iwt__icon-desc {
   display: block;
   font-size: 13px;
   line-height: 16.9px;
-  color: var(--c-text);
+  color: var(--scheme-text, var(--c-text));
 }
 
 .iwt__inset {
@@ -194,6 +213,11 @@
   line-height: 24px;
   color: var(--c-text);
 }
+
+/* The inset keeps its own tone whatever the section scheme (scheme heading colours must not reach it). */
+.iwt__inset .iwt__inset-eyebrow,
+.iwt__inset .iwt__inset-heading,
+.iwt__inset .iwt__inset-text { color: inherit; }
 
 .iwt__inset p { margin: 0; }
 
@@ -323,7 +347,10 @@
 }
 
 /* inset box tones, heading */
-.iwt__inset--brand { background: var(--c-brand); color: var(--c-white); }
+.iwt__inset--brand { background: var(--c-brand); color: var(--c-white); --focus-color: var(--c-white); }
+.iwt__inset--brand .iwt__inset-eyebrow,
+.iwt__inset--brand .iwt__inset-heading,
+.iwt__inset--brand .iwt__inset-text { color: var(--c-white); }
 .iwt__inset-eyebrow { margin: 0 0 4px; font-size: 12px; line-height: 15.6px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; }
 .iwt__inset-heading { margin: 0 0 6px; font-size: 18px; line-height: 24px; font-weight: 600; }
 .iwt__inset-text p { margin: 0; }
