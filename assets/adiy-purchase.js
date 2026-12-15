@@ -13,7 +13,7 @@
   <adiy-delivery-estimate> plan glue for the shared <delivery-estimate> (delivery-estimate.js): with a payment
                            plan of N payments the range starts N−1 months from today (I-27).
   <adiy-gallery-nav>       prev/next arrows over the Dawn media gallery, disabled at the ends (I-17).
-  select.size-hero__select size page colour menu: repaints price, promo sale, footnote and the button label /
+  select.size-hero__select size page colour menu: repaints price, promo sale, footnote, the payment option links and the button label /
                            disabled state from the option's data-* (sections/size-hero.liquid, review H-1);
                            Affirm's amount is updated by assets/adiy-affirm.js from the same change event.
 
@@ -313,6 +313,11 @@
         promo.hidden = !data.sale;
         if (data.sale) text('.size-hero__promo strong', data.sale);
       }
+      // "See payment options" links (A-DIY payment plan / Reserve) follow the colour: data-variant-urls = "id=url id=url".
+      form.querySelectorAll('a[data-variant-urls]').forEach((link) => {
+        const pair = link.dataset.variantUrls.split(' ').find((entry) => entry.split('=')[0] === option.value);
+        if (pair) link.href = pair.slice(pair.indexOf('=') + 1);
+      });
       const note = text('.size-hero__footnote', data.note);
       if (note) note.hidden = !data.note;
       const button = form.querySelector('.size-hero__atc');

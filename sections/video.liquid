@@ -5,6 +5,8 @@
   click plays with sound, poster fades out (.3s).
   Depends on: assets/section-video.css, component-deferred-media.css, global.js (<deferred-media>, pauses other media),
   snippets section-css, section-style, section-heading, responsive-image, icon.
+  Remote asset (Theme Check RemoteAsset disabled on that line): with no cover image picked, a YouTube video uses
+  YouTube's own thumbnail from i.ytimg.com (owner decision); it is per-video and cannot be served from the Shopify CDN.
 {% endcomment %}
 {%- unless template.name == 'product' -%}
   {%- comment -%} On product pages main-product already loads component-deferred-media.css. {%- endcomment -%}
@@ -54,6 +56,7 @@
             %}
           {%- elsif s.video == blank and s.video_url.type == 'youtube' -%}
             {%- comment -%} No cover picked: YouTube's own thumbnail for this video (owner decision), 480×360 {%- endcomment -%}
+            {% comment %}theme-check-disable-next-line RemoteAsset{% endcomment %}
             <img
               src="https://i.ytimg.com/vi/{{ s.video_url.id }}/hqdefault.jpg"
               class="video-block__img"

@@ -9,7 +9,7 @@
     - monthly          ceil(regular price ÷ settings.financing_months), e.g. "$205" (deck-sale)
     - reserve mode     variant.metafields.custom.deck_price (full deck price on the $250 deposit variant),
                        minus the discount while the promotion is on, next to the deposit (variant.price)
-    - free-shipping badge when the price ≥ settings.free_shipping_threshold (dollars)
+    - free-shipping badge when the price ≥ settings.free_shipping_threshold (dollars); none while it is blank / 0
   custom.discount_value / custom.deck_price may be money or number (dollars) metafields; both are handled.
   Used by: main-product (price block), size-hero, size-grid, product-cards, kit-card (style 'feature').
   Depends: snippets/deck-sale, assets/snippet-deck-price.css (loaded here).
@@ -78,8 +78,9 @@
   endif
 
   assign badge = false
-  if show_badge and settings.free_shipping_threshold != blank
-    assign threshold = settings.free_shipping_threshold | times: 100
+  assign fs_dollars = settings.free_shipping_threshold | default: 0 | plus: 0
+  if show_badge and fs_dollars > 0
+    assign threshold = fs_dollars | times: 100
     if price >= threshold
       assign badge = true
     endif

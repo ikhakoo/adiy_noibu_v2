@@ -1,5 +1,6 @@
 {% doc %}
   Renders a product card.
+  Reads the implicit `section` object (quick-add IDs and color scheme) and `block` (optional card description).
 
   @param {product} [card_product] - The product to display. When blank, a placeholder card is rendered.
   @param {string} [media_aspect_ratio] - The product image aspect ratio. Allowed values are `adapt`, `portrait`, and `square`. Defaults to `square`.
@@ -7,17 +8,11 @@
   @param {boolean} [show_secondary_image] - Whether to show the second product image on hover. Defaults to `false`.
   @param {boolean} [show_vendor] - Whether to show the product vendor. Defaults to `false`.
   @param {boolean} [show_rating] - Whether to show the product rating. Defaults to `false`.
-  @param {boolean} [extend_height] - Whether the card fills its available container space. Defaults to `false`.
   @param {boolean} [lazy_load] - Whether to lazy-load product images. Defaults to `true`.
   @param {boolean} [skip_styles] - Whether to omit the component styles. Defaults to `false`.
   @param {string} [quick_add] - The quick-add behavior. Allowed values are `none`, `standard`, and `bulk`. Defaults to `none`.
   @param {string} [section_id] - The section ID used to namespace card and quick-add element IDs.
-  @param {boolean} [horizontal_class] - Whether to add the `card--horizontal` class. Defaults to `false`.
-  @param {boolean} [horizontal_quick_add] - Whether to use horizontal quick-add styles. Defaults to `false`.
-  @param {string} [placeholder_image] - The placeholder SVG name. Defaults to `product-apparel-2`.
   @param {string} [product_view_context] - The analytics context for the product-card view event, such as `collection`, `search`, or `recommendation`.
-  @param {block} [block] - The current section block, used for optional card description content.
-  @param {object} [section] - The current section context, supplied implicitly when rendered from a section and used by quick-add controls.
 
   @example
   {% render 'card-product', card_product: product, media_aspect_ratio: 'adapt', show_secondary_image: true, section_id: section.id, quick_add: 'standard', product_view_context: 'collection' %}
@@ -56,9 +51,7 @@
           {% if card_product.featured_media %} card--media{% else %} card--text{% endif %}
           {% if settings.card_style == 'card' %} color-{% render 'dawn-scheme', scheme: settings.card_color_scheme %} gradient{% endif %}
           {% if image_shape and image_shape != 'default' %} card--shape{% endif %}
-          {% if extend_height %} card--extend-height{% endif %}
           {% if card_product.featured_media == nil and settings.card_style == 'card' %} ratio{% endif %}
-          {% if horizontal_class %} card--horizontal{% endif %}
         "
         style="--ratio-percent: {{ 1 | divided_by: ratio | times: 100 }}%;"
       >
@@ -282,17 +275,12 @@
                     id="{{ product_form_id }}-submit"
                     type="submit"
                     name="add"
-                    class="quick-add__submit button button--full-width button--secondary{% if horizontal_quick_add %} card--horizontal__quick-add animate-arrow{% endif %}"
+                    class="quick-add__submit button button--full-width button--secondary"
                     aria-haspopup="dialog"
                     aria-labelledby="{{ product_form_id }}-submit title-{{ section_id }}-{{ card_product.id }}"
                     data-product-url="{{ card_product.url }}"
                   >
                     {{ 'products.product.choose_options' | t }}
-                    {%- if horizontal_quick_add -%}
-                      <span class="icon-wrap">
-                        {{- 'icon-arrow.svg' | inline_asset_content -}}
-                      </span>
-                    {%- endif -%}
                     {%- render 'loading-spinner' -%}
                   </button>
                 </modal-opener>
@@ -337,7 +325,7 @@
                       id="{{ product_form_id }}-submit"
                       type="submit"
                       name="add"
-                      class="quick-add__submit button button--full-width button--secondary{% if horizontal_quick_add %} card--horizontal__quick-add{% endif %}"
+                      class="quick-add__submit button button--full-width button--secondary"
                       aria-haspopup="dialog"
                       aria-labelledby="{{ product_form_id }}-submit title-{{ section_id }}-{{ card_product.id }}"
                       aria-live="polite"
@@ -356,11 +344,6 @@
                       <span class="sold-out-message hidden">
                         {{ 'products.product.sold_out' | t }}
                       </span>
-                      {%- if horizontal_quick_add -%}
-                        <span class="icon-wrap">
-                          {{- 'icon-plus.svg' | inline_asset_content -}}
-                        </span>
-                      {%- endif -%}
                       {%- render 'loading-spinner' -%}
                     </button>
                   {%- endform -%}
@@ -543,7 +526,6 @@
     <div
       class="
         card card--{{ settings.card_style }}
-        {% if extend_height %} card--extend-height{% endif %}
         {% if image_shape and image_shape != 'default' %} card--shape{% endif %}
         {% if settings.card_style == 'card' %} color-{% render 'dawn-scheme', scheme: settings.card_color_scheme %} gradient{% endif %}
       "
@@ -558,11 +540,7 @@
           <div
             class="media media--transparent"
           >
-            {%- if placeholder_image -%}
-              {{ placeholder_image | placeholder_svg_tag: 'placeholder-svg' }}
-            {%- else -%}
-              {{ 'product-apparel-2' | placeholder_svg_tag: 'placeholder-svg' }}
-            {% endif %}
+            {{ 'product-apparel-2' | placeholder_svg_tag: 'placeholder-svg' }}
           </div>
         </div>
       </div>

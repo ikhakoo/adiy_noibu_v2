@@ -1,24 +1,17 @@
 {%- doc -%}
   Renders a product media gallery for use with `media-gallery.js`.
+  Reads the implicit `product` and `section` objects of the product template/section (IDs, layout and variant-image settings).
 
   @param {string[]} variant_images - Image URLs for product images associated with a variant.
-  @param {product} [product] - The product whose media is rendered. Uses the current product when omitted.
-  @param {object} [section] - The current product section context, supplied implicitly when rendered from that section and used for gallery IDs, behavior, and presentation.
-  @param {number} [limit] - The maximum number of media items to render. Defaults to all media.
   @param {string} [image_sizes] - A-DIY: `sizes` for the gallery images, passed to product-thumbnail.
-  @param {model} [first_3d_model] - The first 3D model, used to render the gallery's Shopify XR button.
 
   @example
-  {% render 'product-media-gallery', product: product, variant_images: variant_images, first_3d_model: first_3d_model, limit: 1 %}
+  {% render 'product-media-gallery', variant_images: variant_images, image_sizes: '(min-width: 990px) 55vw, 100vw' %}
 {%- enddoc -%}
 {%- comment -%} Kept Dawn snippet. Used by: sections/main-product (gallery). {%- endcomment -%}
 
 {%- liquid
   if section.settings.hide_variants and variant_images.size == product.media.size
-    assign single_media_visible = true
-  endif
-
-  if limit == 1
     assign single_media_visible = true
   endif
 
@@ -89,8 +82,7 @@
         </li>
       {%- endif -%}
       {%- for media in product.media -%}
-        {% if media_position >= limit
-          or media_position >= 1
+        {% if media_position >= 1
           and section.settings.hide_variants
           and variant_images contains media.src
         %}
@@ -158,30 +150,7 @@
       </button>
     </div>
   </slider-component>
-  {%- if first_3d_model -%}
-    <button
-      class="button button--full-width product__xr-button"
-      type="button"
-      aria-label="{{ 'products.product.xr_button_label' | t }}"
-      data-shopify-xr
-      data-shopify-model3d-id="{{ first_3d_model.id }}"
-      data-shopify-title="{{ product.title | escape }}"
-      data-shopify-xr-hidden
-    >
-      <span class="svg-wrapper">
-        {{- 'icon-3d-model.svg' | inline_asset_content -}}
-      </span>
-      {{ 'products.product.xr_button' | t }}
-    </button>
-  {%- endif -%}
-  {%- liquid
-    assign is_not_limited_to_single_item = false
-    if limit == null or limit > 1
-      assign is_not_limited_to_single_item = true
-    endif
-  -%}
-  {%- if is_not_limited_to_single_item
-    and media_count > 1
+  {%- if media_count > 1
     and section.settings.gallery_layout contains 'thumbnail'
     or section.settings.mobile_thumbnails == 'show'
   -%}

@@ -6,6 +6,7 @@
     brand      — brand-green band (Directory `cta`, Partners final CTA).
     ink        — ink band, centred, optional 3 cards + phone line (State / City `cta`).
     landing    — brand-green slim band (landing "cta band"); with layout "centred" it is the landing final CTA.
+  Setting inset_on: page handles / template names where the card gets the policy-page inset (wireframe Policy c72 / MPolicy c124).
   Blocks: eyebrow, heading, text, buttons (×2), card (title, text; up to 3), phone_line, note.
   Heading block: heading_source (a metafield path, printed by snippets/metafield-source) replaces the typed heading,
   e.g. city_seo.cta_heading. Empty section: snippets/editor-note in the theme editor.
@@ -22,6 +23,11 @@
     assign current_template = current_template | append: '.' | append: template.suffix
   endif
   assign hidden_templates = section.settings.hide_on | remove: ' ' | split: ','
+  assign inset_pages = section.settings.inset_on | remove: ' ' | split: ','
+  assign cta_inset = false
+  if inset_pages contains current_template or inset_pages contains page.handle
+    assign cta_inset = true
+  endif
 -%}
 {%- unless hidden_templates contains current_template -%}
 {% render 'section-css', file: 'section-cta-banner.css', section: section %}
@@ -55,7 +61,7 @@
 -%}
 
 <{{ wrapper_tag }}
-  class="adiy-cta adiy-cta--{{ style }} adiy-cta--{{ layout }}{% if section.settings.boxed %} adiy-cta--boxed{% endif %}"
+  class="adiy-cta adiy-cta--{{ style }} adiy-cta--{{ layout }}{% if section.settings.boxed %} adiy-cta--boxed{% endif %}{% if cta_inset %} adiy-cta--inset{% endif %}"
   {% if section.settings.anchor_id != blank %}id="{{ section.settings.anchor_id | handle }}"{% endif %}
   {% if heading_block != blank %}aria-labelledby="{{ heading_id }}"{% endif %}
 >
@@ -209,6 +215,12 @@
       "id": "hide_on",
       "label": "Hide on templates",
       "info": "Comma-separated template names where this banner is not shown, e.g. page.tracking (used by the footer copy)."
+    },
+    {
+      "type": "text",
+      "id": "inset_on",
+      "label": "Extra inset on pages",
+      "info": "Comma-separated page handles or template names where the card sits further in (28 px more all round on phones, 28 / 70 px on desktop), e.g. the policy pages."
     },
     {
       "type": "header",

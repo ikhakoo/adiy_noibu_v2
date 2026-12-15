@@ -391,6 +391,11 @@
   .iwt--card.iwt--ratio-natural .iwt__text--body p { font-size: 13px; line-height: 23.4px; }
   .iwt--ratio-natural .iwt__media { display: flex; justify-content: center; }
 }
+/* compact-banner CTA labels ("Shop pressure-treated deck kits", about 320px) were cut by the card at 320/360:
+   wrap below 390 (at 390 the label still fits inside the card, so that render is kept) */
+@media screen and (max-width: 389px) {
+  .iwt--compact-banner .iwt__buttons .iwt__btn { max-width: 100%; white-space: normal; text-align: center; }
+}
 
 /* finance band spacing (Main c180-c183 / MMain c171-c174): 10px eyebrow→heading, 15px heading→body */
 .iwt--card.iwt--ratio-natural .iwt__eyebrow + .iwt__heading { margin-top: 6px; }
@@ -643,3 +648,133 @@ p.iwt__icon-label, h3.iwt__icon-label, h4.iwt__icon-label { margin-top: 0; }
   .iwt--showcase .iwt__photo { aspect-ratio: 325 / 260; border-radius: 16px; }
 }
 
+/* Responsive (in-between widths only; 390 and 1440 render unchanged): split/card text column at 750-1399.
+   Two 264px buttons + 80px padding made the text column 618px wide, wider than its half of the card,
+   so the card's overflow:hidden cut the heading and buttons. Let the column shrink; buttons and icon items wrap. */
+@media screen and (min-width: 750px) and (max-width: 1399px) {
+  :is(.iwt--split, .iwt--card):not(.iwt--compact-banner) .iwt__content { min-width: 0; }
+  :is(.iwt--split, .iwt--card):not(.iwt--compact-banner) .iwt__icons { flex-wrap: wrap; }
+  :is(.iwt--split, .iwt--card):not(.iwt--compact-banner) .iwt__buttons { flex-wrap: wrap; align-self: stretch; }
+  :is(.iwt--split, .iwt--card):not(.iwt--compact-banner) .iwt__buttons .iwt__btn { width: auto; flex: 1 1 200px; max-width: 264px; }
+}
+/* compact banner at 750-767: the text column (353px) was 5px narrower than its nowrap CTA */
+@media screen and (min-width: 750px) and (max-width: 989px) {
+  .iwt--compact-banner .iwt__grid,
+  .iwt--compact-banner.iwt--media-right .iwt__grid { grid-template-columns: 295px minmax(0, 1fr); }
+  .iwt--compact-banner .iwt__buttons .iwt__btn { max-width: 100%; white-space: normal; text-align: center; }
+}
+
+/* very wide screens only (1440 unchanged): keep the edge-to-edge halves' text at the 1440 measure (about 620px) */
+@media screen and (min-width: 1600px) {
+  .iwt--halves .iwt__content > * { max-width: 640px; }
+}
+
+/* ---------- Text above a wide photo (DeckVsPatio foundation c285-c295 / MDeckVsPatio c242-c251): 1360 frame, centred
+   text column gap 18 (eyebrow 14/18.2 600 ls 1.96 between two 44px rules, display H2, text 19.968/29.952 up to 1120),
+   photo 1360 x 734 square corners 56px below. Phone: 350 frame, gap 32, text 17/25.5 ---------- */
+.iwt--stacked .iwt__wrap { max-width: calc(var(--wide) + 80px); padding-inline: 20px; }
+.iwt--stacked .iwt__card { padding: 0; }
+.iwt--stacked .iwt__grid,
+.iwt--stacked.iwt--media-left .iwt__grid,
+.iwt--stacked.iwt--media-right .iwt__grid { flex-direction: column-reverse; align-items: center; gap: 32px; }
+.iwt--stacked .iwt__media { flex: none; width: 100%; aspect-ratio: 1360 / 734; border: 0; border-radius: 0; }
+.iwt--stacked .iwt__content,
+.iwt--stacked.iwt--align-left .iwt__content,
+.iwt--stacked.iwt--align-center .iwt__content { flex: none; align-items: center; gap: 18px; padding: 0; text-align: center; }
+.iwt--stacked .iwt__eyebrow { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0; font-size: 14px; line-height: 18.2px; font-weight: 600; letter-spacing: 1.96px; }
+.iwt--stacked .iwt__eyebrow::before,
+.iwt--stacked .iwt__eyebrow::after { content: ''; flex: 0 0 44px; height: 1px; background: currentColor; }
+.iwt--stacked .iwt__heading { margin: 0; }
+.iwt--stacked .iwt__text,
+.iwt--stacked .iwt__text p { max-width: 1120px; margin: 0; font-size: 17px; line-height: 25.5px; color: var(--scheme-body, var(--c-body)); }
+@media screen and (min-width: 750px) {
+  .iwt--stacked .iwt__wrap { padding-inline: 40px; }
+  .iwt--stacked .iwt__grid,
+  .iwt--stacked.iwt--media-left .iwt__grid,
+  .iwt--stacked.iwt--media-right .iwt__grid { gap: 56px; }
+  .iwt--stacked .iwt__text,
+  .iwt--stacked .iwt__text p { font-size: 19.968px; line-height: 29.952px; }
+}
+
+/* ---------- Feature halves (DeckVsPatio ground_level c271-c284 / MDeckVsPatio c229-c241): halves with the photo
+   column 600 of 1440 (media width Two fifths), text panel pad 88 100 88 88, gap 24; eyebrow 14/18.2 600 ls 1.96;
+   H2 46/54 700 (heading size Feature); text 18/29 up to 620; inset pad 24 radius 16 white 8 %, title 18/23.4 600,
+   text 16/24; pill button 4px lower. Phone (Media first on phones): photo 390 x 300 on top, pad 64 20, gap 28, H2 32/35.2, text 17/26.35 ---------- */
+.iwt--feature .iwt__media { aspect-ratio: 390 / 300; }
+.iwt--feature .iwt__content,
+.iwt--feature.iwt--align-left .iwt__content,
+.iwt--feature.iwt--align-center .iwt__content { align-items: flex-start; gap: 28px; padding: 64px 20px; text-align: left; }
+.iwt--feature .iwt__eyebrow { margin: 0; color: var(--scheme-muted); font-size: 14px; line-height: 18.2px; font-weight: 600; letter-spacing: 1.96px; }
+.iwt--feature .iwt__heading { letter-spacing: normal; }
+.iwt--feature .iwt__text,
+.iwt--feature .iwt__text p { max-width: 620px; margin: 0; font-size: 17px; line-height: 26.35px; color: var(--scheme-body); }
+.iwt--feature .iwt__inset,
+.scheme-brand .iwt--feature .iwt__inset--brand,
+.iwt--feature.scheme-brand .iwt__inset--brand { width: 100%; max-width: 620px; margin: 0; padding: 24px; border: 0; border-radius: 16px; background: var(--c-tint-on-dark); }
+.iwt--feature .iwt__inset .iwt__inset-heading { margin: 0 0 6px; font-size: 18px; line-height: 23.4px; font-weight: 600; letter-spacing: normal; color: var(--c-white); }
+.iwt--feature .iwt__inset .iwt__inset-text,
+.iwt--feature .iwt__inset .iwt__inset-text p { font-size: 16px; line-height: 24px; color: var(--c-muted-on-brand); }
+.iwt--feature .iwt__buttons { margin-top: 0; }
+.iwt .iwt__heading--feature { font-size: 32px; line-height: 35.2px; font-weight: 700; }
+@media screen and (min-width: 750px) {
+  .iwt--feature.iwt--mw-40 .iwt__grid { grid-template-columns: minmax(0, 600fr) minmax(0, 840fr); }
+  .iwt--feature .iwt__media { aspect-ratio: auto; }
+  .iwt--feature .iwt__content,
+  .iwt--feature.iwt--align-left .iwt__content,
+  .iwt--feature.iwt--align-center .iwt__content { gap: 24px; padding: 88px 100px 88px 88px; }
+  .iwt--feature .iwt__text,
+  .iwt--feature .iwt__text p { font-size: 18px; line-height: 29px; }
+  .iwt--feature .iwt__buttons { margin-top: 4px; }
+  .iwt .iwt__heading--feature { font-size: 46px; line-height: 54px; }
+}
+/* Diagram width + head_above (State diagrams c255-c269 / phone c232-c247): H2 40/700/48 centred (28/33.6),
+   36px to a 636 + 684 row 40px apart, centred; media 636×490 radius 16, file contained (350×269.75 phone).
+   Text 18/28.8 (25.6 phone) body colour, ls 0.6; lead strong 700; list 27px indent; 24px before the notes,
+   notes 18px apart (0 on phones). */
+.iwt--head-above.iwt--mw-47 .iwt__head { margin-bottom: 36px; }
+.iwt--head-above.iwt--mw-47 .iwt__head .iwt__heading { font-size: 28px; line-height: 33.6px; font-weight: var(--fw-bold); letter-spacing: normal; }
+.iwt--head-above.iwt--mw-47 .iwt__grid { gap: 28px; }
+.iwt--head-above.iwt--mw-47 .iwt__media { aspect-ratio: 350 / 269.75; border-radius: 16px; background: none; }
+.iwt--head-above.iwt--mw-47 .iwt__content { gap: 0; }
+.iwt--mw-47 .iwt__content .iwt__text,
+.iwt--mw-47 .iwt__content .iwt__text li { margin: 0; font-size: 18px; line-height: 25.6px; letter-spacing: var(--ls-body); color: var(--scheme-body, var(--c-body)); }
+.iwt--mw-47 .iwt__text strong { font-weight: var(--fw-bold); }
+.iwt--mw-47 .iwt__text ul { margin: 0; padding-left: 24px; }
+.iwt--mw-47 .iwt__text li { padding-left: 4px; }
+.iwt--mw-47 .iwt__text + .iwt__text:has(p) { margin-top: 24px; }
+.iwt--mw-47 .iwt__text:has(p) + .iwt__text:has(p) { margin-top: 0; }
+.iwt--mw-47 .iwt__text:has(strong) + .iwt__text { margin-top: 0; }
+@media screen and (min-width: 750px) {
+  .iwt--head-above.iwt--mw-47 .iwt__head .iwt__heading { font-size: 40px; line-height: 48px; }
+  .iwt--head-above.iwt--mw-47 .iwt__grid { gap: 40px; align-items: center; }
+  .iwt--head-above.iwt--mw-47 .iwt__media { flex: 0 0 calc((100% - 40px) * 0.4818); align-self: center; aspect-ratio: 636 / 490; }
+  .iwt--mw-47 .iwt__content .iwt__text,
+  .iwt--mw-47 .iwt__content .iwt__text li { line-height: 28.8px; }
+  .iwt--mw-47 .iwt__text ul { padding-left: 27px; }
+  .iwt--mw-47 .iwt__text li { padding-left: 4.5px; }
+  .iwt--mw-47 .iwt__text:has(p) + .iwt__text:has(p) { margin-top: 18px; }
+}
+/* content_style mission (About c74-c88 / phone c53-c70): eyebrow 13/23.4 700 ls 1.5 (tan → brand), H2 40/48 600
+   (28/33.6) 32 px above the icon list; list gap 24, item: plain 24 px icon 2 px down, 16 px gap, title 18/23.4 600
+   text colour, 8 px above 15/22.5 body text (#555 → body). Card 60/50 padding, 60 gap, media 570×631 radius 12
+   (phone: 40/24 padding, 32 gap, text first, media 312×350). */
+.iwt--mission .iwt__card { padding: 40px 24px; border-radius: 16px; }
+.iwt--mission .iwt__grid { gap: 32px; }
+.iwt--mission .iwt__content { padding: 0; align-items: flex-start; text-align: left; }
+.iwt--mission .iwt__media { aspect-ratio: 312 / 350; border-radius: 12px; }
+.iwt--mission .iwt__eyebrow { margin: 0 0 12px; font-size: 13px; line-height: 23.4px; font-weight: var(--fw-bold); letter-spacing: 1.5px; }
+.iwt--mission .iwt__heading--xl { margin: 0 0 32px; font-size: 28px; line-height: 33.6px; font-weight: var(--fw-semibold); letter-spacing: normal; text-align: left; }
+.iwt--mission .iwt__icons { flex-direction: column; align-items: stretch; gap: 24px; margin: 0; }
+.iwt--mission .iwt__icon-item { flex-direction: row; align-items: flex-start; gap: 16px; max-width: none; text-align: left; }
+.iwt--mission .iwt__icon-circle { width: 24px; height: 24px; margin-top: 2px; border-radius: 0; background: none; }
+.iwt--mission .iwt__icon--svg { width: 24px; height: 24px; }
+.iwt--mission .iwt__icon-label { margin: 0 0 8px; font-size: 18px; line-height: 23.4px; font-weight: var(--fw-semibold); letter-spacing: normal; text-transform: none; color: var(--scheme-text, var(--c-text)); }
+.iwt--mission .iwt__icon-desc { font-size: 15px; line-height: 22.5px; letter-spacing: normal; color: var(--scheme-body, var(--c-body)); }
+@media screen and (min-width: 750px) {
+  .iwt--mission .iwt__card { padding: 60px 50px; }
+  .iwt--mission .iwt__grid { gap: 60px; align-items: center; }
+  .iwt--mission .iwt__media,
+  .iwt--mission .iwt__content { flex: 1 1 0; }
+  .iwt--mission .iwt__media { aspect-ratio: 570 / 631.25; }
+  .iwt--mission .iwt__heading--xl { font-size: 40px; line-height: 48px; }
+}
