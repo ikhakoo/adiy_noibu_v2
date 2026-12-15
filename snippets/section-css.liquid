@@ -10,7 +10,9 @@
   Blocking (plain stylesheet_tag): the first two sections of the main content (location 'template') and of the
   header group (location 'header'), static sections without an index, and everything in the theme editor.
   Product templates block only section 1: main-product fills more than the first viewport at 1440 and 390, so
-  section 2 (e.g. "Outdoor moments", 29 KB multicolumn CSS) is always below the fold (perf-audit-2 #2). Other
+  section 2 (e.g. "Outdoor moments", 29 KB multicolumn CSS) is always below the fold (perf-audit-2 #2). The same on
+  the material collection template (collection.deck-material): its section 1 is the full size grid, so section 2
+  (the image-with-text cross-link, 37 KB CSS) starts below the fold at every width checked (360-1920). Other
   templates keep two: their section 2 is in the first viewport on most pages (home, state, about, landing...).
   Non-blocking otherwise (footer group, sections 3+): `media="print"` swapped to `all` on load, plus a <noscript>
   fallback. No layout shift: while a `data-section-css` link is still media="print", its section is
@@ -27,8 +29,10 @@
   elsif section and section.index
     assign css_loc = section.location | append: ''
     assign css_first_blocking = 2
-    if css_loc == 'template' and template.name == 'product'
-      assign css_first_blocking = 1
+    if css_loc == 'template'
+      if template.name == 'product' or template.suffix == 'deck-material'
+        assign css_first_blocking = 1
+      endif
     endif
     if section.index > css_first_blocking
       assign css_blocking = false

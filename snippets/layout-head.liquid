@@ -5,17 +5,17 @@
   Also loads the kept Dawn head scripts (global.js, pubsub.js, animations.js ...), the search scripts on the search
   template only, and the cart CSS (non-blocking except on the cart page).
   Kept Dawn CSS / JS it loads: component-price, component-cart*, component-predictive-search,
-  component-localization-form, policy.css (/policies/* only), adiy-rte.css, constants.js, details-modal.js,
-  search-form.js, predictive-search.js, localization-form.js, standard-actions-override.js.
+  policy.css (/policies/* only), adiy-rte.css, constants.js, details-modal.js, search-form.js,
+  predictive-search.js, standard-actions-override.js. No localization (country / language) form is rendered
+  anywhere, so Dawn's component-localization-form.css and localization-form.js are not loaded (removed).
   Depends on: snippets/meta-tags (Dawn, Open Graph + Twitter), snippets/head-styles, section-css, snippets/json-ld-organization,
   snippets/json-ld-website, assets/adiy-tokens.css, assets/base.css; settings favicon, seo_share_image, color_brand,
   ahrefs_key (Ahrefs Web Analytics, as hard-coded in the live layout/theme.liquid).
   Remote asset (Theme Check RemoteAsset disabled on that line): the Ahrefs analytics.js tag must load from
   analytics.ahrefs.com — it is Ahrefs' hosted, versioned script tied to the site key and cannot be served from the
   Shopify CDN; it is async and only output when settings.ahrefs_key is set.
-  Remote module (not a Theme Check finding, listed for the same reason): Shopify's standard-events module is imported
-  from cdn.shopify.com/storefront/standard-events.js — Shopify-hosted and versioned by Shopify, it defines the
-  <product-component>/<collection-component> view-event elements and the PageViewEvent, so it is not copied to assets.
+  Shopify's standard-events module (cdn.shopify.com): snippets/layout-standard-events, printed here on the cart page
+  only and at the end of <body> elsewhere (see that snippet).
   {{ content_for_header }} stays in the layout file itself (Shopify requirement).
 {% endcomment %}
 <meta charset="utf-8">
@@ -153,7 +153,10 @@
   {% comment %}theme-check-disable AssetPreload{% endcomment %}
   <link rel="preload" as="font" href="{{ settings.type_body_font | font_url }}" type="font/woff2" crossorigin>
   {%- comment -%} 700 too: the H1 and bold UI text use it on the first screen (adiy-tokens.css). Weight 300 stays a
-  normal (non-preloaded) face: the wireframe uses it for small meta text (dates, footer), so it is kept. {%- endcomment -%}
+  normal (non-preloaded) face: the wireframe uses it for small meta text (dates, footer), so it is kept.
+  Only 400 + 700 (perf pass 2026-12, 4 Lighthouse runs per page): also preloading 600 on product / size / material
+  pages, or 500 + 600 everywhere, did not change FCP or the median LCP on any page; the extra high-priority font
+  downloads only compete with the blocking CSS and, in production, the hero image. {%- endcomment -%}
   {%- assign body_font_bold = settings.type_body_font | font_modify: 'weight', '700' -%}
   {%- if body_font_bold -%}
     <link rel="preload" as="font" href="{{ body_font_bold | font_url }}" type="font/woff2" crossorigin>
@@ -173,27 +176,6 @@
 
 {%- render 'json-ld-organization' -%}
 {%- render 'json-ld-website' -%}
-
-<script type="module">
-  import * as StandardEvents from 'https://cdn.shopify.com/storefront/standard-events.js';
-
-  window.StandardEvents = StandardEvents;
-
-  customElements.define('collection-component', StandardEvents.createViewEventElement());
-  customElements.define(
-    'product-component',
-    StandardEvents.createViewEventElement(HTMLElement, { defaultTrigger: 'intersect' }),
-  );
-
-  document.addEventListener('DOMContentLoaded', () => {
-    const template = document.querySelector('main[data-template]')?.dataset.template || '';
-    document.dispatchEvent(
-      new StandardEvents.PageViewEvent({
-        page: { template, title: document.title, url: window.location.href },
-      })
-    );
-  }, { once: true });
-</script>
 
 <script src="{{ 'constants.js' | asset_url }}" defer="defer"></script>
 <script src="{{ 'pubsub.js' | asset_url }}" defer="defer"></script>
@@ -216,12 +198,14 @@
   <script src="{{ 'animations.js' | asset_url }}" defer="defer"></script>
 {%- endif -%}
 
+{%- render 'layout-standard-events', position: 'head' -%}
+
 {%- comment -%}
   Cart CSS for the drawer: non-blocking (the drawer is a hidden overlay until opened). Blocking on the cart page,
   where it styles the first screen.
-  component-price.css (Dawn prices: cart drawer, cart page, Dawn product grid / search cards, predictive search) is
-  loaded once per page here and nowhere else; blocking on the pages whose first screen shows Dawn prices (cart, the
-  plain collection template, search).
+  component-price.css (Dawn prices: cart drawer, Dawn product grid / search cards, predictive search) is loaded once
+  per page here and nowhere else; blocking on the pages whose first screen shows Dawn prices (the plain collection
+  template, search).
 {%- endcomment -%}
 {%- comment -%}
   component-cart-items.css: here only on the cart page. Elsewhere snippets/cart-drawer prints it inside #CartDrawer
@@ -236,7 +220,11 @@
   if template.name == 'cart'
     assign cart_css_defer = false
   endif
-  assign price_css_defer = cart_css_defer
+  comment
+    component-price.css: blocking only where Dawn .price markup is on the first screen (search, the plain collection
+    grid). The cart page's own lines (sections/main-cart-items) do not use it, so it is non-blocking there too.
+  endcomment
+  assign price_css_defer = true
   if template.name == 'search'
     assign price_css_defer = false
   elsif template.name == 'collection' and template.suffix == blank
@@ -247,11 +235,6 @@
   {%- render 'section-css', file: 'component-cart.css', defer: cart_css_defer -%}
 {%- endif -%}
 {%- render 'section-css', file: 'component-price.css', defer: price_css_defer -%}
-
-{%- if localization.available_countries.size > 1 or localization.available_languages.size > 1 -%}
-  {{ 'component-localization-form.css' | asset_url | stylesheet_tag: preload: true }}
-  <script src="{{ 'localization-form.js' | asset_url }}" defer="defer"></script>
-{%- endif -%}
 
 {%- if settings.predictive_search_enabled and template.name == 'search' -%}
   <link rel="stylesheet" href="{{ 'component-predictive-search.css' | asset_url }}" media="print" onload="this.media='all'">

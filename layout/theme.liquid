@@ -35,17 +35,22 @@
       {%- render 'layout-content', html: adiy_content -%}
     </main>
 
-    {% sections 'footer-group' %}
+    {%- comment -%} Captured (and printed right away) so snippets/layout-scripts can see which custom elements the
+      footer group renders, as it does for the main content. {%- endcomment -%}
+    {%- capture adiy_footer -%}{% sections 'footer-group' %}{%- endcapture -%}
+    {{ adiy_footer }}
 
     {%- comment -%}
       Cart drawer after the page content: it is a fixed overlay (hidden until opened), so its markup and CSS must
       not hold back the first paint of the header and hero. Section id stays `cart-drawer` (Dawn cart.js,
       cart-drawer.js and product-form.js re-render it through the Section Rendering API).
     {%- endcomment -%}
+    {%- render 'layout-standard-events', position: 'body' -%}
+
     {%- if settings.cart_type == 'drawer' -%}
       {%- section 'cart-drawer' -%}
     {%- endif -%}
 
-    {%- render 'layout-scripts' -%}
+    {%- render 'layout-scripts', html: adiy_content, html_extra: adiy_footer -%}
   </body>
 </html>
