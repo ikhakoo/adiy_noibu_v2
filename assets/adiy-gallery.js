@@ -52,7 +52,10 @@
       next.hidden = false;
       next.classList.add('is-new');
       const count = next.querySelectorAll('[data-index]').length;
-      if (this.status) this.status.textContent = `${count} more photos loaded`;
+      if (this.status) {
+        const template = this.status.dataset.statusTemplate || '[count] more photos loaded';
+        this.status.textContent = template.replace('[count]', String(count));
+      }
       const first = next.querySelector('[data-index]');
       if (first) first.focus({ preventScroll: true });
       this.syncButtons();
