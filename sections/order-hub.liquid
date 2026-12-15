@@ -13,6 +13,10 @@
   order day included. Step 1: day 1 → 22 %, day 2 → 45 %, day 3+ → 62 %. Step 2 (trigger = setting `step2_trigger`):
   stage-2 day d = working days − 3 → 71 / 85 / 95 / 100 %. FULFILLED → efwtrack.com/track/<digits> (`fulfilled_redirect`).
   The found and live views are <template>s filled by assets/order-hub.js (<order-hub> custom element).
+  Privacy: the form is method=post with no input names and its button stays disabled until the script runs, so the
+  order number and email never reach the page URL; without JavaScript the `msg_no_js` line is shown. Lookups go to the
+  worker as GET (live API) or as a JSON POST body (`request_method`, only once the worker accepts POST), always with
+  cache: no-store and no credentials. Resource links from the tracker are used only when they are https: URLs.
   Dependencies: section-style, responsive-image, icon, button, assets/section-order-hub.css, assets/order-hub.js.
 {%- endcomment -%}
 {{ 'section-order-hub.css' | asset_url | stylesheet_tag }}
@@ -30,6 +34,7 @@
   {% if section.settings.anchor_id != blank %}id="{{ section.settings.anchor_id | handle }}"{% endif %}
   data-endpoint="{{ section.settings.endpoint | escape }}"
   data-email-param="{{ section.settings.email_param | escape }}"
+  data-method="{{ section.settings.request_method | default: 'get' }}"
   data-require-email="{{ section.settings.require_email }}"
   data-step2-trigger="{{ section.settings.step2_trigger }}"
   data-redirect-base="{{ section.settings.efwtrack_base | escape }}"
@@ -53,19 +58,22 @@
         {%- endif -%}
         <{{ oh_tag }} class="oh-search__title" tabindex="-1" data-hub-focus>{{ section.settings.heading | escape }}</{{ oh_tag }}>
         {%- if section.settings.text != blank -%}<p class="oh-search__text">{{ section.settings.text | escape }}</p>{%- endif -%}
-        <form class="oh-form" data-hub-form novalidate>
+        <form class="oh-form" method="post" action="#" data-hub-form novalidate>
           <div class="oh-form__row">
             <label class="visually-hidden" for="{{ oh_id }}-order">{{ section.settings.order_label | escape }}</label>
-            <input class="oh-form__input" id="{{ oh_id }}-order" name="order" type="text" inputmode="text" autocomplete="off"
+            <input class="oh-form__input" id="{{ oh_id }}-order" type="text" inputmode="text" autocomplete="off"
               placeholder="{{ section.settings.placeholder | escape }}" required aria-describedby="{{ oh_id }}-msg" data-hub-order>
             {%- if section.settings.require_email -%}
               <label class="visually-hidden" for="{{ oh_id }}-email">{{ section.settings.email_label | escape }}</label>
-              <input class="oh-form__input" id="{{ oh_id }}-email" name="email" type="email" autocomplete="email"
+              <input class="oh-form__input" id="{{ oh_id }}-email" type="email" autocomplete="email"
                 placeholder="{{ section.settings.email_placeholder | escape }}" required aria-describedby="{{ oh_id }}-msg" data-hub-email>
             {%- endif -%}
-            <button class="oh-form__btn" type="submit" data-hub-submit>{{ section.settings.button_label | escape }}</button>
+            <button class="oh-form__btn" type="submit" disabled data-hub-submit>{{ section.settings.button_label | escape }}</button>
           </div>
           <p class="oh-form__msg" id="{{ oh_id }}-msg" role="alert" data-hub-msg hidden></p>
+          {%- if section.settings.msg_no_js != blank -%}
+            <noscript><p class="oh-form__msg">{{ section.settings.msg_no_js | escape }}</p></noscript>
+          {%- endif -%}
         </form>
         {%- if section.settings.support_text != blank -%}<div class="oh-search__support">{{ section.settings.support_text }}</div>{%- endif -%}
       </div>
@@ -162,7 +170,7 @@
           {%- when 'alert' -%}
             <div class="oh-alert oh-alert--step{{ block.settings.step }}" data-step-only="{{ block.settings.step }}" {{ block.shopify_attributes }}>
               {%- if block.settings.kicker != blank -%}<span class="oh-alert__kicker">{{ block.settings.kicker | escape }}</span>{%- endif -%}
-              <h3 class="oh-alert__title">{{ block.settings.heading | escape }}</h3>
+              <h2 class="oh-alert__title">{{ block.settings.heading | escape }}</h2>
               <div class="oh-alert__text">{{ block.settings.text }}</div>
               {%- if block.settings.button_label != blank -%}
                 <div class="oh-alert__cta">
@@ -174,7 +182,7 @@
           {%- when 'checklist' -%}
             {%- assign rows = block.settings.items | newline_to_br | split: '<br />' -%}
             <div class="oh-check" data-step-only="1" {{ block.shopify_attributes }}>
-              <h3 class="oh-check__title">{{ block.settings.heading | escape }}</h3>
+              <h2 class="oh-check__title">{{ block.settings.heading | escape }}</h2>
               {%- if block.settings.note != blank -%}<p class="oh-check__note">{{ block.settings.note | escape }}</p>{%- endif -%}
               <ul class="oh-check__list" role="list">
                 {%- for r in rows -%}
@@ -182,7 +190,7 @@
                   {%- if parts.size >= 2 -%}
                     <li class="oh-check__row" data-done-day="{{ parts[0] | strip }}">
                       <span class="oh-check__tick" role="img" data-on="{{ lc.done_label | escape }}" data-off="{{ lc.not_yet_label | escape }}">{%- render 'icon', name: 'check', size: 16 -%}</span>
-                      <div><h4 class="oh-check__name">{{ parts[1] | strip | escape }}</h4><p class="oh-check__text">{{ parts[2] | strip | escape }}</p></div>
+                      <div><h3 class="oh-check__name">{{ parts[1] | strip | escape }}</h3><p class="oh-check__text">{{ parts[2] | strip | escape }}</p></div>
                     </li>
                   {%- endif -%}
                 {%- endfor -%}
@@ -204,7 +212,7 @@
                 {%- for r in rows -%}
                   {%- assign parts = r | strip | split: '|' -%}
                   {%- if parts.size >= 2 -%}
-                    <li class="oh-delivery__row"><span class="oh-delivery__num">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span><div><h4 class="oh-delivery__name">{{ parts[0] | strip | escape }}</h4><p class="oh-delivery__desc">{{ parts[1] | strip | escape }}</p></div></li>
+                    <li class="oh-delivery__row"><span class="oh-delivery__num">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span><div><h3 class="oh-delivery__name">{{ parts[0] | strip | escape }}</h3><p class="oh-delivery__desc">{{ parts[1] | strip | escape }}</p></div></li>
                   {%- endif -%}
                 {%- endfor -%}
               </ol>
@@ -245,6 +253,7 @@
     { "type": "text", "id": "msg_required", "label": "Empty field", "default": "Please fill out this field.", "info": "Shown when a required field is empty." },
     { "type": "text", "id": "msg_not_found", "label": "Not found", "default": "Order not found. Please check your order number.", "info": "Also used when the email does not match the order (no hint which one is wrong)." },
     { "type": "text", "id": "msg_failed", "label": "Network error", "default": "Failed to fetch order details. Please try again.", "info": "Shown when the tracker cannot be reached." },
+    { "type": "text", "id": "msg_no_js", "label": "JavaScript required message", "default": "Please turn on JavaScript to look up your order.", "info": "Shown under the form when the browser runs no JavaScript (the lookup needs it)." },
     { "type": "header", "content": "Content: order found" },
     { "type": "text", "id": "found_heading", "label": "Heading", "default": "Welcome to your A-DIY Hub, [name]", "info": "[name] = customer name (N/A when missing)." },
     { "type": "text", "id": "found_text", "label": "Text", "default": "Access your live tracking, guides, and 3D build resources below.", "info": "Under the heading." },
@@ -259,6 +268,10 @@
     { "type": "text", "id": "endpoint", "label": "Tracker endpoint", "default": "https://adiy-order-tracker.a-diy.workers.dev/track", "info": "The live order-tracker worker; called as ?order=N. Never put API keys here." },
     { "type": "checkbox", "id": "require_email", "label": "Require email", "default": true, "info": "Asks for the order email too and sends it to the endpoint. The page only opens the order when the returned email matches. ⚠ Real protection needs the worker to check the email." },
     { "type": "text", "id": "email_param", "label": "Email parameter", "default": "email", "info": "Query parameter name used for the email." },
+    { "type": "select", "id": "request_method", "label": "Lookup request", "default": "get", "info": "GET = order/email in the query string (what the live worker accepts today). POST = JSON body {order, email}; switch only once the worker accepts POST.", "options": [
+      { "value": "get", "label": "GET (live worker)" },
+      { "value": "post", "label": "POST JSON body" }
+    ] },
     { "type": "select", "id": "step2_trigger", "label": "Step 2 starts when", "default": "status_and_day", "info": "Live behaviour: after 3 working days AND the order's fulfilment is in progress, partly fulfilled or fulfilled. The prototype used day 4 only.", "options": [
       { "value": "status_and_day", "label": "Working day 4+ and fulfilment started (live)" },
       { "value": "day", "label": "Working day 4+ (prototype)" },

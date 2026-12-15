@@ -172,10 +172,14 @@
             {%- when 'heading' -%}
               {%- liquid
                 assign tag = block.settings.heading_tag | default: 'h1'
+                assign hs_heading_src = block.settings.heading | default: block.settings.fallback_heading
                 capture hs_heading
-                  render 'token-replace', text: block.settings.heading, state: hs_loc[0], city: hs_loc[1], abbr: hs_loc[2]
+                  render 'token-replace', text: hs_heading_src, state: hs_loc[0], city: hs_loc[1], abbr: hs_loc[2]
                 endcapture
                 assign hs_heading = hs_heading | strip
+                if hs_heading == blank and block.settings.heading_accent == blank and tag == 'h1'
+                  assign hs_heading = page.title | default: page_title
+                endif
                 capture hs_accent
                   render 'token-replace', text: block.settings.heading_accent, state: hs_loc[0], city: hs_loc[1], abbr: hs_loc[2]
                 endcapture
@@ -608,6 +612,12 @@
           "label": "Heading",
           "info": "Main heading. Line breaks are kept. Tokens: [state], [abbr], [city].",
           "default": "Heading"
+        },
+        {
+          "type": "text",
+          "id": "fallback_heading",
+          "label": "Fallback heading",
+          "info": "Used when Heading is empty (e.g. a page metafield with no value). Tokens allowed. An empty H1 falls back to the page title."
         },
         {
           "type": "text",

@@ -79,7 +79,7 @@
 
   <div class="section lp lp--{{ lp_layout }} scheme-{{ section.settings.color_scheme }}"{% if section.settings.anchor_id != blank %} id="{{ section.settings.anchor_id | handle }}"{% endif %}>
     <div class="lp__inner">
-      {%- capture lp_heading -%}{%- render 'token-replace', text: lp_heading_src, state: loc[0], city: loc[1] -%}{%- endcapture -%}
+      {%- capture lp_heading -%}{%- render 'token-replace', text: lp_heading_src, state: loc[0], city: loc[1], abbr: loc[2] -%}{%- endcapture -%}
 
       {%- unless lp_show -%}
         <p class="lp__placeholder">[To be supplied] Permit copy for this page is empty, so this section is hidden on the storefront. Fill the {% if lp_layout == 'city' %}City SEO · Permits{% else %}State SEO · Permits{% endif %} page metafields. This note is only visible in the theme editor.</p>
@@ -141,7 +141,7 @@
           <div class="lp__copy">
             <{{ lp_tag }} class="lp__title">{{ lp_heading | strip_html | escape }}</{{ lp_tag }}>
             {%- if lp_intro != blank -%}
-              {%- capture lp_intro_t -%}{%- render 'token-replace', text: lp_intro, state: loc[0], city: loc[1] -%}{%- endcapture -%}
+              {%- capture lp_intro_t -%}{%- render 'token-replace', text: lp_intro, state: loc[0], city: loc[1], abbr: loc[2] -%}{%- endcapture -%}
               <p class="lp__lead lp__lead--city">{{ lp_intro_t | strip_html | escape }}</p>
             {%- endif -%}
             {%- if lp_rule != blank -%}
@@ -149,7 +149,7 @@
             {%- endif -%}
           </div>
           {%- if lp_quick -%}
-            {%- capture lp_qsub -%}{%- render 'token-replace', text: section.settings.quick_sub, state: loc[0], city: loc[1] -%}{%- endcapture -%}
+            {%- capture lp_qsub -%}{%- render 'token-replace', text: section.settings.quick_sub, state: loc[0], city: loc[1], abbr: loc[2] -%}{%- endcapture -%}
             <figure class="lp-quick" aria-labelledby="lp-quick-{{ section.id }}">
               <{{ lp_sub }} class="lp-quick__title" id="lp-quick-{{ section.id }}">{{ section.settings.quick_title | escape }}</{{ lp_sub }}>
               <p class="lp-quick__sub">{{ lp_qsub | escape }}</p>
@@ -180,7 +180,7 @@
         </div>
 
         {%- if lp_juris.size > 0 -%}
-          {%- capture lp_j_heading -%}{%- render 'token-replace', text: lp_j_heading_src, state: loc[0], city: loc[1] -%}{%- endcapture -%}
+          {%- capture lp_j_heading -%}{%- render 'token-replace', text: lp_j_heading_src, state: loc[0], city: loc[1], abbr: loc[2] -%}{%- endcapture -%}
           <{{ lp_sub }} class="lp__h3 lp__h3--center">{{ lp_j_heading | strip_html | escape }}</{{ lp_sub }}>
           <div class="lp-juris">
             {%- for j in lp_juris -%}
@@ -193,10 +193,10 @@
                   endif
                 endfor
                 capture j_title
-                  render 'token-replace', text: j.title, state: loc[0], city: loc[1]
+                  render 'token-replace', text: j.title, state: loc[0], city: loc[1], abbr: loc[2]
                 endcapture
                 capture j_text
-                  render 'token-replace', text: j.text, state: loc[0], city: loc[1]
+                  render 'token-replace', text: j.text, state: loc[0], city: loc[1], abbr: loc[2]
                 endcapture
               -%}
               <article class="lp-jcard">
@@ -216,7 +216,7 @@
         {%- endif -%}
 
         {%- if lp_steps.size > 0 -%}
-          {%- capture lp_p_heading -%}{%- render 'token-replace', text: lp_p_heading_src, state: loc[0], city: loc[1] -%}{%- endcapture -%}
+          {%- capture lp_p_heading -%}{%- render 'token-replace', text: lp_p_heading_src, state: loc[0], city: loc[1], abbr: loc[2] -%}{%- endcapture -%}
           <div class="lp-process">
             <{{ lp_sub }} class="lp__h3">{{ lp_p_heading | strip_html | escape }}</{{ lp_sub }}>
             <ol class="lp-process__steps" role="list">
@@ -228,7 +228,7 @@
                     assign s_icon = s.icon
                   endif
                   capture s_text
-                    render 'token-replace', text: s.text, state: loc[0], city: loc[1]
+                    render 'token-replace', text: s.text, state: loc[0], city: loc[1], abbr: loc[2]
                   endcapture
                 -%}
                 <li class="lp-process__step">
@@ -360,6 +360,8 @@
     { "type": "header", "content": "Layout" },
     { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 72, "info": "Space above the section (desktop; phone scales down)." },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 72, "info": "Space below the section." },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 56, "info": "Space above the section on phones." },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (phone)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 56, "info": "Space below the section on phones." },
     { "type": "text", "id": "anchor_id", "label": "Anchor ID", "default": "permits", "info": "Lets links jump here, e.g. #permits." }
   ],
   "presets": [{ "name": "Location permits" }]

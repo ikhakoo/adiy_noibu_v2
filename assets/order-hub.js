@@ -1,12 +1,13 @@
 /*
   order-hub.js — <order-hub> custom element for sections/order-hub.liquid (#44, page.tracking).
-  Flow: search (order number [+ email]) → GET endpoint?order=N[&email=E] → found view (order card + resources)
+  Flow: search (order number [+ email]) → GET endpoint?order=N[&email=E] (or POST JSON {order, email} when
+  data-method="post") → found view (order card + resources)
   → "View Live Progress" → live view (step 1 / step 2, % bar, stages, step blocks). Back returns to an empty search.
   Progress logic mirrors the live tracking widget and specs/interactions.md G:
     working days = Mon–Fri from the order date to today, both included.
     step 1: wd <= 1 → 22, wd 2 → 45, wd >= 3 → 62.
     step 2 (trigger per data-step2-trigger): d = wd - 3 → 1: 71, 2: 85, 3: 95, 4+: 100.
-    stages lit: step 1 → stage 1; step 2 → stages 1–3 (and 4 at >= 95 %).
+    stages lit from working days (spec I-63): d1 → 1, d2 → 2, d3–5 → 3, d6+ → 4.
   FULFILLED orders open data-redirect-base + order digits (on "View Live Progress", or right after lookup).
   No dependencies. Reduced motion: the bar does not animate (CSS).
 */
@@ -34,13 +35,24 @@
     else if (trigger === 'status') step2 = started;
     else step2 = wd > 3 && started;
     if (!step2) {
-      return { step: 1, pct: wd <= 1 ? 22 : wd === 2 ? 45 : 62, lit: 1, day: Math.min(wd, 3) };
+      return { step: 1, pct: wd <= 1 ? 22 : wd === 2 ? 45 : 62, lit: litFor(wd), day: Math.min(wd, 3) };
     }
     const d = Math.max(wd - 3, 1);
     const pct = d === 1 ? 71 : d === 2 ? 85 : d === 3 ? 95 : 100;
-    return { step: 2, pct, lit: pct >= 95 ? 4 : 3, day: wd };
+    return { step: 2, pct, lit: litFor(wd), day: wd };
   }
 
+  const litFor = (wd) => (wd <= 1 ? 1 : wd === 2 ? 2 : wd <= 5 ? 3 : 4);
+  // Only https: links from the tracker are used (no javascript:/data: URLs).
+  const safeUrl = (u) => {
+    if (!u || !String(u).trim()) return '';
+    try {
+      const x = new URL(String(u), window.location.href);
+      return x.protocol === 'https:' ? x.href : '';
+    } catch (e) {
+      return '';
+    }
+  };
   const val = (v, na) => (v === undefined || v === null || String(v).trim() === '' ? na : String(v));
   const first = (v) => (Array.isArray(v) ? v.find((x) => x) : v) || '';
 
@@ -60,6 +72,7 @@
         this.lookup();
       });
       [this.orderInput, this.emailInput].forEach((i) => i && i.addEventListener('input', () => this.clearError(i)));
+      if (this.submitBtn) this.submitBtn.disabled = false;
     }
 
     setError(text, input) {
@@ -101,9 +114,24 @@
       this.setBusy(true);
       try {
         const url = new URL(this.dataset.endpoint, window.location.href);
-        url.searchParams.set('order', order);
-        if (email) url.searchParams.set(this.dataset.emailParam || 'email', email);
-        const res = await fetch(url.toString(), { headers: { Accept: 'application/json' } });
+        const emailKey = this.dataset.emailParam || 'email';
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 15000);
+        const init = { headers: { Accept: 'application/json' }, cache: 'no-store', credentials: 'omit', signal: ctrl.signal };
+        if (this.dataset.method === 'post') {
+          init.method = 'POST';
+          init.headers['Content-Type'] = 'application/json';
+          init.body = JSON.stringify(email ? { order, [emailKey]: email } : { order });
+        } else {
+          url.searchParams.set('order', order);
+          if (email) url.searchParams.set(emailKey, email);
+        }
+        let res;
+        try {
+          res = await fetch(url.toString(), init);
+        } finally {
+          clearTimeout(timer);
+        }
         if (res.status === 404) throw new Error('not-found');
         if (!res.ok) throw new Error('failed');
         const data = await res.json();
@@ -198,10 +226,10 @@
 
     addResources(wrap, item) {
       const links = {
-        manual: first(item.productManualsPdf),
-        footing: first(item.footingDiagramsPdf),
-        video: first(item.videoLinks),
-        app: first(item.appLinks3d),
+        manual: safeUrl(first(item.productManualsPdf) || ''),
+        footing: safeUrl(first(item.footingDiagramsPdf) || ''),
+        video: safeUrl(first(item.videoLinks) || ''),
+        app: safeUrl(first(item.appLinks3d) || ''),
       };
       if (!Object.values(links).some(Boolean)) return;
       const frag = this.tpl('resources');

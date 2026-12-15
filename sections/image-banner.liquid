@@ -6,6 +6,7 @@
   page.about-us, page.deck-vs-patio, page.city-seo (rounded card + gradient, city_seo.* via dynamic sources).
   Depends on: snippets/section-style, responsive-image, button, stars, breadcrumbs, json-ld-breadcrumbs; assets/section-image-banner.css.
   Phone slides are a CSS scroll-snap strip (I-45), no JS.
+  Heading block: tokens via token-replace + location-context; fallback_heading, then the page title for an H1.
   Breadcrumb block: source "location" renders snippets/location-crumbs (city/state trail) through breadcrumbs.
 {% endcomment %}
 {{ 'section-image-banner.css' | asset_url | stylesheet_tag }}
@@ -142,10 +143,26 @@
                 {%- endif -%}
               </div>
             {%- when 'heading' -%}
-              {%- if block.settings.heading != blank -%}
-                {%- assign tag = block.settings.heading_tag | default: 'h1' -%}
+              {%- liquid
+                assign tag = block.settings.heading_tag | default: 'h1'
+                assign ib_heading = block.settings.heading | default: block.settings.fallback_heading
+                if ib_heading contains '['
+                  capture ib_loc
+                    render 'location-context'
+                  endcapture
+                  assign ib_loc = ib_loc | split: '~~'
+                  capture ib_heading
+                    render 'token-replace', text: ib_heading, state: ib_loc[0], city: ib_loc[1], abbr: ib_loc[2]
+                  endcapture
+                  assign ib_heading = ib_heading | strip
+                endif
+                if ib_heading == blank and tag == 'h1'
+                  assign ib_heading = page.title | default: page_title
+                endif
+              -%}
+              {%- if ib_heading != blank -%}
                 <{{ tag }} class="image-banner__heading" {{ block.shopify_attributes }}>
-                  {{- block.settings.heading | escape -}}
+                  {{- ib_heading | escape -}}
                 </{{ tag }}>
               {%- endif -%}
             {%- when 'text' -%}
@@ -272,7 +289,8 @@
     {
       "type": "heading", "name": "Heading", "limit": 1,
       "settings": [
-        { "type": "text", "id": "heading", "label": "Heading", "info": "Main hero heading.", "default": "Meet Your New Favorite Place" },
+        { "type": "text", "id": "heading", "label": "Heading", "info": "Main hero heading. Tokens: [state], [abbr], [city], [city_state].", "default": "Meet Your New Favorite Place" },
+        { "type": "text", "id": "fallback_heading", "label": "Fallback heading", "info": "Used when Heading is empty (e.g. a page metafield with no value). Tokens allowed. An empty H1 falls back to the page title." },
         { "type": "header", "content": "SEO" },
         {
           "type": "select", "id": "heading_tag", "label": "Heading tag", "info": "Use h1 only once per page (the hero usually holds the page H1).",

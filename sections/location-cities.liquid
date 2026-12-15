@@ -54,7 +54,8 @@
   if lc_linked != blank
     for c in lc_linked
       assign lc_ph = c.page_handle.value | default: c.page_handle
-      if lc_mode == 'siblings' and lc_ph == page.handle
+      assign lc_link_handle = c.link.value | default: c.link | split: '?' | first | split: '/' | last
+      if lc_mode == 'siblings' and lc_ph == page.handle or lc_mode == 'siblings' and lc_link_handle == page.handle
         continue
       endif
       assign lc_count = lc_count | plus: 1
@@ -76,12 +77,12 @@
     <div class="lc__inner">
       <div class="lc__head">
         {%- if lc_heading_src != blank -%}
-          {%- capture lc_heading -%}{%- render 'token-replace', text: lc_heading_src, state: loc[0], city: loc[1] -%}{%- endcapture -%}
+          {%- capture lc_heading -%}{%- render 'token-replace', text: lc_heading_src, state: loc[0], city: loc[1], abbr: loc[2] -%}{%- endcapture -%}
           <{{ lc_tag }} class="lc__title">{{ lc_heading | strip_html | escape }}</{{ lc_tag }}>
         {%- endif -%}
         {%- if lc_mode == 'siblings' -%}<span class="lc__bar" aria-hidden="true"></span>{%- endif -%}
         {%- if lc_intro_src != blank -%}
-          {%- capture lc_intro -%}{%- render 'token-replace', text: lc_intro_src, state: loc[0], city: loc[1] -%}{%- endcapture -%}
+          {%- capture lc_intro -%}{%- render 'token-replace', text: lc_intro_src, state: loc[0], city: loc[1], abbr: loc[2] -%}{%- endcapture -%}
           {%- if lc_intro contains '<p' -%}
             <div class="lc__text">{{ lc_intro }}</div>
           {%- else -%}
@@ -101,7 +102,9 @@
             {%- for c in lc_linked -%}
               {%- liquid
                 assign lc_ph = c.page_handle.value | default: c.page_handle
-                if lc_mode == 'siblings' and lc_ph == page.handle
+                assign lc_link = c.link.value | default: c.link
+                assign lc_link_handle = lc_link | split: '?' | first | split: '/' | last
+                if lc_mode == 'siblings' and lc_ph == page.handle or lc_mode == 'siblings' and lc_link_handle == page.handle
                   continue
                 endif
                 assign lc_index = lc_index | plus: 1
@@ -118,6 +121,9 @@
                 assign lc_url = c.page.value.url
                 if lc_url == blank and lc_ph != blank
                   assign lc_url = '/pages/' | append: lc_ph
+                endif
+                if lc_url == blank and lc_link != blank
+                  assign lc_url = lc_link
                 endif
               -%}
               {%- render 'location-city-card', name: lc_name, url: lc_url, image: c.image.value, alt: lc_alt, abbr: loc[2], hidden: lc_hide, variant: lc_mode -%}
@@ -153,7 +159,7 @@
       {%- endif -%}
 
       {%- if section.settings.footnote != blank -%}
-        {%- capture lc_foot -%}{%- render 'token-replace', text: section.settings.footnote, state: loc[0], city: loc[1] -%}{%- endcapture -%}
+        {%- capture lc_foot -%}{%- render 'token-replace', text: section.settings.footnote, state: loc[0], city: loc[1], abbr: loc[2] -%}{%- endcapture -%}
         <p class="lc__foot">{{ lc_foot | strip_html | escape }}</p>
       {%- endif -%}
     </div>
@@ -189,6 +195,8 @@
     { "type": "header", "content": "Layout" },
     { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 72, "info": "Space above the section (desktop; phone scales down)." },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 72, "info": "Space below the section." },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 56, "info": "Space above the section on phones." },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (phone)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 56, "info": "Space below the section on phones." },
     { "type": "text", "id": "anchor_id", "label": "Anchor ID", "default": "cities", "info": "Lets links jump here, e.g. #cities." }
   ],
   "presets": [{ "name": "Location cities" }]
