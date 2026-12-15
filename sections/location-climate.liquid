@@ -50,16 +50,16 @@
         <p class="lcl__placeholder">[To be supplied] This city has no climate data yet (City SEO · Climate metafields), so the section is hidden on the storefront. This note is only visible in the theme editor.</p>
       {%- else -%}
         <div class="lcl__head">
-          {%- capture cl_heading -%}{%- render 'token-replace', text: cl_heading_src, state: loc[0], city: loc[1] -%}{%- endcapture -%}
+          {%- capture cl_heading -%}{%- render 'token-replace', text: cl_heading_src, state: loc[0], city: loc[1], abbr: loc[2] -%}{%- endcapture -%}
           <{{ cl_tag }} class="lcl__title">{{ cl_heading | strip_html | escape }}</{{ cl_tag }}>
           {%- if cl_intro != blank -%}
-            {%- capture cl_intro_t -%}{%- render 'token-replace', text: cl_intro, state: loc[0], city: loc[1] -%}{%- endcapture -%}
+            {%- capture cl_intro_t -%}{%- render 'token-replace', text: cl_intro, state: loc[0], city: loc[1], abbr: loc[2] -%}{%- endcapture -%}
             <p class="lcl__text">{{ cl_intro_t | strip_html | escape }}</p>
           {%- endif -%}
         </div>
 
         {%- if cl_cards.size > 0 or cl_img != blank -%}
-          {%- capture cl_tagline -%}{%- render 'token-replace', text: cl_tag_src, state: loc[0], city: loc[1] -%}{%- endcapture -%}
+          {%- capture cl_tagline -%}{%- render 'token-replace', text: cl_tag_src, state: loc[0], city: loc[1], abbr: loc[2] -%}{%- endcapture -%}
           <div class="lcl__split{% if cl_cards.size == 0 %} lcl__split--single{% endif %}">
             <div class="lcl__media">
               {%- render 'responsive-image', image: cl_img, widths: '500,800,1100,1400', sizes: '(min-width: 750px) 700px, calc(100vw - 40px)', alt: cl_tagline, class: 'lcl__img' -%}
@@ -75,10 +75,10 @@
                       assign ic = c.icon
                     endif
                     capture c_title
-                      render 'token-replace', text: c.title, state: loc[0], city: loc[1]
+                      render 'token-replace', text: c.title, state: loc[0], city: loc[1], abbr: loc[2]
                     endcapture
                     capture c_text
-                      render 'token-replace', text: c.text, state: loc[0], city: loc[1]
+                      render 'token-replace', text: c.text, state: loc[0], city: loc[1], abbr: loc[2]
                     endcapture
                   -%}
                   <div class="lcl-card">
@@ -104,7 +104,7 @@
                   assign ic = s.icon
                 endif
                 capture s_label
-                  render 'token-replace', text: s.label, state: loc[0], city: loc[1]
+                  render 'token-replace', text: s.label, state: loc[0], city: loc[1], abbr: loc[2]
                 endcapture
               -%}
               <div class="lcl-stat">
@@ -116,7 +116,7 @@
         {%- endif -%}
 
         {%- if cl_seasons.size > 0 -%}
-          {%- capture cl_sheading -%}{%- render 'token-replace', text: cl_sheading_src, state: loc[0], city: loc[1] -%}{%- endcapture -%}
+          {%- capture cl_sheading -%}{%- render 'token-replace', text: cl_sheading_src, state: loc[0], city: loc[1], abbr: loc[2] -%}{%- endcapture -%}
           <div class="lcl-season scheme-white{% if cl_simg == blank %} lcl-season--no-media{% endif %}">
             {%- if cl_simg != blank -%}
               <div class="lcl-season__media">
@@ -127,12 +127,12 @@
               {%- if section.settings.season_kicker != blank -%}<span class="lcl-season__kicker">{{ section.settings.season_kicker | escape }}</span>{%- endif -%}
               <{{ cl_sub }} class="lcl-season__title">{{ cl_sheading | strip_html | escape }}</{{ cl_sub }}>
               {%- if cl_stext != blank -%}
-                {%- capture cl_stext_t -%}{%- render 'token-replace', text: cl_stext, state: loc[0], city: loc[1] -%}{%- endcapture -%}
+                {%- capture cl_stext_t -%}{%- render 'token-replace', text: cl_stext, state: loc[0], city: loc[1], abbr: loc[2] -%}{%- endcapture -%}
                 <p class="lcl-season__text">{{ cl_stext_t | strip_html | escape }}</p>
               {%- endif -%}
               <ol class="lcl-timeline" role="list">
                 {%- for s in cl_seasons limit: 4 -%}
-                  {%- capture s_text -%}{%- render 'token-replace', text: s.text, state: loc[0], city: loc[1] -%}{%- endcapture -%}
+                  {%- capture s_text -%}{%- render 'token-replace', text: s.text, state: loc[0], city: loc[1], abbr: loc[2] -%}{%- endcapture -%}
                   <li class="lcl-timeline__step">
                     {%- unless forloop.last -%}<i class="lcl-timeline__line" aria-hidden="true"></i>{%- endunless -%}
                     <span class="lcl-timeline__dot" aria-hidden="true"></span>
@@ -183,6 +183,8 @@
     { "type": "header", "content": "Layout" },
     { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 72, "info": "Space above the section (desktop; phone scales down)." },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 72, "info": "Space below the section." },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 56, "info": "Space above the section on phones." },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (phone)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 56, "info": "Space below the section on phones." },
     { "type": "text", "id": "anchor_id", "label": "Anchor ID", "default": "climate", "info": "Lets links jump here, e.g. #climate." }
   ],
   "presets": [{ "name": "Location climate" }]

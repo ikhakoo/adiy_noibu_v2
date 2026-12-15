@@ -56,7 +56,7 @@
           shown += visible;
         });
         if (this.empty) this.empty.hidden = shown > 0;
-        if (this.status) this.status.textContent = String(shown);
+        if (this.status) this.status.textContent = (this.dataset.msgCount || '[count]').replace('[count]', String(shown));
       }
 
       find(query) {
@@ -65,7 +65,7 @@
         const states = this.index;
         const byState = (fn) => states.find((s) => fn(norm(s.n), norm(s.a)));
         let hit = byState((n, a) => n === q || a === q) || byState((n) => n.startsWith(q));
-        if (hit) return { state: hit, name: hit.n, url: hit.u };
+        if (hit) return hit.off ? { state: hit, name: hit.n, url: '', off: true } : { state: hit, name: hit.n, url: hit.u };
         for (const s of states) {
           for (const c of s.c || []) {
             const cn = norm(c[0]);
@@ -76,15 +76,29 @@
       }
 
       message(form) {
-        let msg = form.nextElementSibling;
-        if (!msg || !msg.classList.contains('ld-search-msg')) {
+        // Reuse the hero's own status region (hero-split .hero-split__message); create one only as a fallback.
+        let msg = form.parentElement && form.parentElement.querySelector('.hero-split__message, .ld-search-msg');
+        if (!msg) msg = form.nextElementSibling;
+        if (!msg || !(msg.classList.contains('ld-search-msg') || msg.classList.contains('hero-split__message'))) {
           msg = document.createElement('div');
           msg.className = 'ld-search-msg';
           msg.setAttribute('role', 'status');
           msg.setAttribute('aria-live', 'polite');
           form.insertAdjacentElement('afterend', msg);
         }
+        if (msg.classList.contains('hero-split__message')) msg.classList.add('ld-search-msg');
         return msg;
+      }
+
+      say(msg, kind, build) {
+        msg.hidden = false;
+        msg.classList.remove('ld-search-msg--error', 'ld-search-msg--ok');
+        msg.classList.add('ld-search-msg', `ld-search-msg--${kind}`);
+        // Fill on the next frame so a region that was just shown or created is announced.
+        window.requestAnimationFrame(() => {
+          msg.textContent = '';
+          build(msg);
+        });
       }
 
       bindSearch(form) {
@@ -93,28 +107,31 @@
           const input = form.querySelector('input[type="search"], input[type="text"], input[name="q"]');
           const value = input ? input.value : '';
           const msg = this.message(form);
-          msg.hidden = false;
           this.querySelectorAll('.ld-tile.is-found').forEach((t) => t.classList.remove('is-found'));
           if (!value.trim()) {
-            msg.className = 'ld-search-msg ld-search-msg--error';
-            msg.textContent = (form.dataset.msgEmpty || this.dataset.msgEmpty) || '';
+            this.say(msg, 'error', (m) => (m.textContent = (form.dataset.msgEmpty || this.dataset.msgEmpty) || ''));
             if (input) input.focus();
             return;
           }
           const hit = this.find(value);
           if (!hit) {
-            msg.className = 'ld-search-msg ld-search-msg--error';
-            msg.textContent = (form.dataset.msgNone || this.dataset.msgNone) || '';
+            this.say(msg, 'error', (m) => (m.textContent = (form.dataset.msgNone || this.dataset.msgNone) || ''));
             return;
           }
-          msg.className = 'ld-search-msg ld-search-msg--ok';
-          msg.textContent = '';
-          const text = ((form.dataset.msgFound || this.dataset.msgFound) || '[name]').split('[name]');
-          msg.append(document.createTextNode(text[0] || ''));
-          const link = document.createElement('a');
-          link.href = hit.url;
-          link.textContent = hit.name;
-          msg.append(link, document.createTextNode(text.slice(1).join(hit.name) || ''));
+          if (hit.off || !hit.url) {
+            // No-delivery states (Alaska, Hawaii) have no guide page: say so, without a link.
+            this.say(msg, 'error', (m) => (m.textContent = `${hit.name}: ${this.dataset.msgOff || ''}`));
+            this.jump(hit.state.h);
+            return;
+          }
+          this.say(msg, 'ok', (m) => {
+            const text = ((form.dataset.msgFound || this.dataset.msgFound) || '[name]').split('[name]');
+            m.append(document.createTextNode(text[0] || ''));
+            const link = document.createElement('a');
+            link.href = hit.url;
+            link.textContent = hit.name;
+            m.append(link, document.createTextNode(text.slice(1).join(hit.name) || ''));
+          });
           this.jump(hit.state.h);
         });
       }
@@ -130,6 +147,7 @@
         tile.classList.add('is-found');
         window.setTimeout(() => {
           tile.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' });
+          if (tile.hasAttribute('tabindex')) tile.focus({ preventScroll: true });
         }, reduceMotion() ? 0 : 300);
       }
     }
