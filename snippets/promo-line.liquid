@@ -1,11 +1,13 @@
 {% comment %}
   promo-line — "or $4,399.00 with code WINTER [copy]" line under the product price.
-  Used by: sections/main-product.liquid (block promo_code); planned for sections/size-hero.liquid.
+  Used by: sections/main-product.liquid (block promo_code).
   Dependencies: assets/adiy-purchase.js (<adiy-promo-copy>: clipboard copy + "Copied!" chip for 1.8 s),
-  assets/section-main-product.css (.promo-line styles), snippet 'icon' (name: 'check').
+  assets/section-product.css (.promo-line styles), snippet deck-sale, snippet 'icon' (name: 'check').
 
-  The sale price is never typed: price − variant.metafields.custom.discount_value (number, in dollars).
-  Nothing is output when the variant has no discount_value (> 0) or no code is set, which is how
+  The sale price is never typed: snippets/deck-sale (variant price − custom.discount_value, money or number,
+  else the promo_amount fallback for settings.promo_products).
+  Nothing is output while Theme settings > Promotion on (settings.promo_enabled) is off, or when the
+  variant has no discount or no code is set, which is how
   "the whole line is hidden for sizes with no discount" (SpecProduct) is met without hard-coded sizes.
 
   Params:
@@ -19,10 +21,13 @@
 {% endcomment %}
 {%- liquid
   assign promo_code = code | default: product.metafields.custom.promo_code.value | default: settings.promo_code
-  assign discount = variant.metafields.custom.discount_value.value | default: 0 | times: 100 | round
-  assign sale_price = variant.price | minus: discount
 -%}
-{%- if promo_code != blank and discount > 0 and sale_price > 0 -%}
+{%- capture rec -%}{% render 'deck-sale', variant: variant, code: promo_code %}{%- endcapture -%}
+{%- liquid
+  assign rec = rec | strip | split: ','
+  assign sale_price = rec[1] | plus: 0
+-%}
+{%- if sale_price > 0 -%}
   <div class="promo-line">
     {%- if prefix != blank -%}<span class="promo-line__text">{{ prefix }}</span>{%- endif -%}
     <span class="promo-line__price">{{ sale_price | money }}</span>

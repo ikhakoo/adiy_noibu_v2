@@ -1,6 +1,8 @@
 {% comment %}
   announcement-bar (DAWN-A, rewritten in place; library #1).
   Top bar above the header: rating link (left), sale message (middle), "Message Us" chat trigger and phone (right).
+  The sale message (block setting promo_only, default on) only shows while Theme settings > Promotion on
+  (settings.promo_enabled) is checked; otherwise the optional "Message when the promotion is off" shows, if set.
   Used by: sections/header-group.json (every page) and the theme.landing group (style "landing", HowTo/WhyCustomers).
   Looks: normal (light bar), home (dark bar on the home page, desktop only), landing (dark, static, no sticky header).
   Behaviour: fades out past 60px scroll (assets/adiy-sticky-header.js toggles html.adiy-scrolled).
@@ -71,9 +73,14 @@
     <div class="adiy-ann__middle">
       {%- for block in section.blocks -%}
         {%- if block.type == 'message' -%}
-          {%- assign ann_message = block.settings.text | default: settings.announcement_text -%}
-          {%- if ann_message != blank -%}
-            <div class="adiy-ann__message" {{ block.shopify_attributes }}>{{ ann_message }}</div>
+          {%- liquid
+            assign ann_text = block.settings.text | default: settings.announcement_text
+            if block.settings.promo_only and settings.promo_enabled != true
+              assign ann_text = block.settings.text_regular
+            endif
+          -%}
+          {%- if ann_text != blank -%}
+            <div class="adiy-ann__message" {{ block.shopify_attributes }}>{{ ann_text }}</div>
           {%- endif -%}
         {%- endif -%}
       {%- endfor -%}
@@ -231,6 +238,19 @@
           "id": "text",
           "label": "Message",
           "info": "Centre text (no link). Empty = Theme settings > Promotion > Announcement sale text. Hidden on phones."
+        },
+        {
+          "type": "checkbox",
+          "id": "promo_only",
+          "label": "Sale message",
+          "info": "Show the message only while Theme settings > Promotion on is checked.",
+          "default": true
+        },
+        {
+          "type": "inline_richtext",
+          "id": "text_regular",
+          "label": "Message when the promotion is off",
+          "info": "Optional centre text while the promotion is off. Empty leaves the middle of the bar blank."
         }
       ]
     },

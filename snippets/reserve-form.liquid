@@ -2,29 +2,33 @@
   reserve-form — $250 reservation buy box: Deck Price card, Due Today card, delivery-month picker,
   agreement line. Submits with the product form through `form=` attributes.
   Used by: sections/main-product.liquid (block reserve_form, purchase_mode "reserve",
-  template product.250-products); planned for sections/size-hero.liquid.
-  Dependencies: assets/adiy-purchase.js (<adiy-reserve-form>: builds the month radios from today,
-  blocks submit without a month, scrolls to the picker and shows the error), assets/section-main-product.css.
+  template product.250-products).
+  Dependencies: assets/adiy-purchase.js (<adiy-reserve-form>: builds settings.reserve_months_ahead month radios
+  starting at the month of today + 30 days,
+  blocks submit without a month, scrolls to the picker and shows the error), assets/section-product.css, snippet deck-sale.
 
   Data (never typed):
   - Due Today = variant.price (the $250 deposit variant).
-  - Deck Price = variant.metafields.custom.deck_price − custom.discount_value (both numbers in dollars,
-    as on the live theme). The card is hidden when deck_price is blank.
+  - Deck Price = variant custom.deck_price, minus the discount while the promotion is on (snippets/deck-sale:
+    money or number metafields, settings.promo_enabled). The card is hidden when deck_price is blank.
   Line-item properties (same keys as the live theme, so the cart drawer and order exports keep working):
   `Estimated Delivery Month` (YYYY-MM), `Price` (deck price shown), `_Order Type` = Deposit.
 
   Params:
   - variant {variant} required
   - opts {object} block settings: deck_label, size_label, due_label, due_subtext, month_label,
-    include_current_month (months from settings.reserve_months_ahead), agreement (supports [deposit]), terms_label, terms_link, error_text
+    agreement (supports [deposit]), terms_label, terms_link, error_text
   - form_id {string} product form id
   - id {string} unique id (block.id)
 {% endcomment %}
 {%- liquid
-  assign deck_price = variant.metafields.custom.deck_price.value | default: 0 | times: 100 | round
-  assign discount = variant.metafields.custom.discount_value.value | default: 0 | times: 100 | round
-  assign offered = deck_price | minus: discount
-  if offered < 0
+  capture rec
+    render 'deck-sale', variant: variant, use_deck_price: true, deck_only: true
+  endcapture
+  assign rec = rec | strip | split: ','
+  assign deck_price = rec[0] | plus: 0
+  assign offered = rec[1] | plus: 0
+  if offered == 0
     assign offered = deck_price
   endif
   assign deposit = variant.price | money_without_trailing_zeros
@@ -34,7 +38,6 @@
   class="reserve"
   data-form-id="{{ form_id }}"
   data-months-ahead="{{ settings.reserve_months_ahead | default: 12 }}"
-  data-include-current="{{ opts.include_current_month }}"
   data-input-name="properties[Estimated Delivery Month]"
 >
   <div class="reserve__panel">

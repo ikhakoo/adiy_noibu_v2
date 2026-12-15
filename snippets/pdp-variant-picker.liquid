@@ -1,0 +1,176 @@
+{% comment %}
+  pdp-variant-picker — Dawn <variant-selects> with A-DIY option steps: size cards grouped by smart.size_series
+  (Standard / Compact; sizes without a series in a trailing grid) and colour cards.
+  Used by: sections/main-product.liquid block variant_picker (split out for LiquidComplexity, review M-10).
+  Params: block (variant_picker block), product, variant (selected), product_form_id, color_name (lower-case name
+  of the colour option), step {number} steps before this block (each option with 2+ values adds one).
+  `section` is visible inside render (Shopify), used for ids. Dawn global.js / product-info.js read the markup.
+  Depends on: snippets responsive-image; assets/section-product.css (.pdp-opt, .pdp-card, .pdp-series).
+{% endcomment %}
+    {%- unless product.has_only_default_variant -%}
+      <variant-selects
+        id="variant-selects-{{ section.id }}"
+        class="pdp-options"
+        data-section="{{ section.id }}"
+        data-product-handle="{{ product.handle }}"
+        data-product-title="{{ product.title | escape }}"
+        data-product-id="{{ product.id }}"
+        data-currency-code="{{ cart.currency.iso_code }}"
+        data-selected-price-amount="{{ variant.price | default: 0 | money_amount | escape }}"
+        {{ block.shopify_attributes }}
+      >
+        {%- for option in product.options_with_values -%}
+          {%- liquid
+            assign opt_index = forloop.index0
+            assign is_color = false
+            assign opt_lower = option.name | downcase
+            if opt_lower == color_name
+              assign is_color = true
+            endif
+            assign single_value = false
+            if option.values.size < 2
+              assign single_value = true
+            else
+              assign step = step | plus: 1
+            endif
+            assign opt_label = block.settings.label | replace: '[n]', step | replace: '[option]', option.name
+          -%}
+          <fieldset class="js product-form__input pdp-step pdp-opt{% if is_color %} pdp-opt--color{% else %} pdp-opt--size{% endif %}"{% if single_value %} hidden{% endif %}>
+            <legend class="pdp-step__head">{{ opt_label | escape }}</legend>
+            {%- if is_color -%}
+              <div class="pdp-color__grid">
+                {%- for value in option.values -%}
+                  {%- liquid
+                    assign swatch_image = value.swatch.image
+                    if swatch_image == blank
+                      for v in product.variants
+                        if v.options[opt_index] == value.name
+                          assign swatch_image = v.metafields.custom.variant_image.value | default: v.featured_image
+                          break
+                        endif
+                      endfor
+                    endif
+                  -%}
+                  <input
+                    type="radio"
+                    class="pdp-card__input{% unless value.available %} is-unavailable{% endunless %}"
+                    id="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}"
+                    name="{{ option.name | escape }}-{{ option.position }}"
+                    value="{{ value | escape }}"
+                    form="{{ product_form_id }}"
+                    data-product-url="{{ value.product_url }}"
+                    data-option-value-id="{{ value.id }}"
+                    data-option-name="{{ option.name | escape }}"
+                    {% if value.selected %}checked{% endif %}
+                  >
+                  <label class="pdp-color" for="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}">
+                    {%- if swatch_image != blank -%}
+                      {%- render 'responsive-image', image: swatch_image, widths: '120,240', sizes: '60px', class: 'pdp-color__img', alt: '' -%}
+                    {%- endif -%}
+                    <span class="pdp-color__name">{{ value | escape }}</span>
+                  </label>
+                {%- endfor -%}
+              </div>
+            {%- else -%}
+              {%- liquid
+                comment
+                  Series groups (Standard / Compact) come from the variant metafield smart.size_series,
+                  exactly as the live theme. Without that metafield all sizes sit in one grid.
+                endcomment
+                assign series_list = ''
+                for v in product.variants
+                  assign s = v.metafields.smart.size_series.value | default: v.metafields.smart.size_series
+                  if s != blank
+                    assign s_key = s | append: '||'
+                    unless series_list contains s_key
+                      assign series_list = series_list | append: s_key
+                    endunless
+                  endif
+                endfor
+                assign series_array = series_list | split: '||'
+                if series_array.size == 0
+                  assign series_array = '__all__' | split: '||'
+                else
+                  # Values whose variants have no series go into a trailing plain grid (review M-11).
+                  assign series_array = series_list | append: '__none__' | split: '||'
+                endif
+              -%}
+              <div class="pdp-series-list">
+                {%- for series in series_array -%}
+                  {%- capture series_cards -%}
+                    {%- assign series_has_selected = false -%}
+                    {%- for value in option.values -%}
+                      {%- liquid
+                        # A value belongs to the series of its first variant that has one; none → '__none__'.
+                        assign card_variant = null
+                        assign value_variant = null
+                        assign value_series = ''
+                        for v in product.variants
+                          if v.options[opt_index] == value.name
+                            if value_variant == null
+                              assign value_variant = v
+                            endif
+                            assign v_series = v.metafields.smart.size_series.value | default: v.metafields.smart.size_series
+                            if v_series != blank
+                              assign value_series = v_series
+                              assign value_variant = v
+                              break
+                            endif
+                          endif
+                        endfor
+                        if value_series == blank
+                          assign value_series = '__none__'
+                        endif
+                        if series == '__all__' or value_series == series
+                          assign card_variant = value_variant
+                        endif
+                      -%}
+                      {%- if card_variant != null -%}
+                        {%- if value.selected -%}{%- assign series_has_selected = true -%}{%- endif -%}
+                        {%- assign card_image = card_variant.metafields.custom.variant_image.value | default: card_variant.featured_image -%}
+                        <input
+                          type="radio"
+                          class="pdp-card__input{% unless value.available %} is-unavailable{% endunless %}"
+                          id="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}"
+                          name="{{ option.name | escape }}-{{ option.position }}"
+                          value="{{ value | escape }}"
+                          form="{{ product_form_id }}"
+                          data-product-url="{{ value.product_url }}"
+                          data-option-value-id="{{ value.id }}"
+                          data-option-name="{{ option.name | escape }}"
+                          {% if value.selected %}checked{% endif %}
+                        >
+                        <label class="pdp-card" for="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}">
+                          {%- if card_image != blank -%}
+                            {%- render 'responsive-image', image: card_image, widths: '140,280', sizes: '132px', class: 'pdp-card__img', alt: '' -%}
+                          {%- endif -%}
+                          <span class="pdp-card__title">{{ value | escape }}</span>
+                          {%- unless value.available -%}<span class="visually-hidden">{{ block.settings.sold_out_label }}</span>{%- endunless -%}
+                        </label>
+                      {%- endif -%}
+                    {%- endfor -%}
+                  {%- endcapture -%}
+                  {%- assign series_trim = series_cards | strip -%}
+                  {%- if series_trim == '' -%}
+                    {%- continue -%}
+                  {%- elsif series == '__all__' or series == '__none__' -%}
+                    <div class="pdp-series__grid">{{ series_cards }}</div>
+                  {%- else -%}
+                    <details class="pdp-series"{% if forloop.first or series_has_selected %} open{% endif %}>
+                      <summary class="pdp-series__head">
+                        <span>{{ series | escape }}</span>
+                        <svg class="pdp-series__chev" aria-hidden="true" focusable="false" width="10" height="7" viewBox="0 0 12 7" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 5.7L6 1l5 4.7"/></svg>
+                      </summary>
+                      <div class="pdp-series__grid">{{ series_cards }}</div>
+                    </details>
+                  {%- endif -%}
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
+          </fieldset>
+        {%- endfor -%}
+        <script type="application/json" data-selected-variant>
+          {{ variant | json }}
+        </script>
+      </variant-selects>
+    {%- endunless -%}
