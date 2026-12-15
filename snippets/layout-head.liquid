@@ -5,7 +5,8 @@
   Also loads the kept Dawn head scripts (global.js, pubsub.js, animations.js ...), the search scripts on the search
   template only, and the cart CSS (non-blocking except on the cart page).
   Depends on: snippets/meta-tags (Dawn, Open Graph + Twitter), snippets/head-styles, snippets/json-ld-organization,
-  snippets/json-ld-website, assets/adiy-tokens.css, assets/base.css; settings favicon, seo_share_image, color_brand.
+  snippets/json-ld-website, assets/adiy-tokens.css, assets/base.css; settings favicon, seo_share_image, color_brand,
+  ahrefs_key (Ahrefs Web Analytics, as hard-coded in the live layout/theme.liquid).
   {{ content_for_header }} stays in the layout file itself (Shopify requirement).
 {% endcomment %}
 <meta charset="utf-8">
@@ -240,3 +241,8 @@
     document.documentElement.classList.add('shopify-design-mode');
   }
 </script>
+
+{%- if settings.ahrefs_key != blank -%}
+  {%- comment -%} Ahrefs Web Analytics (same tag as the live theme); async so it never blocks rendering. {%- endcomment %}
+  <script src="https://analytics.ahrefs.com/analytics.js" data-key="{{ settings.ahrefs_key | escape }}" async></script>
+{%- endif %}
