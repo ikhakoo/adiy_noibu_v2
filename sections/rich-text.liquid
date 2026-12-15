@@ -30,7 +30,7 @@
 -%}
 
 <div
-  class="rich-text rich-text--{{ ss.container }} rich-text--w{{ ss.width }} rich-text--{{ ss.align }}{% if ss.boxed and ss.container == 'plain' %} rich-text--boxed{% endif %}{% if ss.intro_style != blank and ss.intro_style != 'standard' %} rich-text--{{ ss.intro_style | replace: '_', '-' }}{% endif %} scheme-{{ ss.color_scheme }}"
+  class="rich-text rich-text--{{ ss.container }} rich-text--w{{ ss.width }} rich-text--{{ ss.align }}{% if ss.text_style != blank and ss.text_style != 'default' %} rich-text--{{ ss.text_style }}{% endif %}{% if ss.boxed and ss.container == 'plain' %} rich-text--boxed{% endif %} scheme-{{ ss.color_scheme }}"
   {% if ss.anchor_id != blank %}id="{{ ss.anchor_id | handle }}"{% endif %}
 >
   <div class="rich-text__inner">
@@ -129,20 +129,20 @@
       "options": [ { "value": "plain", "label": "Plain" }, { "value": "dark-panel", "label": "Brand panel" } ] },
     { "type": "select", "id": "width", "label": "Text width", "info": "Maximum width of the text column.", "default": "780",
       "options": [ { "value": "780", "label": "780 px" }, { "value": "900", "label": "900 px" }, { "value": "1152", "label": "1152 px (quotes)" } ] },
-    { "type": "select", "id": "intro_style", "visible_if": "{{ section.settings.container == 'plain' }}", "label": "Intro spacing", "info": "Which deck = State, City and Deck kits \"Which deck is right for you?\" intro: text 20 px under its heading without extra letter-spacing, 320 px column on phones. Planning = \"Ready to start planning\" band (Contact, FAQ, Consultation): 40 px between heading, text (585 px) and button, 20 px and a full-width button in a 320 px column on phones. Standard = text directly under the heading.", "default": "standard",
-      "options": [ { "value": "standard", "label": "Standard" }, { "value": "which_deck", "label": "Which deck intro" }, { "value": "planning", "label": "Planning band" } ] },
     { "type": "select", "id": "align", "visible_if": "{{ section.settings.container == 'plain' }}", "label": "Alignment", "info": "Text alignment (the brand panel is always left-aligned).", "default": "center",
       "options": [ { "value": "center", "label": "Centre" }, { "value": "left", "label": "Left" } ] },
+    { "type": "select", "id": "text_style", "visible_if": "{{ section.settings.container == 'plain' }}", "label": "Text style", "info": "Page intro = Contact, and the \"Which deck\" intro on State, City and Deck kits. CTA band = Contact, FAQ and Design consultation (Contact c59–c66, c105–c114): no letter-spacing, 320 px text column on phones. CTA band also spaces heading, text and button 40 px apart (20 px on phones) and keeps the text to 585 px.", "default": "default",
+      "options": [ { "value": "default", "label": "Standard" }, { "value": "intro", "label": "Page intro" }, { "value": "cta", "label": "CTA band" } ] },
     { "type": "checkbox", "id": "boxed", "visible_if": "{{ section.settings.container == 'plain' }}", "label": "Boxed band", "info": "The colour fills a box inside the page width (1300 px, 15 px from the phone edges) and the text keeps 40 px inside it: 280 px text column on phones (deck-type pages).", "default": false },
-    { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id for in-page links." },
-    { "type": "header", "content": "Style" },
-    { "type": "select", "id": "button_size", "label": "Button size", "options": [ { "value": "default", "label": "Standard (47 px)" }, { "value": "caps", "label": "Location caps (53 px)" }, { "value": "caps_spaced", "label": "Spaced caps (51 px)" }, { "value": "caps_square", "label": "Square caps (53 px)" }, { "value": "caps_square_s", "label": "Square caps small (48 px)" }, { "value": "pill_l", "label": "Pill large (54 px)" }, { "value": "pill_l_caps", "label": "Pill large caps (56 px)" }, { "value": "pill_xl", "label": "Pill extra large (58 px)" }, { "value": "pill_m", "label": "Pill medium (53 px)" }, { "value": "text_l", "label": "Large text (47 px)" }, { "value": "text_s", "label": "Small text (47 px)" }, { "value": "wide", "label": "Wide (54 px)" } ], "default": "default", "info": "Size and lettering of this section's buttons; colours come from each button's style. Text links and card buttons keep their own size. Location caps = State and City pages (spaced caps = State comparison). Square caps = material and size pages (small = cross-link). Pill large = Financing and RV (caps = RV steps). Pill extra large / medium = Deck vs Patio. Large / small text = Why A-DIY bands / About cards. Wide = Contact." },
-    { "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Section background from the palette.", "default": "surface",
-      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" }, { "value": "brand", "label": "Brand green" }, { "value": "ink", "label": "Black" } ] },
-    { "type": "range", "id": "padding_top", "label": "Top padding", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 40 },
-    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 8 },
+    { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 8 },
     { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "info": "Phone px.", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 30 },
     { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (phone)", "info": "Phone px.", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 6 },
+    { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id for in-page links." },
+    { "type": "header", "content": "Style" },
+    { "type": "select", "id": "button_size", "label": "Button size", "options": [ { "value": "default", "label": "Standard, 47 px" }, { "value": "caps", "label": "Caps, 53 px" }, { "value": "caps_spaced", "label": "Caps, extra letter spacing, 51 px" }, { "value": "caps_square", "label": "Caps, square corners, 53 px" }, { "value": "caps_square_s", "label": "Caps, square corners, small, 48 px" }, { "value": "pill_l", "label": "Pill, large, 54 px" }, { "value": "pill_l_caps", "label": "Pill, large caps, 56 px" }, { "value": "pill_xl", "label": "Pill, extra large, 58 px" }, { "value": "pill_m", "label": "Pill, medium, 53 px" }, { "value": "text_l", "label": "Standard, large text, 47 px" }, { "value": "text_s", "label": "Standard, small text, 47 px" }, { "value": "wide", "label": "Wide, 54 px" } ], "default": "default", "info": "Size and lettering of this section's buttons; colours come from each button's style. Text links and card buttons keep their own size. Used on: Caps = State and City pages (extra letter spacing = State comparison). Caps, square corners = material and size pages (small = cross-links). Pill, large = Financing and RV (large caps = RV steps). Pill, extra large / medium = Deck vs Patio. Large / small text = Why A-DIY bands / About cards. Wide = Contact." },
+    { "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Section background from the palette.", "default": "surface",
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" }, { "value": "brand", "label": "Brand green" }, { "value": "ink", "label": "Black" } ] },
     { "type": "header", "content": "SEO" },
     { "type": "checkbox", "id": "emit_breadcrumb_schema", "label": "Output breadcrumb structured data", "info": "Adds BreadcrumbList JSON-LD (Home > this page) for pages without a visible breadcrumb trail (Why A-DIY, Design consultation, FAQ). Turn on in one section per page only.", "default": false }
   ],
@@ -153,12 +153,12 @@
       "settings": [
         { "type": "header", "content": "Content" },
         { "type": "text", "id": "heading", "label": "Heading", "info": "Tokens: [size], [material]. An empty H1 shows the page title.", "default": "Which deck is right for you?" },
-        { "type": "header", "content": "SEO" },
-        { "type": "select", "id": "heading_tag", "label": "Heading tag", "info": "Only the first section on a page may be H1 (one H1 per page). Used as the H1 on contact-us, faq, deck-type and deck kits.", "default": "h2",
-          "options": [ { "value": "h1", "label": "H1" }, { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }, { "value": "h4", "label": "H4" }, { "value": "p", "label": "Paragraph" } ] },
         { "type": "header", "content": "Style" },
         { "type": "select", "id": "size", "label": "Size", "info": "Display 56 px (page intros), Large 40 px, Sub 40 px desktop / 22 px phone.", "default": "large",
-          "options": [ { "value": "display", "label": "Display" }, { "value": "large", "label": "Large" }, { "value": "sub", "label": "Sub" } ] }
+          "options": [ { "value": "display", "label": "Display" }, { "value": "large", "label": "Large" }, { "value": "sub", "label": "Sub" } ] },
+        { "type": "header", "content": "SEO" },
+        { "type": "select", "id": "heading_tag", "label": "Heading tag", "info": "Only the first section on a page may be H1 (one H1 per page). Used as the H1 on contact-us, faq, deck-type and deck kits.", "default": "h2",
+          "options": [ { "value": "h1", "label": "H1" }, { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }, { "value": "h4", "label": "H4" }, { "value": "p", "label": "Paragraph" } ] }
       ]
     },
     {
@@ -173,6 +173,7 @@
       "name": "Buttons",
       "limit": 1,
       "settings": [
+        { "type": "header", "content": "Content" },
         { "type": "text", "id": "button_label", "label": "First button label", "info": "Blank hides the button.", "default": "Schedule my free consultation" },
         { "type": "url", "id": "button_link", "label": "First button link", "info": "Page, product or collection link, or #chat to open the chat." },
         { "type": "select", "id": "button_style", "label": "First button style", "info": "Button style from the theme set.", "default": "primary",
