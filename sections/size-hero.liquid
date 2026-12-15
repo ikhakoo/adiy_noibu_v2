@@ -92,7 +92,13 @@
       {%- capture eyebrow -%}{%- render 'deck-tokens', text: eyebrow_src, ds: ds, dm: dm -%}{%- endcapture -%}
       {%- capture heading -%}{%- render 'deck-tokens', text: heading_src, ds: ds, dm: dm -%}{%- endcapture -%}
       {%- capture lede -%}{%- render 'deck-tokens', text: lede_src, ds: ds, dm: dm -%}{%- endcapture -%}
-      {%- assign heading = heading | strip | default: collection.title -%}
+      {%- comment -%} Without deck_size data the [size]/[material] tokens are empty (H1 would read "Deck"): use the collection, then product title. {%- endcomment -%}
+      {%- liquid
+        assign heading = heading | strip
+        if ds == blank or heading == blank
+          assign heading = collection.title | default: product.title | default: heading
+        endif
+      -%}
       {%- if eyebrow != blank -%}<p class="size-hero__eyebrow">{{ eyebrow | escape }}</p>{%- endif -%}
       <{{ ss.heading_tag }} class="size-hero__title">{{ heading | escape }}</{{ ss.heading_tag }}>
       {%- if lede != blank -%}<p class="size-hero__lede">{{ lede | strip_html | escape }}</p>{%- endif -%}

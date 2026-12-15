@@ -7,6 +7,8 @@
   @param {boolean} [extend_height] - Whether the card fills its available container space. Defaults to `false`.
   @param {string} [wrapper_class] - A custom wrapper class. When blank or `none`, the collection-card wrapper and settings are used.
   @param {string} [placeholder_image] - The placeholder SVG name to render when the collection is blank.
+  @param {string} [heading_tag] - Card title tag (h2 when the page has no section heading between the H1 and the cards, e.g. /collections). Defaults to `h3`.
+  @param {boolean} [eager] - Loads the image eagerly (above-the-fold first row). Defaults to `false` (lazy).
 
   @example
   {% render 'card-collection', card_collection: collection, media_aspect_ratio: 'adapt', columns: 3 %}
@@ -21,6 +23,11 @@
   endif
   if ratio == 0 or ratio == null
     assign ratio = 1
+  endif
+  assign card_heading_tag = heading_tag | default: 'h3'
+  assign card_loading = 'lazy'
+  if eager
+    assign card_loading = 'eager'
   endif
   assign card_color_scheme = settings.card_color_scheme
   assign card_style = settings.card_style
@@ -69,7 +76,7 @@
               alt="{{ card_collection.featured_image.alt | escape }}"
               height="{{ card_collection.featured_image.height }}"
               width="{{ card_collection.featured_image.width }}"
-              loading="lazy"
+              loading="{{ card_loading }}"
               class="motion-reduce"
             >
           </div>
@@ -82,7 +89,7 @@
       {%- else -%}
         <div class="card__content">
           <div class="card__information">
-            <h3 class="card__heading">
+            <{{ card_heading_tag }} class="h3 card__heading">
               <a
                 {% if card_collection == blank %}
                   role="link" aria-disabled="true"
@@ -102,7 +109,7 @@
                   </span>
                 {%- endif %}
               </a>
-            </h3>
+            </{{ card_heading_tag }}>
             {%- if card_collection.description != blank -%}
               <p class="card__caption">
                 {{- card_collection.description | strip_html | truncatewords: 12 -}}
@@ -118,7 +125,7 @@
     {%- if card_collection != blank and card_style == 'card' or card_collection.featured_image -%}
       <div class="card__content">
         <div class="card__information">
-          <h3 class="card__heading">
+          <{{ card_heading_tag }} class="h3 card__heading">
             <a
               {% if card_collection == blank %}
                 role="link" aria-disabled="true"
@@ -138,7 +145,7 @@
                 </span>
               {%- endif %}
             </a>
-          </h3>
+          </{{ card_heading_tag }}>
           {%- if card_collection.featured_image == null and card_collection.description != blank -%}
             <p class="card__caption">
               {{- card_collection.description | strip_html | truncatewords: 12 -}}
@@ -153,14 +160,14 @@
     {%- if card_collection == blank -%}
       <div class="card__content">
         <div class="card__information">
-          <h3 class="card__heading card__heading--placeholder">
+          <{{ card_heading_tag }} class="h3 card__heading card__heading--placeholder">
             <a role="link" aria-disabled="true" class="full-unstyled-link">
               {{ 'onboarding.collection_title' | t }}
               <span class="icon-wrap">
                 {{- 'icon-arrow.svg' | inline_asset_content -}}
               </span>
             </a>
-          </h3>
+          </{{ card_heading_tag }}>
         </div>
       </div>
     {%- endif -%}
