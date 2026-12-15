@@ -87,7 +87,7 @@
   </div>
 {%- endcapture -%}
 
-<cart-drawer class="drawer ct{% if cart == empty %} is-empty{% endif %}">
+<cart-drawer class="drawer ct{% if cart.item_count == 0 %} is-empty{% endif %}">
   <div id="CartDrawer" class="cart-drawer">
     <div id="CartDrawer-Overlay" class="cart-drawer__overlay ct-ov"></div>
     <div
@@ -97,7 +97,7 @@
       aria-label="{{ s.dialog_label | escape }}"
       tabindex="-1"
     >
-      {%- if cart == empty -%}
+      {%- if cart.item_count == 0 -%}
         <div class="drawer__inner-empty ct-empty">
           {{ drawer_head }}
           <div class="ct-empty__body">
@@ -127,7 +127,7 @@
       {%- endif -%}
 
       <cart-drawer-items
-        class="ct-items{% if cart == empty %} is-empty{% endif %}"
+        class="ct-items{% if cart.item_count == 0 %} is-empty{% endif %}"
         view-event-payload="{{ cart | standard_event_data: 'view', context: 'dialog' | escape }}"
         view-event-trigger="manual"
       >
@@ -135,7 +135,7 @@
         <form action="{{ routes.cart_url }}" id="CartDrawer-Form" class="cart__contents ct-body" method="post">
           <div id="CartDrawer-CartItems" class="drawer__contents js-contents">
             <div id="CartDrawer-CartErrors" class="ct-error" role="alert"></div>
-            {%- if cart != empty -%}
+            {%- if cart.item_count > 0 -%}
               <ul class="ct-lines" role="list">
                 {%- for item in cart.items -%}
                   {%- liquid
@@ -382,7 +382,7 @@
             class="ct-checkout"
             name="checkout"
             form="CartDrawer-Form"
-            {% if cart == empty %}
+            {% if cart.item_count == 0 %}
               disabled
             {% endif %}
           >

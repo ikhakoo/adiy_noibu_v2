@@ -18,7 +18,7 @@
   assign s = section.settings
   assign title_tag = s.heading_tag | default: 'h1'
   assign empty_tag = 'p'
-  if cart == empty
+  if cart.item_count == 0
     assign empty_tag = title_tag
     assign title_tag = 'p'
   endif
@@ -27,7 +27,7 @@
 -%}
 
 <cart-items
-  class="mc scheme-{{ s.color_scheme }}{% if cart == empty %} is-empty{% endif %}"
+  class="mc scheme-{{ s.color_scheme }}{% if cart.item_count == 0 %} is-empty{% endif %}"
   view-event-payload="{{ cart | standard_event_data: 'view', context: 'page' | escape }}"
 >
   <div class="mc__inner">
@@ -51,7 +51,7 @@
     <form action="{{ routes.cart_url }}" class="mc__form" method="post" id="cart">
       <div class="cart__items mc__items" id="main-cart-items" data-id="{{ section.id }}">
         <div class="js-contents">
-          {%- if cart != empty -%}
+          {%- if cart.item_count > 0 -%}
             <div class="mc__cols" aria-hidden="true">
               <span class="mc__col mc__col--product">{{ s.column_product }}</span>
               <span class="mc__col mc__col--qty">{{ s.column_quantity }}</span>
