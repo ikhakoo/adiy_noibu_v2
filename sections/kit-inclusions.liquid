@@ -8,13 +8,14 @@
   Data: product layout reads product.metafields.custom.spec_cards (custom.specs only if it is a reference list) /
   custom.included (lists of content_card metaobjects: title, text, image; optional product custom.specs_image) when
   filled. Material layout: the material entry comes from snippet material-context (collection custom.deck_material,
-  else the live wood-/composite-material deck_size_page entry); crate cards = its crate_items; spec rows per setting
+  else the live wood-/composite-material deck_size_page entry); crate cards = its deck_size_extra.crate_items (snippet
+  deck-extra; deck_size_page is at the 40-field max), else the planned crate_items key; spec rows per setting
   specs_source (auto = live deck_size_page.specs "Label | Value" strings of the size, else the material entry's
   specs / spec_rows). The section's blocks are an editor-only placeholder: on the storefront a product/collection
   without that data shows nothing, never another material's facts.
   Texts (eyebrow, heading, intro, sub-headings) run the deck tokens [size], [material] … (snippet deck-tokens).
   Depends on: assets/section-kit-inclusions.css, snippets section-style, section-heading, responsive-image, button,
-  deck-tokens, material-context.
+  deck-tokens, material-context, deck-extra.
 {% endcomment %}
 {% render 'section-css', file: 'section-kit-inclusions.css', section: section %}
 {% render 'section-style', section: section %}
@@ -48,7 +49,12 @@
     assign dm_ref = dm_ref | strip | split: '/'
     assign material = metaobjects[dm_ref[0]][dm_ref[1]]
     if material != blank
-      assign included_list = material.crate_items.value
+      capture mx_ref
+        render 'deck-extra', ds: material
+      endcapture
+      assign mx_ref = mx_ref | strip | split: '/'
+      assign mx = metaobjects[mx_ref[0]][mx_ref[1]]
+      assign included_list = mx.crate_items.value | default: material.crate_items.value
     endif
     # Specification rows: setting specs_source (auto = this size's rows, else the material's rows).
     case s.specs_source
