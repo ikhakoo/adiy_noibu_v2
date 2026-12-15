@@ -64,11 +64,13 @@
     if ship_min == blank
       assign ship_min = ship_max
     endif
+    # seo_ship_excluded_regions: state codes marked doesNotShip (Alaska is not served)
+    assign ship_excluded = settings.seo_ship_excluded_regions | upcase | remove: ' ' | split: ','
   -%}
   {%- capture offer_policies -%}
     {%- if ship_country != blank -%}
       {%- if ship_rate != blank or ship_max != blank -%}
-      "shippingDetails": {
+      "shippingDetails": [{
         "@type": "OfferShippingDetails",
         {%- if ship_rate != blank %}
         "shippingRate": { "@type": "MonetaryAmount", "value": {{ ship_rate | plus: 0 | json }}, "currency": {{ shop.currency | json }} },
@@ -81,7 +83,15 @@
         },
         {%- endif %}
         "shippingDestination": { "@type": "DefinedRegion", "addressCountry": {{ ship_country | json }} }
-      },
+      }
+      {%- if ship_excluded.size > 0 -%}
+      , {
+        "@type": "OfferShippingDetails",
+        "doesNotShip": true,
+        "shippingDestination": { "@type": "DefinedRegion", "addressCountry": {{ ship_country | json }}, "addressRegion": {{ ship_excluded | json }} }
+      }
+      {%- endif -%}
+      ],
       {%- endif -%}
       {%- if settings.seo_return_days != blank %}
       "hasMerchantReturnPolicy": {
