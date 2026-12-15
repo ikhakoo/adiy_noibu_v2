@@ -16,6 +16,10 @@
 {%- render 'section-style', section: section -%}
 {%- liquid
   assign s = section.settings
+  assign iwt_btn_class = 'iwt__btn'
+  if s.layout == 'halves'
+    assign iwt_btn_class = 'iwt__btn btn--sm'
+  endif
   assign rows = section.blocks | where: 'type', 'row'
   assign photos = section.blocks | where: 'type', 'photo'
   assign media_alt = s.image_alt | default: s.image.alt
@@ -181,7 +185,7 @@
                   assign link_1 = '#chat'
                 endif
               -%}
-              {%- render 'button', label: block.settings.button_label, link: link_1, style: block.settings.button_style, class: 'iwt__btn' -%}
+              {%- render 'button', label: block.settings.button_label, link: link_1, style: block.settings.button_style, class: iwt_btn_class -%}
             {%- endif -%}
             {%- if block.settings.button_label_2 != blank -%}
               {%- liquid
@@ -190,7 +194,7 @@
                   assign link_2 = '#chat'
                 endif
               -%}
-              {%- render 'button', label: block.settings.button_label_2, link: link_2, style: block.settings.button_style_2, class: 'iwt__btn' -%}
+              {%- render 'button', label: block.settings.button_label_2, link: link_2, style: block.settings.button_style_2, class: iwt_btn_class -%}
             {%- endif -%}
           </div>
         {%- endif -%}
@@ -199,8 +203,8 @@
   {%- endfor -%}
   {%- if s.button_label != blank or s.button_label_2 != blank -%}
     <div class="iwt__buttons">
-      {%- render 'button', label: s.button_label, link: s.button_link, style: s.button_style, class: 'iwt__btn' -%}
-      {%- render 'button', label: s.button_label_2, link: s.button_link_2, style: s.button_style_2, class: 'iwt__btn' -%}
+      {%- render 'button', label: s.button_label, link: s.button_link, style: s.button_style, class: iwt_btn_class -%}
+      {%- render 'button', label: s.button_label_2, link: s.button_link_2, style: s.button_style_2, class: iwt_btn_class -%}
     </div>
   {%- endif -%}
 {%- endcapture -%}
@@ -264,7 +268,7 @@
                 {%- endfor -%}
                 {%- if row.settings.button_label != blank -%}
                   <div class="iwt__buttons">
-                    {%- render 'button', label: row.settings.button_label, link: row.settings.button_link, style: 'primary', class: 'iwt__btn' -%}
+                    {%- render 'button', label: row.settings.button_label, link: row.settings.button_link, style: 'primary', class: iwt_btn_class -%}
                   </div>
                 {%- endif -%}
               </div>
@@ -276,7 +280,7 @@
           <div class="iwt__grid">
             {%- if has_media -%}
               <div class="iwt__media{% if s.media_type == 'image' %} iwt__media--image{% endif %}">{{ media_html }}</div>
-            {%- elsif request.design_mode -%}
+            {%- elsif request.design_mode or s.layout == 'halves' -%}
               <div class="iwt__media iwt__media--empty"></div>
             {%- endif -%}
             <div class="iwt__content">{{ content_html }}</div>
@@ -328,8 +332,8 @@
     { "type": "text", "id": "video_pause_label", "label": "Pause button label", "info": "Accessible name of the pause/play button on muted looping videos (section and row videos).", "default": "Pause video" },
     { "type": "header", "content": "Layout" },
     {
-      "type": "select", "id": "layout", "label": "Layout", "info": "Split (open), card (framed), compact banner (crosslink row) or alternating rows (row blocks).",
-      "options": [ { "value": "split", "label": "Split" }, { "value": "card", "label": "Card" }, { "value": "compact-banner", "label": "Compact banner" }, { "value": "rows", "label": "Rows" } ],
+      "type": "select", "id": "layout", "label": "Layout", "info": "Split (open), card (framed), compact banner (crosslink row), alternating rows (row blocks) or edge-to-edge halves (media fills one half of the screen, text panel the other; icon items become a checklist). Halves keep a placeholder half until media is added.",
+      "options": [ { "value": "split", "label": "Split" }, { "value": "card", "label": "Card" }, { "value": "compact-banner", "label": "Compact banner" }, { "value": "rows", "label": "Rows" }, { "value": "halves", "label": "Edge-to-edge halves" } ],
       "default": "card"
     },
     {
