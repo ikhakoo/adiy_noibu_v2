@@ -4,8 +4,10 @@
   Used by: announcement-bar ("Message Us"), header (drawer button + floating pill), cta-banner / button snippet
   links to #chat, and any section whose button link is "#chat".
   Order: Gorgias (window.GorgiasChat: open(), or init().then(open)) → generic event "adiy:chat-open" for other
-  providers → fallback link (data-chat-fallback on the trigger, else the first [data-chat-fallback] on the page,
-  e.g. the header pill, set by the header's "Fallback link" setting).
+  providers → fallback, so every chat button works even when the floating pill is off and Gorgias isn't loaded:
+  data-chat-fallback on the trigger → global "Chat fallback link" (window.adiySettings.chat.fallback, theme
+  settings › Contact and chat) → the first [data-chat-fallback] on the page (header pill setting) → tel: phone →
+  mailto: email → the contact page (window.adiySettings, printed by snippets/layout-scripts).
   Also closes the phone menu drawer before opening the chat. Loaded by several sections; runs once.
 */
 (() => {
@@ -19,8 +21,20 @@
     if (openDrawerSummary) openDrawerSummary.click();
   };
 
-  const fallbackUrl = (trigger) =>
-    trigger.dataset.chatFallback || document.querySelector('[data-chat-fallback]')?.dataset.chatFallback || '';
+  const fallbackUrl = (trigger) => {
+    const settings = window.adiySettings || {};
+    const chat = settings.chat || {};
+    const tel = settings.phone && settings.phone.tel;
+    return (
+      trigger.dataset.chatFallback ||
+      chat.fallback ||
+      document.querySelector('[data-chat-fallback]')?.dataset.chatFallback ||
+      (tel ? `tel:${tel}` : '') ||
+      (chat.email ? `mailto:${chat.email}` : '') ||
+      chat.contactUrl ||
+      ''
+    );
+  };
 
   const openGorgias = () => {
     const gorgias = window.GorgiasChat;

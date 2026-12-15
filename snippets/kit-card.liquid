@@ -20,7 +20,8 @@
                              and feature_label_1..4 (text); its shopify_attributes are applied
     style         {string}   'row' | 'mega' | 'feature' (default 'row')
     sizes         {string}   image sizes attribute override
-  Empty: with no product and no link, the card renders a "[To be supplied]" placeholder in the editor only.
+  Empty: with no product and no link, the card renders a "[To be supplied]" placeholder in the editor only (row style:
+         as soon as there is no link, even with a title, so the drawer never shows a "#" card).
   Usage: {% render 'kit-card', product: s.empty_product_1, title: s.empty_label_1, image: s.empty_image_1, style: 'row' %}
 {% endcomment %}
 {%- liquid
@@ -41,14 +42,24 @@
       assign img_sizes = sizes | default: '(min-width: 750px) 640px, 100vw'
   endcase
 -%}
-{%- if card_link == blank and card_title == blank -%}
+{%- liquid
+  # Row cards (cart drawer) are plain links: without a product or link there is nothing to link to, so they show the
+  # editor placeholder instead of an href="#" card with a blank image.
+  assign is_empty = false
+  if card_link == blank
+    if card_title == blank or style == 'row'
+      assign is_empty = true
+    endif
+  endif
+-%}
+{%- if is_empty -%}
   {%- if request.design_mode -%}
     <div class="kit-card kit-card--{{ style }} kit-card--empty" {{ block.shopify_attributes }}>[To be supplied]</div>
   {%- endif -%}
 {%- else -%}
   {{ 'snippet-kit-card.css' | asset_url | stylesheet_tag }}
   {%- if style == 'row' -%}
-    <a class="kit-card kit-card--row" href="{{ card_link | default: '#' }}" {{ block.shopify_attributes }}>
+    <a class="kit-card kit-card--row" href="{{ card_link }}" {{ block.shopify_attributes }}>
       <span class="kit-card__media">
         {%- render 'responsive-image', image: card_image, widths: img_widths, sizes: img_sizes, alt: '', class: 'kit-card__img' -%}
       </span>

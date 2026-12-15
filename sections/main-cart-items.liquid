@@ -5,7 +5,8 @@
   Depends: Dawn cart.js (<cart-items>, <cart-remove-button>, #main-cart-items[data-id] .js-contents, #CartItem-N,
     #Quantity-N, #Line-item-error-N, .loading__spinner, #shopping-cart-line-item-status, #cart-errors, .cart-item),
     global.js (<quantity-input>); snippets section-style, responsive-image, icon, button; assets/section-main-cart.css.
-  One H1: the cart title when the cart has items, the empty heading when it is empty (the other renders as <p>).
+  One H1: the cart title when the cart has items, the empty heading when it is empty (the other renders as <p> with
+  role="heading", so a cart emptied in place by cart.js still has a visible level-1 heading).
 {% endcomment %}
 {{ 'section-main-cart.css' | asset_url | stylesheet_tag }}
 {%- render 'section-style', section: section -%}
@@ -18,9 +19,21 @@
   assign s = section.settings
   assign title_tag = s.heading_tag | default: 'h1'
   assign empty_tag = 'p'
+  # Dawn's cart.js empties the cart in place (it only toggles .is-empty), so the title that is <p> on load is exposed
+  # as a heading of the same level: once it becomes the visible one, the page still has a visible level-1 heading.
+  # The hidden one is display:none, so assistive tech never hears two.
+  assign heading_attrs = ''
+  if title_tag != 'p'
+    assign heading_level = title_tag | remove: 'h'
+    assign heading_attrs = ' role="heading" aria-level="' | append: heading_level | append: '"'
+  endif
+  assign title_attrs = ''
+  assign empty_attrs = heading_attrs
   if cart.item_count == 0
     assign empty_tag = title_tag
     assign title_tag = 'p'
+    assign title_attrs = heading_attrs
+    assign empty_attrs = ''
   endif
   assign continue_link = s.continue_link | default: routes.all_products_collection_url
   assign empty_link = s.empty_button_link | default: routes.all_products_collection_url
@@ -32,14 +45,14 @@
 >
   <div class="mc__inner">
     <div class="mc__head">
-      <{{ title_tag }} class="mc__title">{{ s.heading }}</{{ title_tag }}>
+      <{{ title_tag }} class="mc__title"{{ title_attrs }}>{{ s.heading }}</{{ title_tag }}>
       {%- if s.continue_label != blank -%}
         <a href="{{ continue_link }}" class="mc__continue">{{ s.continue_label }}</a>
       {%- endif -%}
     </div>
 
     <div class="mc__empty">
-      <{{ empty_tag }} class="mc__empty-title">{{ s.empty_heading }}</{{ empty_tag }}>
+      <{{ empty_tag }} class="mc__empty-title"{{ empty_attrs }}>{{ s.empty_heading }}</{{ empty_tag }}>
       {%- if s.empty_button_label != blank -%}
         <a href="{{ empty_link }}" class="mc-btn">{{ s.empty_button_label }}</a>
       {%- endif -%}
