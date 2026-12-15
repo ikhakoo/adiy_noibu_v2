@@ -55,14 +55,29 @@
       class: 'multicolumn__heading'
     %}
 
-    {%- if section.blocks.size > 0 -%}
+    {%- if section.blocks.size > 0 or s.cards != blank -%}
       <ul
         class="multicolumn__grid list-unstyled multicolumn__grid--{{ s.media_ratio }} multicolumn__grid--{{ s.text_align }}"
         role="list"
         {% if s.mobile_scroll %}
-          tabindex="0" aria-label="{{ s.heading | strip_html | default: section.blocks.first.settings.heading | escape }}"
+          tabindex="0" aria-label="{{ s.heading | strip_html | default: section.blocks.first.settings.title | escape }}"
         {% endif %}
       >
+        {%- comment -%} Cards from a content_card metaobject list (size pages: deck_size_page.fit_cards) {%- endcomment -%}
+        {%- for entry in s.cards.value -%}
+          <li class="mc-card{% if entry.image != blank %} mc-card--has-image{% endif %}">
+            {%- if entry.image != blank -%}
+              <div class="mc-card__media">
+                {% render 'responsive-image', image: entry.image.value, sizes: img_sizes, class: 'mc-card__img' %}
+              </div>
+            {%- endif -%}
+            <div class="mc-card__body">
+              {%- if entry.eyebrow != blank -%}<p class="mc-card__eyebrow">{{ entry.eyebrow }}</p>{%- endif -%}
+              {%- if entry.title != blank -%}<h3 class="mc-card__title">{{ entry.title }}</h3>{%- endif -%}
+              {%- if entry.text != blank -%}<div class="mc-card__text rte"><p>{{ entry.text | newline_to_br }}</p></div>{%- endif -%}
+            </div>
+          </li>
+        {%- endfor -%}
         {%- for block in section.blocks -%}
           {%- liquid
             assign b = block.settings
@@ -145,7 +160,26 @@
                     {% render 'stars', rating: b.rating, size: 16, class: 'mc-card__stars' %}
                   {%- endif -%}
                   {%- if b.text != blank -%}
-                    <div class="mc-card__text rte">{{ b.text }}</div>
+                    {%- liquid
+                      assign card_text = b.text
+                      if card_text contains '[email]'
+                        capture email_html
+                          if settings.email != blank
+                            echo '<a href="mailto:' | append: settings.email | append: '">' | append: settings.email | append: '</a>'
+                          endif
+                        endcapture
+                        assign card_text = card_text | replace: '[email]', email_html
+                      endif
+                      if card_text contains '[phone]'
+                        capture phone_html
+                          if settings.phone_display != blank
+                            echo '<a href="tel:' | append: settings.phone_tel | append: '">' | append: settings.phone_display | append: '</a>'
+                          endif
+                        endcapture
+                        assign card_text = card_text | replace: '[phone]', phone_html
+                      endif
+                    -%}
+                    <div class="mc-card__text rte">{{ card_text }}</div>
                   {%- endif -%}
                   {%- if b.list != blank -%}
                     {%- if b.list contains '<li' -%}
@@ -275,6 +309,17 @@
               <li class="mc-app">{% render block %}</li>
           {%- endcase -%}
         {%- endfor -%}
+        {%- assign review = s.quote_review.value | default: s.quote_review -%}
+        {%- if review != blank and review.body != blank -%}
+          <li class="mc-quote">
+            <figure class="mc-quote__figure">
+              <blockquote class="mc-quote__text">{{ review.body | newline_to_br }}</blockquote>
+              {%- if review.author != blank -%}
+                <figcaption class="mc-quote__caption">{{ review.author }}</figcaption>
+              {%- endif -%}
+            </figure>
+          </li>
+        {%- endif -%}
       </ul>
     {%- endif -%}
 
@@ -384,6 +429,20 @@
       ],
       "default": "primary",
       "info": "Look of the section button."
+    },
+    {
+      "type": "metaobject_list",
+      "id": "cards",
+      "metaobject_type": "content_card",
+      "label": "Cards from metaobjects",
+      "info": "Optional content_card entries shown before the card blocks (size pages: deck_size_page fit cards via a dynamic source)."
+    },
+    {
+      "type": "metaobject",
+      "id": "quote_review",
+      "metaobject_type": "review",
+      "label": "Quote review",
+      "info": "Optional review shown as a full-row quote after the cards (size pages: deck_size_page quote_review)."
     },
     {
       "type": "header",
@@ -1033,6 +1092,10 @@
               "label": "Default"
             },
             {
+              "value": "tint",
+              "label": "Tint (light grey fill)"
+            },
+            {
               "value": "positive",
               "label": "Positive (green, ✓ lists)"
             },
@@ -1046,7 +1109,7 @@
             }
           ],
           "default": "default",
-          "info": "Accent for comparison cards."
+          "info": "Accent for comparison cards; Tint gives the card a light grey fill (How-to contractor vs A-DIY path, RV best-deck cards)."
         }
       ]
     },
