@@ -8,6 +8,8 @@ This list is for the person who runs the store. It says what to add or decide, w
 
 ## Summary
 
+Launch-day steps (template switches, tracker fix, TinySEO, file renames, deleting the 214 leftover files on the preview theme) are listed here for the owner; their exact order is in `docs/LAUNCH-RUNBOOK.md`, which wins where a status differs.
+
 | Priority | What it means | Items |
 |---|---|---|
 | **Blocks launch** | A page looks broken or empty, something is unsafe, or a launch-day step must happen | **11** |
@@ -63,14 +65,14 @@ Each numbered row or heading below is one item. The three template switches in 1
 - **What:** the A-DIY logo for the header, footer and landing-page top bar; the small browser-tab icon (favicon); the logo Google shows for the business.
 - **Where:** Theme settings › Logo and favicon › **Header logo**, **Footer logo** (leave empty to reuse the header logo) and **Favicon**. Theme settings › SEO and structured data › **Organization logo** (leave empty to reuse the header logo). The live store already has `logotype.png` in Files.
 - **Now:** **Filled (build/media):** Header logo `Site_Logo.png`, Footer logo `logotype.png`, Favicon `Size_192x192_2.png` (the live theme's own values). Organization logo left empty on purpose, so it reuses the header logo. Was: all empty.
-- **Why:** the header shows the plain words "A-DIY" instead of the logo, the footer has no logo, the browser tab has no icon, and Google's business details and blog posts have no logo.
+- **Before build/media:** the header showed the plain words "A-DIY" instead of the logo, the footer has no logo, the browser tab has no icon, and Google's business details and blog posts have no logo.
 
 ### 1.2 Template switch on launch day — **Blocks launch** (3 items)
 Do this right after publishing, not before: the old theme does not have these templates. Where: Online Store › Pages (or Products › Collections) › open the item › **Theme template** (right side).
 - **7 deck-type pages → `deck-type`:** backyard-decks, diy-deck-kits, floating-deck-kits, deck-kits-for-mobile-homes, portable-patio-deck-kits, prefabricated-diy-deck-kits, outdoor-platform-deck. **Now:** on old templates the new theme does not have. **Why:** until switched, each page shows only its title on a blank page. Their texts (H1, intro, detail) are already filled in, 7 of 7.
 - **Deck kits collection (the Shop page) → `deck-kits`.** **Now:** default template. **Why:** without it, /collections/deck-kits shows a plain product grid instead of the designed Shop page.
 - **8 policy pages → `policy`:** privacy-policy, refund-policy, terms-of-service, shipping-policy, accessibility-statement, a-diy-warranty, 250-deck-deposite-terms-conditions, data-sharing-opt-out. **Why:** the text still shows without it, but in the plain page style with no breadcrumb or policy layout.
-- Optional tidy-up, no visible change: clear the template on the `deck-kit` collection (`deck-kit-mac-version`), the test product `a-diy-composite-deck-kit-testing-pdp` (`products-testing`) and the 20 articles (`custom` / `article`). Full step order and rollback: `docs/LAUNCH.md` §4 and `qa/reports/launch-templates.md` §3.
+- Optional tidy-up, no visible change: clear the template on the `deck-kit` collection (`deck-kit-mac-version`), the test product `a-diy-composite-deck-kit-testing-pdp` (`products-testing`) and the 20 articles (`custom` / `article`). Full step order, mutations and rollback: `docs/LAUNCH-RUNBOOK.md` §1 and §5 (checklist: `docs/LAUNCH.md` §4).
 
 ### 1.3 Order tracker security fix — **Blocks launch**
 - **What:** a fix on the order-tracker service (the Cloudflare worker), made by whoever built it. It is not a theme change.
@@ -106,7 +108,7 @@ Do this right after publishing, not before: the old theme does not have these te
 - **What:** give 15 images and 3 videos clear names, e.g. `Picture-1.png` → `icon-included-tuff-blocks.png`.
 - **Where:** Content › Files. The 3 videos can only be renamed there; the developer's tools cannot rename videos.
 - **Now:** not renamed, on purpose.
-- **Why:** the live theme uses these files by name, so renaming early breaks the live site. Rename only in the same release that publishes the new theme, and push the theme's updated settings straight after. Full list: `docs/LAUNCH.md` §5. build/media added 4 more references to rows 13 and 14 (`magnific_remove-…` in the Tailored cards of `collection.deck-material.json` and `collection.deck-size-master.json`); `docs/LAUNCH-RUNBOOK.md` §2.1 and §2.4 now include them.
+- **Why:** the live theme uses these files by name, so renaming early breaks the live site. Rename them after publishing, at T+1 hour once the go/no-go has passed (the old theme is the rollback target), and push the theme's updated settings in the same minute. Procedure: `docs/LAUNCH-RUNBOOK.md` §2 (14 images + 3 videos; the unused Affirm financing logo waits 7 days); full list and the 11 feature icons: `docs/LAUNCH.md` §5. build/media added 4 more references to rows 13 and 14 (`magnific_remove-…` in the Tailored cards of `collection.deck-material.json` and `collection.deck-size-master.json`); `docs/LAUNCH-RUNBOOK.md` §2.1 and §2.4 now include them.
 
 ### 1.9 Alaska page — Nice to have (decision)
 - **What:** what happens to /pages/deck-builders-alaska, given that A-DIY does not serve Alaska.
@@ -126,6 +128,7 @@ Do this right after publishing, not before: the old theme does not have these te
 - **Partners email** (Theme settings › Contact and chat): empty. The Partners FAQ contact pill falls back to the general email. partners@a-diy.com was proposed but never confirmed.
 - **Delivery text per plan** (Theme settings › Reserve and split payments): empty. No extra delivery note shows per payment plan.
 - **Announcement bar phone avatar** (Theme editor › Announcement bar › Phone block › Avatar): empty. Optional.
+- **Header menus** (Online Store › Navigation): the header reads `a-diy-header-left`, `a-diy-header-right` and `a-diy-header-mobile`. The right and phone menus are typed **by handle** in Theme editor › Header › Right menu (handle) / Phone menu (handle), so renaming a menu's handle in Navigation hides its links until the setting is changed too. Check they exist (runbook B8).
 - **Social handle "@decks"** (Footer › Social handle; gallery labels "TAG US @decks"; Theme settings social links instagram.com/decks, tiktok.com/@decks, youtube.com/@decks): check these are A-DIY's own accounts.
 
 ---
@@ -287,7 +290,7 @@ Claims on this page to confirm (Nice to have): "The World's First and Only…", 
 | # | What | Where | Now | Why | Priority |
 |---|---|---|---|---|---|
 | 16.1 | Hero photo | Page: partners › Hero split › Image | empty | no photo | Looks incomplete |
-| 16.2 | Partner portal links | Theme settings › Partners › Apply URL `/apps/hub/partner/apply`, Login URL `/apps/hub/partner` | filled | click both on the preview theme to confirm they open the partner app | Looks incomplete (confirm) |
+| 16.2 | Partner portal links | Theme settings › Contact and chat › Partner application URL `/apps/hub/partner/apply`, Partner login URL `/apps/hub/partner` | filled | click both on the preview theme to confirm they open the partner app | Looks incomplete (confirm) |
 | 16.3 | SEO description | Pages › Partners › Search engine listing | **empty** (body empty) | Google shows the general shop description | Looks incomplete |
 | 16.4 | Promise, track and "how it works" images | … | empty | optional | Nice to have |
 
@@ -331,7 +334,7 @@ Claims on this page to confirm (Nice to have): "The World's First and Only…", 
 | 21.1 | **Home page description** (cart, search and 404 reuse it) | Online Store › Preferences › Home page meta description | "Welcome to A-DIY – Our DIY Deck Kits are affordable, easy to assemble, and eco-friendly, crafted just for you." | 4 pages share one generic text. Write a proper home description | Looks incomplete |
 | 21.2 | **Blog description** | Online Store › Blog posts › Manage blogs › News › Search engine listing | empty | the blog uses the home text above (duplicate) | Looks incomplete |
 | 21.3 | Partners and Deck vs Patio | see 16.3 and 13.5 | | | (counted there) |
-| 21.4 | Shop page (Deck kits) | Products › Collections › Deck kits › Search engine listing | **filled** ("Shop Professional Grade DIY Deck Kits…") | done since LAUNCH.md was written | — |
+| 21.4 | Shop page (Deck kits) | Products › Collections › Deck kits › Search engine listing | **filled** ("Shop Professional Grade DIY Deck Kits…") | done (`docs/LAUNCH.md` §3 updated) | — |
 | 21.5 | **Out-of-date claims in existing descriptions** | Pages › Search engine listing on: **Floating deck kits** ("assembled in under 1 hour", "Starting at $20/sqft"), **Deck kits for mobile homes** ("builds in under an hour, ships free"), **Why customers choose A-DIY** ("4.9-star rating from over 5,000 verified buyers"), **About us** ("assemble with a wrench—no tools", "USA-made") | filled, but they conflict with the site copy (8–16 hours build, 4.8 rating, drill needed) | Google shows numbers that do not match the page | Looks incomplete |
 
 ---

@@ -4,10 +4,10 @@ Prepared 2026-12-15. This is a plan only: **nothing in it has been run.** Every 
 
 | | |
 |---|---|
-| New theme | `gid://shopify/OnlineStoreTheme/324555735062`, "A-DIY Restructure – preview [DO NOT PUBLISH]", role UNPUBLISHED. Source: repo `/home/user/adiy_noibu_v2`, branch `restructure` (HEAD `a706e9b`) |
+| New theme | `gid://shopify/OnlineStoreTheme/324555735062`, "A-DIY Restructure – preview [DO NOT PUBLISH]", role UNPUBLISHED. Source: repo `/home/user/adiy_noibu_v2`, branch `restructure` (checked at `a706e9b`; later merges added build/media, build/accept and visual-diff 3, so re-check at T-1) |
 | Current live theme (rollback target) | `gid://shopify/OnlineStoreTheme/236198330390`, "adiy_noibu_v2/main", role MAIN |
 | Store | a-diy.com (`0456/9638/5046` CDN path) |
-| Related notes | `adiy_noibu_v2/docs/LAUNCH.md`, `qa/reports/launch-templates.md`, `qa/reports/apps-compat.md`, `qa/reports/seo-audit.md`, `import/file-renames.md` |
+| Related notes | `adiy_noibu_v2/docs/LAUNCH.md` (checklist), `adiy_noibu_v2/docs/CONTENT-CHECKLIST.md` (store content), `qa/reports/launch-templates.md`, `qa/reports/apps-compat.md`, `qa/reports/seo-audit.md`, `import/file-renames.md` |
 
 ## How this was checked (read-only, 2026-12-15)
 
@@ -28,8 +28,10 @@ Clear each of these before T-0. Each one is explained further down.
 | B2 | **The preview theme has drifted from `restructure`.** 12 of 42 checked files have different checksums: `config/settings_data.json`, `templates/article.json`, `collection.deck-kits`, `collection.deck-material-hub`, `collection.deck-material`, `collection.deck-size-master`, `page.city-seo`, `page.deck-type`, `page.free-design-consultation`, `page.state-seo`, `page.why-a-diy` and `password`. Several preview files were saved at 18:22–18:34 UTC, after the last repo commit at 18:15. | Open | **Blocking.** At T-1, decide which side is right. Either pull the preview into the repo, or push `restructure` to the preview. Then re-verify. |
 | B3 | **The preview theme's `theme_bash` workspace holds stale pending edits.** It has a Dawn-style tree: 14 templates, `"current": "Dawn"`, and pending edits to `layout/theme.liquid`, `locales/en.default.json`, `templates/404.json`, `cart.json`, `collection.deck-sizes.json`, `index.json` and `search.json`. A `theme_commit` on this theme would overwrite the real A-DIY files with them. | Open (not caused by this audit; nothing was changed) | **Blocking for tooling.** Never call `theme_commit` or `theme_publish` from the MCP on `324555735062`. Do every push with Shopify CLI from the repo. Ask whoever owns that MCP session to discard it, or ignore it and never commit. |
 | B4 | **App embeds sit under `presets["A-DIY"].blocks` with `"current": "A-DIY"`, not under `current.blocks`.** Shopify should apply the preset, but this is not proven on this store. | Verify at T-1 | Open the preview with `?preview_theme_id=324555735062` and view the source. Gorgias, Klaviyo, Noibu (`data-noibu-source="theme-app-embed"`), Aimerce and adiy-payment-plans must all be present. If one is missing, turn it on in Theme editor › App embeds on the preview **before** publishing. |
-| B5 | **No Organization logo.** `seo_org_logo` and `logo` are empty in the preview `settings_data.json`, so Organization and BlogPosting JSON-LD have no logo. | Open (owner) | Not blocking, but do it at T-1. |
+| B5 | **Organization logo.** The preview `settings_data.json` had no `logo` or `seo_org_logo` on 2026-12-15. build/media has since set the header logo `Site_Logo.png` in the repo (`seo_org_logo` stays empty on purpose, so the header logo is used); it reaches the preview with the B2 push. | Resolved in the repo; verify on the preview after B2 | At T-1, check that Organization JSON-LD on the preview has a `logo`. |
 | B6 | **TinySEO JSON-LD.** It is on in the live theme (5 embeds) and off in the new preset. The in-app JSON-LD setting must also be turned off, or every page shows Product, Organization and WebSite twice. | Open (owner) | Do it at T-1. Re-check at T+5 min. |
+| B7 | **214 leftover files on the preview theme.** Dawn sections, snippets, assets and locale files that the repo deleted are still on `324555735062` (list: `qa/reports/preview-leftover-files.txt`); the MCP could not delete them ("Theme deletion is blocked"). | Open | Delete at T-1, during the B2 reconcile: a full `shopify theme push --theme 324555735062` from a clean `restructure` checkout **without** `--nodelete` removes every remote file not in the repo (check the CLI's deletion list first), or delete them in Edit code. Then the file count on the preview must equal `git ls-files` for the theme folders. |
+| B8 | **Header menus are typed by handle.** `menu_right` and `menu_mobile` in `sections/header-group.json` are text settings with the handles `a-diy-header-right` and `a-diy-header-mobile` (Shopify allows one menu picker per section). | Verify at T-1 | Online Store › Navigation must have menus with exactly these handles (and `a-diy-header-left`). On the preview, the desktop right menu and the phone drawer show their links. |
 
 Items that were blockers in earlier notes and are now **resolved** (re-checked today):
 
@@ -330,12 +332,12 @@ Re-check after publish: some SEO apps re-enable their embeds on the `themes/publ
 
 ### T-1 day (preparation; nothing customer-facing)
 
-1. **Close blockers B1–B6** (section 0).
+1. **Close blockers B1–B8** (section 0).
 2. **Reconcile the theme (B2).** Pull the preview into a scratch branch and diff it against `restructure`:
    ```bash
    shopify theme pull --theme 324555735062 --path /tmp/preview-pull
    ```
-   Decide which side is right, push the result, and check that the `theme.files` checksums match `git ls-files | xargs md5sum`. Freeze `restructure`: no further pushes without the launch owner.
+   Decide which side is right, push the result **without `--nodelete`** so the 214 leftover files go too (B7), and check that the `theme.files` list and checksums match `git ls-files | xargs md5sum`. Freeze `restructure`: no further pushes without the launch owner.
 3. **Back up.**
    - Run `shopify theme pull --theme 236198330390 --path backups/live-2026-12-XX` (the rollback target).
    - Run the suffix inventory query in 6.4 and save its output as the rollback source of truth.
@@ -352,8 +354,8 @@ Re-check after publish: some SEO apps re-enable their embeds on the `themes/publ
    - `/pages/privacy-policy?view=policy`.
    - `/collections/deck-kits?view=deck-kits`.
 7. **SEO prep.**
-   - Set the Organization logo.
-   - Set the Admin meta descriptions listed in LAUNCH.md §3: home, `deck-kits`, blog, and the section-only pages.
+   - Check the Organization logo (B5).
+   - Set the Admin meta descriptions listed in LAUNCH.md §3: home, blog, and the section-only pages (Partners, Deck vs Patio); `deck-kits` is already filled.
    - TinySEO: JSON-LD off in the app.
 8. **Pre-stage the rename edit** (2.4) on a local branch `launch/file-renames`, verified but not pushed.
 9. **Monitoring baselines.**
@@ -374,6 +376,7 @@ Re-check after publish: some SEO apps re-enable their embeds on the `themes/publ
 ### T+5 min (go/no-go checks)
 
 - [ ] **Theme**: `themes(roles:[MAIN])` returns 324555735062. `<body>` shows the new theme's classes and assets.
+- [ ] **Header**: desktop left and right menus and the phone drawer menu show their links (B8).
 - [ ] **Templates**: the 7 deck-type pages show H1 from `custom.type_h1`, an intro, and a detail section. `/collections/deck-kits` is the custom Shop page, not a Dawn grid. The 8 policy pages use the policy layout with breadcrumbs.
 - [ ] **Checkout (live, real)**: Pay in 4, $250 reserve and split payments, as at T-1. Get each to the checkout payment step, then either complete one low-value order and refund it, or stop at payment. Selling plan and reserve line items must reach checkout.
 - [ ] **Affirm**: the "as low as" message is on the PDP, the size page and the financing page. There is no second Affirm line in the cart drawer (that embed is off).
@@ -422,7 +425,7 @@ Re-check after publish: some SEO apps re-enable their embeds on the `themes/publ
 - [ ] Search Console: no spike in "Not found (404)" or "Excluded by noindex". The sitemap was re-read.
 - [ ] Duplicate meta descriptions: re-run `qa/seo-check.mjs` against production, or use Ahrefs Site Audit.
 - [ ] Optional tidy-up mutations (1.3).
-- [ ] Optional: unpublish or redirect `deck-builders-alaska` (owner).
+- [ ] Optional: redirect `/pages/deck-builders-alaska` (already unpublished) to `/pages/deck-builders-near-me` (owner).
 - [ ] After 7 days without a rollback: rename #11, and archive the old theme. Keep it unpublished, do not delete it.
 
 ---
