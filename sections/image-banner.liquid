@@ -215,9 +215,17 @@
                 </{{ tag }}>
               {%- endif -%}
             {%- when 'text' -%}
-              {%- if block.settings.text != blank -%}
+              {%- liquid
+                assign ib_text = block.settings.text
+                if block.settings.text_source != blank
+                  capture ib_text
+                    render 'metafield-source', source: block.settings.text_source
+                  endcapture
+                endif
+              -%}
+              {%- if ib_text != blank -%}
                 <p class="image-banner__text image-banner__text--{{ block.settings.tone | default: 'inherit' }}" {{ block.shopify_attributes }}>
-                  {{- block.settings.text | escape | newline_to_br -}}
+                  {{- ib_text | escape | newline_to_br -}}
                 </p>
               {%- endif -%}
             {%- when 'button' -%}
@@ -329,7 +337,8 @@
     },
     {
       "type": "pill", "name": "Pill", "limit": 1,
-      "settings": [ { "type": "text", "id": "text", "label": "Pill text", "info": "Small rounded label above the heading." } ]
+      "settings": [ { "type": "text", "id": "text", "label": "Pill text", "info": "Small rounded label above the heading." },
+      { "type": "text", "id": "text_source", "label": "Text source (metafield)", "info": "Optional: a metafield of this page or collection, as namespace.key or namespace.key.field (metaobject field). When filled, it replaces the setting above." } ]
     },
     {
       "type": "eyebrow", "name": "Eyebrow", "limit": 1,

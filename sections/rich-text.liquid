@@ -70,6 +70,11 @@
               {%- liquid
                 assign review = block.settings.review.value
                 assign q = block.settings.quote
+                if block.settings.quote_source != blank
+                  capture q
+                    render 'metafield-source', source: block.settings.quote_source
+                  endcapture
+                endif
                 assign cite = block.settings.cite
                 if review != blank
                   assign q = review.body.value | default: review.text.value | default: q
@@ -175,6 +180,7 @@
       "settings": [
         { "type": "metaobject", "id": "review", "metaobject_type": "review", "label": "Review", "info": "Optional: a review entry; its text and author replace the fields below." },
         { "type": "textarea", "id": "quote", "label": "Quote", "info": "Quote text without quote marks." },
+        { "type": "text", "id": "quote_source", "label": "Quote source (metafield)", "info": "Optional: a metafield of this page or collection, as namespace.key or namespace.key.field (metaobject field). When filled, it replaces the setting above." },
         { "type": "text", "id": "cite", "label": "Attribution", "info": "Name and town, shown in capitals." }
       ]
     },

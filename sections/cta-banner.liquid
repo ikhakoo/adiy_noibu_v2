@@ -65,7 +65,15 @@
               {%- capture t %}{% render 'token-replace', text: block.settings.text %}{% endcapture -%}
               <p class="adiy-cta__eyebrow" {{ block.shopify_attributes }}>{{ t | strip | escape }}</p>
             {%- when 'heading' -%}
-              {%- capture t %}{% render 'token-replace', text: block.settings.heading %}{% endcapture -%}
+              {%- liquid
+                assign cta_heading_src = block.settings.heading
+                if block.settings.heading_source != blank
+                  capture cta_heading_src
+                    render 'metafield-source', source: block.settings.heading_source
+                  endcapture
+                endif
+              -%}
+              {%- capture t %}{% render 'token-replace', text: cta_heading_src %}{% endcapture -%}
               {%- assign tag = block.settings.heading_tag | default: 'h2' -%}
               <{{ tag }} class="adiy-cta__heading"{% unless cta_heading_done %} id="{{ heading_id }}"{% endunless %} {{ block.shopify_attributes }}>
                 {{- t | strip | escape | newline_to_br -}}
@@ -271,6 +279,12 @@
           "label": "Heading",
           "info": "Main line of the banner; line breaks are kept. [state] / [city] tokens allowed.",
           "default": "Not sure what your space needs?"
+        },
+        {
+          "type": "text",
+          "id": "heading_source",
+          "label": "Heading source (metafield)",
+          "info": "Optional: a metafield of this page or collection, as namespace.key or namespace.key.field (metaobject field). When filled, it replaces the setting above."
         },
         {
           "type": "select",
