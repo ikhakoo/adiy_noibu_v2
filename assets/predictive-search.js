@@ -193,9 +193,12 @@ class PredictiveSearch extends SearchForm {
         return response.text();
       })
       .then((text) => {
-        const resultsMarkup = new DOMParser()
+        const resultsSection = new DOMParser()
           .parseFromString(text, 'text/html')
-          .querySelector('#shopify-section-predictive-search').innerHTML;
+          .querySelector('#shopify-section-predictive-search');
+        // A response without the section (error page, empty body) is handled like a failed request below.
+        if (!resultsSection) throw new Error('Predictive search response has no results section');
+        const resultsMarkup = resultsSection.innerHTML;
         // Save bandwidth keeping the cache in all instances synced
         this.allPredictiveSearchInstances.forEach((predictiveSearchInstance) => {
           predictiveSearchInstance.cachedResults[queryKey] = resultsMarkup;
@@ -210,9 +213,10 @@ class PredictiveSearch extends SearchForm {
           searchDeferred?.reject(error);
           return;
         }
+        // Failed lookup: the search-update promise is rejected and the dropdown closes (the form still submits
+        // to the search page). Not re-thrown: that only produced an "Uncaught (in promise)" error.
         searchDeferred?.reject(error);
         this.close();
-        throw error;
       });
   }
 

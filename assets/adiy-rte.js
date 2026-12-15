@@ -6,6 +6,9 @@
   Region name: caption, else the nearest preceding H2-H6, else the first th; repeated names get a number.
 */
 (() => {
+  // Run once per page even if the script tag is output (or executed) again: one section:load listener only.
+  if (window.adiyRteReady) return;
+  window.adiyRteReady = true;
   // Nearest heading before the table (walking up through wrappers such as <div> or <figure>)
   const headingBefore = (table) => {
     for (let node = table; node && !node.classList?.contains('adiy-rte'); node = node.parentElement) {
