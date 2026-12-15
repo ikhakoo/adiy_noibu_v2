@@ -1,0 +1,352 @@
+{%- comment -%}
+  order-hub (#44): the A-DIY Hub on /pages/tracking (page.tracking). Three views, one at a time (one H1 in the DOM):
+    search — logo, H1 "Track it. Plan it. Build it.", order number (+ email, setting), ACCESS MY HUB, support line.
+    found  — "Welcome to your A-DIY Hub, [name]", order card (customer, email, phone, date, status, items; missing → N/A),
+             per-item resource cards (installation guide PDF, footing plan PDF, video, 3D app; a card is left out when its
+             link is missing, the block hides when none), View Live Progress, Back to Search.
+    live   — step pill, heading, ETA chip, % + progress bar (role=progressbar), 4 stages (Manufacturing, QA, Packing,
+             On the way), policy links, then the blocks of the current step (alerts, checklists, video, delivery, ask box).
+  Data: the LIVE order tracker worker (setting `endpoint`, default https://adiy-order-tracker.a-diy.workers.dev/track,
+  `?order=N[&email=E]`), response {success, order{number,date,fulfillmentStatus}, customer{name,email,phone},
+  items[{productTitle,title,variantTitle,quantity,productManualsPdf,footingDiagramsPdf,videoLinks[],appLinks3d[]}]}.
+  Progress (specs/interactions.md G, live tracking-widget logic): working days Mon–Fri from the order date to today,
+  order day included. Step 1: day 1 → 22 %, day 2 → 45 %, day 3+ → 62 %. Step 2 (trigger = setting `step2_trigger`):
+  stage-2 day d = working days − 3 → 71 / 85 / 95 / 100 %. FULFILLED → efwtrack.com/track/<digits> (`fulfilled_redirect`).
+  The found and live views are <template>s filled by assets/order-hub.js (<order-hub> custom element).
+  Dependencies: section-style, responsive-image, icon, button, assets/section-order-hub.css, assets/order-hub.js.
+{%- endcomment -%}
+{{ 'section-order-hub.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'order-hub.js' | asset_url }}" defer="defer"></script>
+{%- render 'section-style', section: section -%}
+{%- liquid
+  assign oh_id = 'OrderHub-' | append: section.id
+  assign oh_tag = section.settings.heading_tag | default: 'h1'
+  assign oh_l = section.settings.labels | split: '|'
+  assign oh_r = section.settings.resource_labels | split: '|'
+-%}
+
+<order-hub
+  class="section oh scheme-{{ section.settings.color_scheme }}"
+  {% if section.settings.anchor_id != blank %}id="{{ section.settings.anchor_id | handle }}"{% endif %}
+  data-endpoint="{{ section.settings.endpoint | escape }}"
+  data-email-param="{{ section.settings.email_param | escape }}"
+  data-require-email="{{ section.settings.require_email }}"
+  data-step2-trigger="{{ section.settings.step2_trigger }}"
+  data-redirect-base="{{ section.settings.efwtrack_base | escape }}"
+  data-redirect-mode="{{ section.settings.fulfilled_redirect }}"
+  data-msg-required="{{ section.settings.msg_required | escape }}"
+  data-msg-not-found="{{ section.settings.msg_not_found | escape }}"
+  data-msg-failed="{{ section.settings.msg_failed | escape }}"
+  data-busy-label="{{ section.settings.busy_label | escape }}"
+  data-na="N/A"
+  data-found-heading="{{ section.settings.found_heading | escape }}"
+  data-resources-heading="{{ section.settings.resources_heading | escape }}"
+>
+  <div class="oh__inner">
+    {%- comment -%} ===== Search view (server-rendered; the page's H1) ===== {%- endcomment -%}
+    <div class="oh-search" data-hub-view="search">
+      <div class="oh-search__card">
+        {%- if section.settings.logo != blank -%}
+          <div class="oh-search__logo">
+            {%- render 'responsive-image', image: section.settings.logo, widths: '180,360', sizes: '180px', alt: section.settings.logo_alt, class: 'oh-search__logo-img', eager: true -%}
+          </div>
+        {%- endif -%}
+        <{{ oh_tag }} class="oh-search__title" tabindex="-1" data-hub-focus>{{ section.settings.heading | escape }}</{{ oh_tag }}>
+        {%- if section.settings.text != blank -%}<p class="oh-search__text">{{ section.settings.text | escape }}</p>{%- endif -%}
+        <form class="oh-form" data-hub-form novalidate>
+          <div class="oh-form__row">
+            <label class="visually-hidden" for="{{ oh_id }}-order">{{ section.settings.order_label | escape }}</label>
+            <input class="oh-form__input" id="{{ oh_id }}-order" name="order" type="text" inputmode="text" autocomplete="off"
+              placeholder="{{ section.settings.placeholder | escape }}" required aria-describedby="{{ oh_id }}-msg" data-hub-order>
+            {%- if section.settings.require_email -%}
+              <label class="visually-hidden" for="{{ oh_id }}-email">{{ section.settings.email_label | escape }}</label>
+              <input class="oh-form__input" id="{{ oh_id }}-email" name="email" type="email" autocomplete="email"
+                placeholder="{{ section.settings.email_placeholder | escape }}" required aria-describedby="{{ oh_id }}-msg" data-hub-email>
+            {%- endif -%}
+            <button class="oh-form__btn" type="submit" data-hub-submit>{{ section.settings.button_label | escape }}</button>
+          </div>
+          <p class="oh-form__msg" id="{{ oh_id }}-msg" role="alert" data-hub-msg hidden></p>
+        </form>
+        {%- if section.settings.support_text != blank -%}<div class="oh-search__support">{{ section.settings.support_text }}</div>{%- endif -%}
+      </div>
+    </div>
+
+    <div class="oh-view" data-hub-view="found" hidden></div>
+    <div class="oh-view oh-live" data-hub-view="live" hidden></div>
+  </div>
+
+  {%- comment -%} ===== Found view template ===== {%- endcomment -%}
+  <template data-hub-tpl="found">
+    <div class="oh-found">
+      {%- if section.settings.logo != blank -%}
+        <div class="oh-search__logo">{%- render 'responsive-image', image: section.settings.logo, widths: '180,360', sizes: '180px', alt: section.settings.logo_alt, class: 'oh-search__logo-img' -%}</div>
+      {%- endif -%}
+      <h1 class="oh-found__title" tabindex="-1" data-hub-focus data-tpl-text="welcome"></h1>
+      {%- if section.settings.found_text != blank -%}<p class="oh-found__text">{{ section.settings.found_text | escape }}</p>{%- endif -%}
+      <div class="oh-order">
+        <div class="oh-order__head">
+          <h2 class="oh-order__title"><span>{{ section.settings.order_title | escape }}</span> <span data-f="number"></span></h2>
+          <span class="oh-order__status" data-f="status"></span>
+        </div>
+        <dl class="oh-order__grid">
+          <div><dt>{{ oh_l[0] | escape }}</dt><dd data-f="name"></dd></div>
+          <div><dt>{{ oh_l[1] | escape }}</dt><dd data-f="email"></dd></div>
+          <div><dt>{{ oh_l[2] | escape }}</dt><dd data-f="phone"></dd></div>
+          <div><dt>{{ oh_l[3] | escape }}</dt><dd data-f="date"></dd></div>
+        </dl>
+        <div class="oh-order__items">
+          <p class="oh-order__items-title">{{ oh_l[4] | escape }}</p>
+          <ul class="oh-order__list" role="list" data-f="items"></ul>
+        </div>
+        {%- render 'button', label: section.settings.progress_button, style: 'primary', icon: 'arrow', class: 'oh-order__live', attrs: 'data-hub-live' -%}
+      </div>
+      <div class="oh-resources" data-f="resources"></div>
+      <button type="button" class="oh-back oh-back--end" data-hub-back>{%- render 'icon', name: 'arrow-left', size: 18 -%}{{ section.settings.back_label | escape }}</button>
+    </div>
+  </template>
+
+  <template data-hub-tpl="item">
+    <li class="oh-order__item"><span><strong>{{ oh_l[5] | escape }}</strong> <span data-i="product"></span></span><span><strong>{{ oh_l[6] | escape }}</strong> <span data-i="qty"></span></span></li>
+  </template>
+
+  <template data-hub-tpl="resources">
+    <section class="oh-res">
+      <h2 class="oh-res__title" data-r="title"></h2>
+      {%- if section.settings.resources_text != blank -%}<p class="oh-res__text">{{ section.settings.resources_text | escape }}</p>{%- endif -%}
+      <ul class="oh-res__grid" role="list">
+        <li class="oh-res__card" data-r="manual"><span class="oh-res__icon">{%- render 'icon', name: 'info', size: 20 -%}</span><h3 class="oh-res__name">{{ oh_r[0] | escape }}</h3><a class="btn btn--outline oh-res__btn" download data-r-link>{{ oh_r[4] | escape }} PDF</a></li>
+        <li class="oh-res__card" data-r="footing"><span class="oh-res__icon">{%- render 'icon', name: 'info', size: 20 -%}</span><h3 class="oh-res__name">{{ oh_r[1] | escape }}</h3><a class="btn btn--outline oh-res__btn" download data-r-link>{{ oh_r[4] | escape }} PDF</a></li>
+        <li class="oh-res__card" data-r="video"><span class="oh-res__icon">{%- render 'icon', name: 'play', size: 20 -%}</span><h3 class="oh-res__name">{{ oh_r[2] | escape }}</h3><a class="btn btn--outline oh-res__btn" target="_blank" rel="noopener" data-r-link>{{ oh_r[5] | escape }} <span class="visually-hidden">(opens in a new tab)</span></a></li>
+        <li class="oh-res__card" data-r="app"><span class="oh-res__icon">{%- render 'icon', name: 'share', size: 20 -%}</span><h3 class="oh-res__name">{{ oh_r[3] | escape }}</h3><a class="btn btn--outline oh-res__btn" target="_blank" rel="noopener" data-r-link>{{ oh_r[6] | escape }} <span class="visually-hidden">(opens in a new tab)</span></a></li>
+      </ul>
+    </section>
+  </template>
+
+  {%- comment -%} ===== Live view template (blocks render per step) ===== {%- endcomment -%}
+  {%- liquid
+    assign live = section.blocks | where: 'type', 'live_copy' | first
+    if live
+      assign lc = live.settings
+    endif
+  -%}
+  <template data-hub-tpl="live">
+    <div class="oh-live__inner">
+      <button type="button" class="oh-back" data-hub-back>{%- render 'icon', name: 'arrow-left', size: 18 -%}{{ section.settings.back_label | escape }}</button>
+      <span class="oh-pill" data-l="pill" data-step1="{{ lc.step1_pill | escape }}" data-step2="{{ lc.step2_pill | escape }}"></span>
+      <h1 class="oh-live__title" tabindex="-1" data-hub-focus data-l="heading" data-step1="{{ lc.step1_heading | escape }}" data-step2="{{ lc.step2_heading | escape }}"></h1>
+      <p class="oh-live__sub" data-l="sub" data-step1="{{ lc.step1_sub | escape }}" data-step2="{{ lc.step2_sub | escape }}"></p>
+      <span class="oh-eta" data-l="eta" data-step1="{{ lc.step1_eta | escape }}" data-step2="{{ lc.step2_eta | escape }}"></span>
+
+      <div class="oh-progress">
+        <p class="oh-progress__label"><strong class="oh-progress__pct" data-l="pct"></strong> <span>{{ lc.percent_label | escape }}</span></p>
+        <div class="oh-progress__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="{{ lc.percent_label | escape }}" data-l="bar"><span class="oh-progress__fill" data-l="fill"></span></div>
+        {%- assign stages = lc.stages | split: ',' -%}
+        <ol class="oh-flow" role="list">
+          {%- for s in stages -%}
+            <li class="oh-flow__step" data-stage="{{ forloop.index }}">
+              {%- assign oh_icon = 'tool,shield,lock,truck' | split: ',' | slice: forloop.index0 -%}
+              <span class="oh-flow__icon" aria-hidden="true">{%- render 'icon', name: oh_icon.first, size: 22 -%}</span>
+              <span class="oh-flow__name">{{ s | strip | escape }}</span>
+              <span class="oh-flow__status" data-on="{{ lc.reached_label | escape }}" data-off="{{ lc.next_label | escape }}"></span>
+            </li>
+          {%- endfor -%}
+        </ol>
+        <p class="oh-progress__links">
+          {%- if lc.shipping_link != blank -%}<a href="{{ lc.shipping_link }}">{{ lc.shipping_label | escape }}</a>{%- endif -%}
+          {%- if lc.refund_link != blank -%}<a href="{{ lc.refund_link }}">{{ lc.refund_label | escape }}</a>{%- endif -%}
+        </p>
+      </div>
+
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when 'alert' -%}
+            <div class="oh-alert oh-alert--step{{ block.settings.step }}" data-step-only="{{ block.settings.step }}" {{ block.shopify_attributes }}>
+              {%- if block.settings.kicker != blank -%}<span class="oh-alert__kicker">{{ block.settings.kicker | escape }}</span>{%- endif -%}
+              <h3 class="oh-alert__title">{{ block.settings.heading | escape }}</h3>
+              <div class="oh-alert__text">{{ block.settings.text }}</div>
+              {%- if block.settings.button_label != blank -%}
+                <div class="oh-alert__cta">
+                  {%- if block.settings.caption != blank -%}<span class="oh-alert__caption">{{ block.settings.caption | escape }}</span>{%- endif -%}
+                  {%- render 'button', label: block.settings.button_label, link: block.settings.button_link, style: 'primary', class: 'oh-dark-btn' -%}
+                </div>
+              {%- endif -%}
+            </div>
+          {%- when 'checklist' -%}
+            {%- assign rows = block.settings.items | newline_to_br | split: '<br />' -%}
+            <div class="oh-check" data-step-only="1" {{ block.shopify_attributes }}>
+              <h3 class="oh-check__title">{{ block.settings.heading | escape }}</h3>
+              {%- if block.settings.note != blank -%}<p class="oh-check__note">{{ block.settings.note | escape }}</p>{%- endif -%}
+              <ul class="oh-check__list" role="list">
+                {%- for r in rows -%}
+                  {%- assign parts = r | strip | split: '|' -%}
+                  {%- if parts.size >= 2 -%}
+                    <li class="oh-check__row" data-done-day="{{ parts[0] | strip }}">
+                      <span class="oh-check__tick" role="img" data-on="{{ lc.done_label | escape }}" data-off="{{ lc.not_yet_label | escape }}">{%- render 'icon', name: 'check', size: 16 -%}</span>
+                      <div><h4 class="oh-check__name">{{ parts[1] | strip | escape }}</h4><p class="oh-check__text">{{ parts[2] | strip | escape }}</p></div>
+                    </li>
+                  {%- endif -%}
+                {%- endfor -%}
+              </ul>
+            </div>
+          {%- when 'video' -%}
+            {%- if block.settings.video_url != blank -%}
+              <a class="oh-video" href="{{ block.settings.video_url }}" target="_blank" rel="noopener" data-step-only="{{ block.settings.step }}" {{ block.shopify_attributes }}>
+                {%- render 'responsive-image', image: block.settings.poster, widths: '600,900,1200', sizes: '(min-width: 750px) 912px, 100vw', alt: block.settings.alt, class: 'oh-video__img' -%}
+                <span class="oh-video__play">{%- render 'icon', name: 'play', size: 28 -%}<span class="visually-hidden">{{ block.settings.alt | escape }} (opens in a new tab)</span></span>
+              </a>
+            {%- endif -%}
+          {%- when 'delivery' -%}
+            {%- assign rows = block.settings.steps | newline_to_br | split: '<br />' -%}
+            <div class="oh-delivery" data-step-only="2" {{ block.shopify_attributes }}>
+              <h2 class="oh-delivery__title">{{ block.settings.heading | escape }}</h2>
+              {%- if block.settings.text != blank -%}<p class="oh-delivery__text">{{ block.settings.text | escape }}</p>{%- endif -%}
+              <ol class="oh-delivery__list" role="list">
+                {%- for r in rows -%}
+                  {%- assign parts = r | strip | split: '|' -%}
+                  {%- if parts.size >= 2 -%}
+                    <li class="oh-delivery__row"><span class="oh-delivery__num">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span><div><h4 class="oh-delivery__name">{{ parts[0] | strip | escape }}</h4><p class="oh-delivery__desc">{{ parts[1] | strip | escape }}</p></div></li>
+                  {%- endif -%}
+                {%- endfor -%}
+              </ol>
+            </div>
+          {%- when 'ask' -%}
+            <div class="oh-ask" data-step-only="{{ block.settings.step }}" {{ block.shopify_attributes }}>
+              <span class="oh-ask__label">{{ block.settings.label | escape }}</span>
+              {%- render 'button', label: block.settings.button_label, link: block.settings.button_link, style: 'primary', class: 'oh-dark-btn' -%}
+            </div>
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+  </template>
+</order-hub>
+
+{% schema %}
+{
+  "name": "Order hub",
+  "tag": "section",
+  "class": "section-order-hub",
+  "enabled_on": { "templates": ["page"] },
+  "max_blocks": 16,
+  "settings": [
+    { "type": "header", "content": "Content: search" },
+    { "type": "image_picker", "id": "logo", "label": "Logo", "info": "Shown above the heading (180 × 41)." },
+    { "type": "text", "id": "logo_alt", "label": "Logo alt text", "default": "A-DIY", "info": "Describes the logo." },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Track it. Plan it. Build it.", "info": "The page H1 (search view)." },
+    { "type": "select", "id": "heading_tag", "label": "Heading tag", "default": "h1", "info": "Keep H1: this is the page's only heading at load.", "options": [ { "value": "h1", "label": "H1" }, { "value": "h2", "label": "H2" } ] },
+    { "type": "textarea", "id": "text", "label": "Description", "default": "Enter your order number to access your A-DIY Hub. Live order tracking, footing plans, installation guides, build videos, and your interactive 3D guide, all in one place.", "info": "Under the heading." },
+    { "type": "text", "id": "order_label", "label": "Order field label", "default": "Order number", "info": "Screen-reader label of the order field." },
+    { "type": "text", "id": "placeholder", "label": "Order placeholder", "default": "ORDER NUMBER", "info": "Placeholder of the order field." },
+    { "type": "text", "id": "email_label", "label": "Email field label", "default": "Email used for the order", "info": "Screen-reader label of the email field. ⚠ New field (privacy), not in the wireframe." },
+    { "type": "text", "id": "email_placeholder", "label": "Email placeholder", "default": "EMAIL", "info": "Placeholder of the email field." },
+    { "type": "text", "id": "button_label", "label": "Button", "default": "ACCESS MY HUB", "info": "Submit button." },
+    { "type": "text", "id": "busy_label", "label": "Busy label", "default": "Searching...", "info": "Button text while the order is looked up." },
+    { "type": "richtext", "id": "support_text", "label": "Support line", "default": "<p>For any questions, call <strong>A-DIY Support Team</strong> at <a href=\"tel:+15512209220\">(551) 220-9220</a> or email us at <a href=\"mailto:support@a-diy.com\">support@a-diy.com</a></p>", "info": "Small line under the form." },
+    { "type": "header", "content": "Content: messages" },
+    { "type": "text", "id": "msg_required", "label": "Empty field", "default": "Please fill out this field.", "info": "Shown when a required field is empty." },
+    { "type": "text", "id": "msg_not_found", "label": "Not found", "default": "Order not found. Please check your order number.", "info": "Also used when the email does not match the order (no hint which one is wrong)." },
+    { "type": "text", "id": "msg_failed", "label": "Network error", "default": "Failed to fetch order details. Please try again.", "info": "Shown when the tracker cannot be reached." },
+    { "type": "header", "content": "Content: order found" },
+    { "type": "text", "id": "found_heading", "label": "Heading", "default": "Welcome to your A-DIY Hub, [name]", "info": "[name] = customer name (N/A when missing)." },
+    { "type": "text", "id": "found_text", "label": "Text", "default": "Access your live tracking, guides, and 3D build resources below.", "info": "Under the heading." },
+    { "type": "text", "id": "order_title", "label": "Order title", "default": "Order", "info": "Followed by the order number, e.g. Order #1234." },
+    { "type": "textarea", "id": "labels", "label": "Order card labels", "default": "Customer Name:|Email:|Phone:|Order Date:|Order Details:|Product:|Quantity:", "info": "Seven labels separated by |, in this order." },
+    { "type": "text", "id": "progress_button", "label": "Progress button", "default": "View Live Progress", "info": "Opens the live progress view." },
+    { "type": "text", "id": "resources_heading", "label": "Resources heading", "default": "Everything You Need to Build Your Deck — [product]", "info": "One block per ordered item; [product] = product | (variant)." },
+    { "type": "text", "id": "resources_text", "label": "Resources text", "default": "Your plans, instructions, videos, and interactive 3D guide for this variant.", "info": "Under the resources heading." },
+    { "type": "textarea", "id": "resource_labels", "label": "Resource labels", "default": "Installation Guide|Footing Plan|Composite Installation|3D Instructional App|Download|Watch video|Open app", "info": "Card titles (4) then button labels (download, video, app), separated by |. A card is hidden when the order has no link for it." },
+    { "type": "text", "id": "back_label", "label": "Back link", "default": "Back to Search", "info": "Returns to an empty search box." },
+    { "type": "header", "content": "Data (order tracker)" },
+    { "type": "text", "id": "endpoint", "label": "Tracker endpoint", "default": "https://adiy-order-tracker.a-diy.workers.dev/track", "info": "The live order-tracker worker; called as ?order=N. Never put API keys here." },
+    { "type": "checkbox", "id": "require_email", "label": "Require email", "default": true, "info": "Asks for the order email too and sends it to the endpoint. The page only opens the order when the returned email matches. ⚠ Real protection needs the worker to check the email." },
+    { "type": "text", "id": "email_param", "label": "Email parameter", "default": "email", "info": "Query parameter name used for the email." },
+    { "type": "select", "id": "step2_trigger", "label": "Step 2 starts when", "default": "status_and_day", "info": "Live behaviour: after 3 working days AND the order's fulfilment is in progress, partly fulfilled or fulfilled. The prototype used day 4 only.", "options": [
+      { "value": "status_and_day", "label": "Working day 4+ and fulfilment started (live)" },
+      { "value": "day", "label": "Working day 4+ (prototype)" },
+      { "value": "status", "label": "Fulfilment started (any day)" }
+    ] },
+    { "type": "text", "id": "efwtrack_base", "label": "Freight tracker URL", "default": "https://efwtrack.com/track/", "info": "Fulfilled orders open this URL + the order number digits." },
+    { "type": "select", "id": "fulfilled_redirect", "label": "Fulfilled orders", "default": "progress", "info": "Live: the order card still shows (guides stay reachable); View Live Progress opens the freight tracker.", "options": [
+      { "value": "progress", "label": "Redirect from View Live Progress (live)" },
+      { "value": "lookup", "label": "Redirect right after lookup (spec)" }
+    ] },
+    { "type": "header", "content": "Style" },
+    { "type": "select", "id": "color_scheme", "label": "Colour scheme", "default": "white", "info": "Search view background (the live view uses surface).", "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface (light grey)" } ] },
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 52, "info": "Space above (desktop; phone scales down)." },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 52, "info": "Space below." },
+    { "type": "text", "id": "anchor_id", "label": "Anchor ID", "default": "hub", "info": "Lets links jump here." }
+  ],
+  "blocks": [
+    {
+      "type": "live_copy", "name": "Live view copy", "limit": 1,
+      "settings": [
+        { "type": "text", "id": "step1_pill", "label": "Step 1 pill", "default": "Step 1 of 3", "info": "Pill above the heading." },
+        { "type": "text", "id": "step1_heading", "label": "Step 1 heading", "default": "Your deck is now in production.", "info": "Live view H1 in step 1." },
+        { "type": "text", "id": "step1_sub", "label": "Step 1 text", "default": "Every A-DIY deck is made just for you, nothing sits in a warehouse.", "info": "Under the heading." },
+        { "type": "text", "id": "step1_eta", "label": "Step 1 estimate", "default": "Estimated: 3 business days", "info": "ETA chip." },
+        { "type": "text", "id": "step2_pill", "label": "Step 2 pill", "default": "Step 2 of 3", "info": "Pill in step 2." },
+        { "type": "text", "id": "step2_heading", "label": "Step 2 heading", "default": "Getting your deck ready to ship.", "info": "Live view H1 in step 2." },
+        { "type": "text", "id": "step2_sub", "label": "Step 2 text", "default": "We're packing and securing everything for its trip to you.", "info": "Under the heading." },
+        { "type": "text", "id": "step2_eta", "label": "Step 2 estimate", "default": "Estimate: 3 to 4 business days", "info": "ETA chip. ⚠ \"Estimate\" vs \"Estimated\" as in the wireframe." },
+        { "type": "text", "id": "percent_label", "label": "Percent label", "default": "of your deck is completed.", "info": "After the percentage." },
+        { "type": "text", "id": "stages", "label": "Stages", "default": "Manufacturing, QA, Packing, On the way", "info": "Four stage names, comma separated." },
+        { "type": "text", "id": "reached_label", "label": "Reached label", "default": "Reached", "info": "Status of a lit stage." },
+        { "type": "text", "id": "next_label", "label": "Next label", "default": "Next", "info": "Status of an upcoming stage." },
+        { "type": "text", "id": "done_label", "label": "Done (screen reader)", "default": "Done", "info": "Checklist tick, done." },
+        { "type": "text", "id": "not_yet_label", "label": "Not yet (screen reader)", "default": "Not yet", "info": "Checklist tick, not done." },
+        { "type": "text", "id": "shipping_label", "label": "Shipping link label", "default": "View Shipping Policy", "info": "Under the stages." },
+        { "type": "url", "id": "shipping_link", "label": "Shipping link", "info": "E.g. /pages/shipping-policy." },
+        { "type": "text", "id": "refund_label", "label": "Refund link label", "default": "View Return, Cancellation & Refund Policy", "info": "Under the stages." },
+        { "type": "url", "id": "refund_link", "label": "Refund link", "info": "E.g. /pages/refund-policy." }
+      ]
+    },
+    {
+      "type": "alert", "name": "Alert",
+      "settings": [
+        { "type": "select", "id": "step", "label": "Shown in", "default": "1", "info": "Step 1 (production) or step 2 (packing).", "options": [ { "value": "1", "label": "Step 1" }, { "value": "2", "label": "Step 2" } ] },
+        { "type": "text", "id": "kicker", "label": "Kicker", "info": "Small badge above the heading." },
+        { "type": "text", "id": "heading", "label": "Heading", "info": "Alert title (H3)." },
+        { "type": "richtext", "id": "text", "label": "Text", "info": "Alert body." },
+        { "type": "text", "id": "caption", "label": "Caption", "info": "Small line above the button." },
+        { "type": "text", "id": "button_label", "label": "Button", "info": "Empty hides the button." },
+        { "type": "url", "id": "button_link", "label": "Button link", "info": "#chat opens the chat." }
+      ]
+    },
+    {
+      "type": "checklist", "name": "Checklist (step 1)",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "info": "Checklist title (H3)." },
+        { "type": "text", "id": "note", "label": "Note", "info": "Line under the title." },
+        { "type": "textarea", "id": "items", "label": "Items", "info": "One per line: working day it ticks | title | text." }
+      ]
+    },
+    {
+      "type": "video", "name": "Video (link)",
+      "settings": [
+        { "type": "select", "id": "step", "label": "Shown in", "default": "1", "info": "Step 1 or 2.", "options": [ { "value": "1", "label": "Step 1" }, { "value": "2", "label": "Step 2" } ] },
+        { "type": "url", "id": "video_url", "label": "Video URL", "info": "Opens in a new tab. Empty hides the block." },
+        { "type": "image_picker", "id": "poster", "label": "Poster", "info": "Video thumbnail." },
+        { "type": "text", "id": "alt", "label": "Alt text", "default": "Video: how the kit goes together", "info": "Describes the video." }
+      ]
+    },
+    {
+      "type": "delivery", "name": "Delivery steps (step 2)",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Get ready for delivery day", "info": "H2 of the block." },
+        { "type": "text", "id": "text", "label": "Text", "default": "Your deck ships by LTL freight. Here’s what to expect once it’s on the way.", "info": "Under the heading." },
+        { "type": "textarea", "id": "steps", "label": "Steps", "info": "One per line: title | text. Numbered 01, 02, …" }
+      ]
+    },
+    {
+      "type": "ask", "name": "Question box",
+      "settings": [
+        { "type": "select", "id": "step", "label": "Shown in", "default": "2", "info": "Step 1 or 2.", "options": [ { "value": "1", "label": "Step 1" }, { "value": "2", "label": "Step 2" } ] },
+        { "type": "text", "id": "label", "label": "Label", "default": "GOT A QUESTION?", "info": "Left text." },
+        { "type": "text", "id": "button_label", "label": "Button", "default": "MESSAGE US", "info": "Button text." },
+        { "type": "url", "id": "button_link", "label": "Button link", "info": "#chat opens the chat." }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Order hub", "blocks": [{ "type": "live_copy" }] }]
+}
+{% endschema %}

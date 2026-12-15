@@ -1,0 +1,159 @@
+/*
+  location-directory.js — location pages behaviour (specs/interactions.md F: I-53 … I-58).
+  - <location-directory> (#38, page.deck-builders-near-me): region tabs (aria-pressed filter), "Only states with
+    city guides" toggle, and the hero "Find my guide" search: any form[data-location-search] or form inside [data-location-search] (hero-split `search` block)
+    (hero-split `search` block). Search follows the PROTOTYPE boards (DiSearch / DiNone): submit, then jump to the
+    matching state tile (outline), with the message injected after the form. SpecMedia's "filter as you type"
+    is NOT implemented (spec conflict, see report). City names are searched too (JSON index from city_seo_state).
+  - <location-load-more> (#39 location-cities, state mode): reveals the hidden city cards, then removes itself.
+  Respects prefers-reduced-motion (no smooth scroll). No dependencies.
+*/
+(() => {
+  const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const norm = (s) => (s || '').toString().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+
+  if (!customElements.get('location-directory')) {
+    class LocationDirectory extends HTMLElement {
+      connectedCallback() {
+        this.tabs = Array.from(this.querySelectorAll('[data-ld-tab]'));
+        this.toggle = this.querySelector('[data-ld-toggle]');
+        this.regions = Array.from(this.querySelectorAll('[data-ld-region]'));
+        this.empty = this.querySelector('[data-ld-empty]');
+        this.status = this.querySelector('[data-ld-status]');
+        this.region = 'all';
+        try {
+          this.index = JSON.parse(this.querySelector('[data-ld-index]').textContent || '[]');
+        } catch (e) {
+          this.index = [];
+        }
+        this.tabs.forEach((tab) => tab.addEventListener('click', () => this.setRegion(tab.dataset.ldTab)));
+        if (this.toggle) this.toggle.addEventListener('change', () => this.apply());
+        document.querySelectorAll('form[data-location-search], [data-location-search] form').forEach((form) => this.bindSearch(form));
+      }
+
+      setRegion(key) {
+        this.region = key || 'all';
+        this.tabs.forEach((tab) => {
+          const on = tab.dataset.ldTab === this.region;
+          tab.classList.toggle('is-active', on);
+          tab.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        this.apply();
+      }
+
+      apply() {
+        const citiesOnly = this.toggle ? this.toggle.checked : false;
+        let shown = 0;
+        this.regions.forEach((region) => {
+          const regionOn = this.region === 'all' || region.dataset.ldRegion === this.region;
+          let visible = 0;
+          region.querySelectorAll('[data-ld-tile]').forEach((tile) => {
+            const on = regionOn && (!citiesOnly || tile.hasAttribute('data-has-cities'));
+            tile.hidden = !on;
+            if (on) visible += 1;
+          });
+          region.hidden = visible === 0;
+          shown += visible;
+        });
+        if (this.empty) this.empty.hidden = shown > 0;
+        if (this.status) this.status.textContent = String(shown);
+      }
+
+      find(query) {
+        const q = norm(query);
+        if (!q) return null;
+        const states = this.index;
+        const byState = (fn) => states.find((s) => fn(norm(s.n), norm(s.a)));
+        let hit = byState((n, a) => n === q || a === q) || byState((n) => n.startsWith(q));
+        if (hit) return { state: hit, name: hit.n, url: hit.u };
+        for (const s of states) {
+          for (const c of s.c || []) {
+            const cn = norm(c[0]);
+            if (cn === q || cn.startsWith(q)) return { state: s, name: c[0], url: c[1], city: true };
+          }
+        }
+        return null;
+      }
+
+      message(form) {
+        let msg = form.nextElementSibling;
+        if (!msg || !msg.classList.contains('ld-search-msg')) {
+          msg = document.createElement('div');
+          msg.className = 'ld-search-msg';
+          msg.setAttribute('role', 'status');
+          msg.setAttribute('aria-live', 'polite');
+          form.insertAdjacentElement('afterend', msg);
+        }
+        return msg;
+      }
+
+      bindSearch(form) {
+        form.addEventListener('submit', (event) => {
+          event.preventDefault();
+          const input = form.querySelector('input[type="search"], input[type="text"], input[name="q"]');
+          const value = input ? input.value : '';
+          const msg = this.message(form);
+          msg.hidden = false;
+          this.querySelectorAll('.ld-tile.is-found').forEach((t) => t.classList.remove('is-found'));
+          if (!value.trim()) {
+            msg.className = 'ld-search-msg ld-search-msg--error';
+            msg.textContent = (form.dataset.msgEmpty || this.dataset.msgEmpty) || '';
+            if (input) input.focus();
+            return;
+          }
+          const hit = this.find(value);
+          if (!hit) {
+            msg.className = 'ld-search-msg ld-search-msg--error';
+            msg.textContent = (form.dataset.msgNone || this.dataset.msgNone) || '';
+            return;
+          }
+          msg.className = 'ld-search-msg ld-search-msg--ok';
+          msg.textContent = '';
+          const text = ((form.dataset.msgFound || this.dataset.msgFound) || '[name]').split('[name]');
+          msg.append(document.createTextNode(text[0] || ''));
+          const link = document.createElement('a');
+          link.href = hit.url;
+          link.textContent = hit.name;
+          msg.append(link, document.createTextNode(text.slice(1).join(hit.name) || ''));
+          this.jump(hit.state.h);
+        });
+      }
+
+      jump(handle) {
+        const tile = this.querySelector(`#state-${CSS.escape(handle)}`);
+        if (!tile) return;
+        const wrap = tile.closest('[data-ld-tile]');
+        if (wrap && wrap.hidden) {
+          if (this.toggle) this.toggle.checked = false;
+          this.setRegion('all');
+        }
+        tile.classList.add('is-found');
+        window.setTimeout(() => {
+          tile.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' });
+        }, reduceMotion() ? 0 : 300);
+      }
+    }
+    customElements.define('location-directory', LocationDirectory);
+  }
+
+  if (!customElements.get('location-load-more')) {
+    class LocationLoadMore extends HTMLElement {
+      connectedCallback() {
+        const button = this.querySelector('button');
+        if (!button) return;
+        button.addEventListener('click', () => {
+          const scope = this.closest('[data-lc-root]') || document;
+          const hidden = Array.from(scope.querySelectorAll('[data-lc-extra]'));
+          hidden.forEach((el) => {
+            el.hidden = false;
+            el.removeAttribute('data-lc-extra');
+          });
+          const first = hidden[0] && hidden[0].querySelector('a');
+          if (first) first.focus({ preventScroll: reduceMotion() });
+          this.remove();
+        });
+      }
+    }
+    customElements.define('location-load-more', LocationLoadMore);
+  }
+})();

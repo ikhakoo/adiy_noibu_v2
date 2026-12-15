@@ -1,0 +1,51 @@
+{%- comment -%}
+  location-context: resolves the place a location page is about, for the token copy of the
+  location sections. Outputs one line: "state~~city~~abbr~~state_url~~state_handle" (empty parts allowed).
+  Callers capture and split it:
+    {%- capture loc -%}{%- render 'location-context' -%}{%- endcapture -%}
+    {%- assign loc = loc | split: '~~' -%}  → loc[0] state, loc[1] city, loc[2] abbr, loc[3] state page url, loc[4] handle
+  Sources (live definitions, reused):
+    City pages  (page.city-seo):  page.metafields.city_seo.city_name, city_seo.state → city_seo_state (name, abbreviation, page)
+    State pages (page.state-seo): page.metafields.state_seo.region_name ("New York, …" → first part),
+                                   city_seo_state entry whose handle = page handle without "deck-builders-"
+  Used by: location-cities, location-permits, location-climate, deck-elevation (templates page.state-seo, page.city-seo).
+  Dependencies: none.
+{%- endcomment -%}
+{%- liquid
+  assign lc_state = ''
+  assign lc_city = page.metafields.city_seo.city_name.value | default: ''
+  assign lc_abbr = ''
+  assign lc_url = ''
+  assign lc_handle = ''
+  assign lc_entry = page.metafields.city_seo.state.value
+  if lc_entry != blank and lc_entry.system == blank
+    comment
+      A plain handle (e.g. imported data or fixtures) instead of a metaobject reference.
+    endcomment
+    assign lc_entry = metaobjects.city_seo_state[lc_entry]
+  endif
+
+  if lc_entry == blank and page.handle != blank
+    assign lc_handle = page.handle | remove_first: 'deck-builders-'
+    assign lc_entry = metaobjects.city_seo_state[lc_handle]
+  endif
+
+  if lc_entry != blank
+    assign lc_state = lc_entry.name.value
+    assign lc_abbr = lc_entry.abbreviation.value | default: ''
+    assign lc_handle = lc_entry.system.handle
+    assign lc_page = lc_entry.page.value
+    if lc_page != blank
+      assign lc_url = lc_page.url
+    endif
+  endif
+
+  if lc_state == blank
+    assign lc_state = page.metafields.state_seo.region_name.value | split: ',' | first | strip
+  endif
+
+  if lc_url == blank and lc_handle != blank
+    assign lc_url = '/pages/deck-builders-' | append: lc_handle
+  endif
+-%}
+{{- lc_state | default: '' -}}~~{{- lc_city -}}~~{{- lc_abbr -}}~~{{- lc_url -}}~~{{- lc_handle -}}
