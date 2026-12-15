@@ -1,0 +1,97 @@
+{% comment %}
+  head-styles: settings-driven CSS for the <head> (font faces, palette overrides, Dawn scheme triplets).
+  Used by: layout/theme.liquid, layout/theme.landing.liquid, layout/password.liquid, templates/gift_card.liquid.
+  Depends on: assets/adiy-tokens.css (must be loaded BEFORE this snippet so these values override the defaults),
+  config/settings_schema.json groups Colours, Typography, Layout, Buttons.
+  No colour literals here: every value comes from a theme setting.
+{% endcomment %}
+{%- liquid
+  assign body_font = settings.type_body_font
+  assign heading_font = settings.type_header_font
+  assign heading_weight = settings.type_heading_weight | default: '600'
+  assign body_light = body_font | font_modify: 'weight', '300'
+  assign body_medium = body_font | font_modify: 'weight', '500'
+  assign body_semibold = body_font | font_modify: 'weight', '600'
+  assign body_bold = body_font | font_modify: 'weight', '700'
+  assign heading_regular = heading_font | font_modify: 'weight', heading_weight
+  assign heading_bold = heading_font | font_modify: 'weight', '700'
+-%}
+{% style %}
+  {{ body_font | font_face: font_display: 'swap' }}
+  {{ body_light | font_face: font_display: 'swap' }}
+  {{ body_medium | font_face: font_display: 'swap' }}
+  {{ body_semibold | font_face: font_display: 'swap' }}
+  {{ body_bold | font_face: font_display: 'swap' }}
+  {%- if heading_font.family != body_font.family -%}
+    {{ heading_font | font_face: font_display: 'swap' }}
+    {{ heading_regular | font_face: font_display: 'swap' }}
+    {{ heading_bold | font_face: font_display: 'swap' }}
+  {%- endif %}
+
+  :root {
+    --font-body-family: {{ body_font.family }}, {{ body_font.fallback_families }};
+    --font-body-style: {{ body_font.style }};
+    --font-body-weight: {{ body_font.weight }};
+    --font-body-weight-bold: {{ body_font.weight | plus: 300 | at_most: 1000 }};
+    --font-heading-family: {{ heading_font.family }}, {{ heading_font.fallback_families }};
+    --font-heading-style: {{ heading_font.style }};
+    --font-heading-weight: {{ heading_weight }};
+
+    --c-brand: {{ settings.color_brand }};
+    --c-brand-soft: {{ settings.color_brand_soft }};
+    --c-ink: {{ settings.color_ink }};
+    --c-text: {{ settings.color_text }};
+    --c-muted: {{ settings.color_muted }};
+    --c-muted-on-dark: {{ settings.color_muted_on_dark }};
+    --c-line: {{ settings.color_line }};
+    --c-surface: {{ settings.color_surface }};
+    --c-white: {{ settings.color_white }};
+    --c-error: {{ settings.color_error }};
+    --c-error-soft: {{ settings.color_error_soft }};
+
+    --page: {{ settings.page_width | default: 1400 }}px;
+    --page-width: {{ settings.page_width | default: 1400 | divided_by: 10.0 }}rem;
+    --r-btn: {{ settings.button_radius | default: 8 }}px;
+    --color-shadow: {{ settings.color_ink.red }},{{ settings.color_ink.green }},{{ settings.color_ink.blue }};
+  }
+
+  {%- comment -%} Dawn colour schemes: RGB triplets read by kept Dawn CSS (base.css, component-*.css). {%- endcomment -%}
+  {% for scheme in settings.color_schemes -%}
+    {%- assign scheme_classes = scheme_classes | append: ', .color-' | append: scheme.id -%}
+    {%- if forloop.index == 1 %}:root, {% endif -%}
+    .color-{{ scheme.id }} {
+      --color-background: {{ scheme.settings.background.red }},{{ scheme.settings.background.green }},{{ scheme.settings.background.blue }};
+      --gradient-background: {{ scheme.settings.background }};
+      --color-foreground: {{ scheme.settings.text.red }},{{ scheme.settings.text.green }},{{ scheme.settings.text.blue }};
+      --color-background-contrast: {{ scheme.settings.text.red }},{{ scheme.settings.text.green }},{{ scheme.settings.text.blue }};
+      --color-button: {{ scheme.settings.button.red }},{{ scheme.settings.button.green }},{{ scheme.settings.button.blue }};
+      --color-button-text: {{ scheme.settings.button_label.red }},{{ scheme.settings.button_label.green }},{{ scheme.settings.button_label.blue }};
+      --color-secondary-button: {{ scheme.settings.background.red }},{{ scheme.settings.background.green }},{{ scheme.settings.background.blue }};
+      --color-secondary-button-text: {{ scheme.settings.secondary_button_label.red }},{{ scheme.settings.secondary_button_label.green }},{{ scheme.settings.secondary_button_label.blue }};
+      --color-link: {{ scheme.settings.secondary_button_label.red }},{{ scheme.settings.secondary_button_label.green }},{{ scheme.settings.secondary_button_label.blue }};
+      --color-badge-foreground: {{ scheme.settings.text.red }},{{ scheme.settings.text.green }},{{ scheme.settings.text.blue }};
+      --color-badge-background: {{ scheme.settings.background.red }},{{ scheme.settings.background.green }},{{ scheme.settings.background.blue }};
+      --color-badge-border: {{ scheme.settings.text.red }},{{ scheme.settings.text.green }},{{ scheme.settings.text.blue }};
+      --payment-terms-background-color: {{ scheme.settings.background }};
+      --color-button-label: var(--color-button-text);
+      --color-secondary-button-label: var(--color-secondary-button-text);
+    }
+  {% endfor %}
+
+  {%- liquid
+    assign badge_scheme_id = settings.sold_out_badge_color_scheme | append: ''
+    assign badge_scheme = settings.color_schemes[badge_scheme_id]
+    if badge_scheme == blank
+      assign badge_scheme = settings.color_schemes['scheme-3']
+    endif
+  %}
+  :root {
+    --color-soldout-badge: {{ badge_scheme.settings.background.red }},{{ badge_scheme.settings.background.green }},{{ badge_scheme.settings.background.blue }};
+    --color-soldout-badge-label: {{ badge_scheme.settings.text.red }},{{ badge_scheme.settings.text.green }},{{ badge_scheme.settings.text.blue }};
+  }
+
+  {{ scheme_classes | remove_first: ', ' }} {
+    color: rgba(var(--color-foreground), 0.75);
+    background-color: rgb(var(--color-background));
+  }
+{% endstyle %}
