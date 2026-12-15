@@ -60,7 +60,10 @@
 
   assign hidden_properties = s.hide_properties | split: ','
 -%}
-{{ 'section-cart-drawer.css' | asset_url | stylesheet_tag }}
+{%- comment -%}
+  Non-blocking: the drawer is a hidden fixed overlay until opened (critical hide rule `.ct` in assets/base.css).
+{%- endcomment -%}
+{%- render 'section-css', file: 'section-cart-drawer.css', defer: true -%}
 <script src="{{ 'cart.js' | asset_url }}" defer="defer"></script>
 
 {%- capture drawer_head -%}
@@ -99,6 +102,8 @@
     >
       {%- if cart.item_count == 0 -%}
         <div class="drawer__inner-empty ct-empty">
+          {%- comment -%} Kit-card CSS once (inside the empty state, so cart.js carries it along when it swaps the empty state in). {%- endcomment -%}
+          {%- render 'section-css', file: 'snippet-kit-card.css', defer: true -%}
           {{ drawer_head }}
           <div class="ct-empty__body">
             <div class="ct-empty__text">
@@ -109,13 +114,15 @@
               product: s.empty_product_1,
               title: s.empty_label_1,
               image: s.empty_image_1,
-              style: 'row'
+              style: 'row',
+              css: false
             -%}
             {%- render 'kit-card',
               product: s.empty_product_2,
               title: s.empty_label_2,
               image: s.empty_image_2,
-              style: 'row'
+              style: 'row',
+              css: false
             -%}
           </div>
           {%- if s.shop_all_label != blank -%}

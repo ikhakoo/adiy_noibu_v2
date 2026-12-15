@@ -6,6 +6,18 @@
   @example
   {% render 'header-search', input_id: 'Search-In-Modal' %}
 {% enddoc %}
+{%- comment -%}
+  Scripts and CSS for the search modal load here, only when the header search is shown. On the search template
+  snippets/layout-head already prints them (main-search.js needs SearchForm), so they are skipped there.
+{%- endcomment -%}
+{%- unless template.name == 'search' -%}
+  <script src="{{ 'details-modal.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'search-form.js' | asset_url }}" defer="defer"></script>
+  {%- if settings.predictive_search_enabled -%}
+    <script src="{{ 'predictive-search.js' | asset_url }}" defer="defer"></script>
+    <link rel="stylesheet" href="{{ 'component-predictive-search.css' | asset_url }}" media="print" onload="this.media='all'">
+  {%- endif -%}
+{%- endunless -%}
 
 <details-modal class="header__search">
   <details>

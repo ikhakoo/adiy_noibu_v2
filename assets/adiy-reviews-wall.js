@@ -6,8 +6,8 @@
   Masonry: cards are moved into N column wrappers (N from the CSS custom property --rw-cols, 4 desktop / 1 phone),
   each card into the currently shortest column, keeping source order across rows. Without JS the CSS column fallback shows.
   Collapsed walls make cards below the fold inert, so keyboard users never tab into hidden cards.
-  Columns are rebuilt only when the column count changes (resize) or while images are still loading and the visitor
-  has not opened a card yet; Read More toggles in place, so the pressed button keeps keyboard focus (WCAG 2.4.3).
+  Columns are rebuilt only when the column count changes (resize) or, debounced, when a card's height really changes
+  (ResizeObserver) while the visitor has not opened a card yet; Read More toggles in place, so the pressed button keeps keyboard focus (WCAG 2.4.3).
   Used by: reviews-wall (home, PDP, Reviews page, material/size pages...).
 */
 (() => {
@@ -35,12 +35,36 @@
       });
       this.resizeObserver.observe(this);
       this.touched = false;
-      this.wall.addEventListener('load', () => this.requestLayout(!this.touched), true);
+      // Card heights: a ResizeObserver on the cards replaces the old capture-phase `load` listener, which rebuilt
+      // the columns on every image load. Images carry width/height, so heights rarely change; when one does (a
+      // font swap, an image without dimensions), the change is reported after layout (no forced reflow) and one
+      // debounced rebuild follows, only while the visitor has not opened a card.
+      this.heights = new WeakMap();
+      this.cardObserver = new ResizeObserver((entries) => this.onCardResize(entries));
+      this.cards.forEach((card) => this.cardObserver.observe(card));
       this.requestLayout(true);
     }
 
     disconnectedCallback() {
       if (this.resizeObserver) this.resizeObserver.disconnect();
+      if (this.cardObserver) this.cardObserver.disconnect();
+      clearTimeout(this.settleTimer);
+    }
+
+    onCardResize(entries) {
+      if (this.touched || this.layout !== 'masonry') return;
+      const changed = entries.some((entry) => {
+        const size = entry.borderBoxSize && entry.borderBoxSize[0];
+        const height = size ? size.blockSize : entry.contentRect.height;
+        const known = this.heights.get(entry.target);
+        this.heights.set(entry.target, height);
+        return known !== undefined && Math.abs(known - height) > 1;
+      });
+      if (!changed) return;
+      clearTimeout(this.settleTimer);
+      this.settleTimer = setTimeout(() => {
+        if (!this.touched) this.requestLayout(true);
+      }, 150);
     }
 
     // reflow = true rebuilds the columns even when their number is unchanged (first paint, image loads)
@@ -71,6 +95,7 @@
       // measure heights in the current layout, then place each card in the shortest column
       const heights = new Array(count).fill(0);
       const sizes = this.cards.map((card) => card.getBoundingClientRect().height);
+      this.cards.forEach((card, i) => this.heights.set(card, sizes[i]));
       this.wall.classList.add('is-masonry');
       this.cards.forEach((card, i) => {
         let target = 0;
@@ -90,13 +115,13 @@
         return;
       }
       const overflows = this.wall.scrollHeight > this.collapse + 40;
-      this.classList.toggle('is-collapsed', overflows);
       const top = this.wall.getBoundingClientRect().top;
-      this.cards.forEach((card) => {
-        const hidden = overflows && card.getBoundingClientRect().top - top > this.collapse - 150;
-        if (hidden) card.setAttribute('inert', '');
+      const hidden = this.cards.map((card) => overflows && card.getBoundingClientRect().top - top > this.collapse - 150);
+      this.cards.forEach((card, i) => {
+        if (hidden[i]) card.setAttribute('inert', '');
         else card.removeAttribute('inert');
       });
+      this.classList.toggle('is-collapsed', overflows);
     }
 
     toggleExpand() {
@@ -123,12 +148,17 @@
       });
     }
 
+    // All measurements first, then all writes, so toggling `hidden` never forces a layout per card.
     syncReadMore() {
+      const updates = [];
       this.querySelectorAll('[data-readmore]').forEach((btn) => {
         const card = btn.closest('[data-card]');
         if (card.classList.contains('is-expanded')) return;
         const text = card.querySelector('.review-card__text');
-        btn.hidden = !text || text.scrollHeight <= text.clientHeight + 2;
+        updates.push([btn, !text || text.scrollHeight <= text.clientHeight + 2]);
+      });
+      updates.forEach(([btn, hide]) => {
+        if (btn.hidden !== hide) btn.hidden = hide;
       });
     }
   }

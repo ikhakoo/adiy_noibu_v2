@@ -12,7 +12,7 @@
   @param {boolean} [loop] - Whether videos should loop. Defaults to false.
   @param {boolean} [xr_button] - Whether to show the Shopify XR button for 3D models. Defaults to false.
   @param {boolean} [constrain_to_viewport] - Whether to constrain the media height to the viewport. Defaults to false.
-  @param {boolean} [lazy_load] - Whether to lazy-load the preview image. Defaults to true.
+  @param {boolean} [lazy_load] - Whether to lazy-load the preview image. Defaults to true. False: eager + fetchpriority high (LCP image).
   @param {object} [section] - The current product section context, supplied implicitly when rendered from that section and used for its image zoom setting.
 
   @example
@@ -21,8 +21,15 @@
 {% comment %}theme-check-disable ImgLazyLoading{% endcomment %}
 
 {%- liquid
+  comment
+    The first gallery image (lazy_load: false, from snippets/product-media-gallery) is the PDP's LCP image: load it
+    eagerly at high priority so the preload scanner fetches it first. Every other thumbnail stays lazy.
+  endcomment
+  assign lazy = 'eager'
+  assign fetch_priority = 'high'
   unless lazy_load == false
     assign lazy = 'lazy'
+    assign fetch_priority = 'auto'
   endunless
 
   assign desktop_columns = 1
@@ -79,6 +86,7 @@
         | image_tag:
           class: image_class,
           loading: lazy,
+          fetchpriority: fetch_priority,
           sizes: sizes,
           widths: '246, 493, 600, 713, 823, 990, 1100, 1206, 1346, 1426, 1646, 1946'
       }}

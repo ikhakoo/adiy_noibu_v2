@@ -2,7 +2,8 @@
   layout-head: shared <head> content for every storefront layout (meta, title, canonical, Open Graph,
   favicon, font preload, tokens + base CSS, global JSON-LD).
   Used by: layout/theme.liquid, layout/theme.landing.liquid.
-  Also loads the kept Dawn head scripts (global.js, pubsub.js, animations.js ...) and cart CSS.
+  Also loads the kept Dawn head scripts (global.js, pubsub.js, animations.js ...), the search scripts on the search
+  template only, and the cart CSS (non-blocking except on the cart page).
   Depends on: snippets/meta-tags (Dawn, Open Graph + Twitter), snippets/head-styles, snippets/json-ld-organization,
   snippets/json-ld-website, assets/adiy-tokens.css, assets/base.css; settings favicon, seo_share_image, color_brand.
   {{ content_for_header }} stays in the layout file itself (Shopify requirement).
@@ -130,12 +131,20 @@
 {%- unless settings.type_body_font.system? -%}
   {% comment %}theme-check-disable AssetPreload{% endcomment %}
   <link rel="preload" as="font" href="{{ settings.type_body_font | font_url }}" type="font/woff2" crossorigin>
+  {%- comment -%} 700 too: the H1 and bold UI text use it on the first screen (adiy-tokens.css). Weight 300 stays a
+  normal (non-preloaded) face: the wireframe uses it for small meta text (dates, footer), so it is kept. {%- endcomment -%}
+  {%- assign body_font_bold = settings.type_body_font | font_modify: 'weight', '700' -%}
+  {%- if body_font_bold -%}
+    <link rel="preload" as="font" href="{{ body_font_bold | font_url }}" type="font/woff2" crossorigin>
+  {%- endif %}
   {% comment %}theme-check-enable AssetPreload{% endcomment %}
 {%- endunless -%}
 
 {{ 'adiy-tokens.css' | asset_url | stylesheet_tag }}
 {%- render 'head-styles' -%}
 {{ 'base.css' | asset_url | stylesheet_tag }}
+{%- comment -%} JavaScript off: non-blocking section CSS loads from <noscript>, so do not hide those sections (base.css). {%- endcomment -%}
+<noscript><style>.shopify-section:has(link[data-section-css]) { visibility: visible !important; }</style></noscript>
 {%- if request.page_type == 'policy' -%}
   {{ 'adiy-rte.css' | asset_url | stylesheet_tag }}
   {{ 'policy.css' | asset_url | stylesheet_tag }}
@@ -168,22 +177,40 @@
 <script src="{{ 'constants.js' | asset_url }}" defer="defer"></script>
 <script src="{{ 'pubsub.js' | asset_url }}" defer="defer"></script>
 <script src="{{ 'global.js' | asset_url }}" defer="defer"></script>
-<script src="{{ 'cart-disclosure-modal.js' | asset_url }}" defer="defer"></script>
-<script src="{{ 'cart-disclosure-tooltip.js' | asset_url }}" defer="defer"></script>
-<script src="{{ 'details-disclosure.js' | asset_url }}" defer="defer"></script>
-<script src="{{ 'details-modal.js' | asset_url }}" defer="defer"></script>
-<script src="{{ 'search-form.js' | asset_url }}" defer="defer"></script>
+{%- comment -%}
+  Search scripts: on the search template here (main-search.js extends SearchForm); on other templates
+  snippets/header-search prints them, only when the header search is on. Never both, so each runs once.
+  Not loaded globally any more: details-disclosure.js (no <details-disclosure> is rendered),
+  cart-disclosure-modal/tooltip.js (printed by snippets/cart-disclosure-indicator where it renders).
+{%- endcomment -%}
+{%- if template.name == 'search' -%}
+  <script src="{{ 'details-modal.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'search-form.js' | asset_url }}" defer="defer"></script>
+  {%- if settings.predictive_search_enabled -%}
+    <script src="{{ 'predictive-search.js' | asset_url }}" defer="defer"></script>
+  {%- endif -%}
+{%- endif -%}
 <script src="{{ 'standard-actions-override.js' | asset_url }}" defer="defer"></script>
 {%- if settings.animations_reveal_on_scroll -%}
   <script src="{{ 'animations.js' | asset_url }}" defer="defer"></script>
 {%- endif -%}
 
+{%- comment -%}
+  Cart CSS for the drawer: non-blocking (the drawer is a hidden overlay until opened; sections that show Dawn
+  prices load component-price.css themselves). Blocking on the cart page, where it styles the first screen.
+{%- endcomment -%}
 <link rel="stylesheet" href="{{ 'component-cart-items.css' | asset_url }}" media="print" onload="this.media='all'">
 {%- if settings.cart_type == 'drawer' -%}
-  {{ 'component-cart.css' | asset_url | stylesheet_tag }}
-  {{ 'component-totals.css' | asset_url | stylesheet_tag }}
-  {{ 'component-price.css' | asset_url | stylesheet_tag }}
-  {{ 'component-discounts.css' | asset_url | stylesheet_tag }}
+  {%- liquid
+    assign cart_css_defer = true
+    if template.name == 'cart'
+      assign cart_css_defer = false
+    endif
+  -%}
+  {%- render 'section-css', file: 'component-cart.css', defer: cart_css_defer -%}
+  {%- render 'section-css', file: 'component-totals.css', defer: cart_css_defer -%}
+  {%- render 'section-css', file: 'component-price.css', defer: cart_css_defer -%}
+  {%- render 'section-css', file: 'component-discounts.css', defer: cart_css_defer -%}
 {%- endif -%}
 
 {%- if localization.available_countries.size > 1 or localization.available_languages.size > 1 -%}
@@ -191,12 +218,16 @@
   <script src="{{ 'localization-form.js' | asset_url }}" defer="defer"></script>
 {%- endif -%}
 
-{%- if settings.predictive_search_enabled -%}
+{%- if settings.predictive_search_enabled and template.name == 'search' -%}
   <link rel="stylesheet" href="{{ 'component-predictive-search.css' | asset_url }}" media="print" onload="this.media='all'">
 {%- endif -%}
 
 <script>
-  if (Shopify.designMode) {
+  {%- comment -%}
+    This runs before content_for_header defines window.Shopify (it was a ReferenceError on every page), so the
+    editor flag also comes from Liquid.
+  {%- endcomment %}
+  if ({{ request.design_mode | json }} || (window.Shopify && window.Shopify.designMode)) {
     document.documentElement.classList.add('shopify-design-mode');
   }
 </script>

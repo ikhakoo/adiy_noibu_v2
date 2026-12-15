@@ -20,6 +20,7 @@
                              and feature_label_1..4 (text); its shopify_attributes are applied
     style         {string}   'row' | 'mega' | 'feature' (default 'row')
     sizes         {string}   image sizes attribute override
+    css           {boolean}  false: do not print snippet-kit-card.css (the caller loads it once, e.g. the cart drawer)
   Empty: with no product and no link, the card renders a "[To be supplied]" placeholder in the editor only (row style:
          as soon as there is no link, even with a title, so the drawer never shows a "#" card).
   Usage: {% render 'kit-card', product: s.empty_product_1, title: s.empty_label_1, image: s.empty_image_1, style: 'row' %}
@@ -57,7 +58,7 @@
     <div class="kit-card kit-card--{{ style }} kit-card--empty" {{ block.shopify_attributes }}>[To be supplied]</div>
   {%- endif -%}
 {%- else -%}
-  {{ 'snippet-kit-card.css' | asset_url | stylesheet_tag }}
+  {%- unless css == false -%}{{ 'snippet-kit-card.css' | asset_url | stylesheet_tag }}{%- endunless -%}
   {%- if style == 'row' -%}
     <a class="kit-card kit-card--row" href="{{ card_link }}" {{ block.shopify_attributes }}>
       <span class="kit-card__media">
