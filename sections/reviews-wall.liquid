@@ -14,6 +14,11 @@
 {% render 'section-css', file: 'component-video-card.css', section: section %}
 <script src="{{ 'adiy-reviews-wall.js' | asset_url }}" defer="defer"></script>
 {%- render 'section-style', section: section -%}
+{%- comment -%}
+  metaobjects.review.values returns only the first 50 entries outside a paginate block, and a variable assigned
+  inside the block falls back to 50 entries after it, so the whole wall renders inside the block.
+{%- endcomment -%}
+{%- paginate metaobjects.review.values by 250 -%}
 {%- liquid
   assign s = section.settings
   assign heading_tag = s.heading_tag | default: 'h2'
@@ -90,6 +95,7 @@
     {%- endif -%}
   </adiy-reviews-wall>
 </div>
+{%- endpaginate -%}
 
 {% schema %}
 {

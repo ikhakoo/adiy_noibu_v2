@@ -83,7 +83,11 @@
     if ss.source == 'auto' and dm != blank
       assign want_mat = dm.material.value | default: ds.material.value | downcase
     endif
-    assign all_vals = metaobjects.deck_size_page.values
+    comment
+      where: turns the metaobject drop into a real array (slice on the drop returns nothing, so concat built an
+      empty list and no cards rendered) and drops the material entries, which have no width.
+    endcomment
+    assign all_vals = metaobjects.deck_size_page.values | where: 'width'
     assign sort_keys = ''
     for e in all_vals
       if e.width.value == blank or e.length.value == blank
