@@ -129,11 +129,8 @@ if (!customElements.get('product-info')) {
             document.querySelector(`#${targetId}`)?.focus();
           })
           .catch((error) => {
-            if (error.name === 'AbortError') {
-              console.log('Fetch aborted by user');
-            } else {
-              console.error(error);
-            }
+            // An AbortError only means a newer variant request superseded this one: nothing to report.
+            if (error.name !== 'AbortError') console.error(error);
             this.variantSelectors?.rejectPendingSelectPromise(error);
           });
       }

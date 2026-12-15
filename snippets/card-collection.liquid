@@ -4,9 +4,6 @@
   @param {collection} card_collection - The collection to display. Pass a blank value to render a placeholder card.
   @param {number} columns - The number of columns used to calculate the responsive image size.
   @param {string} [media_aspect_ratio] - The image aspect ratio. Allowed values are `adapt`, `portrait`, and `square`. Defaults to `square`.
-  @param {boolean} [extend_height] - Whether the card fills its available container space. Defaults to `false`.
-  @param {string} [wrapper_class] - A custom wrapper class. When blank or `none`, the collection-card wrapper and settings are used.
-  @param {string} [placeholder_image] - The placeholder SVG name to render when the collection is blank.
   @param {string} [heading_tag] - Card title tag (h2 when the page has no section heading between the H1 and the cards, e.g. /collections). Defaults to `h3`.
   @param {boolean} [eager] - Loads the image eagerly (above-the-fold first row). Defaults to `false` (lazy).
 
@@ -29,22 +26,17 @@
   if eager
     assign card_loading = 'eager'
   endif
-  assign card_color_scheme = settings.card_color_scheme
-  assign card_style = settings.card_style
-  if wrapper_class == null or wrapper_class == 'none'
-    assign card_color_scheme = settings.collection_card_color_scheme
-    assign card_style = settings.collection_card_style
-  endif
+  assign card_color_scheme = settings.collection_card_color_scheme
+  assign card_style = settings.collection_card_style
 -%}
 
-<div class="card-wrapper animate-arrow {% if wrapper_class and wrapper_class != 'none' %}{{ wrapper_class }}{% else %}collection-card-wrapper{% endif %}">
+<div class="card-wrapper animate-arrow collection-card-wrapper">
   <div
     class="
       card
       card--{{ card_style }}
       {% if card_collection.featured_image %} card--media{% else %} card--text{% endif %}
       {% if card_style == 'card' %} color-{% render 'dawn-scheme', scheme: card_color_scheme %} gradient{% endif %}
-      {% if extend_height %} card--extend-height{% endif %}
       {% if card_collection.featured_image == nil and card_style == 'card' %} ratio{% endif %}
     "
     style="--ratio-percent: {{ 1 | divided_by: ratio | times: 100 }}%;"
@@ -67,7 +59,7 @@
       {%- endif -%}
       {%- if card_collection == blank -%}
         <div class="card__media">
-          {{ placeholder_image | placeholder_svg_tag: 'placeholder-svg' }}
+          {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}
         </div>
       {%- else -%}
         <div class="card__content">

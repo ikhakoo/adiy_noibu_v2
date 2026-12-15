@@ -7,6 +7,12 @@
   Depends on: snippets/meta-tags (Dawn, Open Graph + Twitter), snippets/head-styles, snippets/json-ld-organization,
   snippets/json-ld-website, assets/adiy-tokens.css, assets/base.css; settings favicon, seo_share_image, color_brand,
   ahrefs_key (Ahrefs Web Analytics, as hard-coded in the live layout/theme.liquid).
+  Remote asset (Theme Check RemoteAsset disabled on that line): the Ahrefs analytics.js tag must load from
+  analytics.ahrefs.com — it is Ahrefs' hosted, versioned script tied to the site key and cannot be served from the
+  Shopify CDN; it is async and only output when settings.ahrefs_key is set.
+  Remote module (not a Theme Check finding, listed for the same reason): Shopify's standard-events module is imported
+  from cdn.shopify.com/storefront/standard-events.js — Shopify-hosted and versioned by Shopify, it defines the
+  <product-component>/<collection-component> view-event elements and the PageViewEvent, so it is not copied to assets.
   {{ content_for_header }} stays in the layout file itself (Shopify requirement).
 {% endcomment %}
 <meta charset="utf-8">
@@ -253,5 +259,6 @@
 
 {%- if settings.ahrefs_key != blank -%}
   {%- comment -%} Ahrefs Web Analytics (same tag as the live theme); async so it never blocks rendering. {%- endcomment %}
+  {% comment %}theme-check-disable-next-line RemoteAsset{% endcomment %}
   <script src="https://analytics.ahrefs.com/analytics.js" data-key="{{ settings.ahrefs_key | escape }}" async></script>
 {%- endif %}

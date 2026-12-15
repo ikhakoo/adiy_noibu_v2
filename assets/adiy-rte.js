@@ -5,6 +5,9 @@
   Runs once per table; safe to re-run after theme editor reloads (wrapped tables are skipped).
 */
 (() => {
+  // Run once per page even if the script tag is output (or executed) again: one section:load listener only.
+  if (window.adiyRteReady) return;
+  window.adiyRteReady = true;
   const wrapTables = (root) => {
     root.querySelectorAll('.adiy-rte table').forEach((table) => {
       if (table.parentElement && table.parentElement.classList.contains('adiy-rte__table-scroll')) return;
