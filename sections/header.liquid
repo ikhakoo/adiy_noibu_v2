@@ -63,15 +63,20 @@
             <nav class="adiy-drawer__nav" aria-label="{{ 'sections.header.menu' | t }}">
               <ul class="adiy-drawer__list" role="list">
                 {%- liquid
+                  comment
+                    Phone menu set: the drawer shows it alone (the store's a-diy-header-mobile already holds
+                    Shop, Why A-DIY, Reviews, Design Consultation, Track Your Order). Empty: left + right menus.
+                  endcomment
                   assign drawer_menus = '' | split: ''
-                  if section.settings.menu_left != blank
-                    assign drawer_menus = drawer_menus | concat: section.settings.menu_left.links
-                  endif
-                  if section.settings.menu_right != blank
-                    assign drawer_menus = drawer_menus | concat: section.settings.menu_right.links
-                  endif
                   if section.settings.menu_mobile != blank
-                    assign drawer_menus = drawer_menus | concat: section.settings.menu_mobile.links
+                    assign drawer_menus = section.settings.menu_mobile.links
+                  else
+                    if section.settings.menu_left != blank
+                      assign drawer_menus = drawer_menus | concat: section.settings.menu_left.links
+                    endif
+                    if section.settings.menu_right != blank
+                      assign drawer_menus = drawer_menus | concat: section.settings.menu_right.links
+                    endif
                   endif
                 -%}
                 {%- for link in drawer_menus -%}
@@ -304,8 +309,8 @@
     {
       "type": "link_list",
       "id": "menu_mobile",
-      "label": "Phone-only menu",
-      "info": "Extra drawer items shown only on phones (Track Your Order)."
+      "label": "Phone menu",
+      "info": "Phone drawer menu (Shop, Why A-DIY, Reviews, Design Consultation, Track Your Order). When set, the drawer shows only this menu; empty = left + right menus."
     },
     {
       "type": "text",
