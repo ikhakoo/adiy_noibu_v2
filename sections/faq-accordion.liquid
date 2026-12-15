@@ -46,12 +46,15 @@
       assign faqs = page.metafields.custom.faqs.value
     endif
   endif
-  if faqs == blank and ss.faqs != blank
+  # size checks, not `== blank`: an assigned nil is blank on Shopify but not in liquidjs (local preview)
+  assign faq_count = faqs.size | default: 0
+  if faq_count == 0 and ss.faqs != blank
     assign faqs = ss.faqs
   endif
   assign item_blocks = section.blocks | where: 'type', 'item'
   assign use_blocks = false
-  if faqs == blank
+  assign faq_count = faqs.size | default: 0
+  if faq_count == 0
     assign use_blocks = true
   endif
 
