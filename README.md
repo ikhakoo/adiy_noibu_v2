@@ -25,7 +25,7 @@ There are no `templates/customers/*` files. The store does not use classic custo
 
 ```
 layout/       theme.liquid, theme.landing.liquid, password.liquid
-templates/    39 files: 38 JSON templates + gift_card.liquid (Shopify requires Liquid there)
+templates/    39 files: 37 JSON templates + robots.txt.liquid + gift_card.liquid (Shopify requires Liquid there)
 sections/     61 sections + 3 section groups (header-group, footer-group, landing-group)
 snippets/     72 snippets
 assets/       164 files: adiy-tokens.css, base.css, section-*.css, component-*.css, adiy-*.js, Dawn JS, icons
@@ -39,7 +39,7 @@ locales/      en.default.json, en.default.schema.json (nothing else)
 | File | What it does |
 |---|---|
 | `layout/theme.liquid` | Default layout: `layout-head`, `{% sections 'header-group' %}`, `<main>` with `layout-content`, `{% sections 'footer-group' %}`, `{% section 'cart-drawer' %}`, `layout-scripts` |
-| `layout/theme.landing.liquid` | The two landing pages (`page.how-to-build-a-deck`, `page.why-customers-choose-adiy`, set with `"layout": "theme.landing"`). Same head, content and scripts, keeps the cart drawer, no header or footer group. It renders `landing-group`, which is empty: each landing template starts with its own `landing-topbar` |
+| `layout/theme.landing.liquid` | The two landing pages (`page.how-to-build-a-deck`, `page.why-customers-choose-adiy`, set with `"layout": "theme.landing"`). Same head, content and scripts, keeps the cart drawer, no header or footer group. It renders `landing-group` (editor name "Landing shared bar", type `custom.landing`), which is empty: each landing template starts with its own `landing-topbar`, which can also be moved into the group when one wording should serve every landing page |
 | `layout/password.liquid` | Password page: tokens, `head-styles`, `main-password-header`, `main-password-footer`, its own `noindex` |
 
 ### 1.2 Templates
@@ -61,7 +61,7 @@ locales/      en.default.json, en.default.schema.json (nothing else)
 | `page.policy` | The 8 policy pages under `/pages/` |
 | `page.tracking` | A-DIY Hub / order tracking |
 | `page.how-to-build-a-deck`, `page.why-customers-choose-adiy` | Landing pages (landing layout) |
-| `page.about-us`, `page.contact-us`, `page.contact`, `page.dc-ty-page`, `page.deck-financing`, `page.deck-vs-patio`, `page.faq`, `page.free-design-consultation`, `page.modular-rv-deck`, `page.partners`, `page.reviews`, `page.why-a-diy`, `page` | One content page each (`page` is the default: title + content) |
+| `page.about-us`, `page.contact-us`, `page.dc-ty-page`, `page.deck-financing`, `page.deck-vs-patio`, `page.faq`, `page.free-design-consultation`, `page.modular-rv-deck`, `page.partners`, `page.reviews`, `page.why-a-diy`, `page` | One content page each (`page` is the default: title + content) |
 
 ### 1.3 Assets
 
@@ -240,7 +240,7 @@ Shared settings on A-DIY sections: `padding_top` / `padding_bottom` (+ `_mobile`
 | `logo-bar` | Press logos with a quote, one highlighted at a time (pause button) | `index` | `logo` blocks |
 | `video` | Heading, text, one click-to-play video | `collection.deck-kits`, product ×3 | `video` (Shopify) or `video_url`; poster `cover_image`, else YouTube's own thumbnail |
 | `photo-gallery` | Customer photo mosaic with lightbox. Hidden on the storefront until it has photos | `index`, `page.deck-vs-patio`, `page.free-design-consultation`, `page.how-to-build-a-deck`, `page.modular-rv-deck`, `page.why-a-diy` | `photo` blocks |
-| `main-page` | Page title (H1) + page content. `title_style` page / policy | `page`, `page.contact`, `page.policy` | Page title and content |
+| `main-page` | Page title (H1) + page content. `title_style` page / policy | `page`, `page.policy` | Page title and content |
 
 ### 3.3 Products and deck pages
 
@@ -270,10 +270,10 @@ Shared settings on A-DIY sections: `padding_top` / `padding_bottom` (+ `_mobile`
 |---|---|---|---|
 | `location-directory` | "Browse deck guides by state": region tabs, toggle, state tiles, search index for the hero search | `page.deck-builders-near-me` | "States by region" setting (50 states); each enriched from the `city_seo_state` entry with the same handle: `abbreviation`, `page`, `cities`, `directory_teaser`, `delivery_available` |
 | `location-cities` | City cards. Mode `state` (state page) or `siblings` (city page "Service area") | `page.city-seo`, `page.state-seo` | State: `city_seo_state.cities` (`city_seo_city`) first, then page `state_seo.cities` (`state_seo_city`, read directly, so more than 50 work), chips from `state_seo.nearby_states`. City: the state's `cities`, else `city_seo.service_cities`; `city_seo.service_heading`, `service_intro` |
-| `location-permits` | Permit guidance. Layout state or city. Hidden when the facts are empty | `page.city-seo`, `page.state-seo` | State: bound `state_seo.permits_heading`, `permits_lead`, `permits_body`, `permits_callout`, `permits_card_heading`, `permits_questions`, `permits_city_heading`, `permits_city_text`; read `permits_official_url`, `permits_official_label`, `permits_reviewed_date`. City: `city_seo.permits_heading`, `permits_intro`, `permits_rule`, `permits_note`, `jurisdictions_heading`, `jurisdictions` (JSON), `jurisdiction_images`, `process_heading`, `process_steps` (JSON), `permit_questions` |
+| `location-permits` | Permit guidance. Layout state or city. Hidden when the facts are empty | `page.city-seo`, `page.state-seo` | State: bound `state_seo.permits_heading`, `permits_lead`, `permits_body`, `permits_callout`, `permits_card_heading`, `permits_questions`, `permits_city_heading`, `permits_city_text`; read `permits_official_url`, `permits_official_label`, `permits_reviewed_date`. City: `city_seo.permits_heading`, `permits_intro`, `permits_rule`, `permits_note`, `jurisdictions_heading`, `jurisdictions` (JSON), `jurisdiction_images`, `process_heading`, `process_steps` (JSON), `permit_questions`. City specialist box and diagram card: `specialist` / `diagram` blocks |
 | `location-climate` | City climate cards, stats, best time to build. Hidden without data | `page.city-seo` | `city_seo.climate_heading`, `climate_intro`, `climate_image`, `climate_image_tag`, `climate_cards` (JSON), `climate_stats` (JSON), `season_image`, `season_heading`, `season_text`, `seasons` (JSON) |
 | `deck-elevation` | Elevated decks and foundation options (static copy) | `page.city-seo`, `page.state-seo` | Place name from `location-context` |
-| `order-hub` | A-DIY Hub on `/pages/tracking`: search, order card with resources, live progress | `page.tracking` | Order tracker worker (setting `endpoint`); `require_email`, `request_method` (GET now), `fulfilled_redirect` |
+| `order-hub` | A-DIY Hub on `/pages/tracking`: search, order card with resources (`resource` blocks, one per link type), live progress | `page.tracking` | Order tracker worker (setting `endpoint`); `require_email`, `request_method` (GET now), `fulfilled_redirect` |
 
 ### 3.6 Commerce pages (Dawn base, restyled or kept)
 
