@@ -30,7 +30,7 @@
 -%}
 
 <div
-  class="rich-text rich-text--{{ ss.container }} rich-text--w{{ ss.width }} rich-text--{{ ss.align }}{% if ss.boxed and ss.container == 'plain' %} rich-text--boxed{% endif %} scheme-{{ ss.color_scheme }}"
+  class="rich-text rich-text--{{ ss.container }} rich-text--w{{ ss.width }} rich-text--{{ ss.align }}{% if ss.boxed and ss.container == 'plain' %} rich-text--boxed{% endif %}{% if ss.intro_style != blank and ss.intro_style != 'standard' %} rich-text--{{ ss.intro_style | replace: '_', '-' }}{% endif %} scheme-{{ ss.color_scheme }}"
   {% if ss.anchor_id != blank %}id="{{ ss.anchor_id | handle }}"{% endif %}
 >
   <div class="rich-text__inner">
@@ -129,6 +129,8 @@
       "options": [ { "value": "plain", "label": "Plain" }, { "value": "dark-panel", "label": "Brand panel" } ] },
     { "type": "select", "id": "width", "label": "Text width", "info": "Maximum width of the text column.", "default": "780",
       "options": [ { "value": "780", "label": "780 px" }, { "value": "900", "label": "900 px" }, { "value": "1152", "label": "1152 px (quotes)" } ] },
+    { "type": "select", "id": "intro_style", "visible_if": "{{ section.settings.container == 'plain' }}", "label": "Intro spacing", "info": "Which deck = State, City and Deck kits \"Which deck is right for you?\" intro: text 20 px under its heading without extra letter-spacing, 320 px column on phones. Planning = \"Ready to start planning\" band (Contact, FAQ, Consultation): 40 px between heading, text (585 px) and button, 20 px and a full-width button in a 320 px column on phones. Standard = text directly under the heading.", "default": "standard",
+      "options": [ { "value": "standard", "label": "Standard" }, { "value": "which_deck", "label": "Which deck intro" }, { "value": "planning", "label": "Planning band" } ] },
     { "type": "select", "id": "align", "visible_if": "{{ section.settings.container == 'plain' }}", "label": "Alignment", "info": "Text alignment (the brand panel is always left-aligned).", "default": "center",
       "options": [ { "value": "center", "label": "Centre" }, { "value": "left", "label": "Left" } ] },
     { "type": "checkbox", "id": "boxed", "visible_if": "{{ section.settings.container == 'plain' }}", "label": "Boxed band", "info": "The colour fills a box inside the page width (1300 px, 15 px from the phone edges) and the text keeps 40 px inside it: 280 px text column on phones (deck-type pages).", "default": false },

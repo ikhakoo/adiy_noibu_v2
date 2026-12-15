@@ -1,7 +1,8 @@
 /* adiy-scroll-row: horizontal scroller with a draggable scroll thumb (comparison-table phone layout, spec §23).
    Markup: <adiy-scroll-row> [data-scroll-track] (scrolling element), [data-scroll-bar] > [data-scroll-thumb].
    Mouse drag on the columns (I-46): starts after 4px, snaps on release (past 40px = next/previous column, else the
-   nearest), and swallows the click that ends a drag. Touch keeps native scrolling. */
+   nearest; [data-scroll-free] on the track = no snapping, for tables), and swallows the click that ends a drag.
+   Touch keeps native scrolling. */
 (() => {
   if (customElements.get('adiy-scroll-row')) return;
 
@@ -54,6 +55,16 @@
         dragging = false;
         this.track.classList.remove('is-dragging');
         if (!moved) return;
+        const swallowClick = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+        };
+        if (this.track.hasAttribute('data-scroll-free')) {
+          /* Table rows (State comparison): free scroll, no column snapping */
+          this.track.addEventListener('click', swallowClick, { capture: true, once: true });
+          setTimeout(() => this.track.removeEventListener('click', swallowClick, { capture: true }), 80);
+          return;
+        }
         const first = this.track.firstElementChild;
         const gap = parseFloat(getComputedStyle(this.track).columnGap) || 0;
         const card = (first ? first.getBoundingClientRect().width : this.track.clientWidth) + gap || 1;
