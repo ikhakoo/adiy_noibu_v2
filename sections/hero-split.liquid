@@ -17,13 +17,95 @@
   assign scheme = section.settings.color_scheme
   assign media = section.settings.media
   assign has_media = false
+  assign cards_in_content = false
   if media == 'image'
-    assign has_media = true
+    # No image on the storefront: no empty grey slab; price/quote cards move under the copy (review M-4)
+    if section.settings.image != blank or request.design_mode or style == 'partners'
+      assign has_media = true
+    else
+      assign cards_in_content = true
+    endif
   elsif media == 'glance_card'
     assign has_media = true
   endif
   assign glance_count = section.blocks | where: 'type', 'glance_row' | size
+  case style
+    when 'directory'
+      assign hs_sizes = '(min-width: 750px) 42vw, calc(100vw - 40px)'
+    when 'partners'
+      assign hs_sizes = '(min-width: 750px) 549px, calc(100vw - 30px)'
+    else
+      assign hs_sizes = '(min-width: 1440px) 670px, (min-width: 750px) calc(50vw - 76px), calc(100vw - 40px)'
+  endcase
 -%}
+
+{%- capture media_cards -%}
+              {%- for block in section.blocks -%}
+                {%- case block.type -%}
+                  {%- when 'price_card' -%}
+                    {%- liquid
+                      assign pc_product = block.settings.product
+                      assign pc_variant = nil
+                      if pc_product != blank
+                        if block.settings.variant_match != blank
+                          # Match ignores spaces, case and the × sign, so "12x12" finds "12 x 12"
+                          assign pc_needle = block.settings.variant_match | downcase | replace: '×', 'x' | remove: ' '
+                          for v in pc_product.variants
+                            assign pc_title = v.title | downcase | replace: '×', 'x' | remove: ' '
+                            if pc_title contains pc_needle
+                              assign pc_variant = v
+                              break
+                            endif
+                          endfor
+                        endif
+                        # Only without variant_match fall back to the cheapest variant; a typed size label must not show another size's price (review M-11)
+                        if pc_variant == nil and block.settings.variant_match == blank
+                          assign pc_variant = pc_product.variants | sort: 'price' | first
+                        endif
+                      endif
+                    -%}
+                    {%- if pc_variant != nil -%}
+                      {%- liquid
+                        assign months = settings.financing_months | default: 24 | at_least: 1
+                        assign monthly_cents = pc_variant.price | times: 1.0 | divided_by: months | divided_by: 100 | ceil | times: 100
+                        assign monthly = monthly_cents | money_without_trailing_zeros
+                        assign monthly_text = block.settings.monthly_text | escape | replace: '[monthly]', monthly
+                      -%}
+                      <div class="hero-split__price-card" {{ block.shopify_attributes }}>
+                        {%- if block.settings.label != blank -%}
+                          <p class="hero-split__price-label">{{ block.settings.label | escape }}</p>
+                        {%- endif -%}
+                        <p class="hero-split__price">{{ pc_variant.price | money_without_trailing_zeros }}</p>
+                        {%- if block.settings.monthly_text != blank -%}
+                          <p class="hero-split__price-monthly">{{ monthly_text }}</p>
+                        {%- endif -%}
+                        {%- if block.settings.note != blank -%}
+                          <p class="hero-split__price-note">{{ block.settings.note | escape }}</p>
+                        {%- endif -%}
+                      </div>
+                    {%- elsif request.design_mode -%}
+                      <div class="hero-split__price-card" {{ block.shopify_attributes }}>
+                        <p class="hero-split__price-label">[To be supplied]</p>
+                      </div>
+                    {%- endif -%}
+
+                  {%- when 'quote' -%}
+                    {%- if block.settings.quote != blank -%}
+                      <figure class="hero-split__quote" {{ block.shopify_attributes }}>
+                        <blockquote>{{ block.settings.quote | escape }}</blockquote>
+                        {%- if block.settings.cite != blank -%}
+                          <figcaption>{{ block.settings.cite | escape }}</figcaption>
+                        {%- endif -%}
+                      </figure>
+                    {%- elsif request.design_mode -%}
+                      {%- comment -%} Decision B9: only sourced, verbatim reviews; empty quote = editor placeholder only {%- endcomment -%}
+                      <figure class="hero-split__quote" {{ block.shopify_attributes }}>
+                        <blockquote>[Review placeholder]</blockquote>
+                      </figure>
+                    {%- endif -%}
+                {%- endcase -%}
+              {%- endfor -%}
+{%- endcapture -%}
 
 <section
   class="hero-split hero-split--{{ style }} scheme-{{ scheme }}{% if section.settings.boxed %} hero-split--boxed{% endif %}{% unless has_media %} hero-split--no-media{% endunless %}"
@@ -47,9 +129,14 @@
                   assign crumbs = crumbs | append: '||' | append: block.settings.parent_label | append: '|' | append: block.settings.parent_link
                 endif
                 assign crumbs = crumbs | append: '||' | append: crumb_current | append: '|'
+                # The section-level JSON-LD flag already emits BreadcrumbList: skip the snippet's copy (review L-11)
+                assign crumb_schema = true
+                if section.settings.emit_breadcrumb_schema
+                  assign crumb_schema = false
+                endif
               -%}
               <div class="hero-split__crumbs" {{ block.shopify_attributes }}>
-                {%- render 'breadcrumbs', items: crumbs -%}
+                {%- render 'breadcrumbs', items: crumbs, schema: crumb_schema -%}
               </div>
 
             {%- when 'eyebrow' -%}
@@ -98,12 +185,17 @@
                         assign btn_class = 'hero-split__btn hero-split__btn--arrow'
                       endif
                     -%}
-                    {%- render 'button',
-                      label: block.settings.button_label,
-                      link: btn_link,
-                      style: block.settings.button_style,
-                      class: btn_class
-                    -%}
+                    {%- comment -%} Blank link (e.g. partner portal URL not set yet): no inert button on the storefront (review M-5) {%- endcomment -%}
+                    {%- if btn_link != blank -%}
+                      {%- render 'button',
+                        label: block.settings.button_label,
+                        link: btn_link,
+                        style: block.settings.button_style,
+                        class: btn_class
+                      -%}
+                    {%- elsif request.design_mode -%}
+                      <span class="hero-split__placeholder">[To be supplied] {{ block.settings.button_label | escape }}</span>
+                    {%- endif -%}
                   {%- endif -%}
                   {%- if block.settings.button_label_2 != blank -%}
                     {%- liquid
@@ -115,12 +207,16 @@
                           assign btn_link_2 = settings.partner_login_url
                       endcase
                     -%}
-                    {%- render 'button',
-                      label: block.settings.button_label_2,
-                      link: btn_link_2,
-                      style: block.settings.button_style_2,
-                      class: 'hero-split__btn'
-                    -%}
+                    {%- if btn_link_2 != blank -%}
+                      {%- render 'button',
+                        label: block.settings.button_label_2,
+                        link: btn_link_2,
+                        style: block.settings.button_style_2,
+                        class: 'hero-split__btn'
+                      -%}
+                    {%- elsif request.design_mode -%}
+                      <span class="hero-split__placeholder">[To be supplied] {{ block.settings.button_label_2 | escape }}</span>
+                    {%- endif -%}
                   {%- endif -%}
                 </div>
               {%- endif -%}
@@ -155,10 +251,7 @@
               {%- liquid
                 assign chip_menu = block.settings.menu
               -%}
-              <div class="hero-split__chips" {{ block.shopify_attributes }}>
-                {%- if block.settings.label != blank -%}
-                  <span class="hero-split__chips-label">{{ block.settings.label | escape }}</span>
-                {%- endif -%}
+              {%- capture chips_html -%}
                 {%- if chip_menu != blank and chip_menu.links.size > 0 -%}
                   {%- for link in chip_menu.links -%}
                     <a class="hero-split__chip" href="{{ link.url }}">{{ link.title | escape }}</a>
@@ -170,10 +263,18 @@
                     {%- endif -%}
                   {%- endfor -%}
                 {%- endif -%}
-              </div>
+              {%- endcapture -%}
+              {%- if chips_html != blank -%}
+                <div class="hero-split__chips" {{ block.shopify_attributes }}>
+                  {%- if block.settings.label != blank -%}
+                    <span class="hero-split__chips-label">{{ block.settings.label | escape }}</span>
+                  {%- endif -%}
+                  {{- chips_html -}}
+                </div>
+              {%- endif -%}
 
             {%- when 'trust_row' -%}
-              <div class="hero-split__trust" {{ block.shopify_attributes }}>
+              {%- capture trust_html -%}
                 {%- if block.settings.show_stars and settings.rating_value != blank -%}
                   {%- render 'stars', rating: settings.rating_value, size: 14 -%}
                 {%- endif -%}
@@ -193,9 +294,15 @@
                     <span class="hero-split__trust-item">{{ item | escape }}</span>
                   {%- endif -%}
                 {%- endfor -%}
-              </div>
+              {%- endcapture -%}
+              {%- if trust_html != blank -%}
+                <div class="hero-split__trust" {{ block.shopify_attributes }}>{{ trust_html }}</div>
+              {%- endif -%}
           {%- endcase -%}
         {%- endfor -%}
+        {%- if cards_in_content and media_cards != blank -%}
+          <div class="hero-split__cards">{{ media_cards }}</div>
+        {%- endif -%}
       </div>
 
       {%- if has_media -%}
@@ -205,75 +312,12 @@
               {%- render 'responsive-image',
                 image: section.settings.image,
                 widths: '375,550,750,1100,1500',
-                sizes: '(min-width: 750px) 50vw, 100vw',
+                sizes: hs_sizes,
                 eager: true,
                 class: 'hero-split__img'
               -%}
 
-              {%- for block in section.blocks -%}
-                {%- case block.type -%}
-                  {%- when 'price_card' -%}
-                    {%- liquid
-                      assign pc_product = block.settings.product
-                      assign pc_variant = nil
-                      if pc_product != blank
-                        if block.settings.variant_match != blank
-                          # Match ignores spaces, case and the × sign, so "12x12" finds "12 x 12"
-                          assign pc_needle = block.settings.variant_match | downcase | replace: '×', 'x' | remove: ' '
-                          for v in pc_product.variants
-                            assign pc_title = v.title | downcase | replace: '×', 'x' | remove: ' '
-                            if pc_title contains pc_needle
-                              assign pc_variant = v
-                              break
-                            endif
-                          endfor
-                        endif
-                        if pc_variant == nil
-                          assign pc_variant = pc_product.variants | sort: 'price' | first
-                        endif
-                      endif
-                    -%}
-                    {%- if pc_variant != nil -%}
-                      {%- liquid
-                        assign months = settings.financing_months | default: 24 | at_least: 1
-                        assign monthly_cents = pc_variant.price | times: 1.0 | divided_by: months | divided_by: 100 | ceil | times: 100
-                        assign monthly = monthly_cents | money_without_trailing_zeros
-                        assign monthly_text = block.settings.monthly_text | escape | replace: '[monthly]', monthly
-                      -%}
-                      <div class="hero-split__price-card" {{ block.shopify_attributes }}>
-                        {%- if block.settings.label != blank -%}
-                          <p class="hero-split__price-label">{{ block.settings.label | escape }}</p>
-                        {%- endif -%}
-                        <p class="hero-split__price">{{ pc_variant.price | money_without_trailing_zeros }}</p>
-                        {%- if block.settings.monthly_text != blank -%}
-                          <p class="hero-split__price-monthly">{{ monthly_text }}</p>
-                        {%- endif -%}
-                        {%- if block.settings.note != blank -%}
-                          <p class="hero-split__price-note">{{ block.settings.note | escape }}</p>
-                        {%- endif -%}
-                      </div>
-                    {%- elsif request.design_mode -%}
-                      <div class="hero-split__price-card" {{ block.shopify_attributes }}>
-                        <p class="hero-split__price-label">[To be supplied]</p>
-                      </div>
-                    {%- endif -%}
-
-                  {%- when 'quote' -%}
-                    {%- if block.settings.quote != blank -%}
-                      <figure class="hero-split__quote" {{ block.shopify_attributes }}>
-                        <blockquote>{{ block.settings.quote | escape }}</blockquote>
-                        {%- if block.settings.cite != blank -%}
-                          <figcaption>{{ block.settings.cite | escape }}</figcaption>
-                        {%- endif -%}
-                      </figure>
-                    {%- elsif request.design_mode -%}
-                      {%- comment -%} Decision B9: only sourced, verbatim reviews; empty quote = editor placeholder only {%- endcomment -%}
-                      <figure class="hero-split__quote" {{ block.shopify_attributes }}>
-                        <blockquote>[Review placeholder]</blockquote>
-                      </figure>
-                    {%- endif -%}
-                {%- endcase -%}
-              {%- endfor -%}
+              {{- media_cards -}}
             </div>
 
           {%- elsif media == 'glance_card' -%}
@@ -827,7 +871,7 @@
           "type": "text",
           "id": "variant_match",
           "label": "Variant title contains",
-          "info": "Picks the variant whose title contains this text, e.g. 12x12. Blank uses the lowest-priced variant."
+          "info": "Picks the variant whose title contains this text, e.g. 12x12. Blank uses the lowest-priced variant. If nothing matches, the card is hidden (editor shows [To be supplied]) so the label never shows another size's price."
         },
         {
           "type": "text",
