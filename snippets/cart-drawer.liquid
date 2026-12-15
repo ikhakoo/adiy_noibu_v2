@@ -95,10 +95,28 @@
   </div>
 {%- endcapture -%}
 
-<cart-drawer class="drawer ct{% if cart.item_count == 0 %} is-empty{% endif %}">
+{%- liquid
+  # Empty cart: the line-item CSS below is not printed yet. Prefetch it at idle priority (never render-blocking) and
+  # give cart-drawer.js the URLs to link on the first add-to-cart submit, so the drawer that opens after the first add
+  # is styled (code-review-2 L-3).
+  assign cart_items_css_lazy = false
+  if cart.item_count == 0 and template.name != 'cart'
+    assign cart_items_css_lazy = true
+  endif
+-%}
+{%- if cart_items_css_lazy -%}
+  <link rel="prefetch" href="{{ 'component-cart-items.css' | asset_url }}" as="style">
+{%- endif -%}
+<cart-drawer
+  class="drawer ct{% if cart.item_count == 0 %} is-empty{% endif %}"
+  {% if cart_items_css_lazy %}
+    data-cart-css="{{ 'component-cart-items.css' | asset_url }} {{ 'section-cart-drawer.css' | asset_url }}"
+  {% endif %}
+>
   <div id="CartDrawer" class="cart-drawer">
     {%- comment -%}
       Inside #CartDrawer so the Section Rendering API re-render after the first add brings it along (snippets/layout-head).
+      Empty cart: prefetched above, and cart-drawer.js links it (data-cart-css) as the first add is submitted.
       section-cart-drawer.css is linked again after it (same cached file) so the drawer rules still come last in the
       cascade, as when cart-items CSS was in the head.
     {%- endcomment -%}

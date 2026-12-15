@@ -42,13 +42,23 @@
 {%- liquid
   assign s = section.settings
   comment
-    Metafield-driven sections (State/City pages): when the heading, intro and every card are blank the section
-    renders nothing on the storefront instead of an empty padded band; the theme editor shows a note instead.
+    Metafield-driven sections (State/City pages): when the heading, intro and every card are blank (the *_source
+    settings resolved through metafield-source count as content) the section renders nothing on the storefront
+    instead of an empty padded band; the theme editor shows a note instead.
   endcomment
   assign mc_has_content = false
   if s.heading != blank or s.text != blank or s.cards.value.size > 0 or s.use_cases.value.size > 0 or s.quote_text != blank or s.quote_review != blank
     assign mc_has_content = true
-  else
+  elsif s.quote_text_source != blank
+    capture mc_src
+      render 'metafield-source', source: s.quote_text_source
+    endcapture
+    assign mc_src = mc_src | strip
+    if mc_src != blank
+      assign mc_has_content = true
+    endif
+  endif
+  unless mc_has_content
     for blk in section.blocks
       if blk.type == '@app' or blk.settings.title != blank or blk.settings.text != blank or blk.settings.list != blank or blk.settings.quote != blank
         assign mc_has_content = true
@@ -59,9 +69,23 @@
       elsif blk.settings.media == 'video' and blk.settings.video != blank
         assign mc_has_content = true
         break
+      elsif blk.settings.list_source != blank or blk.settings.quote_source != blank
+        capture mc_src
+          if blk.settings.list_source != blank
+            render 'metafield-source', source: blk.settings.list_source
+          endif
+          if blk.settings.quote_source != blank
+            render 'metafield-source', source: blk.settings.quote_source
+          endif
+        endcapture
+        assign mc_src = mc_src | strip
+        if mc_src != blank
+          assign mc_has_content = true
+          break
+        endif
       endif
     endfor
-  endif
+  endunless
   assign scheme = s.color_scheme | default: 'white'
   assign cols_d = s.columns_desktop | default: 3
   assign cols_m = s.columns_mobile | default: 1
