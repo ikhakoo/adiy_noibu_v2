@@ -4,7 +4,7 @@
   States: CoEmpty (submit with required fields empty → "Please fill in the marked fields.", fields outlined),
   CoSent (form.posted_successfully? → thank-you message, empty form). Required fields: setting `required_mode`
   (default "all" = the prototype; "email" = SpecForms / Dawn default). Server errors (invalid email) reuse the error box.
-  Templates: page.contact-us (and Dawn page.contact). Optional ContactPage JSON-LD from global contact settings.
+  Templates: page.contact-us (and Dawn page.contact). Optional ContactPage JSON-LD whose mainEntity references the global Organization (@id /#organization).
   Dependencies: snippet section-style; assets section-contact-form.css, adiy-contact-form.js;
   global settings email, phone_tel.
 {% endcomment %}
@@ -138,17 +138,7 @@
       "@type": "ContactPage",
       "name": {{ page.title | default: page_title | json }},
       "url": {{ canonical_url | json }},
-      "mainEntity": {
-        "@type": "Organization",
-        "name": {{ shop.name | json }},
-        "url": {{ shop.url | json }},
-        "contactPoint": {
-          "@type": "ContactPoint",
-          "contactType": "customer support",
-          {%- if settings.phone_tel != blank %}"telephone": {{ settings.phone_tel | json }},{% endif %}
-          "email": {{ settings.email | default: shop.email | json }}
-        }
-      }
+      "mainEntity": { "@id": {{ request.origin | append: '/#organization' | json }} }
     }
   </script>
 {%- endif -%}
@@ -303,7 +293,7 @@
       "type": "checkbox",
       "id": "emit_contact_schema",
       "label": "Output ContactPage structured data",
-      "info": "ContactPage JSON-LD with the phone and email from Theme settings › Contact. Turn on for the contact page only.",
+      "info": "ContactPage JSON-LD pointing at the site Organization (which carries the phone and email from Theme settings › Contact). Turn on for the contact page only.",
       "default": true
     },
     {
