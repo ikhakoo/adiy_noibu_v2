@@ -11,7 +11,27 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="{{ settings.color_brand }}">
-<link rel="canonical" href="{{ canonical_url }}">
+{%- comment -%}
+  Canonical: Shopify's canonical_url, unless the page sets an override in the page metafield seo.canonical_url
+  (or custom.canonical_url), e.g. when the same content lives at two page URLs (design consultation:
+  /pages/design-consultation and /pages/free-design-consultation). The value may be a full URL or a path
+  ("/pages/design-consultation"); a path is made absolute with request.origin. Also used for og:url.
+{%- endcomment -%}
+{%- liquid
+  assign seo_canonical = canonical_url
+  if request.page_type == 'page'
+    assign canonical_override = page.metafields.seo.canonical_url.value | default: page.metafields.seo.canonical_url | default: page.metafields.custom.canonical_url.value | default: page.metafields.custom.canonical_url | strip
+    if canonical_override != blank
+      assign override_first = canonical_override | slice: 0
+      if override_first == '/'
+        assign seo_canonical = request.origin | append: canonical_override
+      else
+        assign seo_canonical = canonical_override
+      endif
+    endif
+  endif
+-%}
+<link rel="canonical" href="{{ seo_canonical }}">
 
 {%- if settings.favicon != blank -%}
   <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
@@ -98,7 +118,7 @@
   <meta name="robots" content="noindex">
 {%- endif %}
 
-{% render 'meta-tags', description: seo_description %}
+{% render 'meta-tags', description: seo_description, canonical: seo_canonical %}
 {%- if page_image == blank and settings.seo_share_image != blank -%}
   {%- comment -%} meta-tags prints og:image only when the page has an image; fall back to the default share image. {%- endcomment -%}
   <meta property="og:image" content="http:{{ settings.seo_share_image | image_url: width: 1200 }}">
