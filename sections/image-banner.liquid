@@ -4,7 +4,7 @@
   (heading block, heading_tag).
   Templates: index (Home hero). Later: page.why-a-diy, page.free-design-consultation, page.dc-ty-page,
   page.about-us, page.deck-vs-patio, page.city-seo (rounded card + gradient, city_seo.* via dynamic sources).
-  Depends on: snippets/section-style, responsive-image, button, stars, breadcrumbs; assets/section-image-banner.css.
+  Depends on: snippets/section-style, responsive-image, button, stars, breadcrumbs, json-ld-breadcrumbs; assets/section-image-banner.css.
   Phone slides are a CSS scroll-snap strip (I-45), no JS.
 {% endcomment %}
 {{ 'section-image-banner.css' | asset_url | stylesheet_tag }}
@@ -174,6 +174,10 @@
   </div>
 </div>
 
+{%- if section.settings.emit_breadcrumb_schema -%}
+  {%- render 'json-ld-breadcrumbs' -%}
+{%- endif -%}
+
 {% schema %}
 {
   "name": "Image banner",
@@ -231,7 +235,9 @@
     },
     { "type": "range", "id": "heading_size", "label": "Heading size (desktop)", "info": "Hero heading font size on screens 750px and wider (site H1: 56px; Deck vs Patio: 84px).", "min": 32, "max": 96, "step": 2, "unit": "px", "default": 56 },
     { "type": "range", "id": "heading_size_mobile", "label": "Heading size (phone)", "info": "Hero heading font size on phones (site H1: 34px).", "min": 24, "max": 48, "step": 1, "unit": "px", "default": 34 },
-    { "type": "checkbox", "id": "heading_underline", "label": "Heading underline", "info": "Short ink bar under the heading (About hero).", "default": false }
+    { "type": "checkbox", "id": "heading_underline", "label": "Heading underline", "info": "Short ink bar under the heading (About hero).", "default": false },
+    { "type": "header", "content": "SEO" },
+    { "type": "checkbox", "id": "emit_breadcrumb_schema", "label": "Output breadcrumb structured data", "info": "Adds BreadcrumbList JSON-LD (Home > this page) for pages without a visible breadcrumb trail (Why A-DIY, Design consultation, FAQ). Turn on in one section per page only.", "default": false }
   ],
   "blocks": [
     {
