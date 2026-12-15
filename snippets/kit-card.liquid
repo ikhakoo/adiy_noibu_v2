@@ -1,0 +1,106 @@
+{% comment %}
+  kit-card (snippet)
+  What: one deck-kit card, in three styles:
+    - row      compact link row: 52px image + title (cart drawer empty state, CartEmpty / MCart0)
+    - mega     header mega-menu card: image 150×120, title, text, button, up to 4 feature icons (HShop)
+    - feature  product-cards card: title, "From" price, text, button, up to 4 feature icons, image (Main 12a)
+  Used by: snippets/cart-drawer.liquid (row), sections/header.liquid mega_card block (mega),
+           sections/product-cards.liquid (feature).
+  Depends: snippets responsive-image, button, deck-price; assets/snippet-kit-card.css (loaded here).
+  Params:
+    product       {product}  the kit (link, price, fallback title/image)
+    title         {string}   default product.title
+    title_tag     {string}   'p' | 'h2' | 'h3' (default 'p')
+    text          {string}   short description (mega / feature)
+    image         {image}    image_picker override; default product.featured_image
+    link          {string}   default product.url
+    button_label  {string}   mega / feature button
+    from_label    {string}   feature price prefix, e.g. "From"
+    block         {block}    optional; features read from block.settings.feature_icon_1..4 (image_picker)
+                             and feature_label_1..4 (text); its shopify_attributes are applied
+    style         {string}   'row' | 'mega' | 'feature' (default 'row')
+    sizes         {string}   image sizes attribute override
+  Empty: with no product and no link, the card renders a "[To be supplied]" placeholder in the editor only.
+  Usage: {% render 'kit-card', product: s.empty_product_1, title: s.empty_label_1, image: s.empty_image_1, style: 'row' %}
+{% endcomment %}
+{%- liquid
+  assign style = style | default: 'row'
+  assign tag = title_tag | default: 'p'
+  assign card_title = title | default: product.title
+  assign card_link = link | default: product.url
+  assign card_image = image | default: product.featured_image
+  case style
+    when 'row'
+      assign img_widths = '52,104,156'
+      assign img_sizes = sizes | default: '52px'
+    when 'mega'
+      assign img_widths = '150,300,450'
+      assign img_sizes = sizes | default: '150px'
+    else
+      assign img_widths = '375,640,960,1280'
+      assign img_sizes = sizes | default: '(min-width: 750px) 640px, 100vw'
+  endcase
+-%}
+{%- if card_link == blank and card_title == blank -%}
+  {%- if request.design_mode -%}
+    <div class="kit-card kit-card--{{ style }} kit-card--empty" {{ block.shopify_attributes }}>[To be supplied]</div>
+  {%- endif -%}
+{%- else -%}
+  {{ 'snippet-kit-card.css' | asset_url | stylesheet_tag }}
+  {%- if style == 'row' -%}
+    <a class="kit-card kit-card--row" href="{{ card_link | default: '#' }}" {{ block.shopify_attributes }}>
+      <span class="kit-card__media">
+        {%- render 'responsive-image', image: card_image, widths: img_widths, sizes: img_sizes, alt: '', class: 'kit-card__img' -%}
+      </span>
+      <{{ tag }} class="kit-card__title">{{ card_title | escape }}</{{ tag }}>
+    </a>
+  {%- else -%}
+    <div class="kit-card kit-card--{{ style }}" {{ block.shopify_attributes }}>
+      <div class="kit-card__main">
+        {%- if style == 'mega' -%}
+          <a class="kit-card__media" href="{{ card_link }}" tabindex="-1" aria-hidden="true">
+            {%- render 'responsive-image', image: card_image, widths: img_widths, sizes: img_sizes, class: 'kit-card__img' -%}
+          </a>
+        {%- endif -%}
+        <div class="kit-card__info">
+          <{{ tag }} class="kit-card__title">{{ card_title | escape }}</{{ tag }}>
+          {%- if style == 'feature' and product != blank -%}
+            {%- render 'deck-price', product: product, layout: 'card', from_label: from_label -%}
+          {%- endif -%}
+          {%- if text != blank -%}
+            <p class="kit-card__text">{{ text }}</p>
+          {%- endif -%}
+          {%- if button_label != blank -%}
+            {%- render 'button', label: button_label, link: card_link, style: 'primary', class: 'kit-card__button' -%}
+          {%- endif -%}
+        </div>
+      </div>
+      {%- if block != blank -%}
+        {%- capture features -%}
+          {%- for i in (1..4) -%}
+            {%- assign f_icon_key = 'feature_icon_' | append: i -%}
+            {%- assign f_label_key = 'feature_label_' | append: i -%}
+            {%- assign f_icon = block.settings[f_icon_key] -%}
+            {%- assign f_label = block.settings[f_label_key] -%}
+            {%- if f_label != blank -%}
+              <li class="kit-card__feature">
+                {%- if f_icon != blank -%}
+                  {%- render 'responsive-image', image: f_icon, widths: '60,120', sizes: '60px', alt: '', class: 'kit-card__feature-img' -%}
+                {%- endif -%}
+                <span>{{ f_label | escape }}</span>
+              </li>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endcapture -%}
+        {%- if features != blank -%}
+          <ul class="kit-card__features" role="list">{{ features }}</ul>
+        {%- endif -%}
+      {%- endif -%}
+      {%- if style == 'feature' -%}
+        <a class="kit-card__media" href="{{ card_link }}" tabindex="-1" aria-hidden="true">
+          {%- render 'responsive-image', image: card_image, widths: img_widths, sizes: img_sizes, class: 'kit-card__img' -%}
+        </a>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+{%- endif -%}

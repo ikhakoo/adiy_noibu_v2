@@ -1,0 +1,701 @@
+/*
+ * section-cart-drawer.css — A-DIY cart drawer (snippets/cart-drawer.liquid).
+ * Values: specs/css-commerce.md §5 (Header.dc.html .ct* rules), I-06…I-13. Colours: tokens only.
+ * Palette collapse: panel #f7f9fa → --c-surface; beige promo/total boxes, empty cards (#f5f3ee, #f7f5f3)
+ * → --c-white + --c-line border (they sit on --c-surface); strip #1c1d1a → --c-ink; brown text #4a3e3d →
+ * --c-text / --c-muted; tan truck #c4a484 and checkout #3a6958 → --c-brand (hover --c-ink);
+ * qty border #d2c4bc and #e4e6e6 → --c-line; error #fdecea/#9c231b → --c-error-soft/--c-error.
+ * Open/close are CSS transitions (not keyframes): Dawn's cart-drawer.js traps focus on `transitionend`.
+ */
+
+.ct {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  visibility: hidden;
+  display: flex;
+  justify-content: flex-end;
+  color: var(--c-text);
+  letter-spacing: 0.6px;
+  transition: visibility 0.35s;
+}
+
+.ct.active {
+  visibility: visible;
+}
+
+.ct *,
+.ct *::before,
+.ct *::after {
+  box-sizing: border-box;
+}
+
+:where(.ct) p {
+  margin: 0;
+}
+
+.ct a {
+  color: inherit;
+}
+
+.ct button {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ct .cart-drawer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* overlay: rgba(18,18,18,.5), fade .3s */
+.ct-ov {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--c-ink) 50%, transparent);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 0.3s ease;
+}
+
+.ct.active .ct-ov {
+  opacity: 1;
+}
+
+/* panel: 500px desktop, 360px phone; slides from the right .35s cubic-bezier(.16,1,.3,1) */
+.ct-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 500px;
+  max-width: calc(100vw - 30px);
+  height: 100%;
+  overflow: hidden;
+  background: var(--c-surface);
+  transform: translateX(100%);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ct.active .ct-panel {
+  transform: translateX(0);
+}
+
+.ct-panel:focus {
+  outline: none;
+}
+
+/* the items element only groups the head and the body for Dawn's re-render */
+.ct-items {
+  display: contents;
+}
+
+/* top strip */
+.ct-top {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 42px;
+  padding: 8px 10px;
+  background: var(--c-ink);
+  color: var(--c-white);
+  font-size: 12px;
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.ct-top a {
+  color: var(--c-white);
+  text-decoration: underline;
+}
+
+.ct-top a:focus-visible {
+  outline: 2px solid var(--c-white);
+  outline-offset: 2px;
+}
+
+/* header */
+.ct-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  padding: 0 6px 0 20px;
+  border-bottom: 1px solid var(--c-line);
+  background: var(--c-white);
+}
+
+.ct-title {
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+  color: var(--c-text);
+}
+
+.ct-x {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.ct-x svg {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.2s;
+}
+
+.ct-x:hover svg {
+  transform: scale(1.1);
+}
+
+/* scrolling body */
+.ct-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 15px;
+  overflow: auto;
+}
+
+.ct-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* error box above the lines (cart.js writes the text) */
+.ct-error:empty {
+  display: none;
+}
+
+.ct-error,
+.ct-line__error .cart-item__error-text:not(:empty) {
+  display: block;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--c-error-soft);
+  color: var(--c-error);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.ct-line__error .cart-item__error-text:not(:empty) {
+  margin: 8px 0 0;
+}
+
+.ct-line__error .cart-item__error-text:empty {
+  display: none;
+}
+
+/* line */
+.ct-line {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.ct-line__media {
+  flex: none;
+  display: block;
+  width: 90px;
+  height: 70px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--c-line);
+}
+
+.ct-line__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ct-line__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ct-line__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ct-line__title {
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.ct-line__name {
+  text-decoration: none;
+}
+
+.ct-line__name:hover {
+  text-decoration: underline;
+}
+
+.ct-line__remove {
+  flex: none;
+  align-self: flex-start;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: var(--c-text);
+  transition: color 0.2s;
+}
+
+.ct-line__remove:hover {
+  color: var(--c-error);
+}
+
+.ct-line__remove svg {
+  width: 15px;
+  height: 15px;
+}
+
+.ct-line__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  margin: 2px 0 8px;
+  font-size: 12px;
+  line-height: 24px;
+  color: var(--c-muted);
+  text-transform: uppercase;
+}
+
+.ct-line__discounts {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--c-brand);
+}
+
+/* quantity pill 90×26 */
+.ct .ct-qty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 90px;
+  height: 26px;
+  min-height: 0;
+  border: 1px solid var(--c-line);
+  border-radius: 50px;
+  background: var(--c-white);
+}
+
+/* neutralise Dawn's .quantity frame (base.css) */
+.ct-qty::before,
+.ct-qty::after {
+  content: none;
+}
+
+.ct-qty .quantity__button:first-child,
+.ct-qty .quantity__button:last-child {
+  margin: 0;
+}
+
+.ct-qty .quantity__button {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 17px;
+  line-height: 1;
+  transition: opacity 0.2s;
+}
+
+.ct-qty .quantity__button > * {
+  pointer-events: none;
+}
+
+.ct-qty .quantity__button:hover {
+  opacity: 0.55;
+}
+
+.ct-qty .quantity__button.disabled,
+.ct-qty .quantity__button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.ct-qty .quantity__input {
+  width: 28px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-text);
+  font: inherit;
+  font-size: 14px;
+  text-align: center;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.ct-qty .quantity__input::-webkit-outer-spin-button,
+.ct-qty .quantity__input::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+/* busy: cart.js adds .cart__items--disabled and unhides the line spinner */
+.ct .cart__items--disabled .ct-qty,
+.ct .cart__items--disabled .ct-line__remove {
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.ct-line__price {
+  display: flex;
+  align-items: center;
+  font-size: 17px;
+  letter-spacing: 1px;
+  color: var(--c-text);
+  white-space: nowrap;
+}
+
+.ct-line__was {
+  margin-right: 6px;
+  color: var(--c-muted);
+  font-size: 14px;
+}
+
+.ct-spin.loading__spinner {
+  position: static;
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--c-line);
+  border-top-color: var(--c-brand);
+  border-radius: 50%;
+  animation: ct-spin 0.8s linear infinite;
+}
+
+.ct-spin.loading__spinner.hidden {
+  display: none;
+}
+
+.ct-spin.loading__spinner:not(.hidden) + .ct-line__amount {
+  display: none;
+}
+
+@keyframes ct-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* promo / delivery box */
+.ct-promo {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 86px;
+  padding: 12px 20px;
+  border: 1px solid var(--c-line);
+  border-radius: 8px;
+  background: var(--c-white);
+  font-size: 13.4px;
+  line-height: 1.5;
+  color: var(--c-text);
+}
+
+.ct-promo__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  color: var(--c-brand);
+}
+
+.ct-promo__icon svg {
+  width: 36px;
+  height: 33px;
+}
+
+.ct-promo strong,
+.ct-promo b {
+  font-weight: 600;
+}
+
+.ct-promo__small {
+  font-size: 11px;
+  line-height: 1.8;
+  color: var(--c-muted);
+}
+
+/* footer box */
+.ct-foot {
+  flex: none;
+  margin: 15px;
+  padding: 30px 15px 24px;
+  border: 1px solid var(--c-line);
+  background: var(--c-white);
+}
+
+.ct-items.is-empty ~ .ct-foot {
+  display: none;
+}
+
+.ct-totals__row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  padding: 0 20px;
+  font-size: 22px;
+  line-height: 1.3;
+  font-weight: 500;
+  color: var(--c-text);
+}
+
+.ct-totals__row--discount {
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.ct .cart__ctas {
+  display: block;
+}
+
+.ct-checkout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 47px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--c-brand);
+  color: var(--c-white);
+  font-size: 18px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  transition: background-color 0.2s;
+}
+
+.ct .ct-checkout {
+  color: var(--c-white);
+}
+
+.ct-checkout:hover {
+  background: var(--c-ink);
+}
+
+.ct-checkout[aria-disabled='true'],
+.ct-checkout:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.ct-checkout svg {
+  width: 15px;
+  height: 20px;
+}
+
+.ct-financing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--c-muted);
+  text-transform: uppercase;
+}
+
+.ct-financing__logo {
+  width: 50px;
+  height: 23px;
+  object-fit: contain;
+  border-radius: 3px;
+  background: var(--c-white);
+}
+
+.ct-note {
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.ct-note textarea {
+  width: 100%;
+  min-height: 80px;
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px solid var(--c-line);
+  font: inherit;
+}
+
+/* empty state */
+.ct-empty {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ct-empty__body {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 15px 25px;
+}
+
+.ct-empty__text {
+  padding: 20px 10px 0;
+  text-align: center;
+}
+
+.ct-empty__heading {
+  margin: 0 0 8px;
+  font-size: 26px;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  color: var(--c-text);
+}
+
+.ct-empty__copy {
+  margin: 0 0 24px;
+  font-size: 17.5px;
+  line-height: 27px;
+  letter-spacing: 0.5px;
+  color: var(--c-muted);
+}
+
+.ct-shop-all {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 54px;
+  margin: 15px 35px 48px;
+  border-radius: 50px;
+  background: var(--c-brand);
+  font-size: 18px;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+
+.ct a.ct-shop-all {
+  color: var(--c-white);
+}
+
+.ct-shop-all:hover {
+  background: var(--c-ink);
+}
+
+/* show either the empty block or the lines (server renders one; cart.js toggles .is-empty) */
+.ct.is-empty .ct-head-main,
+.ct-panel:has(> .drawer__inner-empty) .ct-head-main,
+.ct.is-empty .ct-body {
+  display: none;
+}
+
+.ct:not(.is-empty) .drawer__inner-empty {
+  display: none;
+}
+
+.ct-head-main {
+  flex: none;
+}
+
+/* focus ring (contract): 2px brand, offset 2px */
+.ct a:focus-visible,
+.ct button:focus-visible,
+.ct input:focus-visible,
+.ct summary:focus-visible,
+.ct textarea:focus-visible {
+  outline: 2px solid var(--c-brand);
+  outline-offset: 2px;
+}
+
+.ct .ct-top a:focus-visible {
+  outline-color: var(--c-white);
+}
+
+/* phone (≤749px): 360px panel and the .narrow overrides of the board */
+@media screen and (max-width: 749px) {
+  .ct-panel {
+    width: 360px;
+  }
+
+  .ct-top {
+    flex-wrap: nowrap;
+    padding: 8px 6px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .ct-line {
+    gap: 12px;
+  }
+
+  .ct-promo {
+    gap: 12px;
+    padding: 10px 12px;
+  }
+
+  .ct-totals__row {
+    padding: 0 6px;
+  }
+
+  .ct-checkout {
+    font-size: 16px;
+    letter-spacing: 1px;
+  }
+
+  .ct-shop-all {
+    margin: 15px 15px 30px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ct,
+  .ct-ov,
+  .ct-panel {
+    transition-duration: 0.01s;
+  }
+
+  .ct-panel {
+    transform: none;
+  }
+
+  .ct-spin.loading__spinner {
+    animation: none;
+  }
+
+  .ct-x svg,
+  .ct-checkout,
+  .ct-shop-all {
+    transition: none;
+  }
+}

@@ -1,1 +1,267 @@
-{%- render 'cart-drawer' -%}
+{% comment %}
+  cart-drawer (section, static) — holds the cart drawer copy and renders snippets/cart-drawer.liquid.
+  Rendered by layout/theme.liquid with {% section 'cart-drawer' %} (when settings.cart_type == 'drawer'), so its
+  ID stays `cart-drawer`, the ID that Dawn's cart.js / cart-drawer.js / product-form.js fetch through the Section
+  Rendering API. No presets: it is not addable to templates.
+  Depends: snippets/cart-drawer.liquid (+ kit-card, delivery-estimate, icon, responsive-image).
+{% endcomment %}
+{%- render 'cart-drawer', drawer: section -%}
+
+{% schema %}
+{
+  "name": "Cart drawer",
+  "class": "shopify-section-cart-drawer",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "strip_text",
+      "label": "Top strip text",
+      "info": "Black strip at the top of the cart drawer, before the phone link.",
+      "default": "Question? Our Deck Specialists"
+    },
+    {
+      "type": "text",
+      "id": "strip_link_label",
+      "label": "Top strip phone link label",
+      "info": "Links to the phone number in Theme settings > Contact (phone_tel).",
+      "default": "Are Just a Call Away"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Title",
+      "info": "Drawer title; the item count is added after it, e.g. YOUR CART (1).",
+      "default": "YOUR CART"
+    },
+    {
+      "type": "text",
+      "id": "dialog_label",
+      "label": "Dialog name (screen readers)",
+      "info": "Accessible name of the drawer dialog.",
+      "default": "Cart"
+    },
+    {
+      "type": "text",
+      "id": "close_label",
+      "label": "Close button label (screen readers)",
+      "info": "Accessible label of the X button in the drawer header.",
+      "default": "Close cart"
+    },
+    {
+      "type": "header",
+      "content": "Cart lines"
+    },
+    {
+      "type": "text",
+      "id": "remove_label",
+      "label": "Remove button label (screen readers)",
+      "info": "Read before the item name on the bin button of each line.",
+      "default": "Remove"
+    },
+    {
+      "type": "text",
+      "id": "decrease_label",
+      "label": "Minus button label (screen readers)",
+      "info": "Read before the item name on the − button.",
+      "default": "Decrease quantity"
+    },
+    {
+      "type": "text",
+      "id": "increase_label",
+      "label": "Plus button label (screen readers)",
+      "info": "Read before the item name on the + button.",
+      "default": "Increase quantity"
+    },
+    {
+      "type": "text",
+      "id": "quantity_label",
+      "label": "Quantity field label (screen readers)",
+      "info": "Read before the item name on the quantity number.",
+      "default": "Quantity for"
+    },
+    {
+      "type": "text",
+      "id": "hide_properties",
+      "label": "Line properties to hide",
+      "info": "Comma-separated line item property names not shown under the item name (names starting with _ are always hidden).",
+      "default": "Price"
+    },
+    {
+      "type": "header",
+      "content": "Promotion and delivery"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "promo_text",
+      "label": "Promotion line",
+      "info": "Shown when no reserve line is in the cart and Theme settings > Promotion has a code. [amount] and [code] come from Theme settings.",
+      "default": "<strong>[amount] OFF</strong> with code <strong>[code]</strong>"
+    },
+    {
+      "type": "text",
+      "id": "free_shipping_text",
+      "label": "Free shipping text",
+      "info": "Added after the promotion line when the cart total before discounts reaches the free shipping threshold in Theme settings.",
+      "default": "+ Free Shipping"
+    },
+    {
+      "type": "text",
+      "id": "delivery_prefix",
+      "label": "Delivery date prefix",
+      "info": "Printed before the date range, which is counted in business days from Theme settings > Delivery.",
+      "default": "Get it delivered by"
+    },
+    {
+      "type": "text",
+      "id": "delivery_note",
+      "label": "Delivery note",
+      "info": "Second line under the date. [min] and [max] are the business days from Theme settings > Delivery.",
+      "default": "Deliver in [min]–[max] business days"
+    },
+    {
+      "type": "header",
+      "content": "Reserve ($250 deposit) lines"
+    },
+    {
+      "type": "text",
+      "id": "reserve_tag",
+      "label": "Reserve product tag",
+      "info": "Products with this tag count as reserve deposits (as do products in Theme settings > Reserve products and lines with _Order Type = Deposit). The promotion line is then hidden.",
+      "default": "reserve-deposit"
+    },
+    {
+      "type": "text",
+      "id": "reserve_property",
+      "label": "Delivery month property",
+      "info": "Line item property that holds the chosen delivery month on reserve lines.",
+      "default": "Estimated Delivery Month"
+    },
+    {
+      "type": "text",
+      "id": "reserve_option_prefix",
+      "label": "Delivery month prefix on the line",
+      "info": "Shown before the month under the item name, e.g. Delivery March 2027.",
+      "default": "Delivery"
+    },
+    {
+      "type": "text",
+      "id": "reserve_prefix",
+      "label": "Reserve delivery heading",
+      "info": "Replaces the promotion line when a reserve line is in the cart; the month is added after it.",
+      "default": "Get it delivered by"
+    },
+    {
+      "type": "text",
+      "id": "reserve_note",
+      "label": "Reserve delivery note",
+      "info": "Second line in the box when a reserve line is in the cart.",
+      "default": "Estimated Pre-order Delivery"
+    },
+    {
+      "type": "header",
+      "content": "Total and checkout"
+    },
+    {
+      "type": "text",
+      "id": "total_label",
+      "label": "Total label",
+      "info": "Label of the total in the drawer footer.",
+      "default": "Total"
+    },
+    {
+      "type": "text",
+      "id": "checkout_label",
+      "label": "Checkout button label",
+      "info": "Green button at the bottom of the drawer; goes to Shopify checkout.",
+      "default": "Secure Checkout"
+    },
+    {
+      "type": "text",
+      "id": "financing_text",
+      "label": "Financing line",
+      "info": "Small line under the checkout button.",
+      "default": "Build Now, Pay Later"
+    },
+    {
+      "type": "image_picker",
+      "id": "financing_logo",
+      "label": "Financing logo",
+      "info": "Lender logo after the financing line (Affirm), shown 50×23 px."
+    },
+    {
+      "type": "header",
+      "content": "Empty cart"
+    },
+    {
+      "type": "text",
+      "id": "empty_heading",
+      "label": "Empty heading",
+      "info": "Shown when the cart has no items.",
+      "default": "Your Cart is Empty"
+    },
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "Empty text",
+      "info": "Paragraph under the empty heading.",
+      "default": "Looks like your cart is empty! Feel free to browse our selection and add some items you love."
+    },
+    {
+      "type": "product",
+      "id": "empty_product_1",
+      "label": "Card 1 product",
+      "info": "First deck card in the empty cart (Pressure Treated wood kit)."
+    },
+    {
+      "type": "text",
+      "id": "empty_label_1",
+      "label": "Card 1 label",
+      "info": "Text of the first card; leave empty to use the product title.",
+      "default": "Pressure Treated Deck"
+    },
+    {
+      "type": "image_picker",
+      "id": "empty_image_1",
+      "label": "Card 1 image",
+      "info": "52×52 px picture of the first card; leave empty to use the product image."
+    },
+    {
+      "type": "product",
+      "id": "empty_product_2",
+      "label": "Card 2 product",
+      "info": "Second deck card in the empty cart (Composite kit)."
+    },
+    {
+      "type": "text",
+      "id": "empty_label_2",
+      "label": "Card 2 label",
+      "info": "Text of the second card; leave empty to use the product title.",
+      "default": "Composite Deck"
+    },
+    {
+      "type": "image_picker",
+      "id": "empty_image_2",
+      "label": "Card 2 image",
+      "info": "52×52 px picture of the second card; leave empty to use the product image."
+    },
+    {
+      "type": "text",
+      "id": "shop_all_label",
+      "label": "Shop all button label",
+      "info": "Green pill at the bottom of the empty cart.",
+      "default": "Shop All"
+    },
+    {
+      "type": "url",
+      "id": "shop_all_link",
+      "label": "Shop all button link",
+      "info": "Where the Shop all pill goes (Deck Kits collection).",
+      "default": "/collections/all"
+    }
+  ]
+}
+{% endschema %}
