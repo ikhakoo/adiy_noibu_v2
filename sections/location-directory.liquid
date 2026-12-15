@@ -1,0 +1,303 @@
+{%- comment -%}
+  location-directory (#38): Directory "Browse deck guides by state" — region tabs with counts, the
+  "Only states with city guides" toggle, one tile per state grouped by region, and the JSON search index
+  that the hero-split `search` block's "Find my guide" form uses.
+  Template: page.deck-builders-near-me.
+  Data: the 50-state skeleton (name, abbreviation, region) comes from the "States" setting so the page works
+  before any import; each state is then enriched from its `city_seo_state` metaobject entry (handle = state
+  handle, e.g. new-york): page (page_reference), cities (list; name + page/page_handle), directory_teaser,
+  delivery_available (false = "Kit delivery not available" tile, not a link).
+  The city panel is NOT drawn in the wireframe: tiles with cities link to the state page (BUILD_PLAN §7).
+  Dependencies: section-style, icon (arrow), assets/section-location-directory.css, assets/location-directory.js.
+{%- endcomment -%}
+{{ 'section-location-directory.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'location-directory.js' | asset_url }}" defer="defer"></script>
+{%- render 'section-style', section: section -%}
+
+{%- liquid
+  assign ld_regions = section.settings.states | strip_newlines | split: ';'
+  assign ld_off = section.settings.unavailable | downcase | split: ','
+  assign ld_off_key = '|'
+  for o in ld_off
+    assign ld_off_key = ld_off_key | append: o | strip | handle | append: '|'
+  endfor
+  assign ld_total = 0
+  assign ld_index = ''
+  assign ld_itemlist = ''
+  assign ld_pos = 0
+  assign ld_tabs = ''
+  assign ld_tag = section.settings.heading_tag | default: 'h2'
+  case ld_tag
+    when 'h1'
+      assign ld_sub_tag = 'h2'
+      assign ld_tile_tag = 'h3'
+    when 'h2'
+      assign ld_sub_tag = 'h3'
+      assign ld_tile_tag = 'h4'
+    else
+      assign ld_sub_tag = 'h4'
+      assign ld_tile_tag = 'p'
+  endcase
+-%}
+
+{%- capture ld_groups -%}
+  {%- for ld_region in ld_regions -%}
+    {%- liquid
+      assign ld_parts = ld_region | split: '='
+      assign ld_region_name = ld_parts[0] | strip
+      if ld_region_name == blank
+        continue
+      endif
+      assign ld_region_key = ld_region_name | handle
+      assign ld_states = ld_parts[1] | split: ','
+      assign ld_region_count = 0
+      assign ld_region_cities = 0
+    -%}
+    {%- capture ld_tiles -%}
+      {%- for ld_state in ld_states -%}
+        {%- liquid
+          assign ld_bits = ld_state | split: ':'
+          assign ld_name = ld_bits[0] | strip
+          if ld_name == blank
+            continue
+          endif
+          assign ld_abbr = ld_bits[1] | strip
+          assign ld_handle = ld_name | handle
+          assign ld_entry = metaobjects.city_seo_state[ld_handle]
+          assign ld_url = section.settings.url_pattern | replace: '[handle]', ld_handle
+          assign ld_cities = nil
+          assign ld_city_count = 0
+          assign ld_kind = 'guide'
+          if ld_entry != blank
+            if ld_entry.abbreviation.value != blank
+              assign ld_abbr = ld_entry.abbreviation.value
+            endif
+            if ld_entry.page.value != blank
+              assign ld_url = ld_entry.page.value.url
+            endif
+            assign ld_cities = ld_entry.cities.value
+            assign ld_city_count = ld_cities.size | default: 0
+            if ld_city_count > 0
+              assign ld_kind = 'cities'
+            endif
+            if ld_entry.delivery_available.value == false
+              assign ld_kind = 'off'
+            endif
+          endif
+          assign ld_key = '|' | append: ld_handle | append: '|'
+          if ld_off_key contains ld_key
+            assign ld_kind = 'off'
+          endif
+          assign ld_region_count = ld_region_count | plus: 1
+          assign ld_total = ld_total | plus: 1
+
+          assign ld_sub = ''
+          assign ld_city_json = ''
+          if ld_kind == 'cities'
+            assign ld_region_cities = ld_region_cities | plus: 1
+            for c in ld_cities
+              assign c_name = c.name.value | default: c.title.value
+              assign c_url = c.page.value.url
+              if c_url == blank and c.page_handle.value != blank
+                assign c_url = '/pages/' | append: c.page_handle.value
+              endif
+              if c_url == blank
+                assign c_url = c.link.value | default: ld_url
+              endif
+              if forloop.index == 1
+                assign ld_sub = c_name
+              elsif forloop.index == 2
+                assign ld_sub = ld_sub | append: ' · ' | append: c_name
+              endif
+              assign j_cn = c_name | json
+              assign j_cu = c_url | json
+              assign ld_city_json = ld_city_json | append: '[' | append: j_cn | append: ',' | append: j_cu | append: '],'
+            endfor
+            if ld_entry.directory_teaser.value != blank
+              assign ld_sub = ld_entry.directory_teaser.value
+            endif
+            if ld_city_count > 2
+              assign ld_more = ld_city_count | minus: 2
+              assign ld_more_label = section.settings.more_label | replace: '[count]', ld_more
+              assign ld_sub = ld_sub | append: ' ' | append: ld_more_label
+            endif
+          endif
+
+          if ld_kind != 'off'
+            assign ld_pos = ld_pos | plus: 1
+            assign j_n = ld_name | json
+            assign j_u = request.origin | append: ld_url | json
+            capture ld_li
+              echo '{"@type":"ListItem","position":' | append: ld_pos | append: ',"name":' | append: j_n | append: ',"url":' | append: j_u | append: '}'
+            endcapture
+            if ld_itemlist != ''
+              assign ld_itemlist = ld_itemlist | append: ','
+            endif
+            assign ld_itemlist = ld_itemlist | append: ld_li
+          endif
+
+          assign ld_city_json = ld_city_json | remove_last: ','
+          assign j_n = ld_name | json
+          assign j_a = ld_abbr | json
+          assign j_h = ld_handle | json
+          assign j_u = ld_url | json
+          assign j_r = ld_region_key | json
+          assign j_off = 'false'
+          if ld_kind == 'off'
+            assign j_off = 'true'
+          endif
+          capture ld_idx
+            echo '{"n":' | append: j_n | append: ',"a":' | append: j_a | append: ',"h":' | append: j_h | append: ',"u":' | append: j_u | append: ',"r":' | append: j_r | append: ',"off":' | append: j_off | append: ',"c":[' | append: ld_city_json | append: ']}'
+          endcapture
+          if ld_index != ''
+            assign ld_index = ld_index | append: ','
+          endif
+          assign ld_index = ld_index | append: ld_idx
+          assign ld_pill = section.settings.cities_pill_label | replace: '[count]', ld_city_count
+        -%}
+        <li class="ld-tile-wrap" data-ld-tile data-region="{{ ld_region_key }}" data-handle="{{ ld_handle }}"{% if ld_kind == 'cities' %} data-has-cities{% endif %}>
+          {%- if ld_kind == 'off' -%}
+            <div class="ld-tile ld-tile--off" id="state-{{ ld_handle }}">
+              <span class="ld-tile__top"><span class="ld-tile__badge" aria-hidden="true">{{ ld_abbr | escape }}</span></span>
+              <{{ ld_tile_tag }} class="ld-tile__name">{{ ld_name | escape }}</{{ ld_tile_tag }}>
+              <span class="ld-tile__sub">{{ section.settings.off_label | escape }}</span>
+            </div>
+          {%- else -%}
+            <div class="ld-tile ld-tile--{{ ld_kind }}" id="state-{{ ld_handle }}" tabindex="-1">
+              <span class="ld-tile__top">
+                <span class="ld-tile__badge" aria-hidden="true">{{ ld_abbr | escape }}</span>
+                {%- if ld_kind == 'cities' -%}
+                  <span class="ld-tile__pill">{{ ld_pill | escape }}</span>
+                {%- else -%}
+                  <span class="ld-tile__arrow" aria-hidden="true">{%- render 'icon', name: 'arrow', size: 16 -%}</span>
+                {%- endif -%}
+              </span>
+              <{{ ld_tile_tag }} class="ld-tile__name">
+                <a class="ld-tile__link" href="{{ ld_url }}">{{ ld_name | escape }}</a>
+              </{{ ld_tile_tag }}>
+              {%- if ld_kind == 'cities' -%}
+                <span class="ld-tile__sub ld-tile__sub--cities">{{ ld_sub | escape }}</span>
+              {%- else -%}
+                <span class="ld-tile__sub">{{ section.settings.guide_label | escape }}</span>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    {%- endcapture -%}
+    {%- assign ld_count_label = section.settings.region_count_label | replace: '[count]', ld_region_count | replace: '[cities]', ld_region_cities -%}
+    <div class="ld-region" data-ld-region="{{ ld_region_key }}" data-count="{{ ld_region_count }}">
+      <div class="ld-region__head">
+        <{{ ld_sub_tag }} class="ld-region__title" id="{{ section.id }}-{{ ld_region_key }}">{{ ld_region_name | escape }}</{{ ld_sub_tag }}>
+        <span class="ld-region__count">{{ ld_count_label | escape }}</span>
+      </div>
+      <ul class="ld-grid" role="list" aria-labelledby="{{ section.id }}-{{ ld_region_key }}">
+        {{- ld_tiles -}}
+      </ul>
+    </div>
+    {%- capture ld_tab -%}
+      <button type="button" class="ld-tab" data-ld-tab="{{ ld_region_key }}" aria-pressed="false">
+        {{- section.settings.region_tab_label | replace: '[region]', ld_region_name | replace: '[count]', ld_region_count | escape -}}
+      </button>
+    {%- endcapture -%}
+    {%- assign ld_tabs = ld_tabs | append: ld_tab -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+<location-directory
+  class="ld scheme-{{ section.settings.color_scheme }}"
+  {% if section.settings.anchor_id != blank %}id="{{ section.settings.anchor_id | handle }}"{% endif %}
+  data-msg-empty="{{ section.settings.msg_empty | escape }}"
+  data-msg-found="{{ section.settings.msg_found | escape }}"
+  data-msg-none="{{ section.settings.msg_none | escape }}"
+>
+  <div class="ld__inner">
+    <div class="ld__head">
+      <div class="ld__copy">
+        {%- if section.settings.heading != blank -%}
+          <{{ ld_tag }} class="ld__title">{{ section.settings.heading | escape }}</{{ ld_tag }}>
+        {%- endif -%}
+        {%- if section.settings.text != blank -%}
+          <p class="ld__intro">{{ section.settings.text | escape }}</p>
+        {%- endif -%}
+      </div>
+      <div class="ld__controls">
+        <div class="ld-tabs" role="group" aria-label="{{ section.settings.tabs_label | escape }}">
+          <button type="button" class="ld-tab is-active" data-ld-tab="all" aria-pressed="true">
+            {{- section.settings.all_label | replace: '[count]', ld_total | escape -}}
+          </button>
+          {{- ld_tabs -}}
+        </div>
+        {%- if section.settings.show_toggle -%}
+          <label class="ld-toggle">
+            <input type="checkbox" class="ld-toggle__input" data-ld-toggle role="switch">
+            <span class="ld-toggle__track" aria-hidden="true"><i class="ld-toggle__knob"></i></span>
+            <span class="ld-toggle__label">{{ section.settings.toggle_label | escape }}</span>
+          </label>
+        {%- endif -%}
+      </div>
+    </div>
+
+    {{ ld_groups }}
+
+    <p class="ld__empty" data-ld-empty hidden>{{ section.settings.msg_filter_empty | escape }}</p>
+    <p class="visually-hidden" role="status" data-ld-status></p>
+  </div>
+
+  <script type="application/json" data-ld-index>[{{ ld_index }}]</script>
+</location-directory>
+
+{%- if section.settings.emit_itemlist and ld_itemlist != '' -%}
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"ItemList","name":{{ section.settings.heading | json }},"itemListElement":[{{ ld_itemlist }}]}
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Location directory",
+  "tag": "section",
+  "class": "section section-location-directory",
+  "limit": 1,
+  "enabled_on": { "templates": ["page"] },
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Browse deck guides by state", "info": "Section title above the region tabs." },
+    { "type": "select", "id": "heading_tag", "label": "Heading tag", "default": "h2", "info": "HTML level of the title. Region names and tiles step down from it.", "options": [
+      { "value": "h1", "label": "H1" }, { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }, { "value": "h4", "label": "H4" }, { "value": "p", "label": "Paragraph" }
+    ] },
+    { "type": "textarea", "id": "text", "label": "Intro", "default": "Pick your state for statewide costs and permit rules. States with a city count also have local guides for their busiest deck markets — open one to see its cities.", "info": "Paragraph under the title." },
+    { "type": "text", "id": "tabs_label", "label": "Tabs accessible name", "default": "Filter states by region", "info": "Read by screen readers for the region tab group (not visible)." },
+    { "type": "text", "id": "all_label", "label": "All tab label", "default": "All [count]", "info": "First tab. [count] = number of state tiles." },
+    { "type": "text", "id": "region_tab_label", "label": "Region tab label", "default": "[region] · [count]", "info": "One tab per region. [region] = name, [count] = its states." },
+    { "type": "text", "id": "region_count_label", "label": "Region count line", "default": "[count] states · [cities] with city guides", "info": "Shown next to each region heading. [cities] = states with city guides." },
+    { "type": "checkbox", "id": "show_toggle", "label": "Show the city-guides toggle", "default": true, "info": "Switch that hides states without city guides." },
+    { "type": "text", "id": "toggle_label", "label": "Toggle label", "default": "Only states with city guides", "info": "Text next to the switch." },
+    { "type": "text", "id": "guide_label", "label": "State guide line", "default": "Open state guide", "info": "Second line of a tile for a state without city guides." },
+    { "type": "text", "id": "cities_pill_label", "label": "City count pill", "default": "[count] city guides", "info": "Pill on tiles of states with city guides. [count] = number of cities." },
+    { "type": "text", "id": "more_label", "label": "More cities suffix", "default": "+ [count] more", "info": "Appended to the two-city teaser, e.g. Buffalo · Brentwood + 8 more." },
+    { "type": "text", "id": "off_label", "label": "No-delivery line", "default": "Kit delivery not available", "info": "Second line of tiles for states without kit delivery (not clickable)." },
+    { "type": "text", "id": "msg_filter_empty", "label": "No states shown message", "default": "No state matches these filters.", "info": "Shown when the tab and toggle hide every tile (not drawn in the wireframe)." },
+    { "type": "header", "content": "Find my guide (hero search)" },
+    { "type": "paragraph", "content": "The hero-split search block's form must carry data-location-search. This section handles its submit (prototype behaviour: find, then jump to the tile)." },
+    { "type": "text", "id": "msg_empty", "label": "Empty search message", "default": "Type a state or city name first.", "info": "Shown under the hero search when it is submitted empty." },
+    { "type": "text", "id": "msg_found", "label": "Found message", "default": "Guide found: [name]", "info": "Shown when a state or city matches. [name] = the match." },
+    { "type": "text", "id": "msg_none", "label": "Not found message", "default": "We could not find that place. Try the full state name.", "info": "Shown when nothing matches." },
+    { "type": "header", "content": "Data" },
+    { "type": "textarea", "id": "states", "label": "States by region", "default": "Northeast=Connecticut:CT,Maine:ME,Massachusetts:MA,New Hampshire:NH,New Jersey:NJ,New York:NY,Pennsylvania:PA,Rhode Island:RI,Vermont:VT;Midwest=Illinois:IL,Indiana:IN,Iowa:IA,Kansas:KS,Michigan:MI,Minnesota:MN,Missouri:MO,Nebraska:NE,North Dakota:ND,Ohio:OH,South Dakota:SD,Wisconsin:WI;South=Alabama:AL,Arkansas:AR,Delaware:DE,Florida:FL,Georgia:GA,Kentucky:KY,Louisiana:LA,Maryland:MD,Mississippi:MS,North Carolina:NC,Oklahoma:OK,South Carolina:SC,Tennessee:TN,Texas:TX,Virginia:VA,West Virginia:WV;West=Alaska:AK,Arizona:AZ,California:CA,Colorado:CO,Hawaii:HI,Idaho:ID,Montana:MT,Nevada:NV,New Mexico:NM,Oregon:OR,Utah:UT,Washington:WA,Wyoming:WY", "info": "Region=State:AB,… separated by ;. Order = tab and tile order. City guides, links and teasers come from the City SEO · State metaobject." },
+    { "type": "text", "id": "unavailable", "label": "States without kit delivery", "default": "Alaska, Hawaii", "info": "Comma list. Also set by delivery_available = false on the state's metaobject." },
+    { "type": "text", "id": "url_pattern", "label": "State page URL pattern", "default": "/pages/deck-builders-[handle]", "info": "Used when the metaobject has no page reference. [handle] = state handle." },
+    { "type": "header", "content": "SEO" },
+    { "type": "checkbox", "id": "emit_itemlist", "label": "Output ItemList schema", "default": true, "info": "JSON-LD list of the state guides on this page." },
+    { "type": "header", "content": "Style" },
+    { "type": "select", "id": "color_scheme", "label": "Colour scheme", "default": "surface", "info": "Section background and text colours.", "options": [
+      { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface (light grey)" }, { "value": "brand-soft", "label": "Brand soft" }, { "value": "brand", "label": "Brand" }, { "value": "ink", "label": "Ink" }
+    ] },
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 96, "info": "Space above the section (desktop; phone scales down)." },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 96, "info": "Space below the section." },
+    { "type": "text", "id": "anchor_id", "label": "Anchor ID", "default": "states", "info": "Lets links jump here, e.g. #states (the Directory FAQ links to it)." }
+  ],
+  "presets": [{ "name": "Location directory" }]
+}
+{% endschema %}
