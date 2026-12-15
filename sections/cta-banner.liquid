@@ -211,35 +211,6 @@
   "settings": [
     {
       "type": "header",
-      "content": "Style"
-    },
-    {
-      "type": "select",
-      "id": "style",
-      "label": "Style",
-      "info": "Consultant = dark band with card (footer). Brand = green band. Ink = dark centred band with cards. Landing = slim green band (split layout) or dark closing band (centred layout).",
-      "options": [
-        { "value": "consultant", "label": "Consultant (dark card)" },
-        { "value": "brand", "label": "Brand (green)" },
-        { "value": "ink", "label": "Ink (dark, centred)" },
-        { "value": "landing", "label": "Landing" }
-      ],
-      "default": "consultant"
-    },
-    {
-      "type": "text",
-      "id": "hide_on",
-      "label": "Hide on templates",
-      "info": "Comma-separated template names where this banner is not shown, e.g. page.tracking (used by the footer copy)."
-    },
-    {
-      "type": "text",
-      "id": "inset_on",
-      "label": "Extra inset on pages",
-      "info": "Comma-separated page handles or template names where the card sits further in (28 px more all round on phones, 28 / 70 px on desktop), e.g. the policy pages."
-    },
-    {
-      "type": "header",
       "content": "Layout"
     },
     {
@@ -262,12 +233,23 @@
       "info": "Shows the band as a rounded card inside the page width on a white section (Partners final CTA).",
       "default": false
     },
-    { "type": "select", "id": "button_size", "label": "Button size", "options": [ { "value": "default", "label": "Standard (47 px)" }, { "value": "caps", "label": "Location caps (53 px)" }, { "value": "caps_spaced", "label": "Spaced caps (51 px)" }, { "value": "caps_square", "label": "Square caps (53 px)" }, { "value": "caps_square_s", "label": "Square caps small (48 px)" }, { "value": "pill_l", "label": "Pill large (54 px)" }, { "value": "pill_l_caps", "label": "Pill large caps (56 px)" }, { "value": "pill_xl", "label": "Pill extra large (58 px)" }, { "value": "pill_m", "label": "Pill medium (53 px)" }, { "value": "text_l", "label": "Large text (47 px)" }, { "value": "text_s", "label": "Small text (47 px)" }, { "value": "wide", "label": "Wide (54 px)" } ], "default": "default", "info": "Size and lettering of this section's buttons; colours come from each button's style. Text links and card buttons keep their own size. Location caps = State and City pages (spaced caps = State comparison). Square caps = material and size pages (small = cross-link). Pill large = Financing and RV (caps = RV steps). Pill extra large / medium = Deck vs Patio. Large / small text = Why A-DIY bands / About cards. Wide = Contact." },
+    {
+      "type": "text",
+      "id": "hide_on",
+      "label": "Hide on templates",
+      "info": "Comma-separated template names where this banner is not shown, e.g. page.tracking (used by the footer copy)."
+    },
+    {
+      "type": "text",
+      "id": "inset_on",
+      "label": "Extra inset on pages",
+      "info": "Comma-separated page handles or template names where the card sits further in (28 px more all round on phones, 28 / 70 px on desktop), e.g. the policy pages."
+    },
     {
       "type": "range",
       "id": "padding_top",
-      "label": "Top padding",
-      "info": "Space above the banner (phones use 75%).",
+      "label": "Top padding (desktop)",
+      "info": "Space above the banner on desktop (phones use 75% unless set below).",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -277,8 +259,8 @@
     {
       "type": "range",
       "id": "padding_bottom",
-      "label": "Bottom padding",
-      "info": "Space below the banner (phones use 75%).",
+      "label": "Bottom padding (desktop)",
+      "info": "Space below the banner on desktop (phones use 75% unless set below).",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -286,23 +268,60 @@
       "default": 36
     },
     {
-      "type": "number",
-      "id": "padding_top_mobile",
-      "label": "Top padding (phone)",
-      "info": "Phone px. Leave empty to use 75% of the top padding. Used by the centred dark band (State and City pages)."
+      "type": "checkbox",
+      "id": "padding_mobile_auto",
+      "label": "Phone padding: 75% of desktop",
+      "default": true,
+      "info": "On: phones use 75% of the top and bottom padding above. Off: set the phone padding with the two sliders below (the centred dark band on State and City pages uses 56 px)."
     },
     {
-      "type": "number",
+      "type": "range",
+      "id": "padding_top_mobile",
+      "visible_if": "{{ section.settings.padding_mobile_auto == false }}",
+      "label": "Top padding (phone)",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 28,
+      "info": "Space above the banner on phones."
+    },
+    {
+      "type": "range",
       "id": "padding_bottom_mobile",
+      "visible_if": "{{ section.settings.padding_mobile_auto == false }}",
       "label": "Bottom padding (phone)",
-      "info": "Phone px. Leave empty to use 75% of the bottom padding. Used by the centred dark band (State and City pages)."
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 28,
+      "info": "Space below the banner on phones."
     },
     {
       "type": "text",
       "id": "anchor_id",
       "label": "Anchor ID",
       "info": "Optional id so in-page links (e.g. #cta) can scroll to this banner."
-    }
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "select",
+      "id": "style",
+      "label": "Style",
+      "info": "Consultant = dark band with card (footer). Brand = green band. Ink = dark centred band with cards. Landing = slim green band (split layout) or dark closing band (centred layout).",
+      "options": [
+        { "value": "consultant", "label": "Consultant (dark card)" },
+        { "value": "brand", "label": "Brand (green)" },
+        { "value": "ink", "label": "Ink (dark, centred)" },
+        { "value": "landing", "label": "Landing" }
+      ],
+      "default": "consultant"
+    },
+    { "type": "select", "id": "button_size", "label": "Button size", "options": [ { "value": "default", "label": "Standard, 47 px" }, { "value": "caps", "label": "Caps, 53 px" }, { "value": "caps_spaced", "label": "Caps, extra letter spacing, 51 px" }, { "value": "caps_square", "label": "Caps, square corners, 53 px" }, { "value": "caps_square_s", "label": "Caps, square corners, small, 48 px" }, { "value": "pill_l", "label": "Pill, large, 54 px" }, { "value": "pill_l_caps", "label": "Pill, large caps, 56 px" }, { "value": "pill_xl", "label": "Pill, extra large, 58 px" }, { "value": "pill_m", "label": "Pill, medium, 53 px" }, { "value": "text_l", "label": "Standard, large text, 47 px" }, { "value": "text_s", "label": "Standard, small text, 47 px" }, { "value": "wide", "label": "Wide, 54 px" } ], "default": "default", "info": "Size and lettering of this section's buttons; colours come from each button's style. Text links and card buttons keep their own size. Used on: Caps = State and City pages (extra letter spacing = State comparison). Caps, square corners = material and size pages (small = cross-links). Pill, large = Financing and RV (large caps = RV steps). Pill, extra large / medium = Deck vs Patio. Large / small text = Why A-DIY bands / About cards. Wide = Contact." }
   ],
   "blocks": [
     {
@@ -431,7 +450,7 @@
           "type": "select",
           "id": "style_1",
           "label": "Button 1 style",
-          "info": "Look of the first button (button snippet variants).",
+          "info": "Look of the first button.",
           "options": [
             { "value": "primary", "label": "Primary (green)" },
             { "value": "light", "label": "Light (white)" },
