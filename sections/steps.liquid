@@ -66,9 +66,10 @@
                 assign t = ss.step_1_text | newline_to_br | prepend: '<p>' | append: '</p>'
               endif
             -%}
+            {%- assign default_icon = 'cart,truck,tool,shield,check,check,check,check' | split: ',' | slice: forloop.index0 | first -%}
             {%- capture t -%}{%- render 'deck-tokens', text: t, ds: ds, dm: dm -%}{%- endcapture -%}
             {%- capture title -%}{%- render 'deck-tokens', text: card.title.value, ds: ds, dm: dm -%}{%- endcapture -%}
-            {%- render 'steps-item', n: forloop.index, title: title, text: t, icon_image: card.icon.value, icon: 'check', phase: card.eyebrow.value, ss: ss, item_tag: item_tag -%}
+            {%- render 'steps-item', n: forloop.index, title: title, text: t, icon_image: card.icon.value, icon: default_icon, phase: card.eyebrow.value, ss: ss, item_tag: item_tag -%}
           {%- endfor -%}
         </ol>
       {%- else -%}
@@ -132,7 +133,7 @@
     { "type": "richtext", "id": "text", "label": "Intro", "info": "Text under the heading. Tokens allowed." },
     { "type": "checkbox", "id": "use_page_intro", "label": "Use the page's timeline intro", "info": "The size page's or deck material's timeline_intro replaces the intro above when set.", "default": true },
     { "type": "text", "id": "step_label", "label": "Step label", "info": "[n] becomes the step number. Blank hides the label.", "default": "Step [n]" },
-    { "type": "textarea", "id": "step_1_text", "label": "First step text override", "info": "Size pages: replaces the first step's text. Tokens: [size], [material]." },
+    { "type": "textarea", "id": "step_1_text", "label": "First step text override", "info": "Size pages: replaces the first step's text. Tokens: [size], [material], [deposit] (reserve deposit from theme settings)." },
     { "type": "text", "id": "button_label", "label": "Button label", "info": "Optional button under the steps." },
     { "type": "text", "id": "button_link", "label": "Button link", "info": "A URL, or #chat to open the chat." },
     { "type": "header", "content": "Data" },
