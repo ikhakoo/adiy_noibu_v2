@@ -7,6 +7,7 @@
   - editorial: split variant (DvP story): offset photo with a back panel, ruled eyebrow, lead / quote text blocks.
   - showcase: bordered white card with media + text, photo blocks in a 4-up row under the card (RV story).
   - stacked: centred eyebrow / heading / text above a full-width 1360 x 734 photo (DvP foundation).
+  - content_style mission: About mission card (roomy card, stacked icon list).
   - media_width 47 + head_above: State diagrams (636 / 684 columns, 40 gap, centred).
   - feature: edge-to-edge halves (media width Two fifths = 600 / 840) with editorial type and a translucent inset (DvP ground level).
   Media: image, Shopify video (muted loop while in view, I-37) or YouTube/Vimeo URL (click to load, Dawn deferred-media).
@@ -253,7 +254,7 @@
 {%- assign content_html = content_html | strip -%}
 {%- if has_media or content_html != blank or head_above or rows.size > 0 -%}
   <div
-    class="iwt{% if s.layout == 'editorial' or s.layout == 'stacked' %} iwt--split{% endif %}{% if s.layout == 'feature' %} iwt--halves{% endif %} iwt--{{ s.layout }} iwt--media-{{ s.media_side }} iwt--mw-{{ s.media_width }} iwt--ratio-{{ s.media_ratio }} iwt--fit-{{ s.media_fit }} iwt--align-{{ s.text_align }}{% if s.mobile_media_first %} iwt--m-media-first{% endif %}{% if head_above %} iwt--head-above{% endif %} scheme-{{ s.color_scheme }}"
+    class="iwt{% if s.layout == 'editorial' or s.layout == 'stacked' %} iwt--split{% endif %}{% if s.layout == 'feature' %} iwt--halves{% endif %} iwt--{{ s.layout }} iwt--media-{{ s.media_side }} iwt--mw-{{ s.media_width }} iwt--ratio-{{ s.media_ratio }} iwt--fit-{{ s.media_fit }} iwt--align-{{ s.text_align }}{% if s.mobile_media_first %} iwt--m-media-first{% endif %}{% if head_above %} iwt--head-above{% endif %}{% if s.content_style == 'mission' %} iwt--mission{% endif %} scheme-{{ s.color_scheme }}"
     {% if s.anchor_id != blank %}
       id="{{ s.anchor_id | handleize }}"
     {% endif %}
@@ -432,6 +433,12 @@
       "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Section colour scheme (palette tokens).",
       "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" }, { "value": "brand", "label": "Brand green" }, { "value": "ink", "label": "Black" } ],
       "default": "surface"
+    },
+    {
+      "type": "select", "id": "content_style", "label": "Content style",
+      "info": "Mission = roomy card (60 / 50 px padding, 60 px gap), 13 px eyebrow, 40 px heading, stacked icon list with plain 24 px icons (About).",
+      "options": [ { "value": "standard", "label": "Standard" }, { "value": "mission", "label": "Mission (About)" } ],
+      "default": "standard"
     },
     {
       "type": "select", "id": "card_scheme", "visible_if": "{{ section.settings.layout == 'card' or section.settings.layout == 'compact-banner' }}", "label": "Card colour scheme", "info": "Card / compact banner colour. Pick one that differs from the section background.",
