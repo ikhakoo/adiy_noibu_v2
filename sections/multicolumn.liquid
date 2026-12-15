@@ -8,6 +8,7 @@
   - card_style plain | white | tint | dark | image-top | numbered | list-row | split-panels | choice
   - columns_desktop 1-6, columns_mobile 1-2, or mobile_scroll (horizontal swipe row, 288px cards)
   - media_ratio auto | landscape (16:9) | wide (516x288) | portrait (2:3) | square | classic (406x284)
+  - layout stacked (heading above the grid) | aside (heading, intro and grid left, aside_image photo right; RV best c193-c213)
   Blocks (block headings are title / title_tag; the section heading is heading / heading_tag):
           card (media image / video / icon / number, eyebrow, title, rating, text, list, tags, chip, note, button,
           meters x3, tone), feature (compact text item, e.g. ✗/✓ pain points under a card title),
@@ -82,13 +83,14 @@
   {%- endif -%}
 {%- else -%}
 <div
-  class="section multicolumn scheme-{{ scheme }} multicolumn--{{ s.card_style }} multicolumn--{{ s.container }} multicolumn--m{{ cols_m }} multicolumn--{{ s.type_scale | default: 'default' }}{% if s.boxed %} multicolumn--boxed{% endif %}{% if s.card_border %} multicolumn--bordered{% endif %}{% if s.side_image %} multicolumn--side-image{% endif %}{% if s.mobile_scroll %} multicolumn--scroll{% endif %}{% if s.card_style == 'split-panels' and s.panels_contained %} multicolumn--contained{% endif %}"
+  class="section multicolumn scheme-{{ scheme }} multicolumn--{{ s.card_style }} multicolumn--{{ s.container }} multicolumn--m{{ cols_m }} multicolumn--{{ s.type_scale | default: 'default' }}{% if s.boxed %} multicolumn--boxed{% endif %}{% if s.card_border %} multicolumn--bordered{% endif %}{% if s.side_image %} multicolumn--side-image{% endif %}{% if s.layout == 'aside' %} multicolumn--aside{% endif %}{% if s.mobile_scroll %} multicolumn--scroll{% endif %}{% if s.card_style == 'split-panels' and s.panels_contained %} multicolumn--contained{% endif %}"
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handle }}"
   {% endif %}
   style="--mc-cols: {{ cols_d }};"
 >
   <div class="page-width multicolumn__inner">
+    {%- if s.layout == 'aside' -%}<div class="multicolumn__aside"><div class="multicolumn__aside-text">{%- endif -%}
     {% render 'section-heading',
       eyebrow: s.eyebrow,
       heading: s.heading,
@@ -488,6 +490,16 @@
         {% render 'button', label: s.button_label, link: section_button_link, style: s.button_style %}
       </div>
     {%- endif -%}
+    {%- if s.layout == 'aside' -%}
+      </div>
+      {%- comment -%} Like image-with-text "halves": the photo column keeps its place (grey panel) until a photo is picked. {%- endcomment -%}
+      <div class="multicolumn__aside-media{% if s.aside_image == blank %} multicolumn__aside-media--empty{% endif %}">
+        {%- if s.aside_image != blank -%}
+          {% render 'responsive-image', image: s.aside_image, sizes: '(min-width: 750px) 50vw, 100vw', class: 'multicolumn__aside-img' %}
+        {%- endif -%}
+      </div>
+      </div>
+    {%- endif -%}
   </div>
 </div>
 
@@ -688,10 +700,14 @@
         {
           "value": "contact",
           "label": "Contact cards (icon beside title)"
+        },
+        {
+          "value": "outline",
+          "label": "Outlined cards (grey, thin border)"
         }
       ],
       "default": "image-top",
-      "info": "Contact = icon on the title row (FAQ Email / Phone / Chat). Image on top = Tailored to Your Space. White card + portrait media = video cards. Side-by-side panels = edge-to-edge halves (contractor ✗ vs A-DIY ✓): card Tone Tint greys a panel; use 2 columns, 0 padding. Choice = 'Two paths' on an Ink section: Tone Highlight makes a card brand green. Text cards = deck-type landing cards (tint, square corners). The Card grid presets start from each style."
+      "info": "Contact = icon on the title row (FAQ Email / Phone / Chat). Image on top = Tailored to Your Space. White card + portrait media = video cards. Side-by-side panels = edge-to-edge halves (contractor ✗ vs A-DIY ✓): card Tone Tint greys a panel; use 2 columns, 0 padding. Choice = 'Two paths' on an Ink section: Tone Highlight makes a card brand green. Text cards = deck-type landing cards. Outlined = Financing payment cards (chip on top, link at the bottom). Presets start from each style."
     },
     {
       "type": "range",
@@ -807,6 +823,10 @@
         {
           "value": "narrow",
           "label": "Narrow (1100px content)"
+        },
+        {
+          "value": "wide",
+          "label": "Wide (1360px content, editorial pages)"
         }
       ],
       "default": "narrow",
@@ -832,10 +852,14 @@
         {
           "value": "large",
           "label": "Large (28px titles)"
+        },
+        {
+          "value": "xl",
+          "label": "Extra large (26px brand titles)"
         }
       ],
       "default": "default",
-      "info": "Compact uses smaller card headings and text (partner and landing pages). Medium = 24px titles, 16px text (Still deciding?). Large = 28px titles, 18px text (deck-type, State and Consultation cards)."
+      "info": "Compact uses smaller card headings and text (partner and landing pages). Medium = 24px titles, 16px text (Still deciding?). Large = 28px titles, 18px text (deck-type, State and Consultation cards). Extra large = 26px brand titles, 17px text, 20px intro (Financing ways)."
     },
     {
       "type": "checkbox",
@@ -858,6 +882,30 @@
       "label": "Contained panels",
       "default": false,
       "info": "Side-by-side panels only: rounded grey panels inside the page width, 20px apart, instead of edge-to-edge halves. Card blocks hold the panel title; the Feature blocks after a card are listed inside its panel (Why A-DIY pain points)."
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Section layout",
+      "options": [
+        {
+          "value": "stacked",
+          "label": "Heading above the cards"
+        },
+        {
+          "value": "aside",
+          "label": "Text and cards beside a photo"
+        }
+      ],
+      "default": "stacked",
+      "info": "Beside a photo = heading, intro and a 2-column card grid on the left, a tall photo on the right; on phones the photo goes under the cards (RV 'Best deck for an RV'). Use White cards, 2 columns, left alignment."
+    },
+    {
+      "type": "image_picker",
+      "id": "aside_image",
+      "visible_if": "{{ section.settings.layout == 'aside' }}",
+      "label": "Photo beside the text",
+      "info": "Tall photo (about 9:10). Until one is picked the column shows a grey panel."
     },
     {
       "type": "checkbox",
