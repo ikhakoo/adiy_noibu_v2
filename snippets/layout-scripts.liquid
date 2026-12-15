@@ -1,7 +1,7 @@
 {% comment %}
   layout-scripts: end-of-body globals for Dawn JS (routes, strings) and the A-DIY settings object
   read by assets/adiy-*.js modules (chat, delivery estimate, promo, reserve). Loads assets/adiy-chat.js, adiy-video-card.js and
-  adiy-carousel.js (once per page), the Dawn cart drawer script and, in the theme editor only, adiy-editor.js.
+  adiy-carousel.js (once per page, only where used), the Dawn cart drawer script and, in the theme editor only, adiy-editor.js.
   Used by: layout/theme.liquid, layout/theme.landing.liquid.
   Also prints snippets/stars-sprite (the star <symbol> used by every snippets/stars).
   Depends on: settings (Contact and chat, Promotion, Cart and delivery, Reserve), locales/en.default.json.
@@ -54,7 +54,6 @@
     playSlideshow: `{{ 'sections.slideshow.play_slideshow' | t }}`,
     recipientFormExpanded: `{{ 'recipient.form.expanded' | t }}`,
     recipientFormCollapsed: `{{ 'recipient.form.collapsed' | t }}`,
-    countrySelectorSearchCount: `{{ 'localization.country_results_count' | t: count: '[count]' }}`,
   };
 
   {%- liquid
@@ -102,10 +101,30 @@
   Shared section scripts, loaded once per page here instead of once per section (several sections on most pages use
   them): adiy-video-card.js (<adiy-video-card>: snippets/video-card in image-with-text, multicolumn, reviews-wall,
   video-carousel) and adiy-carousel.js (<adiy-carousel> / <adiy-rotator>: logo-bar, product-cards, video-carousel).
-  Both only define custom elements, so pages without those sections run nothing else.
+  Only on pages that render those elements: the layout passes the captured main content (`html`) and the footer or
+  landing group (`html_extra`); the header group cannot hold these sections (disabled_on header). Always in the
+  theme editor, where a section added there is inserted without a page reload. A layout that passes no `html`
+  (none today) gets both, as before.
 {%- endcomment -%}
-<script src="{{ 'adiy-video-card.js' | asset_url }}" defer="defer"></script>
-<script src="{{ 'adiy-carousel.js' | asset_url }}" defer="defer"></script>
+{%- liquid
+  assign page_html = html | append: html_extra
+  assign load_video_card = true
+  assign load_carousel = true
+  if html != blank and request.design_mode == false
+    unless page_html contains '<adiy-video-card'
+      assign load_video_card = false
+    endunless
+    unless page_html contains '<adiy-carousel' or page_html contains '<adiy-rotator'
+      assign load_carousel = false
+    endunless
+  endif
+-%}
+{%- if load_video_card -%}
+  <script src="{{ 'adiy-video-card.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+{%- if load_carousel -%}
+  <script src="{{ 'adiy-carousel.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
 
 {%- if settings.cart_type == 'drawer' -%}
   <script src="{{ 'cart-drawer.js' | asset_url }}" defer="defer"></script>

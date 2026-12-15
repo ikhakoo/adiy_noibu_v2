@@ -20,7 +20,9 @@
       {{ 'accessibility.skip_to_text' | t }}
     </a>
 
-    {% sections 'landing-group' %}
+    {%- comment -%} Captured for snippets/layout-scripts (custom elements used on the page), printed right away. {%- endcomment -%}
+    {%- capture adiy_landing -%}{% sections 'landing-group' %}{%- endcapture -%}
+    {{ adiy_landing }}
 
     <main
       id="MainContent"
@@ -40,10 +42,12 @@
       not hold back the first paint of the header and hero. Section id stays `cart-drawer` (Dawn cart.js,
       cart-drawer.js and product-form.js re-render it through the Section Rendering API).
     {%- endcomment -%}
+    {%- render 'layout-standard-events', position: 'body' -%}
+
     {%- if settings.cart_type == 'drawer' -%}
       {%- section 'cart-drawer' -%}
     {%- endif -%}
 
-    {%- render 'layout-scripts' -%}
+    {%- render 'layout-scripts', html: adiy_content, html_extra: adiy_landing -%}
   </body>
 </html>
