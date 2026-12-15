@@ -4,7 +4,8 @@
   the template JSON with "layout": "theme.landing"), plus any future campaign landing page.
   Same head and scripts as layout/theme.liquid (snippets/layout-head, snippets/layout-scripts), so tokens, Outfit,
   meta and Organization/WebSite JSON-LD are identical. The cart drawer is kept so Add to cart still works.
-  Top bar: section group sections/landing-group.json (announcement-bar, style landing; added by the landing agent).
+  Top bar: each landing template has its own landing-topbar section (the two boards word it differently).
+  sections/landing-group.json is rendered here but left empty: a spare slot for a shared bar on future landing pages.
 {% endcomment %}
 <!doctype html>
 <html class="js" lang="{{ request.locale.iso_code }}">
@@ -18,10 +19,6 @@
       {{ 'accessibility.skip_to_text' | t }}
     </a>
 
-    {%- if settings.cart_type == 'drawer' -%}
-      {%- section 'cart-drawer' -%}
-    {%- endif -%}
-
     {% sections 'landing-group' %}
 
     <main
@@ -33,6 +30,15 @@
     >
       {%- render 'layout-content', html: content_for_layout -%}
     </main>
+
+    {%- comment -%}
+      Cart drawer after the page content: it is a fixed overlay (hidden until opened), so its markup and CSS must
+      not hold back the first paint of the header and hero. Section id stays `cart-drawer` (Dawn cart.js,
+      cart-drawer.js and product-form.js re-render it through the Section Rendering API).
+    {%- endcomment -%}
+    {%- if settings.cart_type == 'drawer' -%}
+      {%- section 'cart-drawer' -%}
+    {%- endif -%}
 
     {%- render 'layout-scripts' -%}
   </body>

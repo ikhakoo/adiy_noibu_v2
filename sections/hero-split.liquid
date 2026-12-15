@@ -12,7 +12,7 @@
   resolved by snippets location-context, so one State template serves every state page.
   Image alt: the file's alt in Files, else the image_alt setting (bindable to state_seo.hero_image_alt).
 {% endcomment %}
-{{ 'section-hero-split.css' | asset_url | stylesheet_tag }}
+{% render 'section-css', file: 'section-hero-split.css', section: section %}
 {%- render 'section-style', section: section -%}
 
 {%- liquid
@@ -132,15 +132,15 @@
                 capture crumb_current
                   render 'token-replace', text: block.settings.current_label, state: hs_loc[0], city: hs_loc[1], abbr: hs_loc[2]
                 endcapture
-                assign crumb_current = crumb_current | strip
+                assign crumb_current = crumb_current | strip | replace: '|', '–'
                 capture crumb_parent
                   render 'token-replace', text: block.settings.parent_label, state: hs_loc[0], city: hs_loc[1], abbr: hs_loc[2]
                 endcapture
-                assign crumb_parent = crumb_parent | strip
+                assign crumb_parent = crumb_parent | strip | replace: '|', '–'
                 if crumb_current == blank
-                  assign crumb_current = page.title | default: page_title
+                  assign crumb_current = page.title | default: page_title | replace: '|', '–'
                 endif
-                assign crumbs = 'Home|' | append: routes.root_url
+                assign crumbs = 'adiy.breadcrumbs.home' | t | append: '|' | append: routes.root_url
                 if crumb_parent != blank
                   assign crumbs = crumbs | append: '||' | append: crumb_parent | append: '|' | append: block.settings.parent_link
                 endif

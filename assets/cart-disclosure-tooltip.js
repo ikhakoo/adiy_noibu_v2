@@ -1,4 +1,7 @@
 (function () {
+  // May be printed once per cart line (snippets/cart-disclosure-indicator): bind the listeners only once.
+  if (window.cartDisclosureTooltipReady) return;
+  window.cartDisclosureTooltipReady = true;
   // Keeps the cart disclosure hover tooltip within the viewport.
   // On hover we measure the tooltip and set a `--cart-disclosure-tooltip-shift`
   // custom property that nudges it back into view;

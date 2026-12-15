@@ -6,15 +6,18 @@
   Depends on: assets/section-video.css, component-deferred-media.css, global.js (<deferred-media>, pauses other media),
   snippets section-style, section-heading, responsive-image, icon.
 {% endcomment %}
-{{ 'component-deferred-media.css' | asset_url | stylesheet_tag }}
-{{ 'section-video.css' | asset_url | stylesheet_tag }}
+{%- unless template.name == 'product' -%}
+  {%- comment -%} On product pages main-product already loads component-deferred-media.css. {%- endcomment -%}
+  {% render 'section-css', file: 'component-deferred-media.css', section: section %}
+{%- endunless -%}
+{% render 'section-css', file: 'section-video.css', section: section %}
 {% render 'section-style', section: section %}
 
 {%- liquid
   assign s = section.settings
   assign video_id = s.video.id | default: s.video_url.id
   assign video_label = s.description | default: s.video.alt | default: s.heading | strip_html
-  assign play_label = 'Play video: ' | append: video_label
+  assign play_label = 'products.product.media.play_video' | t | append: ': ' | append: video_label
   assign poster = s.cover_image | default: s.video.preview_image
 -%}
 
@@ -49,7 +52,17 @@
               class: 'video-block__img',
               decorative: true
             %}
-          {%- else -%}
+          {%- elsif s.video == blank and s.video_url.type == 'youtube' -%}
+            {%- comment -%} No cover picked: YouTube's own thumbnail for this video (owner decision), 480×360 {%- endcomment -%}
+            <img
+              src="https://i.ytimg.com/vi/{{ s.video_url.id }}/hqdefault.jpg"
+              class="video-block__img"
+              alt=""
+              width="480"
+              height="360"
+              loading="lazy"
+            >
+          {%- elsif request.design_mode -%}
             {{ 'hero-apparel-3' | placeholder_svg_tag: 'video-block__img placeholder-svg' }}
           {%- endif -%}
           <span class="video-block__play" aria-hidden="true">
@@ -181,7 +194,7 @@
       "type": "image_picker",
       "id": "cover_image",
       "label": "Poster image",
-      "info": "Shown until the visitor presses play. Defaults to the video's preview image."
+      "info": "Shown until the visitor presses play. Defaults to the uploaded video's preview image, or YouTube's own thumbnail for a YouTube link."
     },
     {
       "type": "text",

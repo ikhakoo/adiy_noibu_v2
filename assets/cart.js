@@ -12,7 +12,14 @@ class CartRemoveButton extends HTMLElement {
 
 customElements.define('cart-remove-button', CartRemoveButton);
 
-class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement) {
+// Shopify standard-events (cdn.shopify.com module, loaded in snippets/layout-head) can be blocked by ad blockers or
+// fail on a bad network. Fall back to a plain HTMLElement so the cart page and the drawer keep working without it.
+const CartItemsBase =
+  window.StandardEvents && typeof window.StandardEvents.createViewEventElement === 'function'
+    ? window.StandardEvents.createViewEventElement(HTMLElement)
+    : HTMLElement;
+
+class CartItems extends CartItemsBase {
   constructor() {
     super();
     this.lineItemStatusElement =
@@ -45,7 +52,7 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
     // The factory base class auto-dispatches cart:view from the
     // `view-event-payload` attribute (Liquid filter output). The drawer
     // sets `view-event-trigger="manual"` to skip auto-dispatch.
-    super.connectedCallback();
+    if (super.connectedCallback) super.connectedCallback();
 
     this.cartUpdateUnsubscriber = subscribe(PUB_SUB_EVENTS.cartUpdate, (event) => {
       if (event.source === 'cart-items') return;

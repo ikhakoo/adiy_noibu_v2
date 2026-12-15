@@ -6,15 +6,14 @@
   Depends: Dawn main-search.js, facets.js, predictive-search.js; snippets facets, card-product, article-card,
     pagination, section-style; assets/section-main-search.css (A-DIY overrides on Dawn component CSS).
 {% endcomment %}
-{{ 'template-collection.css' | asset_url | stylesheet_tag }}
-{{ 'component-card.css' | asset_url | stylesheet_tag }}
-{{ 'component-price.css' | asset_url | stylesheet_tag }}
-{{ 'component-search.css' | asset_url | stylesheet_tag }}
-{{ 'section-main-search.css' | asset_url | stylesheet_tag }}
+{% render 'section-css', file: 'template-collection.css', section: section %}
+{% render 'section-css', file: 'component-card.css', section: section %}
+{% render 'section-css', file: 'component-search.css', section: section %}
+{% render 'section-css', file: 'section-main-search.css', section: section %}
 {%- render 'section-style', section: section -%}
 
 {%- if section.settings.enable_filtering or section.settings.enable_sorting -%}
-  {{ 'component-facets.css' | asset_url | stylesheet_tag }}
+  {% render 'section-css', file: 'component-facets.css', section: section %}
   <script src="{{ 'facets.js' | asset_url }}" defer="defer"></script>
 {%- endif -%}
 
@@ -261,8 +260,7 @@
                       {%- when 'page' -%}
                         <div class="article-card-wrapper card-wrapper underline-links-hover">
                           <div
-                            class="card card--card card--text ratio color-{{ settings.blog_card_color_scheme }}"
-                            style="--ratio-percent: 100%;"
+                            class="card card--card card--text card--page-result ratio color-{{ settings.blog_card_color_scheme }}"
                           >
                             <div class="card__content">
                               <div class="card__information">

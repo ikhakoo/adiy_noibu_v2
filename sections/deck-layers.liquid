@@ -7,7 +7,7 @@
   then the Intro setting (option).
   Depends on: section-style, responsive-image (core), deck-tokens; assets/section-deck-layers.css, deck-layers.js.
 {% endcomment %}
-{{ 'section-deck-layers.css' | asset_url | stylesheet_tag }}
+{% render 'section-css', file: 'section-deck-layers.css', section: section %}
 <script src="{{ 'deck-layers.js' | asset_url }}" defer="defer"></script>
 {%- render 'section-style', section: section -%}
 
@@ -60,7 +60,7 @@
     </div>
 
     {%- capture items -%}
-      {%- if cards != blank -%}
+      {%- if cards.size > 0 -%}
         {%- for card in cards -%}
           {%- liquid
             assign num = card.value.value | default: forloop.index | append: ''
@@ -100,7 +100,7 @@
     {%- endcapture -%}
 
     {%- capture spots -%}
-      {%- if cards != blank -%}
+      {%- if cards.size > 0 -%}
         {%- for card in cards -%}
           {%- if card.x.value != blank and card.y.value != blank -%}
             <span class="deck-layers__spot" data-spot="{{ forloop.index }}" aria-hidden="true" style="--pos: {{ card.y.value }}% auto auto {{ card.x.value }}%"><i>{{ forloop.index }}</i></span>
@@ -157,7 +157,7 @@
     { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (phone)", "info": "Phone px.", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 72 },
     { "type": "header", "content": "SEO" },
     { "type": "select", "id": "heading_tag", "label": "Heading tag", "info": "Layer titles use H3 under an H2.", "default": "h2",
-      "options": [ { "value": "h1", "label": "H1" }, { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }, { "value": "h4", "label": "H4" }, { "value": "p", "label": "Paragraph" } ] }
+      "options": [ { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }, { "value": "h4", "label": "H4" }, { "value": "p", "label": "Paragraph" } ] }
   ],
   "blocks": [
     {

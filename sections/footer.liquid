@@ -10,20 +10,18 @@
   Dependencies: snippets icon, responsive-image; global settings logo / logo_footer, social_*_link;
   assets/section-footer.css. Spec: specs/css-commerce.md §6, specs/interactions.md I-15, I-69.
 {% endcomment %}
-{{ 'section-footer.css' | asset_url | stylesheet_tag }}
+{% render 'section-css', file: 'section-footer.css', section: section %}
 {%- render 'section-style', section: section -%}
-{%- style -%}
-  #shopify-section-{{ section.id }} {
-    --pad-top: {{ section.settings.padding_top }}px;
-    --pad-bottom: {{ section.settings.padding_bottom }}px;
-  }
-{%- endstyle -%}
 
 {%- liquid
   assign footer_logo = settings.logo_footer | default: settings.logo
   assign form_id = 'FooterNewsletter-' | append: section.id
   assign heading_tag = section.settings.heading_tag | default: 'p'
   assign footer_phone = settings.phone_display | escape
+  comment
+    A link written as just "tel:" in the contact text dials Theme settings > Phone (dial), so the number is typed once.
+  endcomment
+  assign footer_tel = '"tel:' | append: settings.phone_tel | append: '"'
   assign social_count = 0
   if settings.social_facebook_link != blank
     assign social_count = social_count | plus: 1
@@ -135,28 +133,28 @@
               <ul class="adiy-footer__social-list" role="list">
                 {%- if settings.social_facebook_link != blank -%}
                   <li>
-                    <a class="adiy-footer__social-btn" href="{{ settings.social_facebook_link }}" target="_blank" rel="noopener" aria-label="Facebook (opens in a new window)">
+                    <a class="adiy-footer__social-btn" href="{{ settings.social_facebook_link }}" target="_blank" rel="noopener" aria-label="{{ 'general.social.links.facebook' | t }} ({{ 'adiy.accessibility.opens_new_window' | t }})">
                       {%- render 'icon', name: 'facebook', size: 24 -%}
                     </a>
                   </li>
                 {%- endif -%}
                 {%- if settings.social_instagram_link != blank -%}
                   <li>
-                    <a class="adiy-footer__social-btn" href="{{ settings.social_instagram_link }}" target="_blank" rel="noopener" aria-label="Instagram (opens in a new window)">
+                    <a class="adiy-footer__social-btn" href="{{ settings.social_instagram_link }}" target="_blank" rel="noopener" aria-label="{{ 'general.social.links.instagram' | t }} ({{ 'adiy.accessibility.opens_new_window' | t }})">
                       {%- render 'icon', name: 'instagram', size: 24 -%}
                     </a>
                   </li>
                 {%- endif -%}
                 {%- if settings.social_tiktok_link != blank -%}
                   <li>
-                    <a class="adiy-footer__social-btn" href="{{ settings.social_tiktok_link }}" target="_blank" rel="noopener" aria-label="TikTok (opens in a new window)">
+                    <a class="adiy-footer__social-btn" href="{{ settings.social_tiktok_link }}" target="_blank" rel="noopener" aria-label="{{ 'general.social.links.tiktok' | t }} ({{ 'adiy.accessibility.opens_new_window' | t }})">
                       {%- render 'icon', name: 'tiktok', size: 24 -%}
                     </a>
                   </li>
                 {%- endif -%}
                 {%- if settings.social_youtube_link != blank -%}
                   <li>
-                    <a class="adiy-footer__social-btn" href="{{ settings.social_youtube_link }}" target="_blank" rel="noopener" aria-label="YouTube (opens in a new window)">
+                    <a class="adiy-footer__social-btn" href="{{ settings.social_youtube_link }}" target="_blank" rel="noopener" aria-label="{{ 'general.social.links.youtube' | t }} ({{ 'adiy.accessibility.opens_new_window' | t }})">
                       {%- render 'icon', name: 'youtube', size: 24 -%}
                     </a>
                   </li>
@@ -201,7 +199,7 @@
                 {%- endif -%}
               {%- when 'contact_column' -%}
                 {%- if block.settings.text != blank -%}
-                  <div class="adiy-footer__text">{{ block.settings.text | replace: '[phone]', footer_phone }}</div>
+                  <div class="adiy-footer__text">{{ block.settings.text | replace: '[phone]', footer_phone | replace: '"tel:"', footer_tel }}</div>
                 {%- endif -%}
                 {%- if block.settings.address != blank -%}
                   <p class="adiy-footer__address">{{ block.settings.address | escape | newline_to_br }}</p>
@@ -480,8 +478,8 @@
           "type": "richtext",
           "id": "text",
           "label": "Text",
-          "info": "Email and phone with links (mailto: and tel:). [phone] is replaced by Theme settings > Contact and chat > Phone (display), so the footer matches the header.",
-          "default": "<p>Send us an email at <a href=\"mailto:support@a-diy.com\" title=\"mailto:support@a-diy.com\">support@a-diy.com</a>, give us a call <a href=\"tel:+17863582872\" title=\"tel:+17863582872\">[phone]</a>.</p>"
+          "info": "Email and phone with links (mailto: and tel:). [phone] is replaced by Theme settings > Contact and chat > Phone (display), and a link to just tel: dials Phone (dial), so the footer matches the header.",
+          "default": "<p>Send us an email at <a href=\"mailto:support@a-diy.com\" title=\"mailto:support@a-diy.com\">support@a-diy.com</a>, give us a call <a href=\"tel:\">[phone]</a>.</p>"
         },
         {
           "type": "textarea",

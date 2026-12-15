@@ -10,9 +10,10 @@
   page.why-a-diy, collection.deck-material, collection.deck-size-master, page.deck-vs-patio, page.modular-rv-deck,
   page.state-seo, landing pages.
   Depends on: snippets/section-style, responsive-image, icon, button, video-card, video-toggle, deck-tokens (deck pages' [twin_price]); assets/section-image-with-text.css,
-  assets/adiy-video-card.js + adiy-video-toggle.js (video, pause control WCAG 2.2.2), Dawn global.js deferred-media (URL video).
+  assets/adiy-video-card.js (video; loaded once per page by snippets/layout-scripts), assets/adiy-video-toggle.js (pause control,
+  WCAG 2.2.2), Dawn global.js deferred-media (URL video).
 {% endcomment %}
-{{ 'section-image-with-text.css' | asset_url | stylesheet_tag }}
+{% render 'section-css', file: 'section-image-with-text.css', section: section %}
 {%- render 'section-style', section: section -%}
 {%- liquid
   assign s = section.settings
@@ -41,8 +42,7 @@
   endif
 -%}
 {%- if s.media_type == 'video' or rows.size > 0 -%}
-  {{ 'component-video-card.css' | asset_url | stylesheet_tag }}
-  <script src="{{ 'adiy-video-card.js' | asset_url }}" defer="defer"></script>
+  {% render 'section-css', file: 'component-video-card.css', section: section %}
   <script src="{{ 'adiy-video-toggle.js' | asset_url }}" defer="defer"></script>
 {%- endif -%}
 

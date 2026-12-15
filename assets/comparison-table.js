@@ -30,8 +30,8 @@
       const barWidth = this.bar.clientWidth;
       const thumbWidth = Math.max(32, (clientWidth / scrollWidth) * barWidth);
       const x = (scrollLeft / overflow) * (barWidth - thumbWidth);
-      this.thumb.style.width = `${thumbWidth}px`;
-      this.thumb.style.transform = `translateX(${x}px)`;
+      this.thumb.style.setProperty('--thumb-w', `${thumbWidth}px`);
+      this.thumb.style.setProperty('--thumb-x', `${x}px`);
     }
 
     onPointerDown(event) {

@@ -366,7 +366,11 @@
             {%- liquid
               case block.settings.source
                 when 'product_details'
-                  assign tab_content = product.metafields.custom.product_details | metafield_tag | default: product.description
+                  if product.metafields.custom.product_details != blank
+                    assign tab_content = product.metafields.custom.product_details | metafield_tag
+                  else
+                    assign tab_content = product.description
+                  endif
                 when 'description'
                   assign tab_content = product.description
                 when 'page'

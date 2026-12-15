@@ -3,15 +3,15 @@
   Top bar above the header: rating link (left), sale message (middle), "Message Us" chat trigger and phone (right).
   The sale message (block setting promo_only, default on) only shows while Theme settings > Promotion on
   (settings.promo_enabled) is checked; otherwise the optional "Message when the promotion is off" shows, if set.
-  Used by: sections/header-group.json (every page) and the theme.landing group (style "landing", HowTo/WhyCustomers).
+  Used by: sections/header-group.json (every page on layout/theme.liquid). The landing pages (HowTo, WhyCustomers)
+  use sections/landing-topbar instead; the "landing" look stays for a bar added to sections/landing-group.json.
   Looks: normal (light bar), home (dark bar on the home page, desktop only), landing (dark, static, no sticky header).
   Behaviour: fades out past 60px scroll (assets/adiy-sticky-header.js toggles html.adiy-scrolled).
   Chat item: assets/adiy-chat.js (any [data-chat] / a[href="#chat"]).
   Dependencies: snippets stars, icon, responsive-image; assets/section-announcement-bar.css.
   Spec: specs/css-commerce.md §1, specs/interactions.md I-01, I-02.
 {% endcomment %}
-{{ 'section-announcement-bar.css' | asset_url | stylesheet_tag }}
-<script src="{{ 'adiy-chat.js' | asset_url }}" defer="defer"></script>
+{% render 'section-css', file: 'section-announcement-bar.css', section: section %}
 
 {%- liquid
   assign look = section.settings.style

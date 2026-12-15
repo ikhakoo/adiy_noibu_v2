@@ -4,7 +4,8 @@
   (snippets/video-toggle; multicolumn .mc-card__media, image-with-text .iwt__media). Independent of the element that starts the video in view: it only talks to the
   <video> itself, so any in-view wrapper works.
   - Shown only when JS runs and motion is allowed (no autoplay under prefers-reduced-motion, so no button then).
-  - Pressed = paused. A video the visitor paused stays paused: a later play() from the in-view code is undone.
+  - Pressed = paused. Sets data-user-paused on the <video>, which the in-view player checks before play(); a play()
+    from any other code is still undone as a fallback.
 */
 (() => {
   if (window.adiyVideoToggle) return;
@@ -34,6 +35,8 @@
       event.stopPropagation();
       userPaused = !userPaused;
       button.setAttribute('aria-pressed', String(userPaused));
+      // Shared flag: the in-view player (assets/adiy-video-card.js, inview mode) does not resume a paused video.
+      video.toggleAttribute('data-user-paused', userPaused);
       if (userPaused) {
         video.pause();
       } else {

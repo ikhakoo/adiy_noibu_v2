@@ -2,7 +2,8 @@
   adiy-accordion.js — one job: question/answer accordions (I-48 to I-51).
   Custom element <adiy-accordion data-exclusive="true" data-first-open="false">.
   Markup per item (snippets/faq-item): [data-acc-item] > button[data-acc-trigger][aria-expanded][aria-controls]
-  + [data-acc-panel] (hidden when closed). Opening animates max-height 0 -> scrollHeight + 40px in .3s;
+  + [data-acc-panel] (hidden when closed). Opening animates max-height 0 -> scrollHeight + 40px in .3s
+  (the height is set as the custom property --acc-h; the section CSS reads max-height: var(--acc-h, none));
   instant under prefers-reduced-motion. closeAll() is used by adiy-tabs when the tab changes.
   Used by: faq-tabs. Later: faq-accordion (centred/split/aside/grouped), product collapsible tabs, size series groups.
 */
@@ -48,17 +49,17 @@
       trigger?.setAttribute('aria-expanded', 'true');
       panel.hidden = false;
       if (!animate || reducedMotion()) {
-        panel.style.removeProperty('max-height');
+        panel.style.removeProperty('--acc-h');
         return;
       }
-      panel.style.maxHeight = '0px';
+      panel.style.setProperty('--acc-h', '0px');
       requestAnimationFrame(() => {
-        panel.style.maxHeight = `${panel.scrollHeight + 40}px`;
+        panel.style.setProperty('--acc-h', `${panel.scrollHeight + 40}px`);
       });
       const done = (event) => {
         if (event.propertyName !== 'max-height') return;
         panel.removeEventListener('transitionend', done);
-        if (item.classList.contains('is-open')) panel.style.removeProperty('max-height');
+        if (item.classList.contains('is-open')) panel.style.removeProperty('--acc-h');
       };
       panel.addEventListener('transitionend', done);
     }
@@ -72,19 +73,19 @@
       if (!panel) return;
       if (!animate || reducedMotion()) {
         panel.hidden = true;
-        panel.style.removeProperty('max-height');
+        panel.style.removeProperty('--acc-h');
         return;
       }
-      panel.style.maxHeight = `${panel.scrollHeight}px`;
+      panel.style.setProperty('--acc-h', `${panel.scrollHeight}px`);
       requestAnimationFrame(() => {
-        panel.style.maxHeight = '0px';
+        panel.style.setProperty('--acc-h', '0px');
       });
       const done = (event) => {
         if (event.propertyName !== 'max-height') return;
         panel.removeEventListener('transitionend', done);
         if (!item.classList.contains('is-open')) {
           panel.hidden = true;
-          panel.style.removeProperty('max-height');
+          panel.style.removeProperty('--acc-h');
         }
       };
       panel.addEventListener('transitionend', done);

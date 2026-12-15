@@ -1,8 +1,9 @@
 {% comment %}
   theme.liquid: default storefront layout (every template except the landing pages and password).
   Head: snippets/layout-head (meta, title, canonical, Open Graph, Outfit, assets/adiy-tokens.css + assets/base.css,
-  Organization + WebSite JSON-LD once per page). Body: skip link, Dawn cart drawer, header-group, main, footer-group,
-  snippets/layout-scripts (Dawn globals + window.adiySettings for assets/adiy-*.js).
+  Organization + WebSite JSON-LD once per page). Body: skip link, header-group, main, footer-group, Dawn cart
+  drawer (fixed overlay, after the content so it never blocks first paint), snippets/layout-scripts (Dawn globals +
+  window.adiySettings for assets/adiy-*.js).
   Landing pages (HowTo, WhyCustomers) use layout/theme.landing.liquid: same head, no header/footer groups.
 {% endcomment %}
 <!doctype html>
@@ -17,10 +18,6 @@
       {{ 'accessibility.skip_to_text' | t }}
     </a>
 
-    {%- if settings.cart_type == 'drawer' -%}
-      {%- section 'cart-drawer' -%}
-    {%- endif -%}
-
     {% sections 'header-group' %}
 
     <main
@@ -34,6 +31,15 @@
     </main>
 
     {% sections 'footer-group' %}
+
+    {%- comment -%}
+      Cart drawer after the page content: it is a fixed overlay (hidden until opened), so its markup and CSS must
+      not hold back the first paint of the header and hero. Section id stays `cart-drawer` (Dawn cart.js,
+      cart-drawer.js and product-form.js re-render it through the Section Rendering API).
+    {%- endcomment -%}
+    {%- if settings.cart_type == 'drawer' -%}
+      {%- section 'cart-drawer' -%}
+    {%- endif -%}
 
     {%- render 'layout-scripts' -%}
   </body>

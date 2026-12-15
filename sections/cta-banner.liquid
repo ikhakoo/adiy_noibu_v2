@@ -10,7 +10,7 @@
   Text blocks go through token-replace so [state] / [city] tokens work on location templates.
   `#chat` links open the chat (adiy-chat.js; the button snippet adds data-chat).
   Used by: sections/footer-group.json (consultant, once); Directory, State, City, Partners, landing templates.
-  Dependencies: snippets button, token-replace, section-style, icon; settings partner_apply_url / partner_login_url (buttons source); assets/section-cta-banner.css, adiy-chat.js.
+  Dependencies: snippets button, token-replace, section-style, icon; settings partner_apply_url / partner_login_url / phone_tel (buttons source); assets/section-cta-banner.css, adiy-chat.js.
   Spec: specs/css-commerce.md §7 (consultant), specs/css-content.md "#15 cta-banner" (brand/ink/landing).
 {% endcomment %}
 {%- liquid
@@ -21,15 +21,8 @@
   assign hidden_templates = section.settings.hide_on | remove: ' ' | split: ','
 -%}
 {%- unless hidden_templates contains current_template -%}
-{{ 'section-cta-banner.css' | asset_url | stylesheet_tag }}
-<script src="{{ 'adiy-chat.js' | asset_url }}" defer="defer"></script>
+{% render 'section-css', file: 'section-cta-banner.css', section: section %}
 {%- render 'section-style', section: section -%}
-{%- style -%}
-  #shopify-section-{{ section.id }} {
-    --pad-top: {{ section.settings.padding_top }}px;
-    --pad-bottom: {{ section.settings.padding_bottom }}px;
-  }
-{%- endstyle -%}
 
 {%- liquid
   assign style = section.settings.style
@@ -118,11 +111,15 @@
                       assign btn_link = settings.partner_apply_url
                     when 'partner_login'
                       assign btn_link = settings.partner_login_url
+                    when 'phone'
+                      if settings.phone_tel != blank
+                        assign btn_link = 'tel:' | append: settings.phone_tel
+                      endif
                   endcase
                   comment
                     A url setting can't default to #chat (Shopify rejects it), so a blank custom link 1 opens the chat.
                   endcomment
-                  if n == 1 and btn_link == blank and block.settings[source_key] != 'partner_apply' and block.settings[source_key] != 'partner_login'
+                  if n == 1 and btn_link == blank and block.settings[source_key] != 'partner_apply' and block.settings[source_key] != 'partner_login' and block.settings[source_key] != 'phone'
                     assign btn_link = '#chat'
                   endif
                 -%}
@@ -377,11 +374,12 @@
           "type": "select",
           "id": "source_1",
           "label": "Button 1 link source",
-          "info": "Partner portal links come from Theme settings > Contact and chat; a button with no link is hidden on the storefront.",
+          "info": "Partner portal links and the store phone (tel: link to Phone (dial)) come from Theme settings > Contact and chat; a button with no link is hidden on the storefront.",
           "options": [
             { "value": "custom", "label": "Link above" },
             { "value": "partner_apply", "label": "Partner application URL" },
-            { "value": "partner_login", "label": "Partner login URL" }
+            { "value": "partner_login", "label": "Partner login URL" },
+            { "value": "phone", "label": "Use the store phone" }
           ],
           "default": "custom"
         },
@@ -414,11 +412,12 @@
           "type": "select",
           "id": "source_2",
           "label": "Button 2 link source",
-          "info": "Partner portal links come from Theme settings > Contact and chat; a button with no link is hidden on the storefront.",
+          "info": "Partner portal links and the store phone (tel: link to Phone (dial)) come from Theme settings > Contact and chat; a button with no link is hidden on the storefront.",
           "options": [
             { "value": "custom", "label": "Link above" },
             { "value": "partner_apply", "label": "Partner application URL" },
-            { "value": "partner_login", "label": "Partner login URL" }
+            { "value": "partner_login", "label": "Partner login URL" },
+            { "value": "phone", "label": "Use the store phone" }
           ],
           "default": "custom"
         }

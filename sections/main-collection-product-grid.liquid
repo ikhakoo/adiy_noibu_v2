@@ -2,21 +2,20 @@
   main-collection-product-grid (Dawn, retained) — collection page product grid with filters, sorting and pagination.
   Used by: templates/collection.json.
   Dependencies: snippets facets, card-product, pagination, loading-spinner, json-ld-itemlist;
-  assets template-collection.css, component-card.css, component-price.css, component-facets.css, mask-blobs.css,
+  assets template-collection.css, component-card.css, component-facets.css (component-price.css comes from snippets/layout-head), mask-blobs.css,
   quick-add.css, facets.js (<facet-filters-form>), quick-add.js / product-form.js (standard quick add),
   quick-add-bulk.js / quick-order-list.js / quantity-popover.js / price-per-item.js (bulk quick add);
   custom element <collection-component>.
 {%- endcomment -%}
-{{ 'template-collection.css' | asset_url | stylesheet_tag }}
-{{ 'component-card.css' | asset_url | stylesheet_tag }}
-{{ 'component-price.css' | asset_url | stylesheet_tag }}
+{% render 'section-css', file: 'template-collection.css', section: section %}
+{% render 'section-css', file: 'component-card.css', section: section %}
 
 {% if section.settings.image_shape == 'blob' %}
-  {{ 'mask-blobs.css' | asset_url | stylesheet_tag }}
+  {% render 'section-css', file: 'mask-blobs.css', section: section %}
 {%- endif -%}
 
 {%- unless section.settings.quick_add == 'none' -%}
-  {{ 'quick-add.css' | asset_url | stylesheet_tag }}
+  {% render 'section-css', file: 'quick-add.css', section: section %}
 {%- endunless -%}
 
 {%- if section.settings.quick_add == 'standard' -%}
@@ -111,7 +110,7 @@
       {%- endif -%}
 
       <div class="{% if section.settings.filter_type == 'vertical' %} facets-vertical page-width{% endif %}">
-        {{ 'component-facets.css' | asset_url | stylesheet_tag }}
+        {% render 'section-css', file: 'component-facets.css', section: section %}
         <script src="{{ 'facets.js' | asset_url }}" defer="defer"></script>
         {%- if section.settings.enable_filtering or section.settings.enable_sorting -%}
           <aside
