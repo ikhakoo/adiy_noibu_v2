@@ -4,7 +4,7 @@
     - price            variant.price
     - compare-at       variant.compare_at_price (only when higher than the price)
     - sale (WINTER)    price − variant.metafields.custom.discount_value, only while the promotion is on
-                       (settings.promo_code set and settings.sale_end not passed). Hidden when discount_value is blank.
+                       (settings.promo_code set and settings.sale_end not passed). Falls back to settings.promo_amount when the metafield is blank.
     - "Save $X"        the discount_value
     - monthly          ceil(sale-or-price ÷ settings.financing_months), e.g. "$205"
     - reserve mode     variant.metafields.custom.deck_price (full deck price on the $250 deposit variant),
@@ -44,7 +44,7 @@
     assign compare = v.compare_at_price
   endif
 
-  # Promotion window: settings.sale_end is an ISO date-time with offset (2026-12-20T23:59:00-05:00).
+  # Promotion window: settings.sale_end is 'YYYY-MM-DD HH:MM' (store time; an ISO offset also parses).
   assign promo_live = false
   if settings.promo_code != blank
     assign promo_live = true
@@ -65,6 +65,8 @@
     else
       assign discount = dv | times: 100 | round
     endif
+  elsif settings.promo_amount != blank
+    assign discount = settings.promo_amount | times: 100 | round
   endif
 
   assign base = price
