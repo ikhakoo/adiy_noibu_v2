@@ -1,0 +1,39 @@
+{% comment %}
+  deck-tokens — prints a text with the shop-page tokens replaced by deck data.
+  Used by: size-grid, size-hero, stat-band, steps, deck-layers, faq-accordion, rich-text
+  (templates collection.deck-sizes, collection.deck-material, collection.deck-size-master).
+  Depends on: metaobjects deck_size_page (ds) and deck_material (dm). Nothing else.
+
+  Tokens (all optional; a token with no data is replaced by an empty string):
+    [size]      "12×12"            ds.width × ds.length
+    [width]     "12"               ds.width
+    [length]    "12"               ds.length
+    [area]      "144"              ds.area_sqft, else width × length
+    [build]     "8–16 hrs"         ds.build_stat
+    [material]  "Pressure-Treated" dm.short_name, else dm.name
+    [material_lower] "pressure-treated"
+
+  Usage:
+    {% render 'deck-tokens', text: section.settings.heading, ds: ds, dm: dm %}
+    Capture it to reuse the result: {% capture h %}{% render 'deck-tokens', … %}{% endcapture %}
+  Plain text in, plain text out; escape at the call site when the setting is not HTML.
+{% endcomment %}
+{%- liquid
+  assign out = text
+  if out contains '['
+    assign w = ds.width.value
+    assign l = ds.length.value
+    assign size = ''
+    if w != blank and l != blank
+      assign size = w | append: '×' | append: l
+    endif
+    assign area = ds.area_sqft.value
+    if area == blank and w != blank and l != blank
+      assign area = w | times: l
+    endif
+    assign mat = dm.short_name.value | default: dm.name.value
+    assign mat_lower = mat | downcase
+    assign out = out | replace: '[size]', size | replace: '[width]', w | replace: '[length]', l | replace: '[area]', area | replace: '[build]', ds.build_stat.value | replace: '[material_lower]', mat_lower | replace: '[material]', mat
+  endif
+  echo out
+-%}
