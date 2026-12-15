@@ -109,6 +109,8 @@ if (!customElements.get('product-form')) {
           .catch((e) => {
             console.error(e);
             this.dispatchCartErrorEvent(e.message || 'Network error', 'SERVICE_UNAVAILABLE');
+            // Tell the shopper too (e.g. a rate-limit or HTML response that is not JSON).
+            this.handleErrorMessage(window.cartStrings?.error);
             linesUpdateDeferred?.reject(e);
           })
           .finally(() => {
