@@ -245,7 +245,7 @@
                 featured_media.preview_image
                 | image_url: width: 416
                 | image_tag:
-                  loading: 'lazy',
+                  loading: 'eager',
                   sizes: sizes,
                   widths: '54, 74, 104, 162, 208, 324, 416',
                   id: thumbnail_id,
@@ -291,6 +291,14 @@
               {%- capture thumbnail_id -%}
                 Thumbnail-{{ section.id }}-{{ forloop.index }}
               {%- endcapture -%}
+              {%- comment -%} The first 4 thumbnails are in the first viewport at 390 and 1440: eager, so they paint with
+              the gallery instead of after the lazy threshold (perf-audit-2 #10). Later ones stay lazy. {%- endcomment -%}
+              {%- liquid
+                assign thumb_loading = 'lazy'
+                if forloop.index <= 4
+                  assign thumb_loading = 'eager'
+                endif
+              -%}
               <button
                 class="thumbnail global-media-settings global-media-settings--no-shadow"
                 aria-label="{%- if media.media_type == 'image' -%}{{ 'products.product.media.load_image' | t: index: media_index }}{%- elsif media.media_type == 'model' -%}{{ 'products.product.media.load_model' | t: index: media_index }}{%- elsif media.media_type == 'video' or media.media_type == 'external_video' -%}{{ 'products.product.media.load_video' | t: index: media_index }}{%- endif -%}"
@@ -305,7 +313,7 @@
                   media.preview_image
                   | image_url: width: 416
                   | image_tag:
-                    loading: 'lazy',
+                    loading: thumb_loading,
                     sizes: sizes,
                     widths: '54, 74, 104, 162, 208, 324, 416',
                     id: thumbnail_id,

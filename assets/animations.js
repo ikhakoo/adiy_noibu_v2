@@ -7,6 +7,7 @@
     (rootMargin 0 0 -50px 0). Timing comes from base.css / tokens (600ms cubic-bezier(0,0,.3,1), 20px).
   - No stagger. Skipped entirely under prefers-reduced-motion or without IntersectionObserver.
   - Theme editor: everything is shown (design mode).
+  - Keyboard focus entering a hidden or mid-reveal section shows it at once (focusin handler).
   Also keeps Dawn's scroll zoom (.animate--zoom-in) used by kept Dawn sections.
 */
 const SCROLL_ANIMATION_TRIGGER_CLASSNAME = 'scroll-trigger';
@@ -63,6 +64,19 @@ document.addEventListener('animationend', (event) => {
   const element = event.target;
   if (!element.classList?.contains(SCROLL_ANIMATION_REVEALED_CLASSNAME) || !('revealSection' in element.dataset)) return;
   element.classList.remove(SCROLL_ANIMATION_REVEALED_CLASSNAME, SCROLL_ANIMATION_TRIGGER_CLASSNAME, 'animate--slide-in');
+});
+
+// Keyboard focus never lands on a hidden or half-faded section (a11y-audit-2 #3, WCAG 2.4.7): when focus enters a
+// section that is still offscreen or mid-reveal, show it at once with no animation.
+document.addEventListener('focusin', (event) => {
+  const element = event.target.closest?.(`.${SCROLL_ANIMATION_OFFSCREEN_CLASSNAME}, .${SCROLL_ANIMATION_REVEALED_CLASSNAME}`);
+  if (!element) return;
+  element.classList.remove(SCROLL_ANIMATION_OFFSCREEN_CLASSNAME, SCROLL_ANIMATION_REVEALED_CLASSNAME);
+  if ('revealSection' in element.dataset) {
+    element.classList.remove(SCROLL_ANIMATION_TRIGGER_CLASSNAME, 'animate--slide-in');
+  } else {
+    element.classList.add(SCROLL_ANIMATION_CANCEL_CLASSNAME);
+  }
 });
 
 function initializeScrollAnimationTrigger(rootEl = document, isDesignModeEvent = false) {

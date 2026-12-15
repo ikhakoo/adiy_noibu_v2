@@ -2,8 +2,11 @@
   adiy-contact-form.js — <adiy-contact-form> custom element for sections/contact-form.liquid (#12).
   Job: client-side required-field check before the Shopify contact form posts (CoEmpty state).
   Empty or invalid [data-required] fields get aria-invalid + the error outline; the message box
-  (role="alert") shows the section's error text and receives focus. Without JS the native
-  `required` attributes still apply. No animation, so nothing to change for reduced motion.
+  (role="alert") shows the section's error text followed by one line per failing field
+  ("Email: enter a valid email address", a11y-audit-2 #1, WCAG 3.3.1/3.3.3) and receives focus.
+  Each line has an id and the field's aria-describedby points at its own line. Lines are built
+  with textContent (no HTML from labels). Without JS the native `required` attributes still apply.
+  No animation, so nothing to change for reduced motion.
 */
 if (!customElements.get('adiy-contact-form')) {
   class AdiyContactForm extends HTMLElement {
@@ -39,11 +42,32 @@ if (!customElements.get('adiy-contact-form')) {
       const box = this.message || this.form.querySelector('.contact-form__message--error');
       if (box) {
         box.textContent = this.dataset.errorText || '';
+        missing.forEach((field) => {
+          const line = document.createElement('span');
+          line.className = 'contact-form__error-detail';
+          line.id = `${field.id}-error`;
+          line.textContent = `${this.labelFor(field)}: ${this.reasonFor(field)}`;
+          box.appendChild(line);
+        });
+        fields.forEach((field) => this.mark(field, missing.includes(field)));
         box.hidden = false;
         box.focus();
       } else {
         missing[0].focus();
       }
+    }
+
+    labelFor(field) {
+      const label = field.labels && field.labels[0];
+      const text = label ? label.textContent : field.name;
+      return text.replace('*', '').trim();
+    }
+
+    reasonFor(field) {
+      if (field.type === 'email' && field.value.trim()) {
+        return this.dataset.errorInvalidEmail || 'enter a valid email address (name@example.com)';
+      }
+      return this.dataset.errorRequired || 'this field is required';
     }
 
     onInput(event) {
@@ -57,7 +81,9 @@ if (!customElements.get('adiy-contact-form')) {
       const box = this.message || this.form.querySelector('.contact-form__message--error');
       if (invalid) {
         field.setAttribute('aria-invalid', 'true');
-        if (box && box.id) field.setAttribute('aria-describedby', box.id);
+        const own = field.id && this.form.querySelector(`[id="${field.id}-error"]`);
+        if (own) field.setAttribute('aria-describedby', own.id);
+        else if (box && box.id) field.setAttribute('aria-describedby', box.id);
       } else {
         field.removeAttribute('aria-invalid');
         field.removeAttribute('aria-describedby');

@@ -65,6 +65,7 @@
 {%- comment -%}
   Non-blocking: the drawer is a hidden fixed overlay until opened (critical hide rule `.ct` in assets/base.css).
 {%- endcomment -%}
+{%- render 'section-css', file: 'component-form.css', defer: true -%}
 {%- render 'section-css', file: 'section-cart-drawer.css', defer: true -%}
 <script src="{{ 'cart.js' | asset_url }}" defer="defer"></script>
 
@@ -94,6 +95,15 @@
 
 <cart-drawer class="drawer ct{% if cart.item_count == 0 %} is-empty{% endif %}">
   <div id="CartDrawer" class="cart-drawer">
+    {%- comment -%}
+      Inside #CartDrawer so the Section Rendering API re-render after the first add brings it along (snippets/layout-head).
+      section-cart-drawer.css is linked again after it (same cached file) so the drawer rules still come last in the
+      cascade, as when cart-items CSS was in the head.
+    {%- endcomment -%}
+    {%- if cart.item_count > 0 and template.name != 'cart' -%}
+      <link rel="stylesheet" href="{{ 'component-cart-items.css' | asset_url }}" media="print" onload="this.media='all'">
+      <link rel="stylesheet" href="{{ 'section-cart-drawer.css' | asset_url }}" media="print" onload="this.media='all'">
+    {%- endif -%}
     <div id="CartDrawer-Overlay" class="cart-drawer__overlay ct-ov"></div>
     <div
       class="drawer__inner ct-panel"

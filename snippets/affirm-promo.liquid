@@ -16,6 +16,7 @@
     page_type {string} Affirm page type: product (default), category, cart, banner …
     class     {string} extra class on the wrapper
     before    {string} optional text before Affirm's message (setting; plain text)
+    script    {boolean} false: do not print the adiy-affirm.js tag (the caller prints it once; snippets/payment-options)
 {% endcomment %}
 {%- liquid
   assign affirm_amount = amount | plus: 0
@@ -34,5 +35,7 @@
       data-affirm-color="{{ settings.affirm_logo_color | default: 'blue' }}"
     ></span>
   </span>
-  <script src="{{ 'adiy-affirm.js' | asset_url }}" defer="defer"></script>
+  {%- unless script == false -%}
+    <script src="{{ 'adiy-affirm.js' | asset_url }}" defer="defer"></script>
+  {%- endunless -%}
 {%- endif -%}

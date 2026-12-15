@@ -11,6 +11,9 @@
     bar's size changes (wrapping sale text, fonts). The Liquid value in announcement-bar.liquid is the first paint.
     observeAnnouncement() re-finds the bar; assets/adiy-editor.js calls it on shopify:section:load (theme editor only).
   Reduced motion: handled in CSS (transitions off).
+  No forced layout (perf-audit-2 #6): the bar position is read in a requestAnimationFrame after class/variable
+  writes (scheduleBottom), and the announcement height comes from the ResizeObserver entry (its first callback runs
+  after the first layout), not from offsetHeight at init.
 */
 (() => {
   if (customElements.get('adiy-sticky-header')) return;
@@ -25,10 +28,11 @@
 
       this.onScroll = this.onScroll.bind(this);
       this.updateBottom = this.updateBottom.bind(this);
+      this.scheduleBottom = this.scheduleBottom.bind(this);
 
       window.addEventListener('scroll', this.onScroll, { passive: true });
-      window.addEventListener('resize', this.updateBottom, { passive: true });
-      this.addEventListener('transitionend', this.updateBottom);
+      window.addEventListener('resize', this.scheduleBottom, { passive: true });
+      this.addEventListener('transitionend', this.scheduleBottom);
       // Dawn's drawer reads the position when it opens.
       this.querySelector('header-drawer summary')?.addEventListener('click', this.updateBottom);
 
@@ -38,6 +42,16 @@
       this.apply(window.scrollY);
     }
 
+    // One bar measurement per frame, after pending style writes have been laid out.
+    scheduleBottom() {
+      if (this.bottomQueued) return;
+      this.bottomQueued = true;
+      window.requestAnimationFrame(() => {
+        this.bottomQueued = false;
+        this.updateBottom();
+      });
+    }
+
     // Also called by adiy-editor.js after the announcement section is reloaded in the theme editor (new element).
     observeAnnouncement() {
       this.annObserver?.disconnect();
@@ -45,21 +59,23 @@
       this.announcement = document.querySelector('.announcement-bar-section:not(:has(.adiy-ann--landing))');
       if (this.announcement && 'ResizeObserver' in window) {
         this.annObserver = new ResizeObserver(this.updateAnnouncement);
-        this.annObserver.observe(this.announcement);
+        this.annObserver.observe(this.announcement); // first callback arrives after layout
+      } else {
+        this.updateAnnouncement();
       }
-      this.updateAnnouncement();
     }
 
-    updateAnnouncement() {
+    updateAnnouncement(entries) {
       if (!this.announcement) return;
-      const h = Math.round(this.announcement.offsetHeight);
+      const size = entries && entries[0] && entries[0].borderBoxSize && entries[0].borderBoxSize[0];
+      const h = Math.round(size ? size.blockSize : this.announcement.offsetHeight);
       if (h > 0) document.documentElement.style.setProperty('--adiy-ann-h', `${h}px`);
-      this.updateBottom();
+      this.scheduleBottom();
     }
 
     disconnectedCallback() {
       window.removeEventListener('scroll', this.onScroll);
-      window.removeEventListener('resize', this.updateBottom);
+      window.removeEventListener('resize', this.scheduleBottom);
       this.annObserver?.disconnect();
       document.documentElement.classList.remove('adiy-scrolled');
     }
@@ -79,7 +95,7 @@
 
     apply(y) {
       document.documentElement.classList.toggle('adiy-scrolled', y > this.threshold);
-      this.updateBottom();
+      this.scheduleBottom();
     }
 
     updateBottom() {

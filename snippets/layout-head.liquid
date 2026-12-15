@@ -217,7 +217,14 @@
   loaded once per page here and nowhere else; blocking on the pages whose first screen shows Dawn prices (cart, the
   plain collection template, search).
 {%- endcomment -%}
-<link rel="stylesheet" href="{{ 'component-cart-items.css' | asset_url }}" media="print" onload="this.media='all'">
+{%- comment -%}
+  component-cart-items.css: here only on the cart page. Elsewhere snippets/cart-drawer prints it inside #CartDrawer
+  when the cart has items, and the drawer re-render after the first add brings it in (perf-audit-2 #7): an empty-cart
+  visit (most first visits) does not request it.
+{%- endcomment -%}
+{%- if template.name == 'cart' -%}
+  <link rel="stylesheet" href="{{ 'component-cart-items.css' | asset_url }}" media="print" onload="this.media='all'">
+{%- endif -%}
 {%- liquid
   assign cart_css_defer = true
   if template.name == 'cart'

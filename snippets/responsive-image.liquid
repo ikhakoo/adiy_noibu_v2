@@ -8,6 +8,7 @@
   - widths {string} comma list, default '375,750,1100,1500,1880' (widths larger than the file are dropped)
   - sizes {string} sizes attribute, default '100vw'
   - eager {boolean} true for the LCP/hero image: loading=eager + fetchpriority=high (default lazy)
+  - loading {string} 'eager': small first-viewport images that are not the LCP (loading=eager, fetchpriority auto)
   - class {string} classes for the <img>
   - alt {string} overrides image.alt (falls back to the alt text set on the file in Admin)
   - decorative {boolean} outputs alt="" for purely decorative images
@@ -39,6 +40,9 @@
     if eager
       assign loading_value = 'eager'
       assign priority_value = 'high'
+    elsif loading == 'eager'
+      assign loading_value = 'eager'
+      assign priority_value = 'auto'
     else
       assign loading_value = 'lazy'
       assign priority_value = 'auto'
