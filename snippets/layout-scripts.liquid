@@ -1,7 +1,7 @@
 {% comment %}
   layout-scripts: end-of-body globals for Dawn JS (routes, strings) and the A-DIY settings object
-  read by assets/adiy-*.js modules (chat, delivery estimate, promo, reserve). Loads assets/adiy-chat.js (once per
-  page) and the Dawn cart drawer script.
+  read by assets/adiy-*.js modules (chat, delivery estimate, promo, reserve). Loads assets/adiy-chat.js, adiy-video-card.js and
+  adiy-carousel.js (once per page) and the Dawn cart drawer script.
   Used by: layout/theme.liquid, layout/theme.landing.liquid.
   Depends on: settings (Contact and chat, Promotion, Cart and delivery, Reserve), locales/en.default.json.
 {% endcomment %}
@@ -96,6 +96,15 @@
   instead of once per section.
 {%- endcomment -%}
 <script src="{{ 'adiy-chat.js' | asset_url }}" defer="defer"></script>
+
+{%- comment -%}
+  Shared section scripts, loaded once per page here instead of once per section (several sections on most pages use
+  them): adiy-video-card.js (<adiy-video-card>: snippets/video-card in image-with-text, multicolumn, reviews-wall,
+  video-carousel) and adiy-carousel.js (<adiy-carousel> / <adiy-rotator>: logo-bar, product-cards, video-carousel).
+  Both only define custom elements, so pages without those sections run nothing else.
+{%- endcomment -%}
+<script src="{{ 'adiy-video-card.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'adiy-carousel.js' | asset_url }}" defer="defer"></script>
 
 {%- if settings.cart_type == 'drawer' -%}
   <script src="{{ 'cart-drawer.js' | asset_url }}" defer="defer"></script>

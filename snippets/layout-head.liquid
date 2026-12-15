@@ -198,20 +198,29 @@
 {%- endif -%}
 
 {%- comment -%}
-  Cart CSS for the drawer: non-blocking (the drawer is a hidden overlay until opened; sections that show Dawn
-  prices load component-price.css themselves). Blocking on the cart page, where it styles the first screen.
+  Cart CSS for the drawer: non-blocking (the drawer is a hidden overlay until opened). Blocking on the cart page,
+  where it styles the first screen.
+  component-price.css (Dawn prices: cart drawer, cart page, Dawn product grid / search cards, predictive search) is
+  loaded once per page here and nowhere else; blocking on the pages whose first screen shows Dawn prices (cart, the
+  plain collection template, search).
 {%- endcomment -%}
 <link rel="stylesheet" href="{{ 'component-cart-items.css' | asset_url }}" media="print" onload="this.media='all'">
+{%- liquid
+  assign cart_css_defer = true
+  if template.name == 'cart'
+    assign cart_css_defer = false
+  endif
+  assign price_css_defer = cart_css_defer
+  if template.name == 'search'
+    assign price_css_defer = false
+  elsif template.name == 'collection' and template.suffix == blank
+    assign price_css_defer = false
+  endif
+-%}
 {%- if settings.cart_type == 'drawer' -%}
-  {%- liquid
-    assign cart_css_defer = true
-    if template.name == 'cart'
-      assign cart_css_defer = false
-    endif
-  -%}
   {%- render 'section-css', file: 'component-cart.css', defer: cart_css_defer -%}
-  {%- render 'section-css', file: 'component-price.css', defer: cart_css_defer -%}
 {%- endif -%}
+{%- render 'section-css', file: 'component-price.css', defer: price_css_defer -%}
 
 {%- if localization.available_countries.size > 1 or localization.available_languages.size > 1 -%}
   {{ 'component-localization-form.css' | asset_url | stylesheet_tag: preload: true }}
