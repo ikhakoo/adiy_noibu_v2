@@ -6,7 +6,7 @@
 
   Rules (BUILD_CONTRACT.md):
   - Palette below is final. Every wireframe colour collapses to one of these 11 tokens.
-  - Transparency of a token is allowed (color-mix with transparent); new hues/shades are not.
+  - Transparency only through the derived tokens below (no other alpha values); new hues/shades are not.
   - One breakpoint: max-width 749px (mobile) / min-width 750px (desktop).
   - Hover: brand -> ink. Focus ring: 2px solid brand, offset 2px (white on ink/brand).
 */
@@ -25,12 +25,19 @@
   --c-error: #b3261e;          /* error text and borders */
   --c-error-soft: #fdecea;     /* error backgrounds */
 
-  /* ---------- Derived (transparency of palette tokens only) ---------- */
-  --c-body: color-mix(in srgb, var(--c-text) 75%, transparent);          /* body copy rgba(18,18,18,.75) */
-  --c-line-on-dark: color-mix(in srgb, var(--c-white) 15%, transparent); /* borders on ink/brand */
-  --c-overlay: color-mix(in srgb, var(--c-ink) 50%, transparent);        /* drawer/modal backdrop */
-  --c-muted-on-brand: color-mix(in srgb, var(--c-white) 80%, transparent); /* secondary text on brand (AA; #a0a0a0 fails there) */
-  --c-placeholder: var(--c-surface);                                     /* empty image boxes */
+  /* ---------- Derived: transparency of palette tokens (the ONLY alpha values in the theme) ----------
+     9 values, each with one job. Anything translucent anywhere in the theme uses one of these; no other
+     percentages, no rgba() literals, no color-mix() outside this file (qa/palette-check.mjs enforces it). */
+  --c-body: color-mix(in srgb, var(--c-text) 75%, transparent);            /* body copy on light backgrounds */
+  --c-muted-on-brand: color-mix(in srgb, var(--c-white) 80%, transparent); /* secondary text on brand/ink/photo scrims (AA; #a0a0a0 fails on brand) */
+  --c-line-on-dark: color-mix(in srgb, var(--c-white) 15%, transparent);   /* borders, dividers and raised chips on brand/ink */
+  --c-tint-on-dark: color-mix(in srgb, var(--c-white) 8%, transparent);    /* subtle panels / icon tiles on brand/ink */
+  --c-tint: color-mix(in srgb, var(--c-ink) 4%, transparent);              /* subtle fills on light, hairline frames around photos/video (= surface on white) */
+  --c-shadow: color-mix(in srgb, var(--c-ink) 10%, transparent);           /* every drop shadow */
+  --c-overlay: color-mix(in srgb, var(--c-ink) 50%, transparent);          /* drawer/modal backdrop, dark chips on photos */
+  --c-scrim: color-mix(in srgb, var(--c-ink) 60%, transparent);            /* photo gradients behind white text, lightbox, video controls */
+  --scheme-veil: color-mix(in srgb, var(--scheme-bg) 85%, transparent);    /* scheme background laid over a photo (re-derived per scheme below) */
+  --c-placeholder: var(--c-surface);                                       /* empty image boxes */
 
   /* ---------- Typography ---------- */
   /* --font-body-family / --font-heading-family / --font-heading-weight are printed by snippets/head-styles.liquid */
@@ -134,17 +141,15 @@
   --r-btn: var(--r-md);    /* overridden by Theme settings > Buttons > Corner radius */
   --r-btn-landing: 5px;    /* overridden by Theme settings > Buttons > Landing page corner radius */
 
-  /* ---------- Shadows (rgba of palette tokens only) ---------- */
-  --sh-mega: 0 20px 40px -10px color-mix(in srgb, var(--c-ink) 15%, transparent),
-    0 10px 20px -5px color-mix(in srgb, var(--c-ink) 4%, transparent);
-  --sh-glow: 0 0 10px 0 var(--c-brand), 0 0 2px 0 var(--c-ink),
-    0 0 30px 0 color-mix(in srgb, var(--c-brand) 60%, transparent);
-  --sh-raise: 0 4px 12px color-mix(in srgb, var(--c-ink) 15%, transparent);
-  --sh-chat: 0 2px 10px color-mix(in srgb, var(--c-ink) 20%, transparent);
-  --sh-card-hover: 0 2px 10px color-mix(in srgb, var(--c-brand) 12%, transparent);
-  --sh-review: 2px 2px 12px color-mix(in srgb, var(--c-ink) 5%, transparent);
-  --sh-soft: 0 30px 30px color-mix(in srgb, var(--c-ink) 8%, transparent);
-  --sh-search: 0 8px 24px color-mix(in srgb, var(--c-ink) 8%, transparent);
+  /* ---------- Shadows (geometry only; the colour is always --c-shadow) ---------- */
+  --sh-mega: 0 20px 40px -10px var(--c-shadow);
+  --sh-glow: 0 0 10px 0 var(--c-brand), 0 0 2px 0 var(--c-ink), 0 0 30px -6px var(--c-brand);
+  --sh-raise: 0 4px 12px var(--c-shadow);
+  --sh-chat: 0 2px 10px var(--c-shadow);
+  --sh-card-hover: 0 2px 10px var(--c-shadow);
+  --sh-review: 2px 2px 12px var(--c-shadow);
+  --sh-soft: 0 30px 30px var(--c-shadow);
+  --sh-search: 0 8px 24px var(--c-shadow);
 
   /* ---------- Motion ---------- */
   --dur-fast: 200ms;
@@ -240,6 +245,8 @@ html:has(.adiy-chat-pill--desktop) {
 .scheme-ink {
   background-color: var(--scheme-bg);
   color: var(--scheme-body);
+  /* re-derived here so it follows this element's --scheme-bg (a custom property resolves where it is declared) */
+  --scheme-veil: color-mix(in srgb, var(--scheme-bg) 85%, transparent);
 }
 
 .scheme-white {
