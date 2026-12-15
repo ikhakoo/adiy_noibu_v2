@@ -94,6 +94,9 @@
 {% schema %}
 {
   "name": "Reviews wall",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
   "tag": "section",
   "class": "section-reviews-wall",
   "max_blocks": 5,
@@ -111,19 +114,19 @@
     { "type": "range", "id": "card_limit", "label": "Maximum cards", "info": "Grid layout shows at most 6.", "min": 1, "max": 100, "step": 1, "default": 99 },
     { "type": "header", "content": "Summary" },
     { "type": "checkbox", "id": "show_summary", "label": "Show rating summary", "info": "Average, stars, review count and the distribution bars (Bar blocks or the global Reviews settings).", "default": true },
-    { "type": "text", "id": "rating_value", "label": "Average rating", "info": "Leave empty to use Theme settings > Reviews. Verify before launch." },
-    { "type": "text", "id": "count_text", "label": "Review count text", "info": "e.g. Based on 30,215 reviews. Leave empty to build it from Theme settings > Reviews." },
-    { "type": "text", "id": "summary_format", "label": "Review count format", "info": "Used with Theme settings > Reviews > Review count; [count] is replaced.", "default": "Based on [count] reviews" },
-    { "type": "checkbox", "id": "show_distribution", "label": "Show distribution bars", "info": "The 5-to-1 star bars next to the average.", "default": true },
+    { "type": "text", "id": "rating_value", "visible_if": "{{ section.settings.show_summary }}", "label": "Average rating", "info": "Leave empty to use Theme settings > Reviews. Verify before launch." },
+    { "type": "text", "id": "count_text", "visible_if": "{{ section.settings.show_summary }}", "label": "Review count text", "info": "e.g. Based on 30,215 reviews. Leave empty to build it from Theme settings > Reviews." },
+    { "type": "text", "id": "summary_format", "visible_if": "{{ section.settings.show_summary }}", "label": "Review count format", "info": "Used with Theme settings > Reviews > Review count; [count] is replaced.", "default": "Based on [count] reviews" },
+    { "type": "checkbox", "id": "show_distribution", "visible_if": "{{ section.settings.show_summary }}", "label": "Show distribution bars", "info": "The 5-to-1 star bars next to the average.", "default": true },
     { "type": "header", "content": "Button" },
     {
       "type": "select", "id": "button_mode", "label": "Button", "info": "Link to the Reviews page, expand the wall in place, or no button (wall not collapsed).",
       "options": [ { "value": "link", "label": "Link (See More)" }, { "value": "expand", "label": "Expand in place" }, { "value": "none", "label": "None" } ],
       "default": "link"
     },
-    { "type": "text", "id": "button_label", "label": "Button label", "info": "Text of the See More button.", "default": "See More" },
-    { "type": "url", "id": "button_link", "label": "Button link", "info": "Usually the Reviews page (link mode)." },
-    { "type": "text", "id": "less_label", "label": "Collapse label", "info": "Expand mode: label once the wall is open.", "default": "See Less" },
+    { "type": "text", "id": "button_label", "visible_if": "{{ section.settings.button_mode != 'none' }}", "label": "Button label", "info": "Text of the See More button.", "default": "See More" },
+    { "type": "url", "id": "button_link", "visible_if": "{{ section.settings.button_mode == 'link' }}", "label": "Button link", "info": "Usually the Reviews page (link mode)." },
+    { "type": "text", "id": "less_label", "visible_if": "{{ section.settings.button_mode == 'expand' }}", "label": "Collapse label", "info": "Expand mode: label once the wall is open.", "default": "See Less" },
     { "type": "text", "id": "read_more_label", "label": "Read more label", "info": "Shown under long review texts.", "default": "Read More" },
     { "type": "text", "id": "read_less_label", "label": "Read less label", "info": "Shown when a long review is open.", "default": "Read Less" },
     { "type": "text", "id": "play_label", "label": "Video play label", "info": "Screen-reader name of video play buttons.", "default": "Play / Pause" },
@@ -140,7 +143,7 @@
       "options": [ { "value": "masonry", "label": "Masonry" }, { "value": "grid", "label": "Grid" } ],
       "default": "masonry"
     },
-    { "type": "range", "id": "collapse_height", "label": "Collapsed height", "info": "Masonry wall height before See More.", "min": 400, "max": 2000, "step": 20, "unit": "px", "default": 1000 },
+    { "type": "range", "id": "collapse_height", "visible_if": "{{ section.settings.layout == 'masonry' and section.settings.button_mode != 'none' }}", "label": "Collapsed height", "info": "Masonry wall height before See More.", "min": 400, "max": 2000, "step": 20, "unit": "px", "default": 1000 },
     { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "info": "Space above the section on screens 750px and wider.", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 20 },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "info": "Space below the section on screens 750px and wider.", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 60 },
     { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "info": "Space above the section on phones.", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 15 },
@@ -148,8 +151,8 @@
     { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id for in-page links." },
     { "type": "header", "content": "Style" },
     {
-      "type": "select", "id": "color_scheme", "label": "Background", "info": "Section colour scheme; the fade uses the same colour.",
-      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface grey" }, { "value": "brand-soft", "label": "Brand soft" } ],
+      "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Section colour scheme; the fade uses the same colour.",
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" } ],
       "default": "surface"
     },
     { "type": "header", "content": "SEO" },

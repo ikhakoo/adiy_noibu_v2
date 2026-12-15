@@ -48,7 +48,7 @@
   view-event-payload="{{ collection | standard_event_data: 'view' | escape }}"
   data-collection-id="{{ collection.id }}"
 >
-  <div class="section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}">
+  <div class="section-{{ section.id }}-padding gradient color-{% render 'dawn-scheme', scheme: section.settings.color_scheme %}">
     {%- paginate collection.products by section.settings.products_per_page -%}
       {% comment %} Sort is the first tabbable element when filter type is vertical {% endcomment %}
       {%- if section.settings.enable_sorting and section.settings.filter_type == 'vertical' -%}
@@ -261,11 +261,12 @@
       "content": "Style"
     },
     {
-      "type": "color_scheme",
+      "type": "select",
       "id": "color_scheme",
-      "label": "t:sections.all.colors.label",
-      "info": "t:sections.all.colors.has_cards_info",
-      "default": "scheme-1"
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" }, { "value": "brand", "label": "Brand green" }, { "value": "ink", "label": "Black" } ],
+      "label": "Colour scheme",
+      "info": "Background and text colours from the theme palette.",
+      "default": "white"
     },
     {
       "type": "header",
@@ -389,6 +390,7 @@
     {
       "type": "select",
       "id": "filter_type",
+      "visible_if": "{{ section.settings.enable_filtering }}",
       "info": "Filter layout above or beside the collection grid: horizontal bar, vertical sidebar or drawer.",
       "options": [
         {

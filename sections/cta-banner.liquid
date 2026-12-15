@@ -163,11 +163,17 @@
     </div>
   </div>
 </{{ wrapper_tag }}>
+{%- else -%}
+  {%- assign editor_note = 'adiy.editor.cta_banner_hidden' | t: template: current_template -%}
+  {%- render 'editor-note', text: editor_note -%}
 {%- endunless -%}
 
 {% schema %}
 {
   "name": "CTA banner",
+  "disabled_on": {
+    "groups": ["header"]
+  },
   "class": "adiy-cta-section",
   "settings": [
     {
@@ -200,6 +206,7 @@
     {
       "type": "select",
       "id": "layout",
+      "visible_if": "{{ section.settings.style != 'consultant' }}",
       "label": "Layout",
       "info": "Split = text left, buttons right. Centred = stacked and centred. Consultant always uses split.",
       "options": [
