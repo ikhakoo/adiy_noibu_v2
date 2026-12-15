@@ -1,7 +1,7 @@
 {%- comment -%}
   location-permits (#40): permit and building-code guidance for a location page. Never shows invented facts:
   every factual string comes from the page metafields; the section renders nothing when they are empty
-  (the theme editor shows a "[To be supplied]" note instead).
+  (the theme editor shows a note instead, locale adiy.editor.permits_empty).
 
   layout = state (page.state-seo `permits`): settings are bound in the template to the live page metafields
     state_seo.permits_heading / permits_lead (rt) / permits_body (rt) / permits_callout / permits_card_heading /
@@ -95,7 +95,7 @@
       {%- capture lp_heading -%}{%- render 'token-replace', text: lp_heading_src, state: loc[0], city: loc[1], abbr: loc[2] -%}{%- endcapture -%}
 
       {%- unless lp_show -%}
-        <p class="lp__placeholder">[To be supplied] Permit copy for this page is empty, so this section is hidden on the storefront. Fill the {% if lp_layout == 'city' %}City SEO · Permits{% else %}State SEO · Permits{% endif %} page metafields. This note is only visible in the theme editor.</p>
+        <p class="lp__placeholder">{%- if lp_layout == 'city' -%}{{ 'adiy.editor.permits_empty' | t: group: 'City SEO · Permits' }}{%- else -%}{{ 'adiy.editor.permits_empty' | t: group: 'State SEO · Permits' }}{%- endif -%}</p>
       {%- else -%}
 
       {%- if lp_layout == 'state' -%}
@@ -155,9 +155,10 @@
 
       {%- else -%}
         {%- comment -%} ===== City layout ===== {%- endcomment -%}
-        {%- assign lp_branch = section.settings.branch_labels | split: '|' -%}
-        {%- assign lp_yes = lp_branch[0] | default: 'Yes' | strip -%}
-        {%- assign lp_no = lp_branch[1] | default: 'No' | strip -%}
+        {%- assign lp_yes = section.settings.yes_label | default: 'Yes' | strip -%}
+        {%- assign lp_no = section.settings.no_label | default: 'No' | strip -%}
+        {%- assign lp_spec = section.blocks | where: 'type', 'specialist' | first -%}
+        {%- assign lp_diag = section.blocks | where: 'type', 'diagram' | first -%}
         {%- assign lp_quick = false -%}
         {%- if section.settings.show_quick_check and lp_rule != blank or section.settings.show_quick_check and lp_note != blank -%}
           {%- assign lp_quick = true -%}
@@ -277,18 +278,18 @@
                 {%- if qq != blank -%}<li>{%- render 'icon', name: 'check', size: 20 -%}<span>{{ qq | escape }}</span></li>{%- endif -%}
               {%- endfor -%}
             </ul>
-            {%- if section.settings.specialist_title != blank -%}
-              <div class="lp-specialist">
+            {%- if lp_spec and lp_spec.settings.title != blank -%}
+              <div class="lp-specialist" {{ lp_spec.shopify_attributes }}>
                 <div>
-                  <strong class="lp-specialist__title">{{ section.settings.specialist_title | escape }}</strong>
-                  <p class="lp-specialist__text">{{ section.settings.specialist_text | escape }}</p>
+                  <strong class="lp-specialist__title">{{ lp_spec.settings.title | escape }}</strong>
+                  <p class="lp-specialist__text">{{ lp_spec.settings.text | escape }}</p>
                 </div>
-                {%- render 'button', label: section.settings.specialist_label, link: section.settings.specialist_link, style: 'primary', class: 'lp-specialist__btn' -%}
+                {%- render 'button', label: lp_spec.settings.button_label, link: lp_spec.settings.link, style: 'primary', class: 'lp-specialist__btn' -%}
               </div>
             {%- endif -%}
           </div>
-          {%- if section.settings.diagram_heading != blank -%}
-            <div class="lp-diagram">
+          {%- if lp_diag and lp_diag.settings.heading != blank -%}
+            <div class="lp-diagram" {{ lp_diag.shopify_attributes }}>
               <div class="lp-blueprint">
                 <svg class="lp-blueprint__svg" viewBox="0 0 480 220" fill="none" aria-hidden="true" focusable="false">
                   <g stroke="currentColor" stroke-opacity=".08">
@@ -306,14 +307,14 @@
                   </g>
                   <g stroke="currentColor" stroke-opacity=".6"><path d="M60 205H420M60 199V211M420 199V211"/></g>
                 </svg>
-                {%- assign lp_legend = section.settings.diagram_legend | newline_to_br | split: '<br />' -%}
+                {%- assign lp_legend = lp_diag.settings.legend | newline_to_br | split: '<br />' -%}
                 <ul class="lp-blueprint__legend" role="list">
                   {%- for l in lp_legend -%}{%- assign ll = l | strip -%}{%- if ll != blank -%}<li>{{ ll | escape }}</li>{%- endif -%}{%- endfor -%}
                 </ul>
               </div>
-              <{{ lp_sub }} class="lp__h3">{{ section.settings.diagram_heading | escape }}</{{ lp_sub }}>
-              <p class="lp-diagram__text">{{ section.settings.diagram_text | escape }}</p>
-              {%- render 'button', label: section.settings.diagram_label, link: section.settings.diagram_link, style: 'light', class: 'lp-diagram__btn' -%}
+              <{{ lp_sub }} class="lp__h3">{{ lp_diag.settings.heading | escape }}</{{ lp_sub }}>
+              <p class="lp-diagram__text">{{ lp_diag.settings.text | escape }}</p>
+              {%- render 'button', label: lp_diag.settings.button_label, link: lp_diag.settings.link, style: 'light', class: 'lp-diagram__btn' -%}
             </div>
           {%- endif -%}
         </div>
@@ -364,21 +365,14 @@
     { "type": "text", "id": "q2", "visible_if": "{{ section.settings.layout == 'city' and section.settings.show_quick_check }}", "label": "Question 2", "default": "Is it more than 30 in. above grade?", "info": "Second decision box (after No)." },
     { "type": "text", "id": "q2_yes", "visible_if": "{{ section.settings.layout == 'city' and section.settings.show_quick_check }}", "label": "Question 2 · Yes", "default": "Permit usually required", "info": "Outcome when yes." },
     { "type": "text", "id": "q2_no", "visible_if": "{{ section.settings.layout == 'city' and section.settings.show_quick_check }}", "label": "Question 2 · No", "default": "Often exempt*", "info": "Outcome when no (the * points to the city footnote)." },
-    { "type": "text", "id": "branch_labels", "visible_if": "{{ section.settings.layout == 'city' and section.settings.show_quick_check }}", "label": "Branch labels", "default": "Yes|No", "info": "Yes and No pill labels, separated by |." },
+    { "type": "text", "id": "yes_label", "visible_if": "{{ section.settings.layout == 'city' and section.settings.show_quick_check }}", "label": "Yes label", "default": "Yes", "info": "Pill on the yes branches." },
+    { "type": "text", "id": "no_label", "visible_if": "{{ section.settings.layout == 'city' and section.settings.show_quick_check }}", "label": "No label", "default": "No", "info": "Pill on the no branches." },
     { "type": "text", "id": "jurisdictions_heading", "visible_if": "{{ section.settings.layout == 'city' }}", "label": "Jurisdictions heading", "default": "Deck Permits & Building Codes in [city]", "info": "Fallback when City SEO · Jurisdictions heading is empty." },
     { "type": "text", "id": "process_heading", "visible_if": "{{ section.settings.layout == 'city' }}", "label": "Process heading", "default": "How to Get a Deck Permit in [city]", "info": "Fallback when City SEO · Process heading is empty." },
     { "type": "text", "id": "step_label", "visible_if": "{{ section.settings.layout == 'city' }}", "label": "Step label", "default": "Step [n]", "info": "[n] is the step number." },
     { "type": "text", "id": "questions_heading", "visible_if": "{{ section.settings.layout == 'city' }}", "label": "Questions heading", "default": "Questions to Ask Your Building Department", "info": "Checklist title." },
     { "type": "textarea", "id": "city_questions", "visible_if": "{{ section.settings.layout == 'city' }}", "label": "Questions fallback (one per line)", "default": "Does my deck need a permit?\nWhat setbacks apply to my lot?\nIs a site plan or survey required?\nHow deep must the footings be?\nAre stamped plans required?\nWhich inspections are required?\nAre guards required at this height?\nCan the homeowner do the work?", "info": "Used when City SEO · Permit questions is empty." },
-    { "type": "text", "id": "specialist_title", "visible_if": "{{ section.settings.layout == 'city' }}", "label": "Specialist title", "default": "Not sure what your lot allows?", "info": "Mint box under the checklist. Empty hides it." },
-    { "type": "text", "id": "specialist_text", "visible_if": "{{ section.settings.layout == 'city' }}", "label": "Specialist text", "default": "Our deck specialists can help you plan size, height and placement before you apply.", "info": "Line under the title." },
-    { "type": "text", "id": "specialist_label", "visible_if": "{{ section.settings.layout == 'city' }}", "label": "Specialist button", "default": "Talk to a Specialist", "info": "Button label." },
-    { "type": "url", "id": "specialist_link", "visible_if": "{{ section.settings.layout == 'city' }}", "label": "Specialist link", "info": "E.g. the design consultation page." },
-    { "type": "text", "id": "diagram_heading", "visible_if": "{{ section.settings.layout == 'city' }}", "label": "Diagram card heading", "default": "Can A-DIY Diagrams Help With My Permit?", "info": "Green card. Empty hides it." },
-    { "type": "textarea", "id": "diagram_text", "visible_if": "{{ section.settings.layout == 'city' }}", "label": "Diagram card text", "default": "Yes. Engineering diagrams for applicable A-DIY configurations show dimensions, structural layout, beam and joist sizes and post locations to support your application. Your department may still ask for a survey, site plan or stamped documents.", "info": "Paragraph in the green card." },
-    { "type": "textarea", "id": "diagram_legend", "visible_if": "{{ section.settings.layout == 'city' }}", "label": "Diagram legend (one per line)", "default": "Dimensions\n2x8 joists\nBeams\nPost locations", "info": "Chips under the blueprint drawing." },
-    { "type": "text", "id": "diagram_label", "visible_if": "{{ section.settings.layout == 'city' }}", "label": "Diagram button", "default": "Ask About Permit Diagrams", "info": "White button." },
-    { "type": "url", "id": "diagram_link", "visible_if": "{{ section.settings.layout == 'city' }}", "label": "Diagram link", "info": "E.g. the contact page." },
+    { "type": "paragraph", "content": "City layout: the specialist box and the diagram card are blocks (Specialist box, Diagram card)." },
     { "type": "textarea", "id": "disclaimer", "visible_if": "{{ section.settings.layout == 'city' }}", "label": "Disclaimer", "default": "Requirements change and can differ between neighboring municipalities. Always confirm current rules with your local building department before you build.", "info": "Full-width mint note at the end. Empty hides it." },
     { "type": "header", "content": "Style" },
     { "type": "select", "id": "color_scheme", "label": "Colour scheme", "default": "white", "info": "Section background.", "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" } ] },
@@ -389,6 +383,29 @@
     { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (phone)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 56, "info": "Space below the section on phones." },
     { "type": "text", "id": "anchor_id", "label": "Anchor ID", "default": "permits", "info": "Lets links jump here, e.g. #permits." }
   ],
-  "presets": [{ "name": "Location permits" }]
+  "blocks": [
+    {
+      "type": "specialist", "name": "Specialist box", "limit": 1,
+      "settings": [
+        { "type": "paragraph", "content": "City layout only: mint box under the questions checklist." },
+        { "type": "text", "id": "title", "label": "Title", "default": "Not sure what your lot allows?", "info": "Empty hides the box." },
+        { "type": "text", "id": "text", "label": "Text", "default": "Our deck specialists can help you plan size, height and placement before you apply.", "info": "Line under the title." },
+        { "type": "text", "id": "button_label", "label": "Button", "default": "Talk to a Specialist", "info": "Button label." },
+        { "type": "url", "id": "link", "label": "Button link", "info": "E.g. the design consultation page." }
+      ]
+    },
+    {
+      "type": "diagram", "name": "Diagram card", "limit": 1,
+      "settings": [
+        { "type": "paragraph", "content": "City layout only: green card with the blueprint drawing, next to the questions." },
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Can A-DIY Diagrams Help With My Permit?", "info": "Empty hides the card." },
+        { "type": "textarea", "id": "text", "label": "Text", "default": "Yes. Engineering diagrams for applicable A-DIY configurations show dimensions, structural layout, beam and joist sizes and post locations to support your application. Your department may still ask for a survey, site plan or stamped documents.", "info": "Paragraph in the card." },
+        { "type": "textarea", "id": "legend", "label": "Legend (one per line)", "default": "Dimensions\n2x8 joists\nBeams\nPost locations", "info": "Chips under the blueprint drawing." },
+        { "type": "text", "id": "button_label", "label": "Button", "default": "Ask About Permit Diagrams", "info": "White button." },
+        { "type": "url", "id": "link", "label": "Button link", "info": "E.g. the contact page, or #chat to open the chat." }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Location permits", "blocks": [{ "type": "specialist" }, { "type": "diagram" }] }]
 }
 {% endschema %}

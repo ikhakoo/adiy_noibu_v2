@@ -198,7 +198,7 @@
 
     {%- if items == blank or total == 0 -%}
       {%- if request.design_mode -%}
-        <p class="size-grid__placeholder">[To be supplied] Choose deck size pages in the section settings, or add sizes to the page's deck material.</p>
+        <p class="size-grid__placeholder">{{ 'adiy.editor.size_grid_empty' | t }}</p>
       {%- endif -%}
     {%- elsif mode == 'card' -%}
       {%- assign tabs = section.blocks | where: 'type', 'tab' -%}
@@ -372,8 +372,8 @@
   {%- if heading_tag == 'h1' and collection != blank -%}
     {%- liquid
       assign crumbs = collection.title
-      if ss.breadcrumb_parent != blank
-        assign crumbs = ss.breadcrumb_parent | append: '::' | append: collection.title
+      if ss.breadcrumb_parent_label != blank
+        assign crumbs = ss.breadcrumb_parent_label | append: '|' | append: ss.breadcrumb_parent_link | append: '::' | append: collection.title
       endif
     -%}
     {% render 'json-ld-breadcrumbs', items: crumbs %}
@@ -441,7 +441,8 @@
     { "type": "select", "id": "heading_tag", "label": "Heading tag", "info": "Use H1 only when this is the page's first heading (By size, material pages).", "default": "h2",
       "options": [ { "value": "h1", "label": "H1" }, { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }, { "value": "h4", "label": "H4" }, { "value": "p", "label": "Paragraph" } ] },
     { "type": "checkbox", "id": "emit_itemlist", "visible_if": "{{ section.settings.card_style == 'card' }}", "label": "Output ItemList structured data", "info": "Card mode only: lists the size pages for search engines.", "default": true },
-    { "type": "text", "id": "breadcrumb_parent", "visible_if": "{{ section.settings.card_style == 'card' and section.settings.emit_itemlist }}", "label": "Breadcrumb parent", "info": "Structured-data breadcrumb before this collection, as Label|/url (e.g. Deck Kits by Material|/collections/deck-kits-by-material). Output with an H1 heading only." }
+    { "type": "text", "id": "breadcrumb_parent_label", "visible_if": "{{ section.settings.card_style == 'card' and section.settings.emit_itemlist }}", "label": "Breadcrumb parent label", "info": "Structured-data breadcrumb item before this collection (e.g. Deck Kits by Material). Empty = no parent item. Output with an H1 heading only." },
+    { "type": "url", "id": "breadcrumb_parent_link", "visible_if": "{{ section.settings.card_style == 'card' and section.settings.emit_itemlist and section.settings.breadcrumb_parent_label != blank }}", "label": "Breadcrumb parent link", "info": "Page of the parent item (e.g. the Deck Kits by Material collection)." }
   ],
   "blocks": [
     {

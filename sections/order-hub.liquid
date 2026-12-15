@@ -4,8 +4,8 @@
              Owner decision: the order number is the only field (no email is asked for or sent). One H1 per page:
              the search title is the H1; the found and live view titles are H2 (focus moves to them on switch).
     found  — "Welcome to your A-DIY Hub, [name]", order card (customer, email, phone, date, status, items; missing → N/A),
-             per-item resource cards (installation guide PDF, footing plan PDF, video, 3D app; a card is left out when its
-             link is missing, the block hides when none), View Live Progress, Back to Search.
+             per-item resource cards (`resource` blocks: installation guide PDF, footing plan PDF, video, 3D app; a card is
+             left out when its link is missing, the block hides when none), View Live Progress, Back to Search.
     live   — step pill, heading, ETA chip, % + progress bar (role=progressbar), 4 stages (Manufacturing, QA, Packing,
              On the way), policy links, then the blocks of the current step (alerts, checklists, video, delivery, ask box).
   Data: the LIVE order tracker worker (setting `endpoint`, default https://adiy-order-tracker.a-diy.workers.dev/track,
@@ -27,8 +27,6 @@
 {%- liquid
   assign oh_id = 'OrderHub-' | append: section.id
   assign oh_tag = section.settings.heading_tag | default: 'h1'
-  assign oh_l = section.settings.labels | split: '|'
-  assign oh_r = section.settings.resource_labels | split: '|'
 -%}
 
 <order-hub
@@ -92,13 +90,13 @@
           <span class="oh-order__status" data-f="status"></span>
         </div>
         <dl class="oh-order__grid">
-          <div><dt>{{ oh_l[0] | escape }}</dt><dd data-f="name"></dd></div>
-          <div><dt>{{ oh_l[1] | escape }}</dt><dd data-f="email"></dd></div>
-          <div><dt>{{ oh_l[2] | escape }}</dt><dd data-f="phone"></dd></div>
-          <div><dt>{{ oh_l[3] | escape }}</dt><dd data-f="date"></dd></div>
+          <div><dt>{{ section.settings.label_name | escape }}</dt><dd data-f="name"></dd></div>
+          <div><dt>{{ section.settings.label_email | escape }}</dt><dd data-f="email"></dd></div>
+          <div><dt>{{ section.settings.label_phone | escape }}</dt><dd data-f="phone"></dd></div>
+          <div><dt>{{ section.settings.label_date | escape }}</dt><dd data-f="date"></dd></div>
         </dl>
         <div class="oh-order__items">
-          <p class="oh-order__items-title">{{ oh_l[4] | escape }}</p>
+          <p class="oh-order__items-title">{{ section.settings.label_details | escape }}</p>
           <ul class="oh-order__list" role="list" data-f="items"></ul>
         </div>
         {%- render 'button', label: section.settings.progress_button, style: 'primary', icon: 'arrow', class: 'oh-order__live', attrs: 'data-hub-live' -%}
@@ -109,7 +107,7 @@
   </template>
 
   <template data-hub-tpl="item">
-    <li class="oh-order__item"><span><strong>{{ oh_l[5] | escape }}</strong> <span data-i="product"></span></span><span><strong>{{ oh_l[6] | escape }}</strong> <span data-i="qty"></span></span></li>
+    <li class="oh-order__item"><span><strong>{{ section.settings.label_product | escape }}</strong> <span data-i="product"></span></span><span><strong>{{ section.settings.label_quantity | escape }}</strong> <span data-i="qty"></span></span></li>
   </template>
 
   <template data-hub-tpl="resources">
@@ -117,10 +115,26 @@
       <h2 class="oh-res__title" data-r="title"></h2>
       {%- if section.settings.resources_text != blank -%}<p class="oh-res__text">{{ section.settings.resources_text | escape }}</p>{%- endif -%}
       <ul class="oh-res__grid" role="list">
-        <li class="oh-res__card" data-r="manual"><span class="oh-res__icon">{%- render 'icon', name: 'info', size: 20 -%}</span><h3 class="oh-res__name">{{ oh_r[0] | escape }}</h3><a class="btn btn--outline oh-res__btn" download data-r-link>{{ oh_r[4] | escape }} {{ section.settings.pdf_label | escape }}</a></li>
-        <li class="oh-res__card" data-r="footing"><span class="oh-res__icon">{%- render 'icon', name: 'info', size: 20 -%}</span><h3 class="oh-res__name">{{ oh_r[1] | escape }}</h3><a class="btn btn--outline oh-res__btn" download data-r-link>{{ oh_r[4] | escape }} {{ section.settings.pdf_label | escape }}</a></li>
-        <li class="oh-res__card" data-r="video"><span class="oh-res__icon">{%- render 'icon', name: 'play', size: 20 -%}</span><h3 class="oh-res__name">{{ oh_r[2] | escape }}</h3><a class="btn btn--outline oh-res__btn" target="_blank" rel="noopener" data-r-link>{{ oh_r[5] | escape }} <span class="visually-hidden">({{ 'adiy.accessibility.opens_new_tab' | t }})</span></a></li>
-        <li class="oh-res__card" data-r="app"><span class="oh-res__icon">{%- render 'icon', name: 'share', size: 20 -%}</span><h3 class="oh-res__name">{{ oh_r[3] | escape }}</h3><a class="btn btn--outline oh-res__btn" target="_blank" rel="noopener" data-r-link>{{ oh_r[6] | escape }} <span class="visually-hidden">({{ 'adiy.accessibility.opens_new_tab' | t }})</span></a></li>
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'resource' -%}
+            {%- liquid
+              assign r_kind = block.settings.kind
+              assign r_icon = 'info'
+              if r_kind == 'video'
+                assign r_icon = 'play'
+              elsif r_kind == 'app'
+                assign r_icon = 'share'
+              endif
+            -%}
+        <li class="oh-res__card" data-r="{{ r_kind }}" {{ block.shopify_attributes }}><span class="oh-res__icon">{%- render 'icon', name: r_icon, size: 20 -%}</span><h3 class="oh-res__name">{{ block.settings.title | escape }}</h3>
+          {%- if r_kind == 'manual' or r_kind == 'footing' -%}
+            <a class="btn btn--outline oh-res__btn" download data-r-link>{{ block.settings.button_label | escape }} {{ section.settings.pdf_label | escape }}</a>
+          {%- else -%}
+            <a class="btn btn--outline oh-res__btn" target="_blank" rel="noopener" data-r-link>{{ block.settings.button_label | escape }} <span class="visually-hidden">({{ 'adiy.accessibility.opens_new_tab' | t }})</span></a>
+          {%- endif -%}
+        </li>
+          {%- endif -%}
+        {%- endfor -%}
       </ul>
     </section>
   </template>
@@ -251,11 +265,17 @@
     { "type": "text", "id": "found_heading", "label": "Heading", "default": "Welcome to your A-DIY Hub, [name]", "info": "[name] = customer name (N/A when missing)." },
     { "type": "text", "id": "found_text", "label": "Text", "default": "Access your live tracking, guides, and 3D build resources below.", "info": "Under the heading." },
     { "type": "text", "id": "order_title", "label": "Order title", "default": "Order", "info": "Followed by the order number, e.g. Order #1234." },
-    { "type": "textarea", "id": "labels", "label": "Order card labels", "default": "Customer Name:|Email:|Phone:|Order Date:|Order Details:|Product:|Quantity:", "info": "Seven labels separated by |, in this order." },
+    { "type": "text", "id": "label_name", "label": "Customer name label", "default": "Customer Name:", "info": "Order card: label before the customer's name." },
+    { "type": "text", "id": "label_email", "label": "Email label", "default": "Email:", "info": "Order card: label before the email address." },
+    { "type": "text", "id": "label_phone", "label": "Phone label", "default": "Phone:", "info": "Order card: label before the phone number." },
+    { "type": "text", "id": "label_date", "label": "Order date label", "default": "Order Date:", "info": "Order card: label before the order date." },
+    { "type": "text", "id": "label_details", "label": "Order details label", "default": "Order Details:", "info": "Order card: title of the item list." },
+    { "type": "text", "id": "label_product", "label": "Product label", "default": "Product:", "info": "Order card: label before each item's product name." },
+    { "type": "text", "id": "label_quantity", "label": "Quantity label", "default": "Quantity:", "info": "Order card: label before each item's quantity." },
     { "type": "text", "id": "progress_button", "label": "Progress button", "default": "View Live Progress", "info": "Opens the live progress view." },
     { "type": "text", "id": "resources_heading", "label": "Resources heading", "default": "Everything You Need to Build Your Deck — [product]", "info": "One block per ordered item; [product] = product | (variant)." },
     { "type": "text", "id": "resources_text", "label": "Resources text", "default": "Your plans, instructions, videos, and interactive 3D guide for this variant.", "info": "Under the resources heading." },
-    { "type": "textarea", "id": "resource_labels", "label": "Resource labels", "default": "Installation Guide|Footing Plan|Composite Installation|3D Instructional App|Download|Watch video|Open app", "info": "Card titles (4) then button labels (download, video, app), separated by |. A card is hidden when the order has no link for it." },
+    { "type": "paragraph", "content": "Resource cards (installation guide, footing plan, video, 3D app) are the Resource card blocks. A card is hidden when the order has no link for it." },
     { "type": "text", "id": "pdf_label", "label": "Download file type", "default": "PDF", "info": "Printed after the download button label on the installation-guide and footing-plan cards (e.g. Download PDF)." },
     { "type": "text", "id": "na_label", "label": "Missing value", "default": "N/A", "info": "Shown on the order card when the tracker returns no value (and for [name] in the heading)." },
     { "type": "text", "id": "back_label", "label": "Back link", "default": "Back to Search", "info": "Returns to an empty search box." },
@@ -330,7 +350,7 @@
       "type": "video", "name": "Video (link)",
       "settings": [
         { "type": "select", "id": "step", "label": "Shown in", "default": "1", "info": "Step 1 or 2.", "options": [ { "value": "1", "label": "Step 1" }, { "value": "2", "label": "Step 2" } ] },
-        { "type": "url", "id": "video_url", "label": "Video URL", "info": "Opens in a new tab. Empty hides the block." },
+        { "type": "video_url", "id": "video_url", "label": "Video URL", "accept": ["youtube", "vimeo"], "info": "YouTube or Vimeo link. Opens in a new tab. Empty hides the block." },
         { "type": "image_picker", "id": "poster", "label": "Poster", "info": "Video thumbnail." },
         { "type": "text", "id": "alt", "label": "Alt text", "default": "Video: how the kit goes together", "info": "Describes the video." }
       ]
@@ -344,6 +364,20 @@
       ]
     },
     {
+      "type": "resource", "name": "Resource card",
+      "settings": [
+        { "type": "paragraph", "content": "One card per ordered item in the order-found view. Add one block per type; the card shows only when the tracker returns a link of that type." },
+        { "type": "select", "id": "kind", "label": "Link type", "default": "manual", "info": "Which link from the order tracker the button opens.", "options": [
+          { "value": "manual", "label": "Installation guide (PDF)" },
+          { "value": "footing", "label": "Footing plan (PDF)" },
+          { "value": "video", "label": "Build video" },
+          { "value": "app", "label": "3D app" }
+        ] },
+        { "type": "text", "id": "title", "label": "Title", "default": "Installation Guide", "info": "Card title (H3)." },
+        { "type": "text", "id": "button_label", "label": "Button", "default": "Download", "info": "PDF types add the Download file type after it (e.g. Download PDF). Video and app links open in a new tab." }
+      ]
+    },
+    {
       "type": "ask", "name": "Question box",
       "settings": [
         { "type": "select", "id": "step", "label": "Shown in", "default": "2", "info": "Step 1 or 2.", "options": [ { "value": "1", "label": "Step 1" }, { "value": "2", "label": "Step 2" } ] },
@@ -353,6 +387,12 @@
       ]
     }
   ],
-  "presets": [{ "name": "Order hub", "blocks": [{ "type": "live_copy" }] }]
+  "presets": [{ "name": "Order hub", "blocks": [
+    { "type": "live_copy" },
+    { "type": "resource", "settings": { "kind": "manual", "title": "Installation Guide", "button_label": "Download" } },
+    { "type": "resource", "settings": { "kind": "footing", "title": "Footing Plan", "button_label": "Download" } },
+    { "type": "resource", "settings": { "kind": "video", "title": "Composite Installation", "button_label": "Watch video" } },
+    { "type": "resource", "settings": { "kind": "app", "title": "3D Instructional App", "button_label": "Open app" } }
+  ] }]
 }
 {% endschema %}

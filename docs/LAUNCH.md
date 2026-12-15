@@ -39,11 +39,11 @@ Also check: the `deck-kit` collection (suffix `deck-kit-mac-version`) and one un
 
 ## 5. File renames (at launch time only)
 
-The 18 files below (15 images, 3 videos) have unclear names. Each one is also used **by name** in the live theme, so renaming it earlier breaks the live site (theme image settings store the file name, and the live `snippets/cart-drawer.liquid` hard-codes one CDN URL). Rename them in the same release that publishes the new theme:
+The 28 files below (25 images, 3 videos) have unclear names. Each one is also used **by name** in the live theme, so renaming it earlier breaks the live site (theme image settings store the file name, and the live `snippets/cart-drawer.liquid` hard-codes one CDN URL). Rename them in the same release that publishes the new theme:
 
 1. Make sure the new theme is the only published theme that uses the file.
 2. Images: rename (Content > Files, or `fileUpdate { id, filename }`).
-3. Push the new theme's template JSON with the new names right away, so its settings point at the renamed files.
+3. Push the new theme's JSON with the new names right away, so its settings point at the renamed files: update **every** reference listed in §5b (templates, section groups and `config/settings_data.json`), not only the templates named in the mapping.
 4. Check the pages that use the file.
 5. Skip any file that a page, article or email uses by CDN URL.
 
@@ -71,8 +71,68 @@ Mapping (from `wireframe/import/file-renames.md`, 2026-12-15). "UNSAFE" means un
 | Video/55298237104150 | 202606280055 (1).mp4 | Video card "Your Backyard Retreat" | backyard-retreat.mp4 | UNSAFE + the API can't rename videos | page.new-jersey.json, page.seo.json, product.json, product.250-products.json |
 | Video/55298237169686 | 202606280055.mp4 | Video card "Made for Gathering" | made-for-gathering.mp4 | UNSAFE + the API can't rename videos | same as above |
 | Video/55298237235222 | IMG_2698 2.MOV | Video card "Room to Reset" | room-to-reset.mov | UNSAFE + the API can't rename videos | page.new-jersey.json, page.seo.json, product.json, product.250-products.json, product.products-testing.json, product.split-payments.json |
+| look up in Content > Files | fi_2400561.png | Feature icon "Real wood beauty" | icon-feature-real-wood.png | UNSAFE | collection.json, list-collections.json, page.city-seo.json, page.state-seo.json |
+| look up in Content > Files | fi_2105376_9c708284-5876-4a16-ba6b-8371a1bbd753.png | Feature icon "Kiln-dried, pressure-treated lumber" | icon-feature-kiln-dried-lumber.png | UNSAFE | same 4 templates |
+| look up in Content > Files | fi_5848780.png | Feature icon "Finish it your way" | icon-feature-finish-your-way.png | UNSAFE | same 4 templates |
+| look up in Content > Files | fi_4497559.png | Feature icon "Ongoing maintenance required" / "Premium long-term ownership" | icon-feature-maintenance.png | UNSAFE | same 4 templates |
+| look up in Content > Files | fi_4692414.png | Feature icon "Best for:" | icon-feature-best-for.png | UNSAFE | same 4 templates |
+| look up in Content > Files | fi_9873586_24882e8a-3fbd-4785-a1f9-41caee37f7bf.png | Feature icon "Premium wood-inspired finish" | icon-feature-wood-look-finish.png | UNSAFE | same 4 templates + page.new-jersey.json, page.seo.json |
+| look up in Content > Files | fi_17293052.png | Feature icon "Low-maintenance surface" | icon-feature-low-maintenance.png | UNSAFE | same 4 templates |
+| look up in Content > Files | fi_11531296.png | Feature icon "Fade and splinter resistant" | icon-feature-fade-resistant.png | UNSAFE | same 4 templates |
+| look up in Content > Files | fi_2394090.png | Feature icon "Lower upfront investment" | icon-feature-lower-cost.png | UNSAFE | same 4 templates |
+| look up in Content > Files | magnific_just-need-same-icons-on-w_SyyQ4hvUb8_6.png | Feature icon "25-Year Warranty" | icon-feature-warranty.png | UNSAFE | header-group.json, collection.json, index.json, list-collections.json, page.city-seo.json, page.dc-ty-page.json, page.deck-vs-patio.json, page.faq.json, page.state-seo.json |
+
+The 10 feature icons (`fi_*.png` and `magnific_just-need-same-icons-…png`) were added to this list on 2026-12-15: the new theme uses them in `collection.deck-kits.json`, `page.city-seo.json` and `page.state-seo.json`, and the live theme uses them too (checked in `origin/main`), so they follow the same launch-time rule. Their proposed names come from the feature each icon sits next to; check the image before renaming.
 
 `logotype.png` and the `state-seo-*.png` files already have clear names. More than 200 other files with unclear names are not used by the new theme and were not renamed.
+
+### 5b. Every file reference in the new theme (update all of them)
+
+Theme settings store a file by **name** (`shopify://shop_images/<name>` for images, `shopify://files/videos/<name>` for videos). When a file is renamed, every reference below must get the new name in the same push, or that setting shows no image. The list covers all templates, the section groups and `config/settings_data.json` (generated 2026-12-15 from `build/editor2`: 34 files, 90 references; no Liquid, CSS or JS file references a store file by name). Re-run the search right before launch, because other branches still edit templates:
+
+```bash
+grep -rnoE 'shopify://(shop_images|files/videos)/[^"]+' templates sections/*.json config/settings_data.json
+```
+
+For each renamed file, replace `shopify://shop_images/<old name>` with `shopify://shop_images/<new name>` in every file listed (one search-and-replace per file name across those three places), push, then check the pages.
+
+| File (current name) | Refs | Where (template or group: section > block > setting) |
+|---|---|---|
+| `202606280055 (1).mp4` (video) | 3 | product.250-products.json, product.json, product.split-payments.json: `outdoor_moments > card_1 > video` |
+| `202606280055.mp4` (video) | 3 | product.250-products.json, product.json, product.split-payments.json: `outdoor_moments > card_2 > video` |
+| `IMG_2698 2.MOV` (video) | 3 | product.250-products.json, product.json, product.split-payments.json: `outdoor_moments > card_3 > video` |
+| `ChatGPT_Image_Sep_30_2026_03_01_28_PM_1.png` | 1 | page.tracking.json: `hub > logo` |
+| `Feat-Icon_8aaa5ffc-9318-4b50-8bc2-b68bbb0b633c.png` | 3 | product.250-products.json, product.json, product.split-payments.json: `product_details > included_1 > image` |
+| `Feat-Icon-1.png` | 3 | product.250-products.json, product.json, product.split-payments.json: `product_details > included_4 > image` |
+| `fi_11531296.png` | 3 | collection.deck-kits.json: `kits > feature_comp_3 > icon`<br>page.city-seo.json, page.state-seo.json: `which_deck > card_8 > icon` |
+| `fi_17293052.png` | 3 | collection.deck-kits.json: `kits > feature_comp_2 > icon`<br>page.city-seo.json, page.state-seo.json: `which_deck > card_7 > icon` |
+| `fi_2105376_9c708284-5876-4a16-ba6b-8371a1bbd753.png` | 3 | collection.deck-kits.json: `kits > feature_wood_2 > icon`<br>page.city-seo.json, page.state-seo.json: `which_deck > card_2 > icon` |
+| `fi_2394090.png` | 3 | collection.deck-kits.json: `kits > card_wood_highlight > icon`<br>page.city-seo.json, page.state-seo.json: `which_deck > feature_lower_cost > icon` |
+| `fi_2400561.png` | 3 | collection.deck-kits.json: `kits > feature_wood_1 > icon`<br>page.city-seo.json, page.state-seo.json: `which_deck > card_1 > icon` |
+| `fi_4497559.png` | 6 | collection.deck-kits.json: `kits > feature_wood_4 > icon`<br>collection.deck-kits.json: `kits > feature_comp_5 > icon`<br>page.city-seo.json, page.state-seo.json: `which_deck > card_4 > icon`<br>page.city-seo.json, page.state-seo.json: `which_deck > card_10 > icon` |
+| `fi_4692414.png` | 6 | collection.deck-kits.json: `kits > feature_wood_5 > icon`<br>collection.deck-kits.json: `kits > feature_comp_6 > icon`<br>page.city-seo.json, page.state-seo.json: `which_deck > card_5 > icon`<br>page.city-seo.json, page.state-seo.json: `which_deck > card_11 > icon` |
+| `fi_5848780.png` | 3 | collection.deck-kits.json: `kits > feature_wood_3 > icon`<br>page.city-seo.json, page.state-seo.json: `which_deck > card_3 > icon` |
+| `fi_9873586_24882e8a-3fbd-4785-a1f9-41caee37f7bf.png` | 3 | collection.deck-kits.json: `kits > feature_comp_1 > icon`<br>page.city-seo.json, page.state-seo.json: `which_deck > card_6 > icon` |
+| `Group_1597879819_1.png` | 3 | product.250-products.json, product.json, product.split-payments.json: `main > material_switch > image_2` |
+| `Group_1597879819.png` | 3 | product.250-products.json, product.json, product.split-payments.json: `main > material_switch > image_1` |
+| `image_51.png` | 3 | product.250-products.json, product.json, product.split-payments.json: `main > help_card > avatar` |
+| `logotype.png` | 1 | page.state-seo.json: `comparison > col_adiy > logo` |
+| `magnific_just-need-same-icons-on-w_SyyQ4hvUb8_6.png` | 3 | collection.deck-kits.json: `kits > feature_comp_4 > icon`<br>page.city-seo.json, page.state-seo.json: `which_deck > card_9 > icon` |
+| `magnific_remove-the-deck-underneat_rgwzURBxtc.png` | 3 | product.250-products.json, product.json, product.split-payments.json: `tailored > deck_height > image` |
+| `magnific_remove-the-front-tree-and_dtvjtN9XSL.png` | 3 | product.250-products.json, product.json, product.split-payments.json: `tailored > uneven_ground > image` |
+| `Picture_a8c6bc61-3422-4b88-8ed2-1ff0bd3e6db6.png` | 3 | product.250-products.json, product.json, product.split-payments.json: `product_details > included_2 > image` |
+| `Picture-1.png` | 3 | product.250-products.json, product.json, product.split-payments.json: `product_details > included_3 > image` |
+| `responsive_image_png.png` | 3 | product.250-products.json, product.json, product.split-payments.json: `product_details > image` |
+| `state-seo-elevated-deck.png` | 2 | page.city-seo.json, page.state-seo.json: `elevation > image_1` |
+| `state-seo-engineering-diagrams.png` | 1 | page.state-seo.json: `diagrams > image` |
+| `state-seo-how-it-works-poster.png` | 2 | page.city-seo.json, page.state-seo.json: `how_it_works > video_poster` |
+| `state-seo-load-test-poster.png` | 1 | page.state-seo.json: `engineering > image` |
+| `state-seo-permits-diagram.png` | 2 | page.city-seo.json: `included > make_it_yours > image`<br>page.state-seo.json: `permits > image` |
+| `state-seo-sloped-ground-deck.png` | 2 | page.city-seo.json, page.state-seo.json: `elevation > image_2` |
+| `Untitled_design_32_png_1624df21-e928-4e67-9587-aa3c52112551.png` | 1 | product.json: `main > financing > row_3_logo` |
+| `Untitled_design_32.png-1.png` | 1 | product.json: `main > financing > row_2_logo` |
+| `Untitled_design_32.png-2.png` | 1 | product.json: `main > financing > row_1_logo` |
+
 
 ## 6. Order tracker worker (security, outside the theme)
 
