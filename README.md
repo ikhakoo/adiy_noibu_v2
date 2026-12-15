@@ -32,10 +32,10 @@ Contents
 | `sections/landing-group.json` | "Landing top bar" group (type `header`) used by `theme.landing`. It is empty: both landing templates place their own `announcement-bar` (style `landing`) as the first template section |
 | `snippets/*.liquid` | Shared A-DIY snippets ([§5](#5-snippets)) and the Dawn snippets kept as they are |
 | `templates/*.json` | Every page is a JSON template. No page content is written in Liquid. `templates/gift_card.liquid` is the only Liquid template (Shopify requires it) |
-| `locales/en.default.json`, `en.default.schema.json` | Storefront and editor strings (`adiy.*` keys for A-DIY snippets). The other 90 locale files are Dawn stubs |
+| `locales/en.default.json`, `en.default.schema.json` | Storefront and editor strings (`adiy.*` keys for A-DIY snippets). English only: the 90 Dawn stub locales were removed, Shopify falls back to `en.default` |
 | `config/settings_schema.json` | A-DIY theme settings ([§8](#8-global-settings-reference)) |
 | `config/settings_data.json` | Current setting values (Outfit fonts, colours, etc.) |
-| `.theme-check.yml` | Theme Check config: `theme-check:recommended`; Dawn stub locales are ignored |
+| `.theme-check.yml` | Theme Check config: `theme-check:recommended` |
 
 ### Asset naming
 
@@ -185,20 +185,13 @@ Template setting ids are not described here: they are still being reconciled wit
 ### 4.3 Dawn sections that no template uses
 
 **Kept: Dawn JS fetches these by ID through the Section Rendering API.**
-- `cart-live-region-text`, `cart-notification-button`, `cart-notification-product`
-- `predictive-search`, `pickup-availability`, `store-availability`
+- `cart-live-region-text`, `predictive-search`
+- `cart-notification-button`, `cart-notification-product` (used only when `cart_type` is `notification`; current value `drawer`)
 - `bulk-quick-order-list`, `quick-order-list`
 
-BUILD_PLAN §9 lists all of these as "not removed".
+**Kept on purpose (merchant utilities):** `apps` (app blocks on any JSON template), `custom-liquid` (one-off custom code).
 
-**Dawn original – unused (removal candidate, ask before deleting):**
-- `apps`, `custom-liquid`
-- `collage`, `collapsible-content`, `collection-list`
-- `featured-blog`, `featured-collection`, `featured-product`
-- `multirow`, `newsletter`, `page`, `slideshow`
-- `disclosures`, `related-products` (no longer used since the product templates were rebuilt)
-
-Every file in this list except `apps`, `custom-liquid`, `disclosures` and `related-products` is on the BUILD_PLAN §9 removal list. BUILD_PLAN §9 also gives "clear first" conditions. It says `component-accordion.css` and `icon-accordion` must stay for `main-product`, but the rewritten `main-product` no longer loads them (only `featured-product` and `collapsible-content` do), so re-check before removing. `section-collection-list.css` is still used by `main-list-collections`. Nothing is deleted without approval.
+The other unused Dawn sections (`collage`, `collapsible-content`, `collection-list`, `disclosures`, `featured-*`, `multirow`, `newsletter`, `page`, `related-products`, `slideshow`) and the local-pickup sections (`pickup-availability`, `store-availability`) were removed in the Dawn cleanup, together with their snippets and assets.
 
 ---
 
@@ -270,13 +263,7 @@ Parameters are taken from each snippet's top comment. Defaults are in brackets.
 | `header-search` | Header search modal (Dawn) | `input_id` |
 | `mega-card` | One deck card of the Shop menu, from a `mega_card` block. Titles render as `<p>` | `block`, `variant` desktop · drawer |
 
-Dawn snippets that Theme Check reports as orphaned (removal candidates, ask before deleting):
-- `country-localization`, `language-localization`
-- `header-drawer`, `header-dropdown-menu`, `header-mega-menu`
-- `quick-order-product-row`
-- `social-icons`
-
-(`location-crumbs` is also reported as orphaned, but it is A-DIY and waiting to be wired in; see Known gaps.)
+The orphaned Dawn snippets (`country-localization`, `language-localization`, `header-drawer`, `header-dropdown-menu`, `header-mega-menu`, `quick-order-product-row`, `social-icons`) were removed in the Dawn cleanup.
 
 ---
 
