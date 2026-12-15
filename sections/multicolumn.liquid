@@ -12,10 +12,21 @@
           card (media image / video / icon / number, eyebrow, title, rating, text, list, tags, chip, note, button,
           meters x3, tone), feature (compact text item, e.g. ✗/✓ pain points under a card title),
           feature_panel (full-row panel with image), quote (full-row quote, e.g. size-page review).
-  Videos in cards are Shopify-hosted (video setting), muted + looped + playsinline, autoplay only when the
-  card setting asks for it; poster is the video's preview image.
+  Videos in cards are Shopify-hosted (video setting), muted + looped + playsinline; the card setting autoplay
+  wraps the video in <adiy-video-card data-mode="inview"> (assets/adiy-video-card.js: plays only in view, never
+  under prefers-reduced-motion); poster is the video's preview image.
 {% endcomment %}
 {{ 'section-multicolumn.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign mc_autoplay = false
+  for blk in section.blocks
+    if blk.settings.autoplay and blk.settings.video != blank
+      assign mc_autoplay = true
+      break
+    endif
+  endfor
+-%}
+{%- if mc_autoplay -%}<script src="{{ 'adiy-video-card.js' | asset_url }}" defer="defer"></script>{%- endif -%}
 {% render 'section-style', section: section %}
 
 {%- liquid
@@ -130,6 +141,11 @@
                   {%- when 'video' -%}
                     <div class="mc-card__media mc-card__media--video">
                       {%- if b.video != blank -%}
+                        {%- comment -%}
+                          Autoplay goes through <adiy-video-card data-mode="inview"> (assets/adiy-video-card.js): plays muted
+                          only while in view and never under prefers-reduced-motion, so the tag itself never autoplays.
+                        {%- endcomment -%}
+                        {%- if b.autoplay -%}<adiy-video-card class="mc-card__video-wrap" data-mode="inview">{%- endif -%}
                         {{
                           b.video
                           | video_tag:
@@ -137,12 +153,13 @@
                             muted: true,
                             loop: true,
                             playsinline: true,
-                            autoplay: b.autoplay,
+                            autoplay: false,
                             controls: b.show_controls,
                             preload: 'metadata',
                             class: 'mc-card__video',
                             aria-label: b.title
                         }}
+                        {%- if b.autoplay -%}</adiy-video-card>{%- endif -%}
                       {%- elsif request.design_mode -%}
                         {{ 'lifestyle-1' | placeholder_svg_tag: 'mc-card__img placeholder-svg' }}
                       {%- endif -%}

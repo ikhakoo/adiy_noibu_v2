@@ -6,11 +6,15 @@
   - material (material + size pages, spec §24a): image + eyebrow/heading/intro/button, "In the crate" cards,
     specifications <dl> panel.
   Data: product layout reads product.metafields.custom.spec_cards (custom.specs only if it is a reference list) /
-  custom.included (lists of content_card metaobjects: title, text, image) when filled, else the section's blocks.
-  Material layout: spec rows = live deck_size_page.specs ("Label | Value" strings; the size page's, else the
-  material entry's), else the material's spec_rows; crate cards = the material's crate_items (material entry from
-  snippet material-context); else blocks.
-  Depends on: assets/section-kit-inclusions.css, snippets section-style, section-heading, responsive-image, button.
+  custom.included (lists of content_card metaobjects: title, text, image; optional product custom.specs_image) when
+  filled. Material layout: the material entry comes from snippet material-context (collection custom.deck_material,
+  else the live wood-/composite-material deck_size_page entry); crate cards = its crate_items; spec rows per setting
+  specs_source (auto = live deck_size_page.specs "Label | Value" strings of the size, else the material entry's
+  specs / spec_rows). The section's blocks are an editor-only placeholder: on the storefront a product/collection
+  without that data shows nothing, never another material's facts.
+  Texts (eyebrow, heading, intro, sub-headings) run the deck tokens [size], [material] … (snippet deck-tokens).
+  Depends on: assets/section-kit-inclusions.css, snippets section-style, section-heading, responsive-image, button,
+  deck-tokens, material-context.
 {% endcomment %}
 {{ 'section-kit-inclusions.css' | asset_url | stylesheet_tag }}
 {% render 'section-style', section: section %}
@@ -22,6 +26,12 @@
   assign specs_list = ''
   assign included_list = ''
   assign rows_list = ''
+  assign specs_image = s.image
+  assign ds = collection.metafields.custom.deck_size.value
+  assign material = collection.metafields.custom.deck_material.value
+  if material == blank and ds != blank
+    assign material = ds.deck_material.value
+  endif
   if layout == 'product' and product != blank and s.use_metafields
     # custom.spec_cards (content_card list, new key); live custom.specs is list.single_line_text_field, read only if it becomes a reference list.
     assign specs_list = product.metafields.custom.spec_cards.value
@@ -29,6 +39,7 @@
       assign specs_list = product.metafields.custom.specs.value
     endif
     assign included_list = product.metafields.custom.included.value
+    assign specs_image = product.metafields.custom.specs_image.value | default: s.image
   elsif layout == 'material' and s.use_metafields and collection != blank
     assign ds = collection.metafields.custom.deck_size.value
     capture dm_ref
@@ -36,34 +47,47 @@
     endcapture
     assign dm_ref = dm_ref | strip | split: '/'
     assign material = metaobjects[dm_ref[0]][dm_ref[1]]
-    # Spec rows: live deck_size_page.specs ("Label | Value" strings: the size's own, else the material entry's), else planned spec_rows.
-    assign rows_list = ds.specs.value
-    if rows_list == blank
-      assign rows_list = material.spec_rows.value | default: material.specs.value
-    endif
     if material != blank
       assign included_list = material.crate_items.value
     endif
+    # Specification rows: setting specs_source (auto = this size's rows, else the material's rows).
+    case s.specs_source
+      when 'product'
+        assign rows_list = product.metafields.custom.specs.value
+      when 'deck_material'
+        # Material entry: live deck_size_page.specs strings, else planned spec_rows.
+        assign rows_list = material.specs.value | default: material.spec_rows.value
+      when 'deck_size_page'
+        assign rows_list = ds.specs.value
+      else
+        assign rows_list = ds.specs.value
+        if rows_list == blank
+          assign rows_list = material.specs.value | default: material.spec_rows.value
+        endif
+    endcase
   endif
-  # Material layout headings accept deck tokens ([material], [size]) so they read the live material entry.
-  assign k_heading = s.heading
-  assign k_specs_heading = s.specs_heading
-  if layout == 'material'
-    if ds.width.value == blank
-      assign ds = null
-    endif
-    capture k_heading
-      render 'deck-tokens', text: s.heading, ds: ds, dm: material
-    endcapture
-    capture k_specs_heading
-      render 'deck-tokens', text: s.specs_heading, ds: ds, dm: material
-    endcapture
+  # Material pages: the material entry (no width) is not a size, so size tokens stay empty.
+  if layout == 'material' and ds.width.value == blank
+    assign ds = null
   endif
 
+  # Block fallback = editor preview only (review H-3: a shared template must not show Wood facts on Composite).
   assign spec_blocks = section.blocks | where: 'type', 'spec'
   assign included_blocks = section.blocks | where: 'type', 'included'
   assign row_blocks = section.blocks | where: 'type', 'spec_row'
+  unless request.design_mode
+    assign spec_blocks = section.blocks | where: 'type', 'none'
+    assign included_blocks = spec_blocks
+    assign row_blocks = spec_blocks
+  endunless
 -%}
+{%- capture t_eyebrow -%}{% render 'deck-tokens', text: s.eyebrow, ds: ds, dm: material %}{%- endcapture -%}
+{%- capture t_heading -%}{% render 'deck-tokens', text: s.heading, ds: ds, dm: material %}{%- endcapture -%}
+{%- capture t_text -%}{% render 'deck-tokens', text: s.text, ds: ds, dm: material %}{%- endcapture -%}
+{%- capture t_specs -%}{% render 'deck-tokens', text: s.specs_heading, ds: ds, dm: material %}{%- endcapture -%}
+{%- capture t_included -%}{% render 'deck-tokens', text: s.included_heading, ds: ds, dm: material %}{%- endcapture -%}
+{%- capture t_crate -%}{% render 'deck-tokens', text: s.crate_heading, ds: ds, dm: material %}{%- endcapture -%}
+{%- if t_crate == blank -%}{%- assign t_crate = t_included -%}{%- endif -%}
 
 <div
   class="section kit scheme-{{ s.color_scheme | default: 'surface' }} kit--{{ layout }}"
@@ -73,17 +97,18 @@
 >
   <div class="page-width kit__inner">
     {%- if layout == 'product' -%}
-      {% render 'section-heading', heading: s.heading, tag: s.heading_tag, align: 'center', class: 'kit__heading' %}
+      {% render 'section-heading', heading: t_heading, tag: s.heading_tag, align: 'center', class: 'kit__heading' %}
       {%- if s.heading != blank -%}<hr class="kit__rule">{%- endif -%}
 
-      {%- if s.specs_heading != blank -%}
-        <h3 class="kit__subheading">{{ s.specs_heading }}</h3>
+      {%- if specs_list != blank or spec_blocks.size > 0 -%}
+      {%- if t_specs != blank -%}
+        <h3 class="kit__subheading">{{ t_specs }}</h3>
       {%- endif -%}
-      <div class="kit__specs{% if s.image == blank %} kit__specs--no-image{% endif %}">
-        {%- if s.image != blank -%}
+      <div class="kit__specs{% if specs_image == blank %} kit__specs--no-image{% endif %}">
+        {%- if specs_image != blank -%}
           <div class="kit__specs-media">
             {% render 'responsive-image',
-              image: s.image,
+              image: specs_image,
               sizes: '(min-width: 750px) 45vw, 100vw',
               class: 'kit__specs-img'
             %}
@@ -109,9 +134,11 @@
           {%- endif -%}
         </div>
       </div>
+      {%- endif -%}
 
-      {%- if s.included_heading != blank -%}
-        <h3 class="kit__subheading">{{ s.included_heading }}</h3>
+      {%- if included_list != blank or included_blocks.size > 0 -%}
+      {%- if t_included != blank -%}
+        <h3 class="kit__subheading">{{ t_included }}</h3>
       {%- endif -%}
       <ul class="kit__included list-unstyled" role="list">
         {%- if included_list != blank -%}
@@ -146,6 +173,7 @@
           {%- endfor -%}
         {%- endif -%}
       </ul>
+      {%- endif -%}
 
     {%- else -%}
       <div class="kit__intro">
@@ -156,10 +184,10 @@
         {%- endif -%}
         <div class="kit__intro-copy">
           {% render 'section-heading',
-            eyebrow: s.eyebrow,
-            heading: k_heading,
+            eyebrow: t_eyebrow,
+            heading: t_heading,
             tag: s.heading_tag,
-            subheading: s.text,
+            subheading: t_text,
             class: 'kit__heading'
           %}
           {% render 'button', label: s.button_label, link: s.button_link, style: 'primary' %}
@@ -168,8 +196,8 @@
 
       {%- if included_list != blank or included_blocks.size > 0 -%}
         <div class="kit__crate">
-          {%- if s.included_heading != blank -%}
-            <h3 class="kit__label"><span>{{ s.included_heading }}</span></h3>
+          {%- if t_crate != blank -%}
+            <h3 class="kit__label"><span>{{ t_crate }}</span></h3>
           {%- endif -%}
           <ul class="kit__crate-list list-unstyled" role="list">
             {%- if included_list != blank -%}
@@ -207,8 +235,8 @@
 
       {%- if rows_list != blank or row_blocks.size > 0 -%}
         <div class="kit__table">
-          {%- if k_specs_heading != blank -%}
-            <h3 class="kit__label"><span>{{ k_specs_heading }}</span></h3>
+          {%- if t_specs != blank -%}
+            <h3 class="kit__label"><span>{{ t_specs }}</span></h3>
           {%- endif -%}
           <dl class="kit__dl">
             {%- if rows_list != blank -%}
@@ -308,15 +336,34 @@
       "type": "text",
       "id": "included_heading",
       "label": "Included heading",
-      "default": "What's Included",
-      "info": "Heading above the included items (material layout: In the crate)."
+      "default": "What’s Included",
+      "info": "Product layout: heading above the included items. Material layout: used when Crate heading is empty."
+    },
+    {
+      "type": "text",
+      "id": "crate_heading",
+      "label": "Crate heading",
+      "info": "Material layout: label above the crate items, e.g. In the crate. Tokens [size], [material]."
+    },
+    {
+      "type": "select",
+      "id": "specs_source",
+      "label": "Specification rows source",
+      "info": "Material layout: where the specifications table comes from. Auto = the size page's rows, else the material's.",
+      "options": [
+        { "value": "auto", "label": "Auto (size page, then material)" },
+        { "value": "deck_size_page", "label": "Size page (custom.deck_size → specs)" },
+        { "value": "deck_material", "label": "Deck material (spec_rows)" },
+        { "value": "product", "label": "Product metafield custom.specs" }
+      ],
+      "default": "auto"
     },
     {
       "type": "checkbox",
       "id": "use_metafields",
       "label": "Use store data when filled",
       "default": true,
-      "info": "Product layout: product metafields custom.specs / custom.included. Material layout: the collection's deck material entry. Blocks are used when these are empty."
+      "info": "Product layout: product metafields custom.specs / custom.included / custom.specs_image. Material layout: the deck material and size page entries. Blocks only preview in the editor when these are empty."
     },
     {
       "type": "header",

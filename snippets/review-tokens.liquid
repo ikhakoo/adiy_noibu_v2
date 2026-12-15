@@ -1,0 +1,39 @@
+{% comment %}
+  review-tokens — prints a text with the review tokens replaced by the global Reviews settings.
+  Used by: announcement-bar, landing-topbar, landing-reviews, icon-strip, stat-band, hero-split (glance rows).
+  Depends on: settings.rating_value, settings.rating_count (Theme settings > Reviews summary).
+
+  Tokens:
+    [rating]  "4.8"     settings.rating_value
+    [count]   "30,215"  settings.rating_count
+
+  A token whose setting is empty makes the whole text empty on the storefront (no half sentence such as
+  "from  reviews"); in the theme editor the token shows as [To be supplied].
+  These values are marketing copy only: never pass the result to structured data.
+
+  Usage:
+    {% capture t %}{% render 'review-tokens', text: block.settings.text %}{% endcapture %}
+  Plain text in, plain text out; escape at the call site when the setting is not HTML.
+{% endcomment %}
+{%- liquid
+  assign out = text
+  if out contains '[rating]' or out contains '[count]'
+    assign missing = false
+    if out contains '[rating]' and settings.rating_value == blank
+      assign missing = true
+    endif
+    if out contains '[count]' and settings.rating_count == blank
+      assign missing = true
+    endif
+    if missing and request.design_mode
+      assign rt_rating = settings.rating_value | default: '[To be supplied]'
+      assign rt_count = settings.rating_count | default: '[To be supplied]'
+      assign out = out | replace: '[rating]', rt_rating | replace: '[count]', rt_count
+    elsif missing
+      assign out = ''
+    else
+      assign out = out | replace: '[rating]', settings.rating_value | replace: '[count]', settings.rating_count
+    endif
+  endif
+  echo out
+-%}

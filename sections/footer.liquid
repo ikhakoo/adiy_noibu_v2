@@ -1,7 +1,7 @@
 {% comment %}
   footer (DAWN-A, rewritten in place; library #3). Black footer (client choice: --c-ink).
   Centred: footer logo, newsletter (heading, text, pill form), social handle + icons; divider; grid of
-  link columns (blocks `link_column` = heading + menu) and `contact_column` (heading, rich text, address);
+  link columns (blocks `link_column` = heading + menu) and `contact_column` (heading, rich text with a [phone] token, address);
   bottom row: legal line ([year] token), legal menu, payment icons.
   Newsletter: Shopify customer form (tag "newsletter") with the three drawn states rendered server-side —
   empty → "This field is required" (NewsEmpty), invalid → "Please enter a valid email address.",
@@ -23,6 +23,7 @@
   assign footer_logo = settings.logo_footer | default: settings.logo
   assign form_id = 'FooterNewsletter-' | append: section.id
   assign heading_tag = section.settings.heading_tag | default: 'p'
+  assign footer_phone = settings.phone_display | escape
   assign social_count = 0
   if settings.social_facebook_link != blank
     assign social_count = social_count | plus: 1
@@ -200,7 +201,7 @@
                 {%- endif -%}
               {%- when 'contact_column' -%}
                 {%- if block.settings.text != blank -%}
-                  <div class="adiy-footer__text">{{ block.settings.text }}</div>
+                  <div class="adiy-footer__text">{{ block.settings.text | replace: '[phone]', footer_phone }}</div>
                 {%- endif -%}
                 {%- if block.settings.address != blank -%}
                   <p class="adiy-footer__address">{{ block.settings.address | escape | newline_to_br }}</p>
@@ -479,8 +480,8 @@
           "type": "richtext",
           "id": "text",
           "label": "Text",
-          "info": "Email and phone with links (mailto: and tel:). Keep in step with the global Contact settings.",
-          "default": "<p>Send us an email at <a href=\"mailto:support@a-diy.com\" title=\"mailto:support@a-diy.com\">support@a-diy.com</a>, give us a call <a href=\"tel:+17863582872\" title=\"tel:+17863582872\">1(786) 358-2872</a>.</p>"
+          "info": "Email and phone with links (mailto: and tel:). [phone] is replaced by Theme settings > Contact and chat > Phone (display), so the footer matches the header.",
+          "default": "<p>Send us an email at <a href=\"mailto:support@a-diy.com\" title=\"mailto:support@a-diy.com\">support@a-diy.com</a>, give us a call <a href=\"tel:+17863582872\" title=\"tel:+17863582872\">[phone]</a>.</p>"
         },
         {
           "type": "textarea",

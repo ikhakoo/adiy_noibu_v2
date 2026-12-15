@@ -5,9 +5,10 @@
   Template: collection.deck-size-master (collection.metafields.custom.deck_size → deck_size_page).
   Prices are never typed: the variant of deck_size_page.variants (else the product's first available variant);
   regular = variant custom.deck_price, else variant.price; promo = custom.discount_value (money or number) while
-  settings.promo_code is set; monthly = price ÷ settings.financing_months, rounded to dollars.
+  settings.promo_enabled is on and settings.promo_code is set (otherwise the *_regular financing line and footnote
+  show); monthly = ceil(price ÷ settings.financing_months) — all from snippets/deck-sale.
   Depends on: Dawn product-form.js (<product-form>), adiy-purchase.js (product build: <adiy-promo-copy>,
-  <adiy-financing>), core snippets section-style, responsive-image, icon, loading-spinner, json-ld-product, json-ld-breadcrumbs;
+  <adiy-financing>), deck-sale, core snippets section-style, responsive-image, icon, loading-spinner, json-ld-product, json-ld-breadcrumbs;
   deck-tokens; assets/section-size-hero.css.
 {% endcomment %}
 {{ 'section-size-hero.css' | asset_url | stylesheet_tag }}
@@ -30,35 +31,26 @@
   endif
   assign product = variant.product | default: ds.product.value
 
-  assign price = variant.price
-  assign deck_price = variant.metafields.custom.deck_price.value
-  if deck_price != blank
-    if deck_price.amount != blank
-      assign price = deck_price.amount | times: 100 | round
-    else
-      assign price = deck_price | times: 100 | round
-    endif
-  endif
-  assign disc = 0
-  assign disc_raw = variant.metafields.custom.discount_value.value
-  if disc_raw != blank
-    if disc_raw.amount != blank
-      assign disc = disc_raw.amount | times: 100 | round
-    else
-      assign disc = disc_raw | times: 100 | round
-    endif
-  endif
+  # Regular price, sale and monthly from the shared rule (snippets/deck-sale): deck_price else variant.price,
+  # discount only while the promotion is on, monthly = ceil(price ÷ months) (review H-5).
+  capture rec
+    render 'deck-sale', variant: variant, use_deck_price: true
+  endcapture
+  assign rec = rec | strip | split: ','
+  assign price = rec[0] | plus: 0
+  assign sale = rec[1] | plus: 0
   assign promo = false
-  if disc > 0 and settings.promo_code != blank
+  if sale > 0
     assign promo = true
+  else
+    assign sale = price
   endif
-  assign sale = price | minus: disc
   assign months = settings.financing_months | default: 24
   if months < 1
     assign months = 24
   endif
-  assign monthly_regular = price | divided_by: months | divided_by: 100.0 | round | times: 100
-  assign monthly_sale = sale | divided_by: months | divided_by: 100.0 | round | times: 100
+  assign monthly_regular = rec[3] | plus: 0
+  assign monthly_sale = rec[4] | plus: 0
   assign monthly = monthly_regular
   if promo
     assign monthly = monthly_sale
@@ -230,7 +222,9 @@
 </div>
 
 {%- if product != blank and ss.emit_json_ld -%}
-  {% render 'json-ld-product', product: product, url: collection.url %}
+  {%- comment -%} Only this size's variant(s), at the price shown on the page (deck price), named after the H1 {%- endcomment -%}
+  {%- capture ld_name -%}{%- render 'deck-tokens', text: heading_src, ds: ds, dm: dm -%}{%- endcapture -%}
+  {% render 'json-ld-product', product: product, url: collection.url, variants: variants, variant: variant, use_deck_price: true, name: ld_name %}
 {%- endif -%}
 
 {%- comment -%}
@@ -260,7 +254,7 @@
     { "type": "textarea", "id": "lede", "label": "Intro", "info": "Used when the size page has no hero_lede. Tokens: [size], [area], [material]." },
     { "type": "text", "id": "color_label", "label": "Colour label", "info": "Above the colour menu (only when the size has several variants).", "default": "Choose your color" },
     { "type": "text", "id": "price_label", "label": "Price label", "info": "Above the price.", "default": "Regular price" },
-    { "type": "text", "id": "promo_prefix", "label": "Promo text before price", "info": "Shown while the variant has a discount_value and a promo code is set.", "default": "or" },
+    { "type": "text", "id": "promo_prefix", "label": "Promo text before price", "info": "Shown while Theme settings > Promotion on is checked, the variant has a discount_value and a promo code is set.", "default": "or" },
     { "type": "text", "id": "promo_middle", "label": "Promo text after price", "info": "Before the copyable code.", "default": "with code" },
     { "type": "text", "id": "copy_label", "label": "Copy button label", "info": "Screen-reader label. [code] = promo code.", "default": "Copy code [code]" },
     { "type": "text", "id": "copied_label", "label": "Copied message", "info": "Shown after copying.", "default": "Copied" },

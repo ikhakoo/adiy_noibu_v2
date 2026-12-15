@@ -9,6 +9,7 @@
     min    {number} first business day (default settings.delivery_min_days, else 10)
     max    {number} last business day  (default settings.delivery_max_days, else 14)
     class  {string} extra classes on the element
+    offset_months {number} optional; the browser counts from today + N months (Liquid prints the plain range)
   Output: <delivery-estimate class="delivery-estimate" data-min data-max>December 24–28</delivery-estimate>
   Usage: {% render 'delivery-estimate' %} or {% render 'delivery-estimate', min: 10, max: 14 %}
 {% endcomment %}
@@ -62,6 +63,7 @@
   class="delivery-estimate{% if class != blank %} {{ class }}{% endif %}"
   data-min="{{ d_min }}"
   data-max="{{ d_max }}"
+  {%- if offset_months > 0 %} data-offset-months="{{ offset_months }}"{% endif %}
 >
   {{- range -}}
 </delivery-estimate>

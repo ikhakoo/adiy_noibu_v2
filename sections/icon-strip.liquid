@@ -3,7 +3,7 @@
   CSS only). Container: plain (Home trust icons) or pill (DeckKits / which-deck band).
   Templates: index (Home, row + phone marquee). Later: collection.deck-kits (pill), collection.deck-material-hub
   (kit-promise band), page.state-seo, page.city-seo, page.deck-type (marquee), page.how-to-build-a-deck.
-  Depends on: snippets/section-style, section-heading, responsive-image; assets/section-icon-strip.css.
+  Depends on: snippets/section-style, section-heading, responsive-image, icon, review-tokens ([rating] / [count] in lines); assets/section-icon-strip.css.
 {% endcomment %}
 {{ 'section-icon-strip.css' | asset_url | stylesheet_tag }}
 {%- render 'section-style', section: section -%}
@@ -27,15 +27,19 @@
           class: 'icon-strip__icon',
           alt: ''
         -%}
+      {%- elsif block.settings.icon_name != blank and block.settings.icon_name != 'none' -%}
+        {%- render 'icon', name: block.settings.icon_name, size: 32, class: 'icon-strip__icon icon-strip__icon--svg' -%}
       {%- elsif request.design_mode -%}
         <span class="icon-strip__icon icon-strip__icon--empty" aria-hidden="true"></span>
       {%- endif -%}
+      {%- capture is_line_1 -%}{%- render 'review-tokens', text: block.settings.line_1 -%}{%- endcapture -%}
+      {%- capture is_line_2 -%}{%- render 'review-tokens', text: block.settings.line_2 -%}{%- endcapture -%}
       <span class="icon-strip__text">
-        {%- if block.settings.line_1 != blank -%}
-          <span class="icon-strip__l1">{{ block.settings.line_1 }}</span>
+        {%- if is_line_1 != blank -%}
+          <span class="icon-strip__l1">{{ is_line_1 }}</span>
         {%- endif -%}
-        {%- if block.settings.line_2 != blank -%}
-          <span class="icon-strip__l2">{{ block.settings.line_2 }}</span>
+        {%- if is_line_2 != blank -%}
+          <span class="icon-strip__l2">{{ is_line_2 }}</span>
         {%- endif -%}
       </span>
     </li>
@@ -114,9 +118,10 @@
       "settings": [
         { "type": "header", "content": "Media" },
         { "type": "image_picker", "id": "icon", "label": "Icon", "info": "32×32 icon image (SVG or PNG). Decorative: the text carries the meaning." },
+        { "type": "select", "id": "icon_name", "label": "Built-in icon", "info": "Inline icon (snippets/icon) shown when no icon image is set.", "default": "none", "options": [ { "value": "none", "label": "None" }, { "value": "star", "label": "Star" }, { "value": "check", "label": "Check" }, { "value": "truck", "label": "Truck" }, { "value": "shield", "label": "Shield" }, { "value": "tool", "label": "Tool" }, { "value": "map-pin", "label": "Map pin" }, { "value": "phone", "label": "Phone" }, { "value": "mail", "label": "Mail" }, { "value": "chat", "label": "Chat" }, { "value": "lock", "label": "Lock" }, { "value": "info", "label": "Info" }, { "value": "alert", "label": "Alert" }, { "value": "calendar", "label": "Calendar" }, { "value": "ruler", "label": "Ruler" }, { "value": "file", "label": "File / PDF" }, { "value": "factory", "label": "Factory" }, { "value": "box", "label": "Box" }, { "value": "cube", "label": "Cube" }, { "value": "snowflake", "label": "Snowflake" }, { "value": "thermometer", "label": "Thermometer" }, { "value": "droplet", "label": "Droplet" }, { "value": "user", "label": "User" }, { "value": "cart", "label": "Cart" }, { "value": "search", "label": "Search" }, { "value": "arrow", "label": "Arrow" }, { "value": "chevron", "label": "Chevron" }, { "value": "plus", "label": "Plus" }, { "value": "minus", "label": "Minus" }, { "value": "play", "label": "Play" } ] },
         { "type": "header", "content": "Content" },
-        { "type": "text", "id": "line_1", "label": "Line 1", "info": "First text line." },
-        { "type": "text", "id": "line_2", "label": "Line 2", "info": "Optional second text line." }
+        { "type": "text", "id": "line_1", "label": "Line 1", "info": "First text line. [rating] and [count] are replaced by Theme settings > Reviews." },
+        { "type": "text", "id": "line_2", "label": "Line 2", "info": "Optional second text line. [rating] and [count] are replaced by Theme settings > Reviews." }
       ]
     }
   ],

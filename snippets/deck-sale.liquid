@@ -1,0 +1,79 @@
+{% comment %}
+  deck-sale — the one place that decides regular price, sale price and monthly payment for a deck variant.
+  Prints a comma-separated record (cents): base,sale,discount,monthly,monthly_sale,promo_live (1/0)
+  Capture and split it at the call site:
+    {%- capture rec -%}{% render 'deck-sale', variant: v, use_deck_price: true %}{%- endcapture -%}
+    {%- assign rec = rec | strip | split: ',' -%}  → rec[0] base, rec[1] sale (0 = no sale), rec[2] discount …
+  Used by: snippets deck-price, promo-line, reserve-form, json-ld-product; sections main-product
+  (material switch), size-hero.
+
+  Rules
+  - base: variant.price; with use_deck_price, variant custom.deck_price (money .amount or number in dollars),
+    falling back to variant.price unless deck_only (reserve: no deck price → base 0).
+  - Promotion live: settings.promo_enabled on and a code (param `code`, else settings.promo_code).
+  - discount: variant custom.discount_value (money or number, dollars); else settings.promo_amount, but only
+    for products in settings.promo_products. Nothing while the promotion is off.
+  - sale = base − discount while live and 0 < discount < base; else 0.
+  - monthly = ceil(base ÷ months) (regular price, review H-5); monthly_sale = ceil(sale ÷ months) or 0.
+    months = param `months`, else settings.financing_months, else 24.
+
+  Params: variant (required), use_deck_price, deck_only, code, months.
+{% endcomment %}
+{%- liquid
+  assign v = variant
+  assign base = v.price | default: 0
+  if use_deck_price
+    if deck_only
+      assign base = 0
+    endif
+    assign dp = v.metafields.custom.deck_price.value
+    if dp != blank
+      if dp.amount != blank
+        assign base = dp.amount | times: 100 | round
+      else
+        assign base = dp | times: 100 | round
+      endif
+    endif
+  endif
+
+  assign promo_code = code | default: settings.promo_code
+  assign promo_live = 0
+  if settings.promo_enabled and promo_code != blank
+    assign promo_live = 1
+  endif
+
+  assign discount = 0
+  if promo_live == 1
+    assign dv = v.metafields.custom.discount_value.value
+    if dv != blank
+      if dv.amount != blank
+        assign discount = dv.amount | times: 100 | round
+      else
+        assign discount = dv | times: 100 | round
+      endif
+    elsif settings.promo_amount != blank
+      for pp in settings.promo_products
+        if pp.id == v.product.id
+          assign discount = settings.promo_amount | times: 100 | round
+          break
+        endif
+      endfor
+    endif
+  endif
+
+  assign sale = 0
+  if discount > 0 and discount < base
+    assign sale = base | minus: discount
+  endif
+
+  assign m = months | default: settings.financing_months | default: 24
+  if m < 1
+    assign m = 24
+  endif
+  assign monthly = base | divided_by: 100.0 | divided_by: m | ceil | times: 100
+  assign monthly_sale = 0
+  if sale > 0
+    assign monthly_sale = sale | divided_by: 100.0 | divided_by: m | ceil | times: 100
+  endif
+-%}
+{{- base }},{{ sale }},{{ discount }},{{ monthly }},{{ monthly_sale }},{{ promo_live -}}

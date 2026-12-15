@@ -372,7 +372,7 @@
         "type": "text",
         "id": "phone_display",
         "label": "Phone (display)",
-        "info": "Phone number as shown in the announcement bar, menu drawer, cart drawer and help cards.",
+        "info": "The one phone number shown site-wide: announcement bar, menu drawer, footer ([phone] in its text), help cards and CTA buttons ([phone]). Their own phone fields stay empty to use this. Live site format: +1 (786) 358-2872.",
         "default": "+1 (786) 358-2872"
       },
       {
@@ -487,11 +487,18 @@
     "settings": [
       {
         "type": "paragraph",
-        "content": "Default values for the sale messaging. The announcement bar, product price blocks, size pages and cart drawer read these, so one change updates the whole site."
+        "content": "Sale messaging for the whole site. While Promotion on is off, every page shows regular prices only: no promo code, sale prices, promo lines or sale announcement. The texts below are kept for the next sale."
       },
       {
         "type": "header",
         "content": "Content"
+      },
+      {
+        "type": "checkbox",
+        "id": "promo_enabled",
+        "label": "Promotion on",
+        "info": "Turns the promo code, sale prices and promo lines on across the site",
+        "default": false
       },
       {
         "type": "text",
@@ -511,8 +518,15 @@
         "type": "number",
         "id": "promo_amount",
         "label": "Promo amount (USD)",
-        "info": "Fallback saving when a variant has no custom.discount_value metafield. Whole dollars.",
+        "info": "Fallback saving for Promo products whose variant has no custom.discount_value metafield. Whole dollars.",
         "default": 500
+      },
+      {
+        "type": "product_list",
+        "id": "promo_products",
+        "label": "Promo products",
+        "info": "Products the code applies to. Promo amount is only used as a fallback for these; empty = no fallback (only variants with custom.discount_value get a sale price).",
+        "limit": 50
       },
       {
         "type": "text",
@@ -534,27 +548,6 @@
         "label": "Eligible products note",
         "info": "Which kits/sizes the code applies to (cart drawer and product page). Empty shows [To be supplied] in the editor only.",
         "placeholder": "[To be supplied]"
-      },
-      {
-        "type": "text",
-        "id": "sale_end",
-        "label": "Sale ends",
-        "info": "Countdown end, format YYYY-MM-DD HH:MM (24 h). Empty hides the countdown and priceValidUntil.",
-        "default": "2026-12-20 23:59"
-      },
-      {
-        "type": "text",
-        "id": "sale_timezone",
-        "label": "Sale time zone",
-        "info": "IANA time zone for the sale end.",
-        "default": "America/New_York"
-      },
-      {
-        "type": "text",
-        "id": "sale_countdown_label",
-        "label": "Countdown label",
-        "info": "Text before the countdown.",
-        "default": "Winter Sale Ends in:"
       },
       {
         "type": "header",
@@ -769,7 +762,7 @@
     "settings": [
       {
         "type": "paragraph",
-        "content": "Global rating shown in the announcement bar and reviews sections. Verify against the reviews source before launch: the design values (4.8 from 1,865 reviews, 91/9/0/0/0) do not agree. Empty fields show [To be supplied] in the editor and hide on the storefront. These values are never used for structured data."
+        "content": "Global rating shown in the announcement bar, landing pages and reviews sections. Values follow the live site (4.8 from 30,215 reviews, 91/9/0/0/0). Copy uses [rating] and [count] to read them. Empty fields show [To be supplied] in the editor and hide on the storefront. These values are never used for structured data."
       },
       {
         "type": "header",
@@ -779,21 +772,21 @@
         "type": "text",
         "id": "rating_value",
         "label": "Average rating",
-        "info": "Out of 5, e.g. 4.8. Verify before filling.",
+        "info": "Out of 5, e.g. 4.8. Replaces [rating] in review copy.",
         "placeholder": "[To be supplied]"
       },
       {
         "type": "text",
         "id": "rating_count",
         "label": "Review count",
-        "info": "Number of reviews, e.g. 1,865. Verify before filling.",
+        "info": "Number of reviews as shown, e.g. 30,215. Replaces [count] in review copy.",
         "placeholder": "[To be supplied]"
       },
       {
         "type": "text",
         "id": "rating_distribution",
         "label": "Distribution (%)",
-        "info": "Five numbers for 5 to 1 stars, comma separated, e.g. 91,9,0,0,0. Verify before filling.",
+        "info": "Five numbers for 5 to 1 stars, comma separated, e.g. 91,9,0,0,0. Used by distribution bars left empty.",
         "placeholder": "[To be supplied]"
       },
       {

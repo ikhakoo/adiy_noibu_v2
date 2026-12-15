@@ -10,9 +10,8 @@
   <adiy-financing>         "Show more" / "Hide" lender box, max-height transition (I-24).
   <adiy-reserve-form>      month radios built from today (YYYY-MM values, same as the live theme), blocks
                            submit with no month: error + red border + scroll + focus (I-26).
-  <adiy-delivery-estimate> "Get it delivered by" business-day range; with a payment plan of N payments the
-                           range starts N−1 months from today (I-27).
-  <adiy-sale-timer>        dd/hh/mm/ss countdown to data-end, hides itself at zero (I-28).
+  <adiy-delivery-estimate> plan glue for the shared <delivery-estimate> (delivery-estimate.js): with a payment
+                           plan of N payments the range starts N−1 months from today (I-27).
   <adiy-gallery-nav>       prev/next arrows over the Dawn media gallery, disabled at the ends (I-17).
 
   Reduced motion: no smooth scrolling, no height animation.
@@ -166,13 +165,14 @@
 
         build() {
           const ahead = Math.max(1, parseInt(this.dataset.monthsAhead, 10) || 12);
-          const startOffset = this.dataset.includeCurrent === 'true' ? 0 : 1;
+          // First month = the month of today + 30 days (live rule: delivery at least 30 days out, I-26).
           const today = new Date();
+          const first = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 30);
           const name = this.dataset.inputName;
           const formId = this.dataset.formId;
           const years = new Map();
           for (let i = 0; i < ahead; i += 1) {
-            const d = new Date(today.getFullYear(), today.getMonth() + startOffset + i, 1);
+            const d = new Date(first.getFullYear(), first.getMonth() + i, 1);
             if (!years.has(d.getFullYear())) years.set(d.getFullYear(), []);
             years.get(d.getFullYear()).push(d.getMonth());
           }
@@ -196,6 +196,7 @@
               input.name = name;
               input.value = `${year}-${String(month + 1).padStart(2, '0')}`;
               if (formId) input.setAttribute('form', formId);
+              if (!grid.childElementCount && !fragment.childElementCount) input.required = true;
               input.setAttribute('aria-label', `${MONTHS_SHORT[month]} ${year}`);
               const text = document.createElement('span');
               text.textContent = MONTHS_SHORT[month];
@@ -223,33 +224,18 @@
         setError(on) {
           if (this.error) this.error.hidden = !on;
           this.card?.classList.toggle('is-invalid', on);
+          this.querySelectorAll('input[type="radio"]').forEach((radio) => {
+            if (on) radio.setAttribute('aria-invalid', 'true');
+            else radio.removeAttribute('aria-invalid');
+          });
         }
       }
     );
   }
 
-  /* ---------- Delivery estimate (business days; split plans ship after the last payment) ---------- */
-  const addBusinessDays = (start, days) => {
-    const d = new Date(start.getTime());
-    let left = days;
-    while (left > 0) {
-      d.setDate(d.getDate() + 1);
-      const day = d.getDay();
-      if (day !== 0 && day !== 6) left -= 1;
-    }
-    return d;
-  };
-
-  const formatRange = (from, to) => {
-    const month = (d) => d.toLocaleString('en-US', { month: 'long' });
-    const thisYear = new Date().getFullYear();
-    const yearSuffix = to.getFullYear() !== thisYear ? `, ${to.getFullYear()}` : '';
-    if (from.getMonth() === to.getMonth() && from.getFullYear() === to.getFullYear()) {
-      return `${month(from)} ${from.getDate()}–${to.getDate()}${yearSuffix}`;
-    }
-    return `${month(from)} ${from.getDate()} – ${month(to)} ${to.getDate()}${yearSuffix}`;
-  };
-
+  /* ---------- Delivery estimate: split-plan glue around the shared <delivery-estimate> ---------- */
+  /* The range itself comes from snippets/delivery-estimate + assets/delivery-estimate.js. This element only
+     tells it to start N−1 months later for an N-payment plan (or to show the typed ETA) and swaps sub-lines. */
   if (!customElements.get('adiy-delivery-estimate')) {
     customElements.define(
       'adiy-delivery-estimate',
@@ -271,14 +257,8 @@
           return document.querySelector(`input[name="selling_plan"][form="${formId}"]:checked`);
         }
 
-        installments() {
-          const checked = this.checkedPlan();
-          return checked ? parseInt(checked.dataset.installments, 10) || 1 : 1;
-        }
-
         /* Theme setting split_eta_text: one "Plan name: text" per line, passed as |~|name|:|text pairs. */
-        typedEta() {
-          const checked = this.checkedPlan();
+        typedEta(checked) {
           if (!checked || !this.dataset.eta) return '';
           const name = (checked.dataset.planName || '').trim().toLowerCase();
           const pair = this.dataset.eta
@@ -289,83 +269,17 @@
         }
 
         render() {
-          const min = parseInt(this.dataset.min, 10) || 10;
-          const max = parseInt(this.dataset.max, 10) || 14;
-          const n = this.installments();
-          const today = new Date();
-          const start = n > 1 ? new Date(today.getFullYear(), today.getMonth() + n - 1, today.getDate()) : today;
-          const target = this.querySelector('[data-delivery-date]');
-          const typed = this.typedEta();
-          if (target) target.textContent = typed || formatRange(addBusinessDays(start, min), addBusinessDays(start, max));
+          const checked = this.checkedPlan();
+          const n = checked ? parseInt(checked.dataset.installments, 10) || 1 : 1;
+          const estimate = this.querySelector('delivery-estimate');
+          if (estimate) {
+            estimate.dataset.fixedText = this.typedEta(checked);
+            estimate.dataset.offsetMonths = String(Math.max(0, n - 1));
+          }
           const stock = this.querySelector('[data-delivery-sub="stock"]');
           const plan = this.querySelector('[data-delivery-sub="plan"]');
           if (stock) stock.hidden = n > 1;
           if (plan) plan.hidden = n <= 1;
-        }
-      }
-    );
-  }
-
-  /* ---------- Sale countdown ---------- */
-  /* "YYYY-MM-DD HH:MM" (theme setting sale_end) is wall time in the sale time zone; ISO strings with an offset
-     are used as they are. */
-  function parseEnd(value, tz) {
-    if (!value) return NaN;
-    const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/.exec(value.trim());
-    if (!m) return Date.parse(value);
-    const guess = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0));
-    try {
-      const parts = new Intl.DateTimeFormat('en-US', {
-        timeZone: tz || 'America/New_York',
-        hourCycle: 'h23',
-        year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
-      }).formatToParts(new Date(guess));
-      const get = (type) => +parts.find((p) => p.type === type).value;
-      const asTz = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'), get('second'));
-      return guess - (asTz - guess);
-    } catch (e) {
-      return guess;
-    }
-  }
-
-  if (!customElements.get('adiy-sale-timer')) {
-    customElements.define(
-      'adiy-sale-timer',
-      class AdiySaleTimer extends HTMLElement {
-        connectedCallback() {
-          this.end = parseEnd(this.dataset.end, this.dataset.tz);
-          if (Number.isNaN(this.end)) return;
-          this.units = {};
-          this.querySelectorAll('[data-unit]').forEach((el) => {
-            this.units[el.dataset.unit] = el;
-          });
-          this.tick();
-          this.interval = setInterval(() => this.tick(), 1000);
-        }
-
-        disconnectedCallback() {
-          clearInterval(this.interval);
-        }
-
-        tick() {
-          const left = this.end - Date.now();
-          if (left <= 0) {
-            this.hidden = true;
-            clearInterval(this.interval);
-            return;
-          }
-          this.hidden = false;
-          const s = Math.floor(left / 1000);
-          const pad = (v) => String(v).padStart(2, '0');
-          const values = {
-            d: `${pad(Math.floor(s / 86400))}d`,
-            h: `${pad(Math.floor((s % 86400) / 3600))}h`,
-            m: `${pad(Math.floor((s % 3600) / 60))}m`,
-            s: `${pad(s % 60)}s`,
-          };
-          Object.keys(values).forEach((key) => {
-            if (this.units[key]) this.units[key].textContent = values[key];
-          });
         }
       }
     );

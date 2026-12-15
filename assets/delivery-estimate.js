@@ -4,15 +4,39 @@
  * browser, so a cached page never shows a stale date. Liquid (snippets/delivery-estimate.liquid)
  * prints the same range at render time; this only replaces the text when it differs.
  * Format: "December 24–28" · "December 30 – January 5" · ", 2027" appended when the range ends next year.
+ * Options: data-offset-months="N" starts counting N months from today; data-fixed-text replaces the range.
+ * Both are observed, so assets/adiy-purchase.js (<adiy-delivery-estimate>) only sets them on a plan change.
  * Used by: cart drawer promo box, main-product delivery block, size-hero. No motion, no dependencies.
  */
 if (!customElements.get('delivery-estimate')) {
   class DeliveryEstimate extends HTMLElement {
+    static get observedAttributes() {
+      return ['data-offset-months', 'data-fixed-text'];
+    }
+
     connectedCallback() {
+      this.render();
+    }
+
+    attributeChangedCallback() {
+      if (this.isConnected) this.render();
+    }
+
+    /* data-offset-months: count from today + N months (split plans ship after the last payment).
+       data-fixed-text: typed ETA that replaces the computed range (theme setting split_eta_text). */
+    render() {
+      const fixed = (this.dataset.fixedText || '').trim();
+      if (fixed) {
+        if (this.textContent.trim() !== fixed) this.textContent = fixed;
+        return;
+      }
       const min = parseInt(this.dataset.min, 10);
       const max = parseInt(this.dataset.max, 10);
       if (Number.isNaN(min) || Number.isNaN(max)) return;
-      const text = DeliveryEstimate.format(min, Math.max(min, max), new Date());
+      const offset = parseInt(this.dataset.offsetMonths, 10) || 0;
+      const now = new Date();
+      const from = offset > 0 ? new Date(now.getFullYear(), now.getMonth() + offset, now.getDate()) : now;
+      const text = DeliveryEstimate.format(min, Math.max(min, max), from, now);
       if (text && this.textContent.trim() !== text) this.textContent = text;
     }
 
@@ -27,7 +51,7 @@ if (!customElements.get('delivery-estimate')) {
       return date;
     }
 
-    static format(min, max, today) {
+    static format(min, max, today, now = today) {
       const locale = document.documentElement.lang || 'en-US';
       const start = DeliveryEstimate.addBusinessDays(today, min);
       const end = DeliveryEstimate.addBusinessDays(today, max);
@@ -40,7 +64,7 @@ if (!customElements.get('delivery-estimate')) {
       } else {
         text = `${month(start)} ${start.getDate()} – ${month(end)} ${end.getDate()}`;
       }
-      if (end.getFullYear() !== today.getFullYear()) text += `, ${end.getFullYear()}`;
+      if (end.getFullYear() !== now.getFullYear()) text += `, ${end.getFullYear()}`;
       return text;
     }
   }
