@@ -31,6 +31,27 @@
 
 {%- liquid
   assign s = section.settings
+  comment
+    Metafield-driven sections (State/City pages): when the heading, intro and every card are blank the section
+    renders nothing on the storefront instead of an empty padded band; the theme editor shows a note instead.
+  endcomment
+  assign mc_has_content = false
+  if s.heading != blank or s.text != blank or s.cards.value.size > 0 or s.use_cases.value.size > 0 or s.quote_text != blank or s.quote_review != blank
+    assign mc_has_content = true
+  else
+    for blk in section.blocks
+      if blk.type == '@app' or blk.settings.title != blank or blk.settings.text != blank or blk.settings.list != blank or blk.settings.quote != blank
+        assign mc_has_content = true
+        break
+      elsif blk.settings.media == 'image' and blk.settings.image != blank
+        assign mc_has_content = true
+        break
+      elsif blk.settings.media == 'video' and blk.settings.video != blank
+        assign mc_has_content = true
+        break
+      endif
+    endfor
+  endif
   assign scheme = s.color_scheme | default: 'white'
   assign cols_d = s.columns_desktop | default: 3
   assign cols_m = s.columns_mobile | default: 1
@@ -47,10 +68,21 @@
       assign img_sizes = '(min-width: 750px) calc((min(100vw, 1400px) - 100px) / ' | append: cols_d | append: '), 90vw'
   endcase
   assign card_number = 0
+  assign group_features = false
+  if s.card_style == 'split-panels'
+    assign group_features = true
+  endif
 -%}
 
+{%- unless mc_has_content -%}
+  {%- if request.design_mode -%}
+    <div class="section multicolumn scheme-{{ scheme }}">
+      <p class="multicolumn__placeholder page-width">[To be supplied] This section's heading and cards are empty (usually unfilled page metafields), so it is hidden on the storefront. This note is only visible in the theme editor.</p>
+    </div>
+  {%- endif -%}
+{%- else -%}
 <div
-  class="section multicolumn scheme-{{ scheme }} multicolumn--{{ s.card_style }} multicolumn--{{ s.container }} multicolumn--m{{ cols_m }} multicolumn--{{ s.type_scale | default: 'default' }}{% if s.boxed %} multicolumn--boxed{% endif %}{% if s.card_border %} multicolumn--bordered{% endif %}{% if s.side_image %} multicolumn--side-image{% endif %}{% if s.mobile_scroll %} multicolumn--scroll{% endif %}"
+  class="section multicolumn scheme-{{ scheme }} multicolumn--{{ s.card_style }} multicolumn--{{ s.container }} multicolumn--m{{ cols_m }} multicolumn--{{ s.type_scale | default: 'default' }}{% if s.boxed %} multicolumn--boxed{% endif %}{% if s.card_border %} multicolumn--bordered{% endif %}{% if s.side_image %} multicolumn--side-image{% endif %}{% if s.mobile_scroll %} multicolumn--scroll{% endif %}{% if s.card_style == 'split-panels' and s.panels_contained %} multicolumn--contained{% endif %}"
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handle }}"
   {% endif %}
@@ -117,12 +149,27 @@
           -%}
           {%- case block.type -%}
             {%- when 'card' -%}
-              {%- assign card_number = card_number | plus: 1 -%}
+              {%- liquid
+                assign card_number = card_number | plus: 1
+                assign block_index = forloop.index
+                comment
+                  Never an empty media box: an image/video card without its file shows no media on the storefront;
+                  the theme editor still shows a placeholder so the merchant sees where it goes.
+                endcomment
+                assign card_media = b.media | default: 'none'
+                if card_media == 'image' and b.image == blank and request.design_mode == false
+                  assign card_media = 'none'
+                elsif card_media == 'video' and b.video == blank and request.design_mode == false
+                  assign card_media = 'none'
+                elsif card_media == 'icon' and b.icon == blank
+                  assign card_media = 'none'
+                endif
+              -%}
               <li
-                class="mc-card mc-card--{{ b.tone }}{% if b.media != 'none' %} mc-card--has-{{ b.media }}{% endif %}"
+                class="mc-card mc-card--{{ b.tone }}{% if card_media != 'none' %} mc-card--has-{{ card_media }}{% endif %}"
                 {{ block.shopify_attributes }}
               >
-                {%- case b.media -%}
+                {%- case card_media -%}
                   {%- when 'image' -%}
                     <div class="mc-card__media">
                       {%- if b.image != blank -%}
@@ -241,6 +288,30 @@
                       </ul>
                     {%- endif -%}
                   {%- endif -%}
+                  {%- if group_features -%}
+                    {%- capture panel_features -%}
+                      {%- for f in section.blocks offset: block_index -%}
+                        {%- if f.type != 'feature' -%}{%- break -%}{%- endif -%}
+                        {%- assign f_tag = f.settings.title_tag | default: 'h3' -%}
+                        <li class="mc-feature" {{ f.shopify_attributes }}>
+                          {%- if f.settings.icon != blank and f.settings.icon != 'none' -%}
+                            <span class="mc-feature__icon">{% render 'icon', name: f.settings.icon, size: 20 %}</span>
+                          {%- endif -%}
+                          <div class="mc-feature__body">
+                            {%- if f.settings.title != blank -%}
+                              <{{ f_tag }} class="mc-feature__title">{{ f.settings.title }}</{{ f_tag }}>
+                            {%- endif -%}
+                            {%- if f.settings.text != blank -%}
+                              <p class="mc-feature__text">{{ f.settings.text }}</p>
+                            {%- endif -%}
+                          </div>
+                        </li>
+                      {%- endfor -%}
+                    {%- endcapture -%}
+                    {%- if panel_features != blank -%}
+                      <ul class="mc-card__features list-unstyled" role="list">{{ panel_features }}</ul>
+                    {%- endif -%}
+                  {%- endif -%}
                   {%- if b.tags != blank -%}
                     <ul class="mc-card__tags" role="list">
                       {%- assign tag_list = b.tags | split: ',' -%}
@@ -294,6 +365,8 @@
               </li>
 
             {%- when 'feature' -%}
+              {%- comment -%} Side-by-side panels list a card's features inside the card (above). {%- endcomment -%}
+              {%- if group_features and card_number > 0 -%}{%- continue -%}{%- endif -%}
               <li class="mc-feature" {{ block.shopify_attributes }}>
                 {%- if b.icon != blank and b.icon != 'none' -%}
                   <span class="mc-feature__icon">{% render 'icon', name: b.icon, size: 20 %}</span>
@@ -391,6 +464,8 @@
     {%- endif -%}
   </div>
 </div>
+
+{%- endunless -%}
 
 {% schema %}
 {
@@ -565,12 +640,16 @@
           "label": "Side-by-side panels (full width)"
         },
         {
+          "value": "text",
+          "label": "Text cards (tinted, square corners)"
+        },
+        {
           "value": "choice",
           "label": "Choice cards (dark section)"
         }
       ],
       "default": "image-top",
-      "info": "Image on top = Tailored to Your Space. White card + portrait media = outdoor moments video cards. Side-by-side panels = edge-to-edge halves (e.g. contractor path ✗ vs A-DIY path ✓); card Tone Tint gives a panel the grey fill. Use 2 columns and 0 padding. Choice cards = 'Two paths' on an Ink section: a card with Tone Highlight is brand green, others are translucent; full-width buttons."
+      "info": "Image on top = Tailored to Your Space. White card + portrait media = outdoor moments video cards. Side-by-side panels = edge-to-edge halves (e.g. contractor path ✗ vs A-DIY path ✓); card Tone Tint gives a panel the grey fill. Use 2 columns and 0 padding. Choice cards = 'Two paths' on an Ink section: a card with Tone Highlight is brand green, others are translucent; full-width buttons. Text cards = landing-page cards (deck-type): light tint, square corners, 25px padding, no hover lift."
     },
     {
       "type": "range",
@@ -630,10 +709,14 @@
         {
           "value": "portrait",
           "label": "Portrait (2:3)"
+        },
+        {
+          "value": "circle",
+          "label": "Round icon (96px)"
         }
       ],
       "default": "wide",
-      "info": "Crop of card images and videos."
+      "info": "Crop of card images and videos. Round icon = a 96px circle centred over the text (Consultation 'Why Build With A-DIY?')."
     },
     {
       "type": "select",
@@ -698,10 +781,18 @@
         {
           "value": "compact",
           "label": "Compact"
+        },
+        {
+          "value": "medium",
+          "label": "Medium (24px titles)"
+        },
+        {
+          "value": "large",
+          "label": "Large (28px titles)"
         }
       ],
       "default": "default",
-      "info": "Compact uses smaller card headings and text (partner and landing pages)."
+      "info": "Compact uses smaller card headings and text (partner and landing pages). Medium = 24px titles, 16px text (Still deciding?). Large = 28px titles, 18px text (deck-type, State and Consultation cards)."
     },
     {
       "type": "checkbox",
@@ -716,6 +807,13 @@
       "label": "Card border",
       "default": false,
       "info": "Adds a thin border around plain cards."
+    },
+    {
+      "type": "checkbox",
+      "id": "panels_contained",
+      "label": "Contained panels",
+      "default": false,
+      "info": "Side-by-side panels only: rounded grey panels inside the page width, 20px apart, instead of edge-to-edge halves. Card blocks hold the panel title; the Feature blocks after a card are listed inside its panel (Why A-DIY pain points)."
     },
     {
       "type": "checkbox",
@@ -850,8 +948,8 @@
               "label": "Number"
             }
           ],
-          "default": "image",
-          "info": "What sits at the top of the card."
+          "default": "none",
+          "info": "What sits at the top of the card. None = text-only card. An image or video card without its file shows no media box on the storefront."
         },
         {
           "type": "image_picker",
