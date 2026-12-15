@@ -23,8 +23,12 @@
     else
       assign de_sub = 'h4'
   endcase
-  assign de_items_1 = section.settings.card_1_items | newline_to_br | split: '<br />'
-  assign de_items_2 = section.settings.card_2_items | newline_to_br | split: '<br />'
+  # Card texts and lists are rich text, so they can be bound to page metafields. Lists: one item per line;
+  # line breaks, paragraphs and bullet points all split items. Rich text is already HTML-escaped.
+  assign de_items_1 = section.settings.card_1_items | replace: '<br />', '%%' | replace: '<br/>', '%%' | replace: '<br>', '%%' | replace: '</p>', '%%' | replace: '</li>', '%%' | strip_html | split: '%%'
+  assign de_items_2 = section.settings.card_2_items | replace: '<br />', '%%' | replace: '<br/>', '%%' | replace: '<br>', '%%' | replace: '</p>', '%%' | replace: '</li>', '%%' | strip_html | split: '%%'
+  assign de_text_1 = section.settings.card_1_text | replace: '</p><p>', '<br>' | remove: '<p>' | remove: '</p>'
+  assign de_text_2 = section.settings.card_2_text | replace: '</p><p>', '<br>' | remove: '<p>' | remove: '</p>'
 -%}
 
 <div class="section de scheme-{{ section.settings.color_scheme }}"{% if section.settings.anchor_id != blank %} id="{{ section.settings.anchor_id | handle }}"{% endif %}>
@@ -63,13 +67,13 @@
           <span class="de-card__icon de-card__icon--up" aria-hidden="true">{%- render 'icon', name: 'arrow', size: 22 -%}</span>
           <{{ de_sub }} class="de-card__title">{{ section.settings.card_1_heading | escape }}</{{ de_sub }}>
         </div>
-        {%- if section.settings.card_1_text != blank -%}<p class="de-card__text">{{ section.settings.card_1_text | escape }}</p>{%- endif -%}
+        {%- if section.settings.card_1_text != blank -%}<p class="de-card__text">{{ de_text_1 }}</p>{%- endif -%}
         <span class="de-card__rule" aria-hidden="true"></span>
         {%- if section.settings.card_1_label != blank -%}<p class="de-card__label">{{ section.settings.card_1_label | escape }}</p>{%- endif -%}
         <ul class="de-chips" role="list">
           {%- for item in de_items_1 -%}
             {%- assign it = item | strip -%}
-            {%- if it != blank -%}<li class="de-chip"><i aria-hidden="true">+</i>{{ it | escape }}</li>{%- endif -%}
+            {%- if it != blank -%}<li class="de-chip"><i aria-hidden="true">+</i>{{ it }}</li>{%- endif -%}
           {%- endfor -%}
         </ul>
       </div>
@@ -78,11 +82,11 @@
           <span class="de-card__icon" aria-hidden="true">{%- render 'icon', name: 'tool', size: 22 -%}</span>
           <{{ de_sub }} class="de-card__title">{{ section.settings.card_2_heading | escape }}</{{ de_sub }}>
         </div>
-        {%- if section.settings.card_2_text != blank -%}<p class="de-card__text">{{ section.settings.card_2_text | escape }}</p>{%- endif -%}
+        {%- if section.settings.card_2_text != blank -%}<p class="de-card__text">{{ de_text_2 }}</p>{%- endif -%}
         <ul class="de-list" role="list">
           {%- for item in de_items_2 -%}
             {%- assign it = item | strip -%}
-            {%- if it != blank -%}<li class="de-list__item"><i aria-hidden="true"></i>{{ it | escape }}</li>{%- endif -%}
+            {%- if it != blank -%}<li class="de-list__item"><i aria-hidden="true"></i>{{ it }}</li>{%- endif -%}
           {%- endfor -%}
         </ul>
       </div>
@@ -114,13 +118,13 @@
     { "type": "text", "id": "badge_caption", "label": "Badge caption", "default": "Supported elevation", "info": "Line under the number." },
     { "type": "header", "content": "Content: supported elevation card" },
     { "type": "text", "id": "card_1_heading", "label": "Heading", "default": "Supported Elevation", "info": "Title of the green card." },
-    { "type": "textarea", "id": "card_1_text", "label": "Text", "default": "Supported configurations may be elevated to approximately 40 inches using the appropriate posts, foundations and bracing.", "info": "Paragraph in the green card." },
+    { "type": "richtext", "id": "card_1_text", "label": "Text", "default": "<p>Supported configurations may be elevated to approximately 40 inches using the appropriate posts, foundations and bracing.</p>", "info": "Paragraph in the green card. Can be bound to a page metafield." },
     { "type": "text", "id": "card_1_label", "label": "List label", "default": "Depending on the height and configuration, the project may also require:", "info": "Bold line above the chips." },
-    { "type": "textarea", "id": "card_1_items", "label": "Requirements (one per line)", "default": "Longer posts\nAdditional bracing\nStairs\nRailings\nAdditional engineering\nPermit approval", "info": "Each line becomes a + chip." },
+    { "type": "richtext", "id": "card_1_items", "label": "Requirements (one per line)", "default": "<p>Longer posts<br>Additional bracing<br>Stairs<br>Railings<br>Additional engineering<br>Permit approval</p>", "info": "Each line (or bullet) becomes a + chip. Can be bound to a page metafield." },
     { "type": "header", "content": "Content: foundation card" },
     { "type": "text", "id": "card_2_heading", "label": "Heading", "default": "Foundation and Footing Options", "info": "Title of the light card." },
-    { "type": "textarea", "id": "card_2_text", "label": "Text", "default": "Depending on the property, configuration and local approval, suitable systems may include:", "info": "Paragraph in the light card." },
-    { "type": "textarea", "id": "card_2_items", "label": "Systems (one per line)", "default": "Sonotubes\nHelical piles\nGround screws\nIn-ground posts\nApproved surface footing systems\nOther site-specific foundations", "info": "Each line becomes a white list row (2 columns on desktop)." },
+    { "type": "richtext", "id": "card_2_text", "label": "Text", "default": "<p>Depending on the property, configuration and local approval, suitable systems may include:</p>", "info": "Paragraph in the light card. Can be bound to a page metafield." },
+    { "type": "richtext", "id": "card_2_items", "label": "Systems (one per line)", "default": "<p>Sonotubes<br>Helical piles<br>Ground screws<br>In-ground posts<br>Approved surface footing systems<br>Other site-specific foundations</p>", "info": "Each line (or bullet) becomes a white list row (2 columns on desktop). Can be bound to a page metafield." },
     { "type": "header", "content": "Style" },
     { "type": "select", "id": "color_scheme", "label": "Colour scheme", "default": "white", "info": "Section background.", "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" } ] },
     { "type": "header", "content": "Layout" },
