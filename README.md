@@ -469,9 +469,9 @@ Theme settings (`config/settings_schema.json`), with groups and setting ids:
 | Layout | `page_width`, `animations_reveal_on_scroll` |
 | Buttons | `button_radius`, `button_hover_glow` |
 | Social media | `social_handle`, `social_facebook_link`, `social_instagram_link`, `social_tiktok_link`, `social_youtube_link` |
-| Contact and chat | `phone_display`, `phone_tel`, `email`, `partners_email`, `contact_address`, `contact_hours`, `tracking_phone`, `partner_apply_url`, `partner_login_url`, `chat_provider`, `chat_selector`, `chat_pill_enabled`, `chat_pill_label` |
-| Promotion and announcement | `announcement_text`, `promo_code`, `promo_amount`, `promo_badge`, `promo_price_note`, `promo_eligible_note`, `sale_end`, `sale_timezone`, `sale_countdown_label`, `free_shipping_threshold`, `free_shipping_text` |
-| Cart and delivery | `cart_type`, `show_vendor`, `show_cart_note`, `cart_drawer_collection`, `cart_color_scheme`, `delivery_min_days`, `delivery_max_days`, `delivery_label`, `shipping_line`, `financing_months`, `financing_apr_text` |
+| Contact and chat | `phone_display`, `phone_tel`, `email`, `partners_email`, `contact_address`, `partner_apply_url`, `partner_login_url`, `chat_provider`, `chat_selector` (the chat pill itself is the header section's `show_chat_pill` / `chat_pill_label`) |
+| Promotion and announcement | `announcement_text`, `promo_code`, `promo_amount`, `sale_end`, `sale_timezone`, `sale_countdown_label`, `free_shipping_threshold` (the drawer's free-shipping text is the cart-drawer section setting) |
+| Cart and delivery | `cart_type`, `show_vendor`, `show_cart_note`, `delivery_min_days`, `delivery_max_days`, `financing_months` |
 | Reserve and split payments | `reserve_deposit`, `reserve_months_ahead`, `reserve_products`, `reserve_terms_page`, `reserve_error_text`, `split_default_plan`, `split_eta_text` |
 | Reviews summary | `rating_value`, `rating_count`, `rating_distribution`, `reviews_page` |
 | Search | `predictive_search_enabled`, `predictive_search_show_vendor`, `predictive_search_show_price` |
