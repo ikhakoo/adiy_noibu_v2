@@ -6,6 +6,8 @@
   - rows: alternating media/text rows from `row` blocks (WhyADIY multirow, RV steps/delivery, State diagrams).
   - editorial: split variant (DvP story): offset photo with a back panel, ruled eyebrow, lead / quote text blocks.
   - showcase: bordered white card with media + text, photo blocks in a 4-up row under the card (RV story).
+  - stacked: centred eyebrow / heading / text above a full-width 1360 x 734 photo (DvP foundation).
+  - feature: edge-to-edge halves (media width Two fifths = 600 / 840) with editorial type and a translucent inset (DvP ground level).
   Media: image, Shopify video (muted loop while in view, I-37) or YouTube/Vimeo URL (click to load, Dawn deferred-media).
   A video type with no video picked falls back to the other video source, then the image, then an empty media panel.
   Blocks: eyebrow, heading (two lines, second in brand colour), text, icon_item, inset_box, buttons, photo (max 4), row.
@@ -250,7 +252,7 @@
 {%- assign content_html = content_html | strip -%}
 {%- if has_media or content_html != blank or head_above or rows.size > 0 -%}
   <div
-    class="iwt{% if s.layout == 'editorial' %} iwt--split{% endif %} iwt--{{ s.layout }} iwt--media-{{ s.media_side }} iwt--mw-{{ s.media_width }} iwt--ratio-{{ s.media_ratio }} iwt--fit-{{ s.media_fit }} iwt--align-{{ s.text_align }}{% if s.mobile_media_first %} iwt--m-media-first{% endif %}{% if head_above %} iwt--head-above{% endif %} scheme-{{ s.color_scheme }}"
+    class="iwt{% if s.layout == 'editorial' or s.layout == 'stacked' %} iwt--split{% endif %}{% if s.layout == 'feature' %} iwt--halves{% endif %} iwt--{{ s.layout }} iwt--media-{{ s.media_side }} iwt--mw-{{ s.media_width }} iwt--ratio-{{ s.media_ratio }} iwt--fit-{{ s.media_fit }} iwt--align-{{ s.text_align }}{% if s.mobile_media_first %} iwt--m-media-first{% endif %}{% if head_above %} iwt--head-above{% endif %} scheme-{{ s.color_scheme }}"
     {% if s.anchor_id != blank %}
       id="{{ s.anchor_id | handleize }}"
     {% endif %}
@@ -388,8 +390,8 @@
     { "type": "text", "id": "video_pause_label", "label": "Pause button label", "info": "Accessible name of the pause/play button on muted looping videos (section and row videos).", "default": "Pause video" },
     { "type": "header", "content": "Layout" },
     {
-      "type": "select", "id": "layout", "label": "Layout", "info": "Split (open), card (framed), compact banner (crosslink row), alternating rows (row blocks), halves (media fills half the screen; icon items become a checklist), editorial (offset photo on a back panel, ruled eyebrow; Quote text gets a side bar) or showcase card (bordered white card with the photo blocks in a row under it; set the section heading above). Halves keep a placeholder until media is added.",
-      "options": [ { "value": "split", "label": "Split" }, { "value": "card", "label": "Card" }, { "value": "compact-banner", "label": "Compact banner" }, { "value": "rows", "label": "Rows" }, { "value": "halves", "label": "Edge-to-edge halves" }, { "value": "editorial", "label": "Editorial" }, { "value": "showcase", "label": "Showcase card" } ],
+      "type": "select", "id": "layout", "label": "Layout", "info": "Split (open), card (framed), compact banner (crosslink row), alternating rows (row blocks), halves (media fills half the screen; icon items become a checklist), editorial (offset photo on a back panel, ruled eyebrow; Quote text gets a side bar) showcase card (bordered white card, photo blocks in a row under it) text above a wide photo (centred text, photo 1360 x 734 under it) or feature halves (editorial text). Halves keep a placeholder until media is added.",
+      "options": [ { "value": "split", "label": "Split" }, { "value": "card", "label": "Card" }, { "value": "compact-banner", "label": "Compact banner" }, { "value": "rows", "label": "Rows" }, { "value": "halves", "label": "Edge-to-edge halves" }, { "value": "editorial", "label": "Editorial" }, { "value": "showcase", "label": "Showcase card" }, { "value": "stacked", "label": "Text above a wide photo" }, { "value": "feature", "label": "Feature halves (editorial text)" } ],
       "default": "card"
     },
     {
@@ -460,8 +462,8 @@
         { "type": "text", "id": "heading", "label": "Heading line 1", "info": "First heading line." },
         { "type": "text", "id": "heading_accent", "label": "Heading line 2 (brand colour)", "info": "Optional second line shown in brand green." },
         {
-          "type": "select", "id": "size", "label": "Size", "info": "Large = 40px (28px phone); Medium = 24px; Display = 56px (32px phone), editorial pages such as Deck vs Patio; Editorial = 48px (30px phone), Deck vs Patio and RV story headings.",
-          "options": [ { "value": "xl", "label": "Large" }, { "value": "md", "label": "Medium" }, { "value": "display", "label": "Display" }, { "value": "editorial", "label": "Editorial" } ],
+          "type": "select", "id": "size", "label": "Size", "info": "Large = 40px (28px phone); Medium = 24px; Display = 56px (32px phone), editorial pages such as Deck vs Patio; Editorial = 48px (30px phone), Deck vs Patio and RV story headings. Feature = 46px bold (32px phone), Deck vs Patio ground level.",
+          "options": [ { "value": "xl", "label": "Large" }, { "value": "md", "label": "Medium" }, { "value": "display", "label": "Display" }, { "value": "editorial", "label": "Editorial" }, { "value": "feature", "label": "Feature" } ],
           "default": "xl"
         },
         {
