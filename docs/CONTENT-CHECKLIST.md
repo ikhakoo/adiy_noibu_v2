@@ -2,6 +2,10 @@
 
 **Update 2026-12-15 (build/media):** rows marked **Filled (build/media)** now hold the media the live site uses for the same purpose (theme setting values only, files already in Content › Files). Rows marked **Proposal ready** are metaobject fields: exact entry → file proposals are in `wireframe/import/media-proposals.md`; nothing was written to the store.
 
+**Update 2026-12-15 (docs4, theme `restructure` eefe448):** new §22 lists Admin copy that contradicts owner decisions (product descriptions, articles, page titles, deposit terms). Rows 3.1, 3.4, 10.6, 11.4, 13.6–13.7, 14.4–14.5, 18.1–18.3 and 1.12 were updated or added. Product descriptions, page titles, the deposit terms, review media and the composite metafields were re-read on the live store (read only) for this update.
+
+Brand rules (owner decisions) used below: never "pre-cut"; footings are "Tuff Blocks" (not "deck blocks"); the system is "patented" (not "patent-pending"); standard shipping is $199 (free shipping above $4,000 is only this month's offer); shipping takes 10 to 14 business days; support email support@a-diy.com; warranty card "25-Year Structural Warranty · 30-Day Money Back"; product pages show the store-wide rating.
+
 Checked on 2026-12-15 against the new theme (branch `restructure`, commit a706e9b), the live store (read only) and the earlier QA reports. Nothing was changed in the theme or the store.
 
 This list is for the person who runs the store. It says what to add or decide, where to do it, what is there now, and what visitors see if it is left as it is.
@@ -12,13 +16,13 @@ Launch-day steps (template switches, tracker fix, TinySEO, file renames, deletin
 
 | Priority | What it means | Items |
 |---|---|---|
-| **Blocks launch** | A page looks broken or empty, something is unsafe, or a launch-day step must happen | **11** |
-| **Looks incomplete** | The page works, but sections show without photos or icons, or are missing | **48** |
-| **Nice to have** | Polish, optional extras, or facts worth double-checking | **30** |
+| **Blocks launch** | A page looks broken or empty, something is unsafe, a launch-day step must happen, or a purchase page contradicts an owner decision | **13** |
+| **Looks incomplete** | The page works, but sections show without photos or icons, or are missing, or store copy is out of date | **57** |
+| **Nice to have** | Polish, optional extras, or facts worth double-checking | **32** |
 
 Each numbered row or heading below is one item. The three template switches in 1.2 count as three. Rows marked "counted with" or "—" are not counted again.
 
-**The 11 launch blockers, in short:**
+**The 13 launch blockers, in short:**
 1. Upload the **logo** (header, footer, browser tab icon, Google logo).
 2. Add the **home page hero photo**.
 3. The **"Every Deck Has a Story" video sliders** are empty on 14 page types. None of the 15 customer video entries has a video file yet.
@@ -30,6 +34,8 @@ Each numbered row or heading below is one item. The three template switches in 1
 9. **Consultation form:** confirm Klaviyo form "Imran | New Platter Form" (VFGEp4) is the right form.
 10. **Review numbers** shown site-wide (4.8 stars, 30,215 reviews, 91 % five-star): confirm the numbers and where they come from.
 11. **Composite kit specs.** The Composite product page has no "Product Details" section. The prepared text was copied from the wood kit and was never confirmed.
+12. **Reserve, split-payment and balance-payment kit descriptions** say "pre-cut", "deck blocks" and "patent-pending" (§22.1).
+13. **Wood and Composite kit descriptions** say "Patent-Pending" / "patent-pending" (§22.2).
 
 **Good news from the store check:** the State pages (48) and City pages (100) have every text field the theme reads. That covers contractor, questions, permits, climate, city FAQ heading, CTA and FAQs. An earlier report said these were missing, but they have been filled since. The deck-type page texts (7 of 7), the page FAQ lists (Financing, Partners, Deck vs Patio, RV: 4 of 4) and the 12 FAQ tab groups are all filled too.
 
@@ -50,12 +56,12 @@ Each numbered row or heading below is one item. The three template switches in 1
 | Deck size page (extra) (`deck_size_extra`) | 26 | **card_image 0 of 26**. layers_image 0 of 2 materials. fit_heading only on 2 of 24 sizes (12×12 wood and composite). eyebrow and timeline_intro also only on those 2 |
 | Deck size page (`deck_size_page`) | 26 | hero_image empty on all **24 sizes** (only the 2 material entries have one) |
 | Customer video (`customer_video`) | 15 | **video 0 of 15, poster 0 of 15** (titles are filled) |
-| Review (`review`) | 112 | 24 "photo" reviews have no photo. **21 "video" reviews have no video or poster. 8 "screenshot" reviews have no image**. 31 have no source (Google or Trustpilot) |
+| Review (`review`) | 112 | Re-checked for docs4: still no media on any of them. 24 "photo" reviews have no photo. **21 "video" reviews have no video, poster or body. 8 "screenshot" reviews have no image or body**. 31 have no source (Google or Trustpilot) |
 | FAQ category (`faq_category`) | 12 | none: all 12 have questions |
 | City SEO · State (`city_seo_state`) | 50 | directory teaser on 10 of 50 (the 10 states with city pages). Alaska and Hawaii have no page (intended) |
 | State pages (`state_seo` page fields) | 48 published | none: all 48 pages have all 46 fields |
 | City pages (`city_seo` page fields) | 100 | none: all 100 pages have all 51 fields |
-| Products: `custom.spec_cards` / `custom.included` | 7 deck-kit products | filled only on the **Pressure-treated wood kit**. Empty on the Composite kit, both $250 reserve kits, both split-payment kits and both balance-payment kits |
+| Products: `custom.spec_cards` / `custom.included` | 7 deck-kit products | filled only on the **Pressure-treated wood kit** (re-checked for docs4). Empty on the Composite kit, both $250 reserve kits, both split-payment kits and both balance-payment kits |
 
 ---
 
@@ -104,11 +110,16 @@ Do this right after publishing, not before: the old theme does not have these te
 - **Now:** embed off, its key field empty.
 - **Why:** leave it off unless you want Affirm's message in the cart. If you turn it on, ask the developer to hide the theme's own cart financing line so there are not two.
 
-### 1.8 Rename 18 files at launch — Nice to have (timed)
-- **What:** give 15 images and 3 videos clear names, e.g. `Picture-1.png` → `icon-included-tuff-blocks.png`.
+### 1.8 Rename 17 files at launch — Nice to have (timed)
+- **What:** give 14 images and 3 videos clear names (a 15th image, the unused Affirm financing logo, waits 7 days), e.g. `Picture-1.png` → `icon-included-tuff-blocks.png`.
 - **Where:** Content › Files. The 3 videos can only be renamed there; the developer's tools cannot rename videos.
 - **Now:** not renamed, on purpose.
 - **Why:** the live theme uses these files by name, so renaming early breaks the live site. Rename them after publishing, at T+1 hour once the go/no-go has passed (the old theme is the rollback target), and push the theme's updated settings in the same minute. Procedure: `docs/LAUNCH-RUNBOOK.md` §2 (14 images + 3 videos; the unused Affirm financing logo waits 7 days); full list and the 11 feature icons: `docs/LAUNCH.md` §5. build/media added 4 more references to rows 13 and 14 (`magnific_remove-…` in the Tailored cards of `collection.deck-material.json` and `collection.deck-size-master.json`); `docs/LAUNCH-RUNBOOK.md` §2.1 and §2.4 now include them.
+
+### 1.12 "Room to Reset" video as MP4 — Looks incomplete
+- **What:** the product-page video card "Room to Reset" uses `IMG_2698 2.MOV`, an iPhone .MOV file. Some browsers (Firefox, older Chrome and Windows) cannot play it, so the card shows its poster or nothing.
+- **Where:** convert it to MP4 (H.264), upload it in Content › Files, then pick it in Theme editor › Product (all 3 product templates) › Outdoor moments › Card 3 › **Video**. Do this after the launch renames (1.8), or name the new file `room-to-reset.mp4` and skip V3 in the rename batch.
+- **Now:** the .MOV is set on product, 250-products and split-payments.
 
 ### 1.9 Alaska page — Nice to have (decision)
 - **What:** what happens to /pages/deck-builders-alaska, given that A-DIY does not serve Alaska.
@@ -147,7 +158,7 @@ Do this right after publishing, not before: the old theme does not have these te
 | 2.8 | Photo gallery "A-DIY, in real life" (29 photos) | Home › Photo gallery › Photo 1–29 › **Image** | **Filled (build/media):** 29 live gallery photos (one live photo, `image_1_3da9fcff-….png`, is not in Files and was skipped). Was: 29 slots, **0 photos** | the whole section is **hidden** until photos are added (agreed) | Looks incomplete |
 | 2.9 | Source logos on the review wall (Google, Trustpilot, Facebook) | Home › Reviews wall › **Google / Trustpilot / Facebook logo** | empty | optional. The source name shows as text | Nice to have |
 
-Claims on this page to confirm (Nice to have): "The World's First and Only…", "A-DIY **Patented** Deck System". Owner decision: "**patented**". The theme's How-to text now says "patented"; an SEO text in store content (not the theme) may still say "patent-pending".
+Claims on this page to confirm (Nice to have): "The World's First and Only…", "A-DIY **Patented** Deck System". Owner decision: "**patented**". The theme's How-to text now says "patented". Store content still says "patent-pending" in the product descriptions and two articles: see §22.
 
 ---
 
@@ -158,7 +169,7 @@ Claims on this page to confirm (Nice to have): "The World's First and Only…", 
 | 3.1 | **Composite kit specs and "What's Included"** | Products › A-DIY Composite Deck Kit › Metafields › **Spec cards** (`custom.spec_cards`) and **Included** (`custom.included`). Pick or create Content card entries | empty. The prepared rows were wood copy (e.g. "Kiln Dried Pressure Treated Wood") and were held back as "confirm for composite" | the Composite product page has **no Product Details section** | **Blocks launch** (needs your composite facts) |
 | 3.2 | Specs and "What's Included" on the reserve, split-payment and balance-payment kits | Products › each of the 6 kits (250-…wood, 250-…composite, …-split-payments ×2, …-balance-payment ×2) › Metafields › Spec cards / Included. The wood ones can reuse the wood kit's 6 + 4 entries | empty (only the main wood kit has them) | the Product Details section is missing on those pages | Looks incomplete |
 | 3.3 | Small images for the 4 "What's Included" cards and the spec cards | Metaobjects › Content card › product-included-01…04 › **image** (or **icon**); product-specs-01 › image | **Proposal ready:** see `wireframe/import/media-proposals.md` §2. (product-included-01…04). Spec cards: no live per-card image. Was: empty. The old icons exist: Feat-Icon-1.png, Picture-1.png and others | the included cards show text only, with no icon | Looks incomplete |
-| 3.4 | "Every Deck Has a Story" videos on product pages | Same customer video files as 2.2, then Theme editor › Product › Video carousel › **Videos** (pick the entries). Also on the material, size, state, city, consultation, Why A-DIY, Deck vs Patio and RV pages | **Proposal ready:** see `wireframe/import/media-proposals.md` §1. Was: no list chosen and no videos | a heading with an empty slider. Fill the videos (2.2), then choose them here, or hide the section | counted with 2.2 |
+| 3.4 | "Every Deck Has a Story" videos on product pages | Same customer video files as 2.2, then Theme editor › Product › Video carousel › **Videos** (pick the entries). Also on the material, size, state, city, consultation, Why A-DIY, Deck vs Patio and RV pages | **Proposal ready:** see `wireframe/import/media-proposals.md` §1 (nothing written). At eefe448 **no video is selected** in any carousel: product (×3), Why A-DIY, RV, State, City, Deck vs Patio, consultation (`videos` list empty, no blocks) | a heading with an empty slider. Fill the videos (2.2), then choose them here, or hide the section | counted with 2.2 |
 | 3.5 | Cover image for the "A Real Deck. Made Simple." video | Theme editor › Product (and Shop page) › Video › **Cover image** | empty (YouTube link set) | optional. Without it, the YouTube player's own thumbnail shows | Nice to have |
 | 3.6 | Financing band logo image | Product › Image with text (finance_band) › **Image** (all 3 product templates) | **Filled (build/media):** `Frame_1597879816.png` on product, 250-products and split-payments. Was: empty | "Flexible Payment Plans" shows without the Klarna/Affirm logos | Looks incomplete |
 | 3.7 | Comparison column logos (A-DIY / Contractor / Traditional DIY) | Product › Comparison table › column blocks › **Logo** | empty | optional. Column titles show as text | Nice to have |
@@ -238,7 +249,7 @@ Claims on this page to confirm (Nice to have): "The World's First and Only…", 
 | 10.3 | **Icons for the 4 "Plan your deck with confidence" cards** | … › Multicolumn (plan) › Card 1–4 › **Icon** (pick from the built-in list) | all 4 show the default ✓ check icon | four identical icons. Choose one per card (e.g. user, info, calendar, cart) | Looks incomplete |
 | 10.4 | 4 round images for "Why Build With A-DIY?" | … › Multicolumn (why_build) › Card 1–4 › Image | **Filled (build/media):** `Background_a9e33581….png`, `Background-1_cc22935e….png`, `Background-2_667581ce….png`, `Background-3.png`. Was: empty | cards show without their round pictures | Looks incomplete |
 | 10.5 | "A Deck So Easy" video + 2 icons | … › Image with text (easy_build) › Video; icon items › Icon | **Filled (build/media):** video `Cropped Video.mov`, poster `Frame_2147260040.png`, icons `Frame_2147260122/123.png`. Was: empty | text card only, no video column | Looks incomplete |
-| 10.6 | Photo gallery | … › Photo gallery › add Photo blocks | 0 photos | hidden until photos are added | Nice to have |
+| 10.6 | Photo gallery | … › Photo gallery › add Photo blocks | **Filled (eefe448):** the 29 home "A-DIY, in real life" photos (same wireframe section). Was: 0 photos | — | — |
 | 10.7 | Icons for the 3 contact rows (chat / email / call) | … › Consultation form › Contact rows › Icon | **Filled (build/media):** `Background-2.png` (chat), `Background.png` (email), `Background-1.png` (call). Was: empty | optional | Nice to have |
 | 10.8 | Claims to confirm | why_build cards: "laser-cut for a perfect fit", "Sustainably sourced"; hero "World's First and Only" | | flagged during the build as needing confirmation | Nice to have (grouped in 2.x note) |
 
@@ -249,7 +260,7 @@ Claims on this page to confirm (Nice to have): "The World's First and Only…", 
 | 11.1 | Hero photo | Page: why-a-diy › Image banner › Image, Mobile image | **Filled (build/media):** `Why_A_diy.png`, mobile `Group_2147228911_1.jpg`. Was: empty | plain block | Looks incomplete |
 | 11.2 | 6 icons + 3 row images in "Why choose A-DIY" | … › Image with text (why_choose) › icon items (Icon / Built-in icon); Row 1–3 › Image | **Partly filled (build/media):** row 1–3 images (`image_8346*`) and row icons (`Frame_2147260049/50/51.png`). The 6 icon items are still empty (no live equivalent). Was: empty | text only | Looks incomplete |
 | 11.3 | Pain-point card images, steps image, comparison logos | … › Multicolumn (pain_points) › Image; Steps › Image; Comparison › Logo | **Partly filled (build/media):** steps image `Photo_Jul_26_2026_3_05_43_PM.jpg`. Pain-point cards are icon/number cards; comparison logos still empty. Was: empty | optional | Nice to have |
-| 11.4 | Photo gallery | … › Photo gallery | 0 photos | hidden | (counted in 10.6 style; not counted again) |
+| 11.4 | Photo gallery | … › Photo gallery | **Filled (eefe448):** the 29 home real-life photos. Was: 0 photos | — | — |
 
 ## 12. About us
 
@@ -267,6 +278,8 @@ Claims on this page to confirm (Nice to have): "The World's First and Only…", 
 | 13.2 | Photos for "story", "ground level" and "foundation" (3 image-with-text sections) | … › Image with text › Image | **Filled (build/media):** `dvp-story.png`, `dvp-ground-level.png`, `dvp-foundation-infographic.png`. Was: empty | three text-only cards in a row of the page | Looks incomplete |
 | 13.3 | "The long view" banner + 8 tile photos | … › Before / after › Banner image; Tile 1–8 › Image | **Filled (build/media):** banner `dvp-y10-cta-texture.png`, tiles `dvp-y10-*` (8). Was: empty | the tiles hide and the banner is missing | Looks incomplete |
 | 13.4 | 6 "reasons" card images, kit steps image, comparison logos | … | **Partly filled (build/media):** 6 reasons `dvp-reason-1…6.jpg`, kit image `dvp-kit-main.png`. Comparison logos still empty. Was: empty | optional | Nice to have |
+| 13.6 | Customer videos and photo gallery | Page: deck-vs-patio › Video carousel › **Videos** (after 2.2); Photo gallery › add Photo blocks | **empty**: no video selected, 0 gallery photos | the slider shows an empty track; the gallery is hidden | Looks incomplete |
+| 13.7 | Comparison column photos (Deck / Patio) | wireframe DvP `compare`: one photo per column header, row icons, a brand takeaway bar. Needs the photos first, then a developer restyle of the comparison table | no files; not built | the comparison shows as a plain table, unlike the wireframe. Also open: the extra row "Doing it yourself" (see runbook §6.5) | Nice to have |
 | 13.5 | SEO description | Online Store › Pages › Deck vs Patio › Search engine listing › Description | **empty** (page body empty too) | Google shows the shop's general description for this page | Looks incomplete |
 
 ## 14. RV decks (Modular RV deck)
@@ -276,7 +289,8 @@ Claims on this page to confirm (Nice to have): "The World's First and Only…", 
 | 14.1 | Hero photo | Page: modular-rv-deck › Hero split › Image | **Filled (build/media):** `rv-hero-travel-trailer-deck.png`. Was: empty | no photo | Looks incomplete |
 | 14.2 | "Story" image + 4 photos, "delivery" and "steps" images | … › Image with text sections | **Filled (build/media):** story poster `rv-build-video-easiest-deck-thumb.jpg`, photos `rv-sin-city-*` (4), delivery `rv-deck-kit-crate-delivery.png`, steps `rv-deck-steps-railings.png`. Was: empty | text-only cards | Looks incomplete |
 | 14.3 | 6 "best for" card images, layer diagram | … › Multicolumn (best); Deck layers › Exploded image | **Partly filled (build/media):** layer diagram `sdp-exploded-deck-kit.jpg`. The 6 "best for" cards are icon cards (live had no card images). Was: empty | optional | Nice to have |
-| 14.4 | RV photo gallery (7 photos in the file list) | … › Photo gallery | 0 photos | hidden | Nice to have |
+| 14.4 | RV photo gallery (7 photos in the file list, `rv-gallery-*` in `media-todo.json`) | … › Photo gallery | 0 photos | hidden | Looks incomplete |
+| 14.5 | Side photo for "Best deck for an RV" | Page: modular-rv-deck › Multicolumn (best) › **Side photo** (`aside_image`) | empty. The wireframe photo ("Two dogs…", `rv-gallery-06`) is not uploaded | a grey panel beside the 6 cards | Looks incomplete |
 
 ## 15. Financing
 
@@ -308,9 +322,10 @@ Claims on this page to confirm (Nice to have): "The World's First and Only…", 
 
 | # | What | Where | Now | Why | Priority |
 |---|---|---|---|---|---|
-| 18.1 | Photos for 24 photo reviews | Metaobjects › Review › e.g. review-004 › **photos** | **Proposal ready:** see `wireframe/import/media-proposals.md` §4. Was: 0 of 24 | these show as text-only cards | Looks incomplete |
-| 18.2 | Videos and posters for 21 video reviews | Review › **video**, **poster** | **Proposal ready:** see `wireframe/import/media-proposals.md` §4. Was: 0 of 21 | **these 21 cards do not show at all** | Looks incomplete |
-| 18.3 | Images for 8 screenshot reviews | Review › review-011, -012, -015, -017, -018, -021, -022, -098 › **photos** | **Proposal ready:** see `wireframe/import/media-proposals.md` §4. Was: 0 of 8 | these cards do not show | Looks incomplete |
+| 18.1 | Photos for 24 photo reviews | Metaobjects › Review › e.g. review-004 › **photos** | **Proposal ready, not written:** see `wireframe/import/media-proposals.md` §4. Still 0 of 24 (re-checked) | these show as text-only cards | Looks incomplete |
+| 18.2 | Videos and posters for 21 video reviews | Review › **video**, **poster** (they also have no body text) | **Proposal ready, not written:** `media-proposals.md` §4. Still 0 of 21 | **these 21 cards do not show at all** | Looks incomplete |
+| 18.3 | Images for 8 screenshot reviews | Review › review-011, -012, -015, -017, -018, -021, -022, -098 › **photos** (no body text either) | **Proposal ready, not written:** `media-proposals.md` §4. Still 0 of 8 | these cards do not show | Looks incomplete |
+| 18.5 | Decision: write the media proposals | `wireframe/import/media-proposals.md` (customer videos, content cards, reviews) | waiting for the owner's go-ahead; nothing was written to the store | 2.2, 3.3, 5.5 and 18.1–18.3 stay empty until then. About 53 review entries (photo, video, screenshot) have no media; 29 of them have no text either | (counted in 2.2 and 18.1–18.3) |
 | 18.4 | Source (Google / Trustpilot) for 31 reviews | Review › **source** | empty on 31 | no source logo or label on those cards | Nice to have |
 
 ## 19. Tracking page (A-DIY Hub)
@@ -331,11 +346,30 @@ Claims on this page to confirm (Nice to have): "The World's First and Only…", 
 
 | # | What | Where | Now | Why | Priority |
 |---|---|---|---|---|---|
-| 21.1 | **Home page description** (cart, search and 404 reuse it) | Online Store › Preferences › Home page meta description | "Welcome to A-DIY – Our DIY Deck Kits are affordable, easy to assemble, and eco-friendly, crafted just for you." | 4 pages share one generic text. Write a proper home description | Looks incomplete |
+| 21.1 | **Home page description** (cart, search, 404 and the blog reuse it). Note: the QA report's "Pro grade DIY deck kits." is the local preview's test data; the live text is the one in "Now" | Online Store › Preferences › Home page meta description | "Welcome to A-DIY – Our DIY Deck Kits are affordable, easy to assemble, and eco-friendly, crafted just for you." | 4 pages share one generic text. Write a proper home description | Looks incomplete |
 | 21.2 | **Blog description** | Online Store › Blog posts › Manage blogs › News › Search engine listing | empty | the blog uses the home text above (duplicate) | Looks incomplete |
 | 21.3 | Partners and Deck vs Patio | see 16.3 and 13.5 | | | (counted there) |
 | 21.4 | Shop page (Deck kits) | Products › Collections › Deck kits › Search engine listing | **filled** ("Shop Professional Grade DIY Deck Kits…") | done (`docs/LAUNCH.md` §3 updated) | — |
 | 21.5 | **Out-of-date claims in existing descriptions** | Pages › Search engine listing on: **Floating deck kits** ("assembled in under 1 hour", "Starting at $20/sqft"), **Deck kits for mobile homes** ("builds in under an hour, ships free"), **Why customers choose A-DIY** ("4.9-star rating from over 5,000 verified buyers"), **About us** ("assemble with a wrench—no tools", "USA-made") | filled, but they conflict with the site copy (8–16 hours build, 4.8 rating, drill needed) | Google shows numbers that do not match the page | Looks incomplete |
+
+---
+
+## 22. Store copy that contradicts owner decisions
+
+Admin text, not theme text. The theme's own copy already follows the owner decisions (recheck-4: no theme copy mismatches left).
+
+| # | What | Where | Now | Why it matters | Priority |
+|---|---|---|---|---|---|
+| 22.1 | **Reserve, split-payment and balance-payment kit descriptions** | Products › `250-pressure-treated-kiln-dried-wood-deck-kit`, `250-a-diy-composite-deck-kit`, `…-split-payments` ×2, `…-balance-payment` ×2 › Description | say "Pre-cut" / "Precision pre-cut lumber", "Deck blocks for secure foundation", "Patent-Pending Assembly System" / "patent-pending". They also say "2 x 6 joists", where the main kits say "2 x 8": confirm which is right | these are the purchase pages. Brand rules: never "pre-cut"; footings are "Tuff Blocks"; "patented". Easiest fix: copy the main kit's description (after 22.2) | **Blocks launch** |
+| 22.2 | **Wood and Composite kit descriptions** | Products › `pressure-treated-kiln-dried-wood-deck-kit`, `a-diy-composite-deck-kit` › Description | wood: heading "Patent-Pending Assembly System"; composite: "A-DIY's patent-pending, engineer-designed Composite Deck Kit" (also on the test PDP) | the main product pages; owner decision is "patented" | **Blocks launch** |
+| 22.3 | Typo "Borde r" | the wood reserve, wood split-payment and wood balance-payment descriptions | "Modern Picture Frame Borde" + "r –" (two text runs) | shows as "Borde r" | Nice to have (fixed by 22.1) |
+| 22.4 | Patent wording in articles | Online Store › Blog posts › article-06 (DIY outdoor platform deck guide), article-08 (is modular decking worth it) | "patent-pending, pre-engineered deck kit system" / "pioneered patent-pending DIY deck kit designs" | contradicts "patented" | Looks incomplete |
+| 22.5 | Free shipping promise | article-08 body and its FAQ (article metafield `custom.faqs` answer) | "kits start at $5,500 with everything included and free shipping" | shipping is $199; free shipping is only this month's offer | Looks incomplete |
+| 22.6 | Shipping time | article-15 (deck adds value) body | "Shipping: 5-10 business days … Under 2 weeks" | should be 10 to 14 business days | Looks incomplete |
+| 22.7 | Deposit terms placeholder | Online Store › Pages › $250 Order Deposit Terms & Conditions, §4 | "between **[DATE]** and **[April 30, 2027]**" (brackets still in) | an unfinished legal page on the reserve checkout path. Also confirm §3 "standard freight delivery is included in your Locked Order Price" against the $199 shipping rate | Looks incomplete |
+| 22.8 | Page titles | Online Store › Pages › About us (title "about-us"), dc-ty-page (title "DC TY PAGE", noindex); home title in Online Store › Preferences (check it is more than "A-DIY") | browser tab and Google show "about-us – A-DIY" | Looks incomplete |
+| 22.9 | Heading levels in Admin HTML | the wood kit description (also on its reserve, split and balance copies) starts with `<h4>`; refund, shipping and warranty policies, build-it-right, articles 07, 14, 17 and data-sharing use `<h3>`–`<h5>` straight under the page H1 | heading skips (h1 → h4) | accessibility and SEO outline. Use H2, then H3 | Nice to have |
+| 22.10 | Organization description | Online Store › Preferences › Home page meta description (the shop description) | the theme's Organization JSON-LD has no `description` (Google lists it as recommended) | write a proper shop description first (21.1); the developer can then add it to `json-ld-organization` | Nice to have |
 
 ---
 
@@ -348,7 +382,8 @@ Claims on this page to confirm (Nice to have): "The World's First and Only…", 
 ---
 
 ## Sources
-- Theme: `/home/user/adiy_noibu_v2` at `restructure` (a706e9b): templates, section groups, `config/settings_data.json`, section schemas and snippets that read metafields.
+- QA reports for the docs4 update: `recheck-4.md`, `code-review-2.md`, `visual-diff-3.md`, `shopify-shots/fa364ea/summary.md`.
+- Theme: `/home/user/adiy_noibu_v2` at `restructure` (a706e9b; docs4 rows at eefe448): templates, section groups, `config/settings_data.json`, section schemas and snippets that read metafields.
 - `docs/LAUNCH.md`, `README.md`; `wireframe/import/run-plan.md`, `run-log.jsonl`, `file-renames.md`, `media-todo.json`.
 - QA reports: `visual-diff-2.md`, `interactions.md`, `apps-compat.md`, `launch-templates.md`, `theme-editor.md`, `review-home.md`; `wireframe/INTEGRATION_NOTES.md`.
 - Live store (read only, 2026-12-15): metaobject definitions and entries (content_card, deck_size_extra, deck_size_page, review, customer_video, faq_category, city_seo_state), all 149 state and city pages' metafield keys, page SEO and custom fields, products' spec, included and badge metafields, menus, the Alaska page and redirects. Klaviyo (read only): forms VFGEp4 and YqJLxx.

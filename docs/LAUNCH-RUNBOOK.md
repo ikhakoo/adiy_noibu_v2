@@ -1,6 +1,6 @@
 # Launch-day runbook: switching a-diy.com to the A-DIY theme
 
-Prepared 2026-12-15. This is a plan only: **nothing in it has been run.** Every mutation, theme push and publish below is written out to be run on launch day by the person doing the launch.
+Prepared 2026-12-15; updated for `restructure` at eefe448 (docs4: B1, B3, B9, B10, §1.2 suffix table, §6.5 owner decisions). This is a plan only: **nothing in it has been run.** Every mutation, theme push and publish below is written out to be run on launch day by the person doing the launch.
 
 | | |
 |---|---|
@@ -24,13 +24,15 @@ Clear each of these before T-0. Each one is explained further down.
 
 | # | Item | Status | Gate |
 |---|---|---|---|
-| B1 | **The order-tracker worker leaks personal data.** `/track?order=N` returns name, email, phone and PDFs for any order number, and the new `order-hub` asks for the order number only (LAUNCH.md §6). | Open (worker owner) | **Blocking.** Don't publish until the worker returns no PII for a guessable number, or until `page.tracking` is held back. |
+| B1 | **The order-tracker worker leaks personal data.** `/track?order=N` returns name, email, phone and PDFs for any order number. The new `order-hub` looks up by **order number only** (owner decision: no email asked), so the worker must return **shipping status only** (status, dates, items, resource links), never name, email, phone or address; plus rate limit, CORS to a-diy.com and POST (LAUNCH.md §6). | Open (worker owner) | **Blocking.** Don't publish until the worker returns shipping status only for a guessable number, or until `page.tracking` is held back. |
 | B2 | **The preview theme has drifted from `restructure`.** 12 of 42 checked files have different checksums: `config/settings_data.json`, `templates/article.json`, `collection.deck-kits`, `collection.deck-material-hub`, `collection.deck-material`, `collection.deck-size-master`, `page.city-seo`, `page.deck-type`, `page.free-design-consultation`, `page.state-seo`, `page.why-a-diy` and `password`. Several preview files were saved at 18:22–18:34 UTC, after the last repo commit at 18:15. | Open | **Blocking.** At T-1, decide which side is right. Either pull the preview into the repo, or push `restructure` to the preview. Then re-verify. |
-| B3 | **The preview theme's `theme_bash` workspace holds stale pending edits.** It has a Dawn-style tree: 14 templates, `"current": "Dawn"`, and pending edits to `layout/theme.liquid`, `locales/en.default.json`, `templates/404.json`, `cart.json`, `collection.deck-sizes.json`, `index.json` and `search.json`. A `theme_commit` on this theme would overwrite the real A-DIY files with them. | Open (not caused by this audit; nothing was changed) | **Blocking for tooling.** Never call `theme_commit` or `theme_publish` from the MCP on `324555735062`. Do every push with Shopify CLI from the repo. Ask whoever owns that MCP session to discard it, or ignore it and never commit. |
+| B3 | **The preview theme's `theme_bash` workspace holds stale pending edits.** It has a Dawn-style tree: 14 templates, `"current": "Dawn"`, and pending edits to `layout/theme.liquid`, `locales/en.default.json`, `templates/404.json`, `cart.json`, `collection.deck-sizes.json`, `index.json` and `search.json`. A `theme_commit` on this theme would overwrite the real A-DIY files with them. | Open (not caused by this audit; nothing was changed) | **Blocking for tooling.** Never call `theme_commit` or `theme_publish` from the MCP on `324555735062`. Do every push with Shopify CLI from the repo. Ask whoever owns that MCP session to **discard the pending edits** (do not commit them), or ignore them and never commit. **Never `theme_publish` via the MCP**, on any theme. |
 | B4 | **App embeds sit under `presets["A-DIY"].blocks` with `"current": "A-DIY"`, not under `current.blocks`.** Shopify should apply the preset, but this is not proven on this store. | Verify at T-1 | Open the preview with `?preview_theme_id=324555735062` and view the source. Gorgias, Klaviyo, Noibu (`data-noibu-source="theme-app-embed"`), Aimerce and adiy-payment-plans must all be present. If one is missing, turn it on in Theme editor › App embeds on the preview **before** publishing. |
 | B5 | **Organization logo.** The preview `settings_data.json` had no `logo` or `seo_org_logo` on 2026-12-15. build/media has since set the header logo `Site_Logo.png` in the repo (`seo_org_logo` stays empty on purpose, so the header logo is used); it reaches the preview with the B2 push. | Resolved in the repo; verify on the preview after B2 | At T-1, check that Organization JSON-LD on the preview has a `logo`. |
 | B6 | **TinySEO JSON-LD.** It is on in the live theme (5 embeds) and off in the new preset. The in-app JSON-LD setting must also be turned off, or every page shows Product, Organization and WebSite twice. | Open (owner) | Do it at T-1. Re-check at T+5 min. |
 | B7 | **214 leftover files on the preview theme.** Dawn sections, snippets, assets and locale files that the repo deleted are still on `324555735062` (list: `qa/reports/preview-leftover-files.txt`); the MCP could not delete them ("Theme deletion is blocked"). | Open | Delete at T-1, during the B2 reconcile: a full `shopify theme push --theme 324555735062` from a clean `restructure` checkout **without** `--nodelete` removes every remote file not in the repo (check the CLI's deletion list first), or delete them in Edit code. Then the file count on the preview must equal `git ls-files` for the theme folders. |
+| B9 | **Preview-only QA debug files.** `sections/qa-debug.liquid` and `templates/collection.qa-debug.json` were put on the preview theme for live QA. They are not in the repo. | Open | Delete both from `324555735062` at T-1 (Edit code, or the full push in B7, which removes files not in the repo). Then `?view=qa-debug` on a collection renders the normal collection template, and no `qa-debug` file is listed in the preview's `theme.files`. |
+| B10 | **Free-shipping offer vs $199 shipping markup.** Standard shipping is $199; free shipping above $4,000 is an offer that ends at the end of this month. The theme ships with `free_shipping_threshold` **blank** (no free-shipping text anywhere) and `seo_ship_rate` = 199 in Product JSON-LD (`seo_ship_excluded_regions` = AK). | Decide at T-1 | Keep the threshold blank at launch. If the theme goes live **before** the offer ends, checkout charges $0 on qualifying orders while the markup says $199: Merchant Center may flag a shipping mismatch until the offer ends (owner: accepted). Do not set the threshold just for those days unless the owner asks; if set, clear it the day the offer ends (README §6.9). |
 | B8 | **Header menus are typed by handle.** `menu_right` and `menu_mobile` in `sections/header-group.json` are text settings with the handles `a-diy-header-right` and `a-diy-header-mobile` (Shopify allows one menu picker per section). | Verify at T-1 | Online Store › Navigation must have menus with exactly these handles (and `a-diy-header-left`). On the preview, the desktop right menu and the phone drawer show their links. |
 
 Items that were blockers in earlier notes and are now **resolved** (re-checked today):
@@ -70,6 +72,22 @@ All suffixes are the same as in `launch-templates.md`. Nothing has been reassign
 **Required: 16 records** (15 pages, 1 collection). **Optional tidy-up: 22 records** (1 collection, 1 product, 20 articles). Every required record's new template already exists.
 
 ### 1.2 Required mutations (run at T-0 + 1 min, right after publish)
+
+The 16 records, with their suffix today (also the rollback values in §5):
+
+| Record | Handle | Suffix now (old theme) | New suffix |
+|---|---|---|---|
+| Page | floating-deck-kits | `floating-deck-kits` | `deck-type` |
+| Page | backyard-decks | `backyard-deck` | `deck-type` |
+| Page | diy-deck-kits | `DIY-Deck-Kits` | `deck-type` |
+| Page | outdoor-platform-deck | `outdoorplatform` | `deck-type` |
+| Page | deck-kits-for-mobile-homes | `deck-kits-for-mobile-home` | `deck-type` |
+| Page | portable-patio-deck-kits | `patio-deck-kits` | `deck-type` |
+| Page | prefabricated-diy-deck-kits | `pre-fabricated` | `deck-type` |
+| Page ×5 | privacy-policy, refund-policy, terms-of-service, shipping-policy, accessibility-statement | `informatic-pages` | `policy` |
+| Page ×2 | a-diy-warranty, 250-deck-deposite-terms-conditions | `page` | `policy` |
+| Page | data-sharing-opt-out | null | `policy` |
+| Collection | deck-kits | `""` (default) | `deck-kits` |
 
 Run them with `graphql_mutation`, the Admin GraphiQL app, or `shopify app` tooling. Each document has one aliased mutation per record, so a failure shows up on its own alias. I checked the input types against the schema: `PageUpdateInput.templateSuffix` and `CollectionUpdateInput.{id, templateSuffix}`.
 
@@ -332,37 +350,39 @@ Re-check after publish: some SEO apps re-enable their embeds on the `themes/publ
 
 ### T-1 day (preparation; nothing customer-facing)
 
-1. **Close blockers B1–B8** (section 0).
+1. **Close blockers B1–B10** (section 0).
 2. **Reconcile the theme (B2).** Pull the preview into a scratch branch and diff it against `restructure`:
    ```bash
    shopify theme pull --theme 324555735062 --path /tmp/preview-pull
    ```
    Decide which side is right, push the result **without `--nodelete`** so the 214 leftover files go too (B7), and check that the `theme.files` list and checksums match `git ls-files | xargs md5sum`. Freeze `restructure`: no further pushes without the launch owner.
-3. **Back up.**
+3. **Clean the preview theme.** Delete the QA debug files (B9) and the 214 leftovers (B7); make sure no MCP pending edits are committed (B3).
+4. **Shipping settings (B10).** On the preview: `free_shipping_threshold` blank, `seo_ship_rate` 199, `seo_ship_excluded_regions` AK, `states_not_served` Alaska. Check one PDP's JSON-LD shows `shippingRate` 199 and a `doesNotShip` entry for AK.
+5. **Back up.**
    - Run `shopify theme pull --theme 236198330390 --path backups/live-2026-12-XX` (the rollback target).
    - Run the suffix inventory query in 6.4 and save its output as the rollback source of truth.
    - Export Files › the 18 file names.
-4. **Verify the embeds on the preview (B4).** Use `https://a-diy.com/?preview_theme_id=324555735062` and view the source. Look for `GorgiasChat`, `klaviyo.js`, `collect-core.js` with `data-noibu-source="theme-app-embed"`, the Aimerce script and `partner-attribution.js`. Confirm there is **no** TinySEO `application/ld+json`.
-5. **Test checkouts on the preview.** Use the `preview_theme_id` link. Use Shopify Payments test mode or Bogus Gateway, or a real card with an immediate refund.
+6. **Verify the embeds on the preview (B4).** Use `https://a-diy.com/?preview_theme_id=324555735062` and view the source. Look for `GorgiasChat`, `klaviyo.js`, `collect-core.js` with `data-noibu-source="theme-app-embed"`, the Aimerce script and `partner-attribution.js`. Confirm there is **no** TinySEO `application/ld+json`.
+7. **Test checkouts on the preview.** Use the `preview_theme_id` link. Use Shopify Payments test mode or Bogus Gateway, or a real card with an immediate refund.
    - **Pay in 4**: `/products/a-diy-composite-deck-kit-split-payments` (template `split-payments`). Pick the "Pay in 4" selling plan. The cart drawer shows the selling plan name, and checkout shows the plan and deferred amounts.
    - **$250 reserve**: `/products/250-a-diy-composite-deck-kit` (template `250-products`). Pick a delivery month. The cart drawer shows the reserve line, month and deck price. Checkout total = $250 (`reserve_deposit` 250).
    - **Split payments**: `/products/pressure-treated-kiln-dried-wood-deck-kit-split-payments` with a non-default plan (6 or 8 payments). The plan reaches checkout.
    - **Standard**: `/products/a-diy-composite-deck-kit`. Add to cart, pay with Shop Pay, and check that the Shop Pay Installments banner shows.
    - **Affirm**: on the PDP, the "as low as" message renders from `affirm.js` and the prequal modal opens. Also check the size page `/collections/12x12-composite-deck-kit` and `/pages/financing`.
-6. **Content checks on the preview**: render with `?view=deck-type`, `?view=policy` and the collection `?view=deck-kits`.
+8. **Content checks on the preview**: render with `?view=deck-type`, `?view=policy` and the collection `?view=deck-kits`.
    - `/pages/backyard-decks?view=deck-type` (H1 "Backyard Decks: Pro-Grade DIY Deck Kits").
    - `/pages/privacy-policy?view=policy`.
    - `/collections/deck-kits?view=deck-kits`.
-7. **SEO prep.**
+9. **SEO prep.**
    - Check the Organization logo (B5).
    - Set the Admin meta descriptions listed in LAUNCH.md §3: home, blog, and the section-only pages (Partners, Deck vs Patio); `deck-kits` is already filled.
    - TinySEO: JSON-LD off in the app.
-8. **Pre-stage the rename edit** (2.4) on a local branch `launch/file-renames`, verified but not pushed.
-9. **Monitoring baselines.**
+10. **Pre-stage the rename edit** (2.4) on a local branch `launch/file-renames`, verified but not pushed.
+11. **Monitoring baselines.**
    - Noibu: note the current error rate and checkout completion for a-diy.com, and create a Noibu **release** "A-DIY theme launch" so the comparison is clean.
    - Note the Shopify Analytics conversion rate and sessions for the same weekday and hour.
    - Note the Search Console coverage and sitemap status.
-10. **Announce a change freeze** to anyone who edits the store: no theme-editor saves on either theme, no file edits.
+12. **Announce a change freeze** to anyone who edits the store: no theme-editor saves on either theme, no file edits.
 
 ### T-0: publish (pick a low-traffic window, e.g. a weekday 07:00–08:00 ET)
 
@@ -387,7 +407,8 @@ Re-check after publish: some SEO apps re-enable their embeds on the `themes/publ
   - "Chat with us" opens Gorgias on desktop and mobile; on mobile it is icon-only.
   - `/products/a-diy-composite-deck-kit#chat` opens chat on load.
   - The Gorgias bubble doesn't overlap the theme pill.
-- [ ] **Tracking**: `/pages/tracking` asks for the order number only. A real order number returns status; a guessed number returns no PII (B1).
+- [ ] **Tracking**: `/pages/tracking` asks for the order number only. A real order number returns shipping status only; a guessed number returns no name, email, phone or address (B1).
+- [ ] **Shipping copy**: no "free shipping" text on the PDP, size page or cart drawer (threshold blank, B10). The reserve and split pages show "25-Year Structural Warranty · 30-Day Money Back".
 - [ ] **Noibu**:
   - The page source has `<meta name="noibu-shopify-page" data-template=…>` and `collect-core.js` (`theme-app-embed`).
   - Noibu live sessions show traffic on the new template names.
@@ -550,3 +571,13 @@ query SuffixInventory {
 ```
 
 There are 188 pages, so page 2 needs `after: <endCursor>`.
+
+### 6.5 Open owner decisions
+
+| Decision | Where it shows | Options |
+|---|---|---|
+| **Warranty wording.** The reserve and split pages show the approved card "25-Year Structural Warranty · 30-Day Money Back" (`main-product` block `assurance_card`, `templates/product.250-products.json` and `product.split-payments.json`). The same pages, the Warranty tab, the PDP FAQ ("Wood kits carry a 5-year structural warranty"), the home trust strip and the warranty policy say **5-year structural + 25-year composite**. | reserve, split, product, home, `/pages/a-diy-warranty` | (a) 25 years is the composite boards only: change the card to say so (block setting `warranty_text`); or (b) 25-year structural is the new policy: change the 5-year texts site-wide and the warranty policy. Either way, card and policy must match. |
+| **Write the media proposals.** `wireframe/import/media-proposals.md` maps files to customer videos, content cards and reviews. Nothing has been written. | every "Every Deck Has a Story" slider, review walls, kit cards | Approve the write (then select the videos in each carousel), or upload and pick by hand (content checklist 2.2, 3.3, 5.5, 18.x). |
+| **Deck vs Patio extra row.** The wireframe board has a comparison row "Doing it yourself" / "With an A-DIY kit, the only tool you need is a drill" / "Heavy digging, hauling and compacting" that is not in the copy deck or the template. | `/pages/deck-vs-patio` comparison | Add it (theme editor, one block) or leave it out. |
+
+Settled (no action): shipping $199 (free-shipping offer ends this month), store-wide rating on product pages, "patented", size-page payment plan / reserve links go to the existing `<handle>-split-payments` and `250-<handle>` products, support email support@a-diy.com.

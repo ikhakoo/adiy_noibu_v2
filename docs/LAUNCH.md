@@ -9,12 +9,15 @@ The timed launch-day plan (exact mutations, order, rollback) is [`LAUNCH-RUNBOOK
 - [x] **Create the IMPORT definitions** (README §5): the 5 new metaobject types (`content_card`, `review`, `customer_video`, `faq_category`, `deck_size_extra`), the new `city_seo_state` fields, and the new product / page / collection (`custom.deck_size_extra`) metafield definitions (`deck_size_page` is at the 40-field maximum and is not changed). Templates bind some of them as dynamic sources. Run order and files: `wireframe/import/README.md`. **Done:** the 2026-12-15 store check found the entries (12 `faq_category`, 112 `review`, 15 `customer_video`, 37 `content_card`, 26 `deck_size_extra`, 50 `city_seo_state`). Their missing photos and videos are in the content checklist.
 - [ ] **Delete the 214 leftover files on the preview theme** (Dawn sections, snippets, assets and locales that are no longer in the repo; list: `wireframe/qa/reports/preview-leftover-files.txt`). They do not render, but they are still in the theme and would go live with it. Delete them at T-1 when the preview is reconciled with the repo (runbook B7): a full `shopify theme push` from a clean checkout **without** `--nodelete` removes every remote file that is not in the repo, or delete them in Online Store > Themes > Edit code. Not with the MCP `theme_commit` (runbook B3).
 
+- [ ] **Delete the 2 QA debug files on the preview theme**: `sections/qa-debug.liquid` and `templates/collection.qa-debug.json` (preview only, not in the repo; runbook B9). Discard, never commit, the stale pending edits in the Shopify MCP theme workspace, and never `theme_publish` via the MCP (runbook B3).
+
 ## 2. Theme settings and apps
 
 - [ ] **Turn off TinySEO's JSON-LD.** The theme prints Organization and WebSite on every page (`snippets/layout-head`) and Product on product and size pages. With TinySEO's JSON-LD on, these types can appear twice.
 - [x] **Logo for the Organization JSON-LD.** The header logo (`logo` = `Site_Logo.png`, set by build/media) is the fallback for Theme settings > SEO and structured data > Organization logo (`seo_org_logo`, left empty on purpose). Check on the preview after the B2 push that Organization and BlogPosting JSON-LD carry it (runbook B5).
 - [ ] **Header menus exist with the typed handles.** The header's right and phone menus are text settings holding a menu handle (README §2.6): Online Store > Navigation must have `a-diy-header-left`, `a-diy-header-right` and `a-diy-header-mobile`. A missing handle shows no links (right menu: the left menu is split instead).
 - [ ] **Affirm key.** Theme settings > Cart and delivery > Affirm public API key (`affirm_public_key`) uses the live site's public key by default. Keep Affirm's own cart-drawer app embed off (owner decision).
+- [ ] **Free shipping stays off.** Theme settings > Promotion and announcement > `free_shipping_threshold` blank (standard shipping $199; the free-shipping offer above $4,000 ends at the end of this month). SEO and structured data: `seo_ship_rate` 199, `seo_ship_excluded_regions` AK. If the theme goes live before the offer ends, Merchant Center may flag $199 (markup) vs $0 (checkout) until it ends (runbook B10).
 - [ ] **Promotion switch stays off.** Theme settings > Promotion and announcement > `promo_enabled` = off (the default). Turn it on only for a real sale with a matching discount code (README §6.9).
 
 ## 3. SEO descriptions
@@ -105,7 +108,7 @@ Today the launch-batch files are referenced in `templates/product.json`, `produc
 ## 6. Order tracker worker (security, outside the theme)
 
 - [ ] **The worker owner must fix this before launch.** The A-DIY Hub (`order-hub`, /pages/tracking) now asks for the **order number only** (owner decision: no order email is asked for, sent or checked anywhere, not even in the browser). `https://adiy-order-tracker.a-diy.workers.dev/track?order=N` currently returns the customer's name, email, phone, items and PDFs for **any** order number, so anyone can step through order numbers and read other customers' details.
-- Needed on the worker: never return personal details (name, email, phone, address) for a number that could be guessed (return only order status, dates, items and resource links, or require a server-side secret such as Shopify's order status token), rate-limit, restrict CORS to a-diy.com, and accept POST.
+- Needed on the worker: for an order-number-only lookup, return **shipping status only** (order status, dates, items and resource links), never personal details (name, email, phone, address); or require a server-side secret such as Shopify's order status token. Also rate-limit, restrict CORS to a-diy.com, and accept POST.
 - After the worker accepts POST, set the `order-hub` setting **Lookup request** (`request_method`) to POST, so the order number leaves the URL query string.
 
 ## 6b. Alaska (owner follow-up, store data)
