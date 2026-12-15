@@ -7,7 +7,7 @@
   regular = variant custom.deck_price, else variant.price; promo = custom.discount_value (money or number) while
   settings.promo_code is set; monthly = price ÷ settings.financing_months, rounded to dollars.
   Depends on: Dawn product-form.js (<product-form>), adiy-purchase.js (product build: <adiy-promo-copy>,
-  <adiy-financing>), core snippets section-style, responsive-image, icon, loading-spinner, json-ld-product;
+  <adiy-financing>), core snippets section-style, responsive-image, icon, loading-spinner, json-ld-product, json-ld-breadcrumbs;
   deck-tokens; assets/section-size-hero.css.
 {% endcomment %}
 {{ 'section-size-hero.css' | asset_url | stylesheet_tag }}
@@ -222,6 +222,21 @@
   {% render 'json-ld-product', product: product, url: collection.url %}
 {%- endif -%}
 
+{%- comment -%}
+  BreadcrumbList for the size page: Home > [material collection] > [this size collection]. The material crumb comes
+  from the size page's deck_material (its `collection` field); without it the trail is Home > [size].
+{%- endcomment -%}
+{%- if collection != blank and ss.emit_json_ld -%}
+  {%- liquid
+    assign crumbs = collection.title | append: '::'
+    assign material_collection = dm.collection.value
+    if material_collection != blank and material_collection.url != collection.url
+      assign crumbs = material_collection.title | append: '::' | append: material_collection.url | append: '||' | append: crumbs
+    endif
+  -%}
+  {% render 'json-ld-breadcrumbs', items: crumbs %}
+{%- endif -%}
+
 {% schema %}
 {
   "name": "Size hero",
@@ -258,7 +273,7 @@
     { "type": "header", "content": "SEO" },
     { "type": "select", "id": "heading_tag", "label": "Heading tag", "info": "This is the size page's H1.", "default": "h1",
       "options": [ { "value": "h1", "label": "H1" }, { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }, { "value": "h4", "label": "H4" }, { "value": "p", "label": "Paragraph" } ] },
-    { "type": "checkbox", "id": "emit_json_ld", "label": "Output Product structured data", "info": "Product + Offer from the linked product.", "default": true }
+    { "type": "checkbox", "id": "emit_json_ld", "label": "Output Product structured data", "info": "Product + Offer from the linked product, plus BreadcrumbList (Home > material collection > this size).", "default": true }
   ],
   "blocks": [
     {
