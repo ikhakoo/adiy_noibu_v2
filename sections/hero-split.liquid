@@ -174,10 +174,11 @@
 
             {%- when 'trust_row' -%}
               <div class="hero-split__trust" {{ block.shopify_attributes }}>
-                {%- if block.settings.show_stars -%}
+                {%- if block.settings.show_stars and settings.rating_value != blank -%}
                   {%- render 'stars', rating: settings.rating_value, size: 14 -%}
                 {%- endif -%}
-                {%- if block.settings.rating_format != blank -%}
+                {%- comment -%} Hidden until the global rating settings are filled, so no half-empty "/5 from reviews" shows {%- endcomment -%}
+                {%- if block.settings.rating_format != blank and settings.rating_value != blank and settings.rating_count != blank -%}
                   {%- liquid
                     assign rating_text = block.settings.rating_format | replace: '[rating]', settings.rating_value | replace: '[count]', settings.rating_count
                   -%}
@@ -217,8 +218,11 @@
                       assign pc_variant = nil
                       if pc_product != blank
                         if block.settings.variant_match != blank
+                          # Match ignores spaces, case and the × sign, so "12x12" finds "12 x 12"
+                          assign pc_needle = block.settings.variant_match | downcase | replace: '×', 'x' | remove: ' '
                           for v in pc_product.variants
-                            if v.title contains block.settings.variant_match
+                            assign pc_title = v.title | downcase | replace: '×', 'x' | remove: ' '
+                            if pc_title contains pc_needle
                               assign pc_variant = v
                               break
                             endif
