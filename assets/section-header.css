@@ -22,7 +22,7 @@
 /* doubled class beats Dawn's `div:empty { display: none }` */
 .adiy-header-spacer.adiy-header-spacer {
   display: block;
-  height: calc(var(--adiy-ann-h, 0px) + 48px); /* 119px desktop / 116px phone with the announcement */
+  height: calc(var(--adiy-ann-h, 0px) + 58px); /* announcement + 58px bar: 119px desktop / 116px phone (I-01) */
 }
 
 .adiy-header {
@@ -32,7 +32,12 @@
   right: 0;
   z-index: 60;
   display: block;
+  /* wireframe .hwr: no background (beats base.css .header-wrapper bg), capped and centred
+     (max-width:1440px; margin:0 auto, the 30px gutters included). Width: header setting "Maximum width". */
+  max-width: var(--adiy-header-max, 1440px);
+  margin-inline: auto;
   padding: 0 30px;
+  background: transparent;
   transition: top 0.25s ease;
 }
 
@@ -153,7 +158,7 @@
 }
 
 .adiy-header__nav--right .adiy-nav__link:hover {
-  color: rgba(255, 255, 255, 0.75);
+  color: var(--c-muted-on-brand);
 }
 
 .adiy-nav__item--mega .adiy-nav__link,
@@ -230,10 +235,10 @@
   flex-direction: column;
   gap: 20px;
   padding: 30px;
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--c-line);
   border-radius: 12px;
   background: var(--c-white);
-  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.15), 0 10px 20px -5px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--sh-mega);
   color: var(--c-text);
   transition: box-shadow 0.3s;
 }
@@ -292,6 +297,15 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+/* I-70: the card photo zooms 1.03 over .5s while the card is hovered */
+@media (hover: hover) {
+  .adiy-mega-card:hover .adiy-mega-card__img img,
+  .adiy-mega-card:hover .adiy-mega-card__image {
+    transform: scale(1.03);
+  }
 }
 
 .adiy-mega-card__info {
@@ -838,7 +852,7 @@
   border: 0;
   border-radius: 30px;
   background: var(--c-brand-soft);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--sh-chat);
   color: var(--c-text);
   font: inherit;
   font-size: 14.5px;
@@ -903,7 +917,9 @@
   .adiy-mega__panel,
   .adiy-drawer,
   .adiy-drawer__chevron,
-  .adiy-chat-pill {
+  .adiy-chat-pill,
+  .adiy-mega-card__img img,
+  .adiy-mega-card__image {
     transition: none;
   }
 

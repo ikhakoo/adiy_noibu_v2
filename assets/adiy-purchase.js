@@ -305,7 +305,8 @@
         }
 
         items() {
-          return Array.from(this.gallery.querySelectorAll('.product__media-list [data-media-id]'));
+          // Direct slides only: each slide also holds nested [data-media-id] nodes (zoom toggle, modal opener).
+          return this.list ? Array.from(this.list.querySelectorAll(':scope > [data-media-id]')) : [];
         }
 
         currentIndex(items) {
@@ -336,6 +337,8 @@
           const index = typeof known === 'number' ? known : this.currentIndex(items);
           if (this.prev) this.prev.disabled = index <= 0;
           if (this.next) this.next.disabled = index >= items.length - 1;
+          const current = this.gallery.querySelector('.slider-counter--current');
+          if (current && items.length) current.textContent = String(index + 1);
         }
       }
     );
