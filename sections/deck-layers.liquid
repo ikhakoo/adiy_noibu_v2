@@ -2,10 +2,12 @@
   deck-layers (#33) — exploded deck image with numbered hotspots + numbered layer list; SVG leader lines join
   each hotspot to its number on desktop (assets/deck-layers.js), numbered dots on phones.
   Templates: collection.deck-material, collection.deck-size-master; page.modular-rv-deck (content build).
-  Data: source "material" = deck_material.layers (content_card: title, text, value = number label, x/y = hotspot %)
-  of the page's material, else `layer` blocks. Intro: deck_size_page.layers_intro, then deck_material.layers_intro,
-  then the Intro setting (option).
-  Depends on: section-style, responsive-image (core), deck-tokens; assets/section-deck-layers.css, deck-layers.js.
+  Data: source "material" = the material's deck_size_extra.layers (snippet deck-extra; content_card: title, text,
+  value = number label, hotspot_x / hotspot_y = hotspot %), else the planned deck_material.layers, else `layer` blocks.
+  Image: setting, else deck_size_extra.layers_image of the material (then the planned material layers_image).
+  Intro: deck_size_page.layers_intro, then the material entry's layers_intro, then the Intro setting (option).
+  Depends on: section-style, responsive-image (core), deck-tokens, material-context, deck-extra;
+  assets/section-deck-layers.css, deck-layers.js.
 {% endcomment %}
 {% render 'section-css', file: 'section-deck-layers.css', section: section %}
 <script src="{{ 'deck-layers.js' | asset_url }}" defer="defer"></script>
@@ -19,6 +21,11 @@
   endcapture
   assign dm_ref = dm_ref | strip | split: '/'
   assign dm = metaobjects[dm_ref[0]][dm_ref[1]]
+  capture dmx_ref
+    render 'deck-extra', ds: dm
+  endcapture
+  assign dmx_ref = dmx_ref | strip | split: '/'
+  assign dmx = metaobjects[dmx_ref[0]][dmx_ref[1]]
   comment
     Live material collections point custom.deck_size at their material entry (no width): that entry is dm, not a size.
   endcomment
@@ -26,8 +33,9 @@
     assign ds = null
   endif
   assign cards = null
-  if ss.source == 'material' and dm != blank and dm.layers.value != blank
-    assign cards = dm.layers.value
+  if ss.source == 'material' and dm != blank
+    # deck_size_extra (deck_size_page is at the 40-field max), then the planned key on the material entry
+    assign cards = dmx.layers.value | default: dm.layers.value
   endif
   assign layer_blocks = section.blocks | where: 'type', 'layer'
   assign intro_src = ss.text
@@ -39,8 +47,8 @@
     endif
   endif
   assign image = ss.image
-  if image == blank and ss.source == 'material' and dm.layers_image.value != blank
-    assign image = dm.layers_image.value
+  if image == blank and ss.source == 'material'
+    assign image = dmx.layers_image.value | default: dm.layers_image.value
   endif
   assign item_tag = 'h3'
   if ss.heading_tag == 'h3' or ss.heading_tag == 'h4'
@@ -102,8 +110,13 @@
     {%- capture spots -%}
       {%- if cards.size > 0 -%}
         {%- for card in cards -%}
-          {%- if card.x.value != blank and card.y.value != blank -%}
-            <span class="deck-layers__spot" data-spot="{{ forloop.index }}" aria-hidden="true" style="--pos: {{ card.y.value }}% auto auto {{ card.x.value }}%"><i>{{ forloop.index }}</i></span>
+          {%- liquid
+            # content_card hotspot_x / hotspot_y (Shopify keys need 2+ characters; x / y kept as a fallback)
+            assign spot_x = card.hotspot_x.value | default: card.x.value
+            assign spot_y = card.hotspot_y.value | default: card.y.value
+          -%}
+          {%- if spot_x != blank and spot_y != blank -%}
+            <span class="deck-layers__spot" data-spot="{{ forloop.index }}" aria-hidden="true" style="--pos: {{ spot_y }}% auto auto {{ spot_x }}%"><i>{{ forloop.index }}</i></span>
           {%- endif -%}
         {%- endfor -%}
       {%- else -%}
@@ -133,6 +146,9 @@
 {% schema %}
 {
   "name": "Deck layers",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
   "tag": "section",
   "class": "section--deck-layers",
   "settings": [
@@ -141,16 +157,16 @@
     { "type": "text", "id": "heading", "label": "Heading", "info": "Tokens: [size], [material].", "default": "How Is an A-DIY [material] Deck Built?" },
     { "type": "richtext", "id": "text", "label": "Intro", "info": "Text under the heading. Tokens allowed." },
     { "type": "checkbox", "id": "use_page_intro", "label": "Use the page's layers intro", "info": "The size page's or deck material's layers_intro replaces the intro above when set.", "default": true },
-    { "type": "select", "id": "source", "label": "Layers source", "info": "Material: the deck material's layer cards (x/y hotspots); else the Layer blocks.", "default": "blocks",
+    { "type": "select", "id": "source", "label": "Layers source", "info": "Material: the deck material's layer cards (deck_size_extra.layers, hotspot_x / hotspot_y); else the Layer blocks.", "default": "blocks",
       "options": [ { "value": "material", "label": "Deck material layers" }, { "value": "blocks", "label": "Layer blocks" } ] },
     { "type": "header", "content": "Media" },
-    { "type": "image_picker", "id": "image", "label": "Exploded image", "info": "Diagram of the deck layers, about 550 × 469. Blank: the deck material's layers_image." },
+    { "type": "image_picker", "id": "image", "label": "Exploded image", "info": "Diagram of the deck layers, about 550 × 469. Blank: the deck material's deck_size_extra.layers_image." },
     { "type": "text", "id": "image_alt", "label": "Image alt text", "info": "Describe the diagram (e.g. Exploded diagram of an A-DIY deck showing deck boards, frame, joists, beams and footings)." },
     { "type": "header", "content": "Layout" },
     { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id for in-page links." },
     { "type": "header", "content": "Style" },
     { "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Section background from the palette.", "default": "white",
-      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface grey" }, { "value": "brand-soft", "label": "Brand soft" } ] },
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" } ] },
     { "type": "range", "id": "padding_top", "label": "Top padding", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 112 },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 112 },
     { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "info": "Phone px.", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 72 },
@@ -169,8 +185,8 @@
         { "type": "text", "id": "title", "label": "Title", "info": "Layer name.", "default": "Decking" },
         { "type": "textarea", "id": "text", "label": "Text", "info": "One line about the layer.", "default": "Pressure-treated, kiln-dried boards you walk on" },
         { "type": "checkbox", "id": "show_hotspot", "label": "Show hotspot", "info": "Dot on the image at the position below.", "default": true },
-        { "type": "range", "id": "x", "label": "Hotspot left (%)", "info": "Horizontal position on the image.", "min": 0, "max": 100, "step": 1, "default": 83 },
-        { "type": "range", "id": "y", "label": "Hotspot top (%)", "info": "Vertical position on the image.", "min": 0, "max": 100, "step": 1, "default": 16 }
+        { "type": "range", "id": "x", "visible_if": "{{ block.settings.show_hotspot }}", "label": "Hotspot left (%)", "info": "Horizontal position on the image.", "min": 0, "max": 100, "step": 1, "default": 83 },
+        { "type": "range", "id": "y", "visible_if": "{{ block.settings.show_hotspot }}", "label": "Hotspot top (%)", "info": "Vertical position on the image.", "min": 0, "max": 100, "step": 1, "default": 16 }
       ]
     }
   ],

@@ -75,6 +75,13 @@
 
 .product-cards--scroll .product-cards__track::-webkit-scrollbar { display: none; }
 
+/* mouse drag (adiy-carousel data-drag, I-46): free scroll while dragging, snap again on release */
+.product-cards--scroll .product-cards__track.is-dragging {
+  scroll-snap-type: none;
+  cursor: grabbing;
+  user-select: none;
+}
+
 .product-cards--scroll .pc-card {
   flex: 0 0 338px;
   max-width: calc(100vw - 30px);
@@ -199,7 +206,7 @@
   z-index: 2;
   padding: 6px 14px;
   border-radius: var(--r-pill, 999px);
-  background: color-mix(in srgb, var(--c-white) 18%, transparent);
+  background: var(--c-line-on-dark);
   backdrop-filter: blur(6px);
   color: var(--c-white);
   font-size: 12px;
@@ -212,8 +219,14 @@
 /* ---------- Feature style (12a, Home) ---------- */
 .product-cards--feature .pc-card__media {
   order: 2;
-  aspect-ratio: 1;
+  /* wireframe 12a: the square image shows its top 640 × 460 inside the card; setting feature_image_height (72%) */
+  aspect-ratio: var(--pc-feature-ratio, 100 / 72);
   border-radius: 0 0 16px 16px;
+}
+
+.product-cards--feature .pc-card__media > img,
+.product-cards--feature .pc-card__img {
+  object-position: center top;
 }
 
 .product-cards--feature .pc-card__body {
@@ -305,7 +318,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--c-ink) 35%, transparent), transparent 40%);
+  background: linear-gradient(180deg, var(--c-overlay), transparent 40%);
   pointer-events: none;
 }
 
@@ -324,7 +337,7 @@
 }
 .product-cards--selection .pc-card__media:has(.pc-card__overlay-title)::after,
 .product-cards--compact .pc-card__media:has(.pc-card__overlay-title)::after {
-  background: linear-gradient(180deg, transparent 70%, color-mix(in srgb, var(--c-ink) 60%, transparent));
+  background: linear-gradient(180deg, transparent 70%, var(--c-scrim));
 }
 
 .product-cards--selection .pc-card__body,
@@ -376,7 +389,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, color-mix(in srgb, var(--c-brand) 86%, transparent), transparent 70%);
+  background: linear-gradient(0deg, var(--c-brand), transparent 70%);
 }
 
 .product-cards--overlay .pc-card__body {
@@ -389,7 +402,7 @@
 .product-cards--overlay .pc-card__title { font-size: 28px; line-height: 30.8px; font-weight: 600; }
 .product-cards--overlay .pc-card__price { margin: 0; font-size: 17px; line-height: 30.6px; opacity: 0.92; }
 .product-cards--overlay .pc-card__from { color: inherit; }
-.product-cards--overlay .pc-card__text { font-size: 17px; line-height: 30.6px; color: color-mix(in srgb, var(--c-white) 85%, transparent); }
+.product-cards--overlay .pc-card__text { font-size: 17px; line-height: 30.6px; color: var(--c-muted-on-brand); }
 .product-cards--overlay .pc-card__actions { align-items: flex-start; }
 
 .product-cards--overlay .pc-card__btn {
@@ -469,7 +482,7 @@
   position: absolute;
   inset: auto 0 0;
   height: 60px;
-  background: linear-gradient(transparent, color-mix(in srgb, var(--c-ink) 60%, transparent));
+  background: linear-gradient(transparent, var(--c-scrim));
   pointer-events: none;
 }
 .product-cards--material .pc-card__chip {
@@ -525,3 +538,8 @@
   .product-cards--detailed .pc-feature__text { font-size: 16px; line-height: 22.4px; }
   .product-cards--detailed.product-cards--scroll .pc-card { flex: 1 1 0; }
 }
+
+/* heading_size / heading_color settings (RV 52/58.24 600, phone 32/35.84; tokens) */
+.product-cards .product-cards__heading--display { font-size: var(--fs-h2-display); line-height: var(--lh-h2-display); font-weight: var(--fw-h2-display); }
+.product-cards .product-cards__heading--display_s { font-size: var(--fs-h2-display-s); line-height: var(--lh-h2-display-s); font-weight: var(--fw-h2-display-s); }
+.product-cards .product-cards__heading--brand { color: var(--c-brand); }

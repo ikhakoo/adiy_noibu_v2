@@ -1,5 +1,7 @@
 /* adiy-scroll-row: horizontal scroller with a draggable scroll thumb (comparison-table phone layout, spec §23).
-   Markup: <adiy-scroll-row> [data-scroll-track] (scrolling element), [data-scroll-bar] > [data-scroll-thumb]. */
+   Markup: <adiy-scroll-row> [data-scroll-track] (scrolling element), [data-scroll-bar] > [data-scroll-thumb].
+   Mouse drag on the columns (I-46): starts after 4px, snaps on release (past 40px = next/previous column, else the
+   nearest), and swallows the click that ends a drag. Touch keeps native scrolling. */
 (() => {
   if (customElements.get('adiy-scroll-row')) return;
 
@@ -15,11 +17,61 @@
       this.resizeObserver = new ResizeObserver(this.update);
       this.resizeObserver.observe(this.track);
       this.bar.addEventListener('pointerdown', this.onPointerDown.bind(this));
+      this.setupDrag();
       this.update();
     }
 
     disconnectedCallback() {
       if (this.resizeObserver) this.resizeObserver.disconnect();
+      if (this.onDragMove) window.removeEventListener('pointermove', this.onDragMove);
+      if (this.onDragEnd) window.removeEventListener('pointerup', this.onDragEnd);
+    }
+
+    setupDrag() {
+      let startX = 0;
+      let startLeft = 0;
+      let dragging = false;
+      let moved = false;
+      this.track.querySelectorAll('img, a').forEach((el) => el.setAttribute('draggable', 'false'));
+      this.track.addEventListener('pointerdown', (event) => {
+        if (event.pointerType !== 'mouse' || event.button !== 0) return;
+        if (this.track.scrollWidth - this.track.clientWidth <= 1) return;
+        dragging = true;
+        moved = false;
+        startX = event.clientX;
+        startLeft = this.track.scrollLeft;
+      });
+      this.onDragMove = (event) => {
+        if (!dragging) return;
+        const delta = event.clientX - startX;
+        if (!moved && Math.abs(delta) < 4) return;
+        moved = true;
+        this.track.classList.add('is-dragging');
+        this.track.scrollLeft = startLeft - delta;
+      };
+      this.onDragEnd = (event) => {
+        if (!dragging) return;
+        dragging = false;
+        this.track.classList.remove('is-dragging');
+        if (!moved) return;
+        const first = this.track.firstElementChild;
+        const gap = parseFloat(getComputedStyle(this.track).columnGap) || 0;
+        const card = (first ? first.getBoundingClientRect().width : this.track.clientWidth) + gap || 1;
+        const delta = event.clientX - startX;
+        const position = startLeft / card;
+        let index = Math.round(this.track.scrollLeft / card);
+        if (Math.abs(delta) > 40) index = delta < 0 ? Math.ceil(position + 0.01) : Math.floor(position - 0.01);
+        const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        this.track.scrollTo({ left: Math.max(0, index) * card, behavior: smooth ? 'smooth' : 'auto' });
+        const swallow = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+        };
+        this.track.addEventListener('click', swallow, { capture: true, once: true });
+        setTimeout(() => this.track.removeEventListener('click', swallow, { capture: true }), 80);
+      };
+      window.addEventListener('pointermove', this.onDragMove);
+      window.addEventListener('pointerup', this.onDragEnd);
     }
 
     update() {

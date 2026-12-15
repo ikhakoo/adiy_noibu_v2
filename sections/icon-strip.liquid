@@ -102,11 +102,17 @@
       </div>
     </div>
   </div>
+{%- else -%}
+  {%- assign editor_note = 'adiy.editor.icon_strip_empty' | t -%}
+  {%- render 'editor-note', text: editor_note -%}
 {%- endif -%}
 
 {% schema %}
 {
   "name": "Icon strip",
+  "disabled_on": {
+    "groups": ["header"]
+  },
   "tag": "section",
   "class": "section-icon-strip",
   "max_blocks": 8,
@@ -124,8 +130,8 @@
       "options": [ { "value": "plain", "label": "Plain" }, { "value": "pill", "label": "Pill band" } ],
       "default": "plain"
     },
-    { "type": "range", "id": "speed", "label": "Marquee loop time", "info": "Seconds for one full marquee loop (stops under reduced motion).", "min": 10, "max": 60, "step": 1, "unit": "s", "default": 20 },
-    { "type": "text", "id": "pause_label", "label": "Pause button label", "info": "Screen-reader name of the small pause/play button on the marquee (checked = paused). The marquee also pauses on hover and keyboard focus.", "default": "Pause scrolling" },
+    { "type": "range", "id": "speed", "visible_if": "{{ section.settings.layout != 'row' }}", "label": "Marquee loop time", "info": "Seconds for one full marquee loop (stops under reduced motion).", "min": 10, "max": 60, "step": 1, "unit": "s", "default": 20 },
+    { "type": "text", "id": "pause_label", "visible_if": "{{ section.settings.layout != 'row' }}", "label": "Pause button label", "info": "Screen-reader name of the small pause/play button on the marquee (checked = paused). The marquee also pauses on hover and keyboard focus.", "default": "Pause scrolling" },
     { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "info": "Space above the strip on screens 750px and wider.", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 50 },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "info": "Space below the strip on screens 750px and wider.", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 50 },
     { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "info": "Space above the strip on phones.", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 20 },
@@ -133,8 +139,8 @@
     { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id for in-page links." },
     { "type": "header", "content": "Style" },
     {
-      "type": "select", "id": "color_scheme", "label": "Background", "info": "Section colour scheme (palette tokens).",
-      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface grey" }, { "value": "brand-soft", "label": "Brand soft" }, { "value": "brand", "label": "Brand green" }, { "value": "ink", "label": "Ink black" } ],
+      "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Section colour scheme (palette tokens).",
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" }, { "value": "brand", "label": "Brand green" }, { "value": "ink", "label": "Black" } ],
       "default": "surface"
     },
     { "type": "header", "content": "SEO" },

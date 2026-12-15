@@ -95,7 +95,9 @@
       tag: s.heading_tag,
       subheading: s.text,
       align: s.heading_align,
-      class: 'multicolumn__heading'
+      class: 'multicolumn__heading',
+      size: s.heading_size,
+      tone: s.heading_color
     %}
 
     {%- if section.blocks.size > 0 or s.cards != blank or s.use_cases != blank -%}
@@ -516,6 +518,12 @@
       "default": "h2",
       "info": "H1 is not offered: the page title is in the hero section."
     },
+    { "type": "select", "id": "heading_size", "label": "Heading size", "info": "Standard 40 px. Display sizes are for editorial pages: Deck vs Patio uses 56 px, RV decks 52 px (32 px on phones).",
+      "options": [ { "value": "standard", "label": "Standard (40 px)" }, { "value": "display", "label": "Display (56 px)" }, { "value": "display_s", "label": "Display small (52 px)" } ],
+      "default": "standard" },
+    { "type": "select", "id": "heading_color", "label": "Heading colour", "info": "Brand = green heading (editorial pages). On green or black backgrounds keep Text: the scheme sets white.",
+      "options": [ { "value": "text", "label": "Text" }, { "value": "brand", "label": "Brand green" } ],
+      "default": "text" },
     {
       "type": "richtext",
       "id": "text",
@@ -646,10 +654,14 @@
         {
           "value": "choice",
           "label": "Choice cards (dark section)"
+        },
+        {
+          "value": "contact",
+          "label": "Contact cards (icon beside title)"
         }
       ],
       "default": "image-top",
-      "info": "Image on top = Tailored to Your Space. White card + portrait media = outdoor moments video cards. Side-by-side panels = edge-to-edge halves (e.g. contractor path ✗ vs A-DIY path ✓); card Tone Tint gives a panel the grey fill. Use 2 columns and 0 padding. Choice cards = 'Two paths' on an Ink section: a card with Tone Highlight is brand green, others are translucent; full-width buttons. Text cards = landing-page cards (deck-type): light tint, square corners, 25px padding, no hover lift."
+      "info": "Contact cards = FAQ Email / Phone / Chat: white 384px cards, 24px icon on the title row, left-aligned text. Image on top = Tailored to Your Space. White card + portrait media = outdoor moments video cards. Side-by-side panels = edge-to-edge halves (e.g. contractor path ✗ vs A-DIY path ✓); card Tone Tint gives a panel the grey fill. Use 2 columns and 0 padding. Choice cards = 'Two paths' on an Ink section: a card with Tone Highlight is brand green, others are translucent; full-width buttons. Text cards = landing-page cards (deck-type): light tint, square corners, 25px padding, no hover lift."
     },
     {
       "type": "range",
@@ -664,6 +676,7 @@
     {
       "type": "select",
       "id": "columns_mobile",
+      "visible_if": "{{ section.settings.mobile_scroll == false }}",
       "label": "Columns on mobile",
       "options": [
         {
@@ -804,6 +817,7 @@
     {
       "type": "checkbox",
       "id": "card_border",
+      "visible_if": "{{ section.settings.card_style == 'plain' }}",
       "label": "Card border",
       "default": false,
       "info": "Adds a thin border around plain cards."
@@ -830,28 +844,7 @@
       "type": "select",
       "id": "color_scheme",
       "label": "Colour scheme",
-      "options": [
-        {
-          "value": "white",
-          "label": "White"
-        },
-        {
-          "value": "surface",
-          "label": "Light grey"
-        },
-        {
-          "value": "brand-soft",
-          "label": "Soft green"
-        },
-        {
-          "value": "brand",
-          "label": "Green"
-        },
-        {
-          "value": "ink",
-          "label": "Black"
-        }
-      ],
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" }, { "value": "brand", "label": "Brand green" }, { "value": "ink", "label": "Black" } ],
       "default": "surface",
       "info": "Background and text colours of the section."
     },
@@ -954,12 +947,14 @@
         {
           "type": "image_picker",
           "id": "image",
+          "visible_if": "{{ block.settings.media == 'image' }}",
           "label": "Image",
           "info": "Used when Media is Image."
         },
         {
           "type": "checkbox",
           "id": "image_decorative",
+          "visible_if": "{{ block.settings.media == 'image' }}",
           "label": "Image is decorative",
           "default": false,
           "info": "Hides the image from screen readers (empty alt text)."
@@ -967,12 +962,14 @@
         {
           "type": "video",
           "id": "video",
+          "visible_if": "{{ block.settings.media == 'video' }}",
           "label": "Video",
           "info": "Shopify-hosted video, used when Media is Video. Plays muted and loops."
         },
         {
           "type": "checkbox",
           "id": "autoplay",
+          "visible_if": "{{ block.settings.media == 'video' }}",
           "label": "Autoplay video",
           "default": true,
           "info": "Starts the muted video automatically while the card is on screen (never with reduced motion). A pause/play button is added on the video."
@@ -980,6 +977,7 @@
         {
           "type": "text",
           "id": "video_pause_label",
+          "visible_if": "{{ block.settings.media == 'video' and block.settings.autoplay }}",
           "label": "Pause button label",
           "info": "Screen-reader name of the pause/play button on an autoplaying video (pressed = paused). The card title is added after it.",
           "default": "Pause video"
@@ -987,6 +985,7 @@
         {
           "type": "checkbox",
           "id": "show_controls",
+          "visible_if": "{{ block.settings.media == 'video' }}",
           "label": "Show video controls",
           "default": false,
           "info": "Shows play/pause and sound controls on the video."
@@ -994,6 +993,7 @@
         {
           "type": "select",
           "id": "icon",
+          "visible_if": "{{ block.settings.media == 'icon' }}",
           "label": "Icon",
           "options": [
             {
@@ -1051,6 +1051,7 @@
         {
           "type": "text",
           "id": "number",
+          "visible_if": "{{ block.settings.media == 'number' }}",
           "label": "Number",
           "info": "Used when Media is Number. Leave blank to count cards automatically."
         },
@@ -1160,6 +1161,7 @@
         {
           "type": "url",
           "id": "button_link",
+          "visible_if": "{{ block.settings.button_source == 'custom' }}",
           "label": "Link",
           "info": "Makes the button (or, without a button, the title) a link. Enter #chat to open the live chat."
         },
@@ -1478,28 +1480,7 @@
           "type": "select",
           "id": "color_scheme",
           "label": "Colour scheme",
-          "options": [
-            {
-              "value": "white",
-              "label": "White"
-            },
-            {
-              "value": "surface",
-              "label": "Light grey"
-            },
-            {
-              "value": "brand-soft",
-              "label": "Soft green"
-            },
-            {
-              "value": "brand",
-              "label": "Green"
-            },
-            {
-              "value": "ink",
-              "label": "Black"
-            }
-          ],
+          "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" }, { "value": "brand", "label": "Brand green" }, { "value": "ink", "label": "Black" } ],
           "default": "brand",
           "info": "Panel background."
         }

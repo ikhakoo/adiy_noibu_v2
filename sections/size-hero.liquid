@@ -9,7 +9,8 @@
   show); monthly = ceil(price ÷ settings.financing_months) — all from snippets/deck-sale.
   Depends on: Dawn product-form.js (<product-form>), adiy-purchase.js (product build: <adiy-promo-copy>,
   <adiy-financing>), deck-sale, core snippets section-style, responsive-image, icon, loading-spinner, json-ld-product, json-ld-breadcrumbs;
-  deck-tokens; assets/section-size-hero.css.
+  deck-tokens, material-context, deck-extra (eyebrow: deck_size_extra.eyebrow, then the section setting);
+  assets/section-size-hero.css.
 {% endcomment %}
 {% render 'section-css', file: 'section-size-hero.css', section: section %}
 <script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
@@ -70,7 +71,12 @@
   if ds.hero_image.value != blank
     assign hero_alt = ds.hero_image_alt.value
   endif
-  assign eyebrow_src = ds.eyebrow.value | default: ss.eyebrow
+  capture dx_ref
+    render 'deck-extra', ds: ds
+  endcapture
+  assign dx_ref = dx_ref | strip | split: '/'
+  assign dx = metaobjects[dx_ref[0]][dx_ref[1]]
+  assign eyebrow_src = dx.eyebrow.value | default: ds.eyebrow.value | default: ss.eyebrow
   assign heading_src = ds.h1.value | default: ds.hero_heading.value | default: ss.heading
   assign lede_src = ds.hero_lede.value | default: ss.lede
 -%}
@@ -245,11 +251,14 @@
 {% schema %}
 {
   "name": "Size hero",
+  "enabled_on": {
+    "templates": ["collection"]
+  },
   "tag": "section",
   "class": "section--size-hero",
   "settings": [
     { "type": "header", "content": "Content" },
-    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "info": "Used when the size page has no eyebrow. Tokens: [size], [material].", "default": "A professionally engineered deck. Built by you." },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "info": "Used when the size page has no eyebrow (collection custom.deck_size_extra → eyebrow). Tokens: [size], [material].", "default": "A professionally engineered deck. Built by you." },
     { "type": "text", "id": "heading", "label": "Heading", "info": "Used when the size page has no h1. Tokens: [size], [material].", "default": "[size] [material] Deck" },
     { "type": "textarea", "id": "lede", "label": "Intro", "info": "Used when the size page has no hero_lede. Tokens: [size], [area], [material]." },
     { "type": "text", "id": "color_label", "label": "Colour label", "info": "Above the colour menu (only when the size has several variants).", "default": "Choose your color" },
@@ -270,7 +279,7 @@
     { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "In-page id (other sections link to #buy).", "default": "buy" },
     { "type": "header", "content": "Style" },
     { "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Section background from the palette.", "default": "surface",
-      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface grey" }, { "value": "brand-soft", "label": "Brand soft" } ] },
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" } ] },
     { "type": "range", "id": "padding_top", "label": "Top padding", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 64 },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 72 },
     { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "info": "Phone px.", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 32 },

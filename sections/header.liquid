@@ -32,6 +32,11 @@
   assign logo_alt = section.settings.logo_alt | default: settings.logo.alt | default: shop.name
 -%}
 
+{%- comment -%} Width cap of the announcement + header stack (wireframe .hwr max-width) {%- endcomment -%}
+{%- style -%}
+  :root { --adiy-header-max: {{ section.settings.max_width | default: 1440 }}px; }
+{%- endstyle -%}
+
 <div class="adiy-header-spacer" aria-hidden="true"></div>
 
 <adiy-sticky-header
@@ -366,6 +371,17 @@
       "content": "Layout"
     },
     {
+      "type": "range",
+      "id": "max_width",
+      "label": "Maximum width",
+      "info": "Widest the announcement bar and header bar get, side gutters included. Wider screens centre them.",
+      "min": 1000,
+      "max": 1920,
+      "step": 20,
+      "unit": "px",
+      "default": 1440
+    },
+    {
       "type": "checkbox",
       "id": "home_dark",
       "label": "Dark bar on the home page",
@@ -411,6 +427,7 @@
     {
       "type": "checkbox",
       "id": "chat_pill_desktop",
+      "visible_if": "{{ section.settings.show_chat_pill }}",
       "label": "Also on desktop",
       "info": "The wireframe shows the pill on phones only.",
       "default": false
@@ -418,6 +435,7 @@
     {
       "type": "text",
       "id": "chat_pill_label",
+      "visible_if": "{{ section.settings.show_chat_pill }}",
       "label": "Pill text",
       "info": "Visible label of the floating chat button.",
       "default": "Chat with us"

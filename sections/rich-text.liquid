@@ -110,20 +110,23 @@
 {% schema %}
 {
   "name": "Rich text",
+  "disabled_on": {
+    "groups": ["header"]
+  },
   "tag": "section",
-  "class": "section--rich-text",
+  "class": "section section--rich-text",
   "settings": [
     { "type": "header", "content": "Layout" },
     { "type": "select", "id": "container", "label": "Container", "info": "Plain band, or a brand-coloured panel (chip blocks show on its right).", "default": "plain",
       "options": [ { "value": "plain", "label": "Plain" }, { "value": "dark-panel", "label": "Brand panel" } ] },
     { "type": "select", "id": "width", "label": "Text width", "info": "Maximum width of the text column.", "default": "780",
       "options": [ { "value": "780", "label": "780 px" }, { "value": "900", "label": "900 px" }, { "value": "1152", "label": "1152 px (quotes)" } ] },
-    { "type": "select", "id": "align", "label": "Alignment", "info": "Text alignment (the brand panel is always left-aligned).", "default": "center",
+    { "type": "select", "id": "align", "visible_if": "{{ section.settings.container == 'plain' }}", "label": "Alignment", "info": "Text alignment (the brand panel is always left-aligned).", "default": "center",
       "options": [ { "value": "center", "label": "Centre" }, { "value": "left", "label": "Left" } ] },
     { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id for in-page links." },
     { "type": "header", "content": "Style" },
     { "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Section background from the palette.", "default": "surface",
-      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface grey" }, { "value": "brand-soft", "label": "Brand soft" }, { "value": "brand", "label": "Brand" }, { "value": "ink", "label": "Ink" } ] },
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" }, { "value": "brand", "label": "Brand green" }, { "value": "ink", "label": "Black" } ] },
     { "type": "range", "id": "padding_top", "label": "Top padding", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 40 },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 8 },
     { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "info": "Phone px.", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 30 },
@@ -159,11 +162,11 @@
       "limit": 1,
       "settings": [
         { "type": "text", "id": "button_label", "label": "First button label", "info": "Blank hides the button.", "default": "Schedule my free consultation" },
-        { "type": "text", "id": "button_link", "label": "First button link", "info": "A URL, or #chat to open the chat." },
+        { "type": "url", "id": "button_link", "label": "First button link", "info": "Page, product or collection link, or #chat to open the chat." },
         { "type": "select", "id": "button_style", "label": "First button style", "info": "Button style from the theme set.", "default": "primary",
           "options": [ { "value": "primary", "label": "Primary" }, { "value": "secondary", "label": "Secondary" }, { "value": "light", "label": "Light" }, { "value": "outline", "label": "Outline" }, { "value": "textlink", "label": "Text link" } ] },
         { "type": "text", "id": "button_label_2", "label": "Second button label", "info": "Blank hides the button." },
-        { "type": "text", "id": "button_link_2", "label": "Second button link", "info": "A URL, or #chat to open the chat." },
+        { "type": "url", "id": "button_link_2", "label": "Second button link", "info": "Page, product or collection link, or #chat to open the chat." },
         { "type": "select", "id": "button_style_2", "label": "Second button style", "info": "Button style from the theme set.", "default": "outline",
           "options": [ { "value": "primary", "label": "Primary" }, { "value": "secondary", "label": "Secondary" }, { "value": "light", "label": "Light" }, { "value": "outline", "label": "Outline" }, { "value": "textlink", "label": "Text link" } ] }
       ]
@@ -187,7 +190,7 @@
           "options": [ { "value": "check", "label": "Check" }, { "value": "tool", "label": "Tool" }, { "value": "shield", "label": "Shield" }, { "value": "truck", "label": "Truck" }, { "value": "star", "label": "Star" } ] },
         { "type": "text", "id": "label", "label": "Label", "info": "Small capital line.", "default": "Deck" },
         { "type": "text", "id": "value", "label": "Value", "info": "Bold line.", "default": "Slopes, raised doors, damp soil" },
-        { "type": "select", "id": "style", "label": "Style", "info": "White, brand-soft or outlined (brand panel only).", "default": "1",
+        { "type": "select", "id": "style", "visible_if": "{{ section.settings.container == 'dark-panel' }}", "label": "Style", "info": "White, brand-soft or outlined (brand panel only).", "default": "1",
           "options": [ { "value": "1", "label": "White" }, { "value": "2", "label": "Brand soft" }, { "value": "3", "label": "Outlined" } ] }
       ]
     }

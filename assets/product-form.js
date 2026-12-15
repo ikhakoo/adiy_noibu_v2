@@ -25,6 +25,7 @@ if (!customElements.get('product-form')) {
 
         this.submitButton.setAttribute('aria-disabled', true);
         this.submitButton.classList.add('loading');
+        this.submitButton.setAttribute('aria-busy', 'true');
         this.querySelector('.loading__spinner').classList.remove('hidden');
 
         const config = fetchConfig('javascript');
@@ -112,6 +113,7 @@ if (!customElements.get('product-form')) {
           })
           .finally(() => {
             this.submitButton.classList.remove('loading');
+            this.submitButton.removeAttribute('aria-busy');
             if (this.cart && this.cart.classList.contains('is-empty')) this.cart.classList.remove('is-empty');
             if (!this.error) this.submitButton.removeAttribute('aria-disabled');
             this.querySelector('.loading__spinner').classList.add('hidden');
