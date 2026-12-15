@@ -1,0 +1,27 @@
+{%- comment -%}
+  location-crumbs: outputs the canonical breadcrumbs items string for a location page (no markup), for
+  render 'breadcrumbs', items: … in the hero sections of page.state-seo (hero-split) and page.city-seo (image-banner).
+    State page: Home::/||Deck Builders Near Me::/pages/deck-builders-near-me||Deck Builders in <State>::
+    City page:  Home::/||Deck Builders Near Me::/pages/deck-builders-near-me||Deck Builders in <State>::<state url>||<City>::
+  Usage:
+    {%- capture crumbs -%}{%- render 'location-crumbs' -%}{%- endcapture -%}
+    {%- render 'breadcrumbs', items: crumbs -%}
+  Params: directory_label (default 'Deck Builders Near Me'), directory_url (default '/pages/deck-builders-near-me'),
+          state_pattern (default 'Deck Builders in [state]').
+  Data: snippets/location-context (city_seo.city_name, city_seo.state → city_seo_state, state_seo.region_name).
+  Used by: hero-split / image-banner breadcrumb blocks on location templates (see build/location report).
+{%- endcomment -%}
+{%- liquid
+  capture lcr
+    render 'location-context'
+  endcapture
+  assign lcr = lcr | split: '~~'
+  assign lcr_dir_label = directory_label | default: 'Deck Builders Near Me'
+  assign lcr_dir_url = directory_url | default: '/pages/deck-builders-near-me'
+  assign lcr_state_label = state_pattern | default: 'Deck Builders in [state]' | replace: '[state]', lcr[0]
+  assign lcr_out = 'Home::/||' | append: lcr_dir_label | append: '::' | append: lcr_dir_url | append: '||' | append: lcr_state_label | append: '::'
+  if lcr[1] != blank
+    assign lcr_out = lcr_out | append: lcr[3] | append: '||' | append: lcr[1] | append: '::'
+  endif
+-%}
+{{- lcr_out -}}

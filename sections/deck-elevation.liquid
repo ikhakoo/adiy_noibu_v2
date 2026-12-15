@@ -1,0 +1,135 @@
+{%- comment -%}
+  deck-elevation (#42): "Uneven Ground, Elevated Decks and Foundation Options" — intro, two overlapping photos with
+  the "UP TO APPROX. 40 inches" badge, a brand card (supported elevation + requirement chips) and a surface card
+  (foundation and footing options). Static copy (identical on State and City boards); [state]/[city] tokens allowed.
+  Templates: page.state-seo, page.city-seo.
+  Dependencies: section-style, responsive-image, icon, token-replace, location-context,
+  assets/section-deck-elevation.css.
+{%- endcomment -%}
+{{ 'section-deck-elevation.css' | asset_url | stylesheet_tag }}
+{%- render 'section-style', section: section -%}
+
+{%- liquid
+  capture loc
+    render 'location-context'
+  endcapture
+  assign loc = loc | split: '~~'
+  assign de_tag = section.settings.heading_tag | default: 'h2'
+  case de_tag
+    when 'h1'
+      assign de_sub = 'h2'
+    when 'h2'
+      assign de_sub = 'h3'
+    else
+      assign de_sub = 'h4'
+  endcase
+  assign de_items_1 = section.settings.card_1_items | newline_to_br | split: '<br />'
+  assign de_items_2 = section.settings.card_2_items | newline_to_br | split: '<br />'
+-%}
+
+<div class="section de scheme-{{ section.settings.color_scheme }}"{% if section.settings.anchor_id != blank %} id="{{ section.settings.anchor_id | handle }}"{% endif %}>
+  <div class="de__inner">
+    <div class="de__top">
+      <div class="de__copy">
+        {%- if section.settings.heading != blank -%}
+          {%- capture de_heading -%}{%- render 'token-replace', text: section.settings.heading, state: loc[0], city: loc[1] -%}{%- endcapture -%}
+          <{{ de_tag }} class="de__title">{{ de_heading | escape }}</{{ de_tag }}>
+        {%- endif -%}
+        {%- if section.settings.text != blank -%}
+          {%- capture de_text -%}{%- render 'token-replace', text: section.settings.text, state: loc[0], city: loc[1] -%}{%- endcapture -%}
+          <p class="de__text">{{ de_text | escape }}</p>
+        {%- endif -%}
+      </div>
+      <div class="de__media">
+        <div class="de__photo de__photo--main">
+          {%- render 'responsive-image', image: section.settings.image_1, widths: '375,550,750,1100', sizes: '(min-width: 750px) 544px, 82vw', alt: section.settings.image_1_alt, class: 'de__img' -%}
+        </div>
+        <div class="de__photo de__photo--inset">
+          {%- render 'responsive-image', image: section.settings.image_2, widths: '375,550,750', sizes: '(min-width: 750px) 333px, 50vw', alt: section.settings.image_2_alt, class: 'de__img' -%}
+        </div>
+        {%- if section.settings.badge_value != blank -%}
+          <div class="de__badge">
+            <small class="de__badge-label">{{ section.settings.badge_label | escape }}</small>
+            <strong class="de__badge-value">{{ section.settings.badge_value | escape }} <span>{{ section.settings.badge_unit | escape }}</span></strong>
+            <em class="de__badge-caption">{{ section.settings.badge_caption | escape }}</em>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div class="de__cards">
+      <div class="de-card de-card--brand">
+        <div class="de-card__head">
+          <span class="de-card__icon de-card__icon--up" aria-hidden="true">{%- render 'icon', name: 'arrow', size: 22 -%}</span>
+          <{{ de_sub }} class="de-card__title">{{ section.settings.card_1_heading | escape }}</{{ de_sub }}>
+        </div>
+        {%- if section.settings.card_1_text != blank -%}<p class="de-card__text">{{ section.settings.card_1_text | escape }}</p>{%- endif -%}
+        <span class="de-card__rule" aria-hidden="true"></span>
+        {%- if section.settings.card_1_label != blank -%}<p class="de-card__label">{{ section.settings.card_1_label | escape }}</p>{%- endif -%}
+        <ul class="de-chips" role="list">
+          {%- for item in de_items_1 -%}
+            {%- assign it = item | strip -%}
+            {%- if it != blank -%}<li class="de-chip"><i aria-hidden="true">+</i>{{ it | escape }}</li>{%- endif -%}
+          {%- endfor -%}
+        </ul>
+      </div>
+      <div class="de-card de-card--surface">
+        <div class="de-card__head">
+          <span class="de-card__icon" aria-hidden="true">{%- render 'icon', name: 'tool', size: 22 -%}</span>
+          <{{ de_sub }} class="de-card__title">{{ section.settings.card_2_heading | escape }}</{{ de_sub }}>
+        </div>
+        {%- if section.settings.card_2_text != blank -%}<p class="de-card__text">{{ section.settings.card_2_text | escape }}</p>{%- endif -%}
+        <ul class="de-list" role="list">
+          {%- for item in de_items_2 -%}
+            {%- assign it = item | strip -%}
+            {%- if it != blank -%}<li class="de-list__item"><i aria-hidden="true"></i>{{ it | escape }}</li>{%- endif -%}
+          {%- endfor -%}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Deck elevation",
+  "tag": "section",
+  "class": "section-deck-elevation",
+  "enabled_on": { "templates": ["page"] },
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Uneven Ground, Elevated Decks and Foundation Options", "info": "Section title. [state] and [city] are replaced on location pages." },
+    { "type": "select", "id": "heading_tag", "label": "Heading tag", "default": "h2", "info": "HTML level of the title; card titles step down from it.", "options": [
+      { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }, { "value": "h4", "label": "H4" }, { "value": "p", "label": "Paragraph" }
+    ] },
+    { "type": "textarea", "id": "text", "label": "Intro", "default": "An A-DIY deck may be installed over sloped or uneven ground by adjusting the supporting post heights to establish a level deck surface.", "info": "Paragraph under the title." },
+    { "type": "header", "content": "Media" },
+    { "type": "image_picker", "id": "image_1", "label": "Main photo", "info": "Large rounded photo (shown 544 × 386 on desktop)." },
+    { "type": "text", "id": "image_1_alt", "label": "Main photo alt text", "default": "Elevated A-DIY deck with stairs and railings beside a home", "info": "Describes the main photo for screen readers." },
+    { "type": "image_picker", "id": "image_2", "label": "Inset photo", "info": "Smaller framed photo at the lower right (333 × 246)." },
+    { "type": "text", "id": "image_2_alt", "label": "Inset photo alt text", "default": "A-DIY deck on adjustable posts over sloped ground", "info": "Describes the inset photo." },
+    { "type": "text", "id": "badge_label", "label": "Badge label", "default": "UP TO APPROX.", "info": "Small line at the top of the green badge over the photos." },
+    { "type": "text", "id": "badge_value", "label": "Badge value", "default": "40", "info": "Big number in the badge. Leave empty to hide the badge." },
+    { "type": "text", "id": "badge_unit", "label": "Badge unit", "default": "inches", "info": "Unit after the number." },
+    { "type": "text", "id": "badge_caption", "label": "Badge caption", "default": "Supported elevation", "info": "Line under the number." },
+    { "type": "header", "content": "Content: supported elevation card" },
+    { "type": "text", "id": "card_1_heading", "label": "Heading", "default": "Supported Elevation", "info": "Title of the green card." },
+    { "type": "textarea", "id": "card_1_text", "label": "Text", "default": "Supported configurations may be elevated to approximately 40 inches using the appropriate posts, foundations and bracing.", "info": "Paragraph in the green card." },
+    { "type": "text", "id": "card_1_label", "label": "List label", "default": "Depending on the height and configuration, the project may also require:", "info": "Bold line above the chips." },
+    { "type": "textarea", "id": "card_1_items", "label": "Requirements (one per line)", "default": "Longer posts\nAdditional bracing\nStairs\nRailings\nAdditional engineering\nPermit approval", "info": "Each line becomes a + chip." },
+    { "type": "header", "content": "Content: foundation card" },
+    { "type": "text", "id": "card_2_heading", "label": "Heading", "default": "Foundation and Footing Options", "info": "Title of the light card." },
+    { "type": "textarea", "id": "card_2_text", "label": "Text", "default": "Depending on the property, configuration and local approval, suitable systems may include:", "info": "Paragraph in the light card." },
+    { "type": "textarea", "id": "card_2_items", "label": "Systems (one per line)", "default": "Sonotubes\nHelical piles\nGround screws\nIn-ground posts\nApproved surface footing systems\nOther site-specific foundations", "info": "Each line becomes a white list row (2 columns on desktop)." },
+    { "type": "header", "content": "Style" },
+    { "type": "select", "id": "color_scheme", "label": "Colour scheme", "default": "white", "info": "Section background.", "options": [
+      { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface (light grey)" }, { "value": "brand-soft", "label": "Brand soft" }
+    ] },
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 72, "info": "Space above the section (desktop; phone scales down)." },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 72, "info": "Space below the section." },
+    { "type": "text", "id": "anchor_id", "label": "Anchor ID", "default": "foundations", "info": "Lets links jump here, e.g. #foundations." }
+  ],
+  "presets": [{ "name": "Deck elevation" }]
+}
+{% endschema %}

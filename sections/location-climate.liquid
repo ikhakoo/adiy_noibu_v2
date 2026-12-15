@@ -1,0 +1,190 @@
+{%- comment -%}
+  location-climate (#41): city page "Planning a Deck in [city]: Climate, Snow and Weather" on the brand background:
+  centred head, photo with a glass tag + up to 4 climate cards, a 4-stat bar, and a white "best time to build" card
+  (photo, kicker, heading, text, months timeline, Reserve button + note).
+  Data (live page metafields, reused): page.metafields.city_seo.climate_heading, climate_intro, climate_image,
+  climate_image_tag, climate_cards (JSON [{icon,title,text}]), climate_stats (JSON [{icon,value,label}]),
+  season_image, season_heading, season_text, seasons (JSON [{months,title,text}]).
+  Never invents climate facts: the section renders nothing when the city has no intro, cards or stats
+  (editor shows a "[To be supplied]" note); each part hides when its data is empty.
+  [city]/[state] tokens replaced via token-replace. Template: page.city-seo.
+  Dependencies: section-style, responsive-image, icon, button, token-replace, location-context,
+  assets/section-location-climate.css.
+{%- endcomment -%}
+{%- liquid
+  capture loc
+    render 'location-context'
+  endcapture
+  assign loc = loc | split: '~~'
+  assign m = page.metafields.city_seo
+  assign cl_heading_src = m.climate_heading.value | default: section.settings.heading
+  assign cl_intro = m.climate_intro.value
+  assign cl_img = m.climate_image.value | default: section.settings.climate_image
+  assign cl_tag_src = m.climate_image_tag.value | default: section.settings.climate_image_tag
+  assign cl_cards = m.climate_cards.value
+  assign cl_stats = m.climate_stats.value
+  assign cl_simg = m.season_image.value | default: section.settings.season_image
+  assign cl_sheading_src = m.season_heading.value | default: section.settings.season_heading
+  assign cl_stext = m.season_text.value
+  assign cl_seasons = m.seasons.value
+  assign cl_show = false
+  if cl_intro != blank or cl_cards.size > 0 or cl_stats.size > 0
+    assign cl_show = true
+  endif
+  assign cl_icons = ',arrow,chevron,close,menu,cart,search,play,pause,star,check,plus,minus,phone,mail,chat,truck,shield,tool,map-pin,lock,user,info,alert,'
+  assign cl_tag = section.settings.heading_tag | default: 'h2'
+  if cl_tag == 'h2'
+    assign cl_sub = 'h3'
+  else
+    assign cl_sub = 'h4'
+  endif
+-%}
+
+{%- if cl_show or request.design_mode -%}
+  {{ 'section-location-climate.css' | asset_url | stylesheet_tag }}
+  {%- render 'section-style', section: section -%}
+
+  <div class="section lcl scheme-brand"{% if section.settings.anchor_id != blank %} id="{{ section.settings.anchor_id | handle }}"{% endif %}>
+    <div class="lcl__inner">
+      {%- unless cl_show -%}
+        <p class="lcl__placeholder">[To be supplied] This city has no climate data yet (City SEO · Climate metafields), so the section is hidden on the storefront. This note is only visible in the theme editor.</p>
+      {%- else -%}
+        <div class="lcl__head">
+          {%- capture cl_heading -%}{%- render 'token-replace', text: cl_heading_src, state: loc[0], city: loc[1] -%}{%- endcapture -%}
+          <{{ cl_tag }} class="lcl__title">{{ cl_heading | strip_html | escape }}</{{ cl_tag }}>
+          {%- if cl_intro != blank -%}
+            {%- capture cl_intro_t -%}{%- render 'token-replace', text: cl_intro, state: loc[0], city: loc[1] -%}{%- endcapture -%}
+            <p class="lcl__text">{{ cl_intro_t | strip_html | escape }}</p>
+          {%- endif -%}
+        </div>
+
+        {%- if cl_cards.size > 0 or cl_img != blank -%}
+          {%- capture cl_tagline -%}{%- render 'token-replace', text: cl_tag_src, state: loc[0], city: loc[1] -%}{%- endcapture -%}
+          <div class="lcl__split{% if cl_cards.size == 0 %} lcl__split--single{% endif %}">
+            <div class="lcl__media">
+              {%- render 'responsive-image', image: cl_img, widths: '500,800,1100,1400', sizes: '(min-width: 750px) 700px, calc(100vw - 40px)', alt: cl_tagline, class: 'lcl__img' -%}
+              {%- if cl_tagline != blank -%}<span class="lcl__chip">{%- render 'icon', name: 'map-pin', size: 18 -%}{{ cl_tagline | escape }}</span>{%- endif -%}
+            </div>
+            {%- if cl_cards.size > 0 -%}
+              <div class="lcl__cards">
+                {%- for c in cl_cards limit: 4 -%}
+                  {%- liquid
+                    assign ic = 'info'
+                    assign ic_key = ',' | append: c.icon | append: ','
+                    if c.icon != blank and cl_icons contains ic_key
+                      assign ic = c.icon
+                    endif
+                    capture c_title
+                      render 'token-replace', text: c.title, state: loc[0], city: loc[1]
+                    endcapture
+                    capture c_text
+                      render 'token-replace', text: c.text, state: loc[0], city: loc[1]
+                    endcapture
+                  -%}
+                  <div class="lcl-card">
+                    <span class="lcl-card__icon">{%- render 'icon', name: ic, size: 26 -%}</span>
+                    <div>
+                      <{{ cl_sub }} class="lcl-card__title">{{ c_title | escape }}</{{ cl_sub }}>
+                      <p class="lcl-card__text">{{ c_text | escape }}</p>
+                    </div>
+                  </div>
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        {%- if cl_stats.size > 0 -%}
+          <dl class="lcl-stats">
+            {%- for s in cl_stats limit: 4 -%}
+              {%- liquid
+                assign ic = 'info'
+                assign ic_key = ',' | append: s.icon | append: ','
+                if s.icon != blank and cl_icons contains ic_key
+                  assign ic = s.icon
+                endif
+                capture s_label
+                  render 'token-replace', text: s.label, state: loc[0], city: loc[1]
+                endcapture
+              -%}
+              <div class="lcl-stat">
+                <dt class="lcl-stat__value">{%- render 'icon', name: ic, size: 30 -%}<strong>{{ s.value | escape }}</strong></dt>
+                <dd class="lcl-stat__label">{{ s_label | escape }}</dd>
+              </div>
+            {%- endfor -%}
+          </dl>
+        {%- endif -%}
+
+        {%- if cl_seasons.size > 0 -%}
+          {%- capture cl_sheading -%}{%- render 'token-replace', text: cl_sheading_src, state: loc[0], city: loc[1] -%}{%- endcapture -%}
+          <div class="lcl-season scheme-white{% if cl_simg == blank %} lcl-season--no-media{% endif %}">
+            {%- if cl_simg != blank -%}
+              <div class="lcl-season__media">
+                {%- render 'responsive-image', image: cl_simg, widths: '500,800,1100', sizes: '(min-width: 750px) 520px, calc(100vw - 40px)', alt: section.settings.season_image_alt, class: 'lcl-season__img' -%}
+              </div>
+            {%- endif -%}
+            <div class="lcl-season__body">
+              {%- if section.settings.season_kicker != blank -%}<span class="lcl-season__kicker">{{ section.settings.season_kicker | escape }}</span>{%- endif -%}
+              <{{ cl_sub }} class="lcl-season__title">{{ cl_sheading | strip_html | escape }}</{{ cl_sub }}>
+              {%- if cl_stext != blank -%}
+                {%- capture cl_stext_t -%}{%- render 'token-replace', text: cl_stext, state: loc[0], city: loc[1] -%}{%- endcapture -%}
+                <p class="lcl-season__text">{{ cl_stext_t | strip_html | escape }}</p>
+              {%- endif -%}
+              <ol class="lcl-timeline" role="list">
+                {%- for s in cl_seasons limit: 4 -%}
+                  {%- capture s_text -%}{%- render 'token-replace', text: s.text, state: loc[0], city: loc[1] -%}{%- endcapture -%}
+                  <li class="lcl-timeline__step">
+                    {%- unless forloop.last -%}<i class="lcl-timeline__line" aria-hidden="true"></i>{%- endunless -%}
+                    <span class="lcl-timeline__dot" aria-hidden="true"></span>
+                    <span class="lcl-timeline__months">{{ s.months | escape }}</span>
+                    <strong class="lcl-timeline__title">{{ s.title | escape }}</strong>
+                    <p class="lcl-timeline__text">{{ s_text | escape }}</p>
+                  </li>
+                {%- endfor -%}
+              </ol>
+              {%- if section.settings.reserve_label != blank -%}
+                <div class="lcl-season__cta">
+                  {%- render 'button', label: section.settings.reserve_label, link: section.settings.reserve_link, style: 'primary', class: 'lcl-season__btn' -%}
+                  {%- if section.settings.reserve_note != blank -%}<p class="lcl-season__note">{{ section.settings.reserve_note | escape }}</p>{%- endif -%}
+                </div>
+              {%- endif -%}
+            </div>
+          </div>
+        {%- endif -%}
+      {%- endunless -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Location climate",
+  "tag": "section",
+  "class": "section-location-climate",
+  "enabled_on": { "templates": ["page"] },
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "paragraph", "content": "Text, cards, stats, seasons and images come from the page metafields City SEO · Climate. Parts without data are hidden." },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Planning a Deck in [city]: Climate, Snow and Weather Considerations", "info": "Fallback when City SEO · Climate heading is empty. [city] is replaced." },
+    { "type": "select", "id": "heading_tag", "label": "Heading tag", "default": "h2", "info": "HTML level of the heading; card titles step down.", "options": [
+      { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }
+    ] },
+    { "type": "header", "content": "Media" },
+    { "type": "image_picker", "id": "climate_image", "label": "Climate photo", "info": "Fallback when City SEO · Climate image is empty (700 × 730)." },
+    { "type": "text", "id": "climate_image_tag", "label": "Photo tag", "default": "Built for four-season [city] backyards", "info": "Glass pill on the photo; also its alt text. Fallback for City SEO · Climate image tag." },
+    { "type": "image_picker", "id": "season_image", "label": "Season photo", "info": "Fallback when City SEO · Season image is empty (520 × 543)." },
+    { "type": "text", "id": "season_image_alt", "label": "Season photo alt text", "default": "Homeowners enjoying a finished A-DIY deck in spring", "info": "Describes the season photo." },
+    { "type": "header", "content": "Content: best time to build" },
+    { "type": "text", "id": "season_kicker", "label": "Kicker", "default": "Order in winter · build in spring", "info": "Small line above the season heading." },
+    { "type": "text", "id": "season_heading", "label": "Heading", "default": "When Is the Best Time to Build a Deck in [city]?", "info": "Fallback when City SEO · Season heading is empty. The card shows only when City SEO · Seasons has steps." },
+    { "type": "text", "id": "reserve_label", "label": "Reserve button", "default": "Reserve for Spring Delivery — $250", "info": "Empty hides the button and note. ⚠ The $250 amount is copy; keep it in step with the reserve product." },
+    { "type": "url", "id": "reserve_link", "label": "Reserve link", "info": "Reserve product, e.g. the $250 deposit product." },
+    { "type": "text", "id": "reserve_note", "label": "Reserve note", "default": "A-DIY Reserve: a non-refundable $250 deposit holds today’s price for a future delivery date you choose.", "info": "Line next to the button." },
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 72, "info": "Space above the section (desktop; phone scales down)." },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 72, "info": "Space below the section." },
+    { "type": "text", "id": "anchor_id", "label": "Anchor ID", "default": "climate", "info": "Lets links jump here, e.g. #climate." }
+  ],
+  "presets": [{ "name": "Location climate" }]
+}
+{% endschema %}
