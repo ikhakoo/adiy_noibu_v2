@@ -1,0 +1,254 @@
+{% comment %}
+  size-card — one deck size, as a shop card (card mode) or a footprint tile (tile mode).
+  Used by: sections/size-grid.liquid (templates collection.deck-sizes, collection.deck-material,
+  collection.deck-size-master).
+  Depends on: metaobject deck_size_page (fields width, length, area_sqft, build_label, card_image, hero_image,
+  variants, product, collection, deck_material), variant metafields custom.deck_price / custom.discount_value,
+  global settings promo_code, snippets responsive-image (core) and icon (core).
+
+  Params:
+    ds            deck_size_page metaobject (required)
+    mode          'card' | 'tile' (default card)
+    current       true → tile renders the "This page" state (no link, aria-current)
+    tile_link     'page' (size collection) | 'product' (product with the size selected)
+    title_tag     heading tag of the card title (h2 default; h3 when the grid has an H2)
+    s             section.settings of size-grid (copy: label_wood/label_composite, title_wood/title_composite,
+                  badge_pattern, compact_label, code_label, area_pattern, current_label, swatch_label;
+                  tokens [size], [area], [amount])
+    index         position in the source list (featured sort)
+{% endcomment %}
+{%- liquid
+  assign w = ds.width.value
+  assign l = ds.length.value
+  assign area = ds.area_sqft.value
+  if area == blank and w != blank and l != blank
+    assign area = w | times: l
+  endif
+  assign size_label = w | append: '×' | append: l
+  assign size_label_spaced = w | append: ' × ' | append: l
+
+  assign variants = ds.variants.value
+  assign variant = variants | first
+  if variant == blank
+    assign variant = ds.product.value.selected_or_first_available_variant
+  endif
+  assign product = variant.product | default: ds.product.value
+
+  assign dm = ds.deck_material.value
+  assign material_key = 'wood'
+  assign mat_text = ds.material.value | append: ' ' | append: dm.name.value | append: ' ' | append: product.title | downcase
+  if mat_text contains 'compos'
+    assign material_key = 'composite'
+  endif
+
+  assign series = variant.metafields.smart.size_series.value | downcase
+  if series == blank
+    if w < 12
+      assign series = 'compact'
+    else
+      assign series = 'standard'
+    endif
+  endif
+  assign is_compact = false
+  if series contains 'compact'
+    assign is_compact = true
+  endif
+
+  comment
+    Prices: never typed. Regular = custom.deck_price (deposit variants) else variant.price.
+    Discount = custom.discount_value (money or number); blank → no promo.
+  endcomment
+  assign price = variant.price
+  assign deck_price = variant.metafields.custom.deck_price.value
+  if deck_price != blank
+    if deck_price.amount != blank
+      assign price = deck_price.amount | times: 100 | round
+    else
+      assign price = deck_price | times: 100 | round
+    endif
+  endif
+  assign disc = 0
+  assign disc_raw = variant.metafields.custom.discount_value.value
+  if disc_raw != blank
+    if disc_raw.amount != blank
+      assign disc = disc_raw.amount | times: 100 | round
+    else
+      assign disc = disc_raw | times: 100 | round
+    endif
+  endif
+  assign promo = false
+  if disc > 0 and settings.promo_code != blank
+    assign promo = true
+  endif
+  assign sale = price | minus: disc
+
+  assign url = ds.collection.value.url
+  if tile_link == 'product' or url == blank
+    assign url = variant.url | default: product.url
+  endif
+-%}
+
+{%- if mode == 'tile' -%}
+  {%- liquid
+    assign fw = l | times: 3
+    assign fh = w | times: 3
+    assign fx = 90 | minus: fw | divided_by: 2.0
+    assign fy = 54 | minus: fh | divided_by: 2.0
+    assign lines = w | divided_by: 2 | minus: 1
+    capture area_text
+      echo s.area_pattern | default: '[area] sq ft' | replace: '[area]', area
+    endcapture
+  -%}
+  {%- capture footprint -%}
+    <svg class="size-tile__plan" viewBox="0 0 90 54" aria-hidden="true" focusable="false">
+      <rect x="{{ fx }}" y="{{ fy }}" width="{{ fw }}" height="{{ fh }}" rx="3"></rect>
+      {%- if lines > 0 -%}
+        {%- for i in (1..lines) -%}
+          {%- assign ly = i | times: 6 | plus: fy -%}
+          <line x1="{{ fx | plus: 3 }}" y1="{{ ly }}" x2="{{ fx | plus: fw | minus: 3 }}" y2="{{ ly }}"></line>
+        {%- endfor -%}
+      {%- endif -%}
+    </svg>
+  {%- endcapture -%}
+  {%- if current -%}
+    <div class="size-tile is-current" aria-current="page">
+      {{ footprint }}
+      <span class="size-tile__text">
+        <span class="size-tile__size">{{ size_label_spaced }}</span>
+        <span class="size-tile__area">{{ area_text }}</span>
+      </span>
+      <span class="size-tile__tag">{{ s.current_label | escape }}</span>
+    </div>
+  {%- else -%}
+    <a class="size-tile" href="{{ url }}">
+      {{ footprint }}
+      <span class="size-tile__text">
+        <span class="size-tile__size">{{ size_label_spaced }}</span>
+        <span class="size-tile__area">{{ area_text }}</span>
+      </span>
+      <span class="size-tile__arrow" aria-hidden="true">{% render 'icon', name: 'arrow', size: 14 %}</span>
+    </a>
+  {%- endif -%}
+{%- else -%}
+  {%- liquid
+    assign card_image = ds.card_image.value | default: ds.hero_image.value | default: variant.image | default: product.featured_image
+    if material_key == 'composite'
+      assign material_label = s.label_composite
+      assign title = s.title_composite
+    else
+      assign material_label = s.label_wood
+      assign title = s.title_wood
+    endif
+    assign title = title | default: '[size] Deck Kit' | replace: '[size]', size_label
+    assign tag = title_tag | default: 'h2'
+    assign amount = disc | money_without_trailing_zeros
+    assign badge = s.badge_pattern | default: 'Save [amount]' | replace: '[amount]', amount
+    assign area_text = s.area_pattern | default: '[area] sq ft' | replace: '[area]', area
+    assign size_value = w | times: l
+  -%}
+  <article
+    class="size-card"
+    data-size-card
+    data-material="{{ material_key }}"
+    data-series="{% if is_compact %}compact{% else %}standard{% endif %}"
+    data-size="{{ size_value }}"
+    data-price="{% if promo %}{{ sale }}{% else %}{{ price }}{% endif %}"
+    data-index="{{ index }}"
+  >
+    <div class="size-card__media">
+      {%- if card_image != blank -%}
+        {% render 'responsive-image',
+          image: card_image,
+          widths: '360,540,720,900',
+          sizes: '(min-width: 1440px) 302px, (min-width: 750px) calc((100vw - 230px) / 4), calc(100vw - 34px)',
+          class: 'size-card__img'
+        %}
+      {%- endif -%}
+      {%- if promo or is_compact -%}
+        <div class="size-card__badges">
+          {%- if promo -%}<span class="size-card__badge size-card__badge--sale">{{ badge | escape }}</span>{%- endif -%}
+          {%- if is_compact and s.compact_label != blank -%}<span class="size-card__badge">{{ s.compact_label | escape }}</span>{%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+    <div class="size-card__body">
+      {%- if material_label != blank -%}
+        <p class="size-card__material">{{ material_label | escape }}</p>
+      {%- endif -%}
+      <{{ tag }} class="size-card__title"><a class="size-card__link" href="{{ url }}">{{ title | escape }}</a></{{ tag }}>
+      <ul class="size-card__specs">
+        <li>
+          {%- liquid
+            assign ih = 24
+            if l > 0
+              assign ih = w | times: 24.0 | divided_by: l
+            endif
+            assign iy = 26 | minus: ih | divided_by: 2.0
+          -%}
+          <svg class="size-card__spec-area" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><rect x="1" y="{{ iy }}" width="24" height="{{ ih }}" rx="1.5"></rect></svg>
+          {{ area_text }}
+        </li>
+        {%- if ds.build_label.value != blank -%}
+          <li>
+            <svg class="size-card__spec-time" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>
+            {{ ds.build_label.value | escape }}
+          </li>
+        {%- endif -%}
+      </ul>
+
+      {%- if variants.size > 1 -%}
+        {%- liquid
+          assign color_option = null
+          for option in product.options_with_values
+            assign oname = option.name | downcase
+            if oname contains 'colo'
+              assign color_option = option
+            endif
+          endfor
+        -%}
+        {%- if color_option != blank -%}
+          <div class="size-card__swatches" role="group" aria-label="{{ s.swatch_label | escape }}">
+            {%- for v in variants -%}
+              {%- liquid
+                assign vcolor = null
+                for value in color_option.values
+                  if v.options contains value.name
+                    assign vcolor = value
+                  endif
+                endfor
+                assign vimg = v.image | default: v.metafields.custom.variant_image.value
+              -%}
+              {%- if vcolor != blank -%}
+                <button
+                  type="button"
+                  class="size-card__swatch"
+                  aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                  {% if vimg != blank %}data-image="{{ vimg | image_url: width: 720 }}"{% endif %}
+                  {% if vcolor.swatch.color != blank %}style="--swatch: {{ vcolor.swatch.color }}"{% elsif vcolor.swatch.image != blank %}style="--swatch: url({{ vcolor.swatch.image | image_url: width: 36 }})"{% endif %}
+                >
+                  <span class="size-card__swatch-dot" aria-hidden="true"></span>
+                  {{ vcolor.name | escape }}
+                </button>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      {%- endif -%}
+
+      <div class="size-card__foot">
+        <div class="size-card__price">
+          {%- if promo -%}
+            <span class="visually-hidden">{{ 'products.product.price.sale_price' | t }}</span>
+            <span class="size-card__now">{{ sale | money_without_trailing_zeros }}</span>
+            <span class="visually-hidden">{{ 'products.product.price.regular_price' | t }}</span>
+            <s class="size-card__was">{{ price | money_without_trailing_zeros }}</s>
+            <span class="size-card__code">{{ s.code_label | escape }} <b>{{ settings.promo_code | escape }}</b></span>
+          {%- else -%}
+            <span class="size-card__now">{{ price | money_without_trailing_zeros }}</span>
+          {%- endif -%}
+        </div>
+        <span class="size-card__cta" aria-hidden="true">{% render 'icon', name: 'arrow', size: 18 %}</span>
+      </div>
+    </div>
+  </article>
+{%- endif -%}

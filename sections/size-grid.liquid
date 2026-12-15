@@ -1,0 +1,427 @@
+{% comment %}
+  size-grid (#35) — deck sizes as shop cards (card mode: BySize, material pages) or footprint tiles
+  (tile mode: material pages "by size", size pages "other sizes" with the current tile).
+  Templates: collection.deck-sizes, collection.deck-material, collection.deck-size-master.
+  Data: section setting size_pages (metaobject_list → deck_size_page) or, with source "auto", the page's
+  deck_material.sizes (collection.metafields.custom.deck_material, or the deck_material of the size page's
+  collection.metafields.custom.deck_size). Prices come from the linked variant (snippet size-card).
+  Depends on: snippets size-card, deck-tokens, section-heading-free markup, icon, button (core), section-style (core),
+  json-ld-itemlist; assets section-size-grid.css, size-grid.js (tabs filter, sort, count, swatches).
+{% endcomment %}
+{{ 'section-size-grid.css' | asset_url | stylesheet_tag }}
+{%- render 'section-style', section: section -%}
+
+{%- liquid
+  assign ss = section.settings
+  assign ds = collection.metafields.custom.deck_size.value
+  assign dm = collection.metafields.custom.deck_material.value
+  if dm == blank and ds != blank
+    assign dm = ds.deck_material.value
+  endif
+
+  assign items = ss.size_pages
+  assign all_mode = false
+  if ss.source == 'auto' and dm != blank and dm.sizes.value != blank
+    assign items = dm.sizes.value
+  elsif ss.source == 'all' or ss.source == 'auto' and items == blank
+    comment
+      Every deck material's sizes, wood materials first, then composite (each in its editorial order).
+    endcomment
+    assign wood_sizes = null
+    assign comp_sizes = null
+    for m in metaobjects.deck_material.values
+      assign m_name = m.name.value | downcase
+      assign m_sizes = m.sizes.value
+      if m_sizes == blank
+        continue
+      endif
+      if m_name contains 'compos'
+        if comp_sizes == blank
+          assign comp_sizes = m_sizes
+        else
+          assign comp_sizes = comp_sizes | concat: m_sizes
+        endif
+      else
+        if wood_sizes == blank
+          assign wood_sizes = m_sizes
+        else
+          assign wood_sizes = wood_sizes | concat: m_sizes
+        endif
+      endif
+    endfor
+    assign all_mode = true
+    if wood_sizes != blank and comp_sizes != blank
+      assign items = wood_sizes | concat: comp_sizes
+    elsif wood_sizes != blank
+      assign items = wood_sizes
+    elsif comp_sizes != blank
+      assign items = comp_sizes
+    endif
+  endif
+
+  assign mode = ss.card_style
+  assign heading_tag = ss.heading_tag | default: 'h2'
+  assign title_tag = 'h3'
+  if heading_tag == 'h1'
+    assign title_tag = 'h2'
+  endif
+
+  assign heading = ss.heading
+  assign intro = ss.text
+  if ss.use_page_data and dm != blank and ds == blank and mode == 'card'
+    if dm.h1.value != blank
+      assign heading = dm.h1.value
+    endif
+    if dm.intro.value != blank
+      assign intro = dm.intro.value
+    endif
+  endif
+
+  assign total = 0
+  assign n_wood = 0
+  assign n_composite = 0
+  assign n_compact = 0
+  for item in items
+    assign total = total | plus: 1
+    assign mt = item.material.value | append: ' ' | append: item.deck_material.value.name.value | append: ' ' | append: item.product.value.title | downcase
+    if mt contains 'compos'
+      assign n_composite = n_composite | plus: 1
+    else
+      assign n_wood = n_wood | plus: 1
+    endif
+    if item.width.value < 12
+      assign n_compact = n_compact | plus: 1
+    endif
+  endfor
+  assign n_standard = total | minus: n_compact
+-%}
+
+<size-grid
+  class="size-grid size-grid--{{ mode }} scheme-{{ ss.color_scheme }}"
+  {% if ss.anchor_id != blank %}id="{{ ss.anchor_id | handle }}"{% endif %}
+>
+  <div class="size-grid__inner">
+    {%- capture eyebrow -%}{%- render 'deck-tokens', text: ss.eyebrow, ds: ds, dm: dm -%}{%- endcapture -%}
+    {%- capture heading_text -%}{%- render 'deck-tokens', text: heading, ds: ds, dm: dm -%}{%- endcapture -%}
+    {%- capture intro_text -%}{%- render 'deck-tokens', text: intro, ds: ds, dm: dm -%}{%- endcapture -%}
+
+    <header class="size-grid__header">
+      <div class="size-grid__intro">
+        {%- if eyebrow != blank -%}
+          {%- if ss.eyebrow_link != blank -%}
+            <a class="size-grid__eyebrow" href="{{ ss.eyebrow_link }}">{{ eyebrow | escape }}</a>
+          {%- else -%}
+            <p class="size-grid__eyebrow">{{ eyebrow | escape }}</p>
+          {%- endif -%}
+        {%- endif -%}
+        {%- if heading_text != blank -%}
+          <{{ heading_tag }} class="size-grid__title">{{ heading_text | escape }}</{{ heading_tag }}>
+        {%- endif -%}
+        {%- if intro_text != blank -%}
+          <div class="size-grid__text">{{ intro_text }}</div>
+        {%- endif -%}
+      </div>
+
+      {%- assign usps = section.blocks | where: 'type', 'usp' -%}
+      {%- if usps.size > 0 -%}
+        <ul class="size-grid__usps">
+          {%- for block in usps -%}
+            <li class="size-grid__usp" {{ block.shopify_attributes }}>
+              <span class="size-grid__usp-icon" aria-hidden="true">{% render 'icon', name: block.settings.icon, size: 20 %}</span>
+              <span class="size-grid__usp-text">
+                <strong>{{ block.settings.title | escape }}</strong>
+                <span>{{ block.settings.text | escape }}</span>
+              </span>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </header>
+
+    {%- if items == blank or total == 0 -%}
+      {%- if request.design_mode -%}
+        <p class="size-grid__placeholder">[To be supplied] Choose deck size pages in the section settings, or add sizes to the page's deck material.</p>
+      {%- endif -%}
+    {%- elsif mode == 'card' -%}
+      {%- assign tabs = section.blocks | where: 'type', 'tab' -%}
+      {%- if ss.show_toolbar -%}
+        <div class="size-grid__toolbar">
+          {%- if tabs.size > 0 -%}
+            <div class="size-grid__tabs" role="group" aria-label="{{ ss.filter_label | escape }}">
+              {%- assign first_shown = true -%}
+              {%- for block in tabs -%}
+                {%- liquid
+                  case block.settings.filter
+                    when 'wood'
+                      assign n = n_wood
+                    when 'composite'
+                      assign n = n_composite
+                    when 'compact'
+                      assign n = n_compact
+                    when 'standard'
+                      assign n = n_standard
+                    else
+                      assign n = total
+                  endcase
+                -%}
+                {%- if n > 0 -%}
+                  <button
+                    type="button"
+                    class="size-grid__tab"
+                    data-filter="{{ block.settings.filter }}"
+                    aria-pressed="{% if first_shown %}true{% else %}false{% endif %}"
+                    {{ block.shopify_attributes }}
+                  >
+                    {{- block.settings.label | escape -}}
+                    <span class="size-grid__tab-count">{{ n }}</span>
+                  </button>
+                  {%- assign first_shown = false -%}
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+          <label class="size-grid__sort">
+            <span class="visually-hidden">{{ ss.sort_label | escape }}</span>
+            <select data-sort>
+              {%- assign sort_labels = ss.sort_options | newline_to_br | split: '<br />' -%}
+              {%- assign sort_values = 'featured,size-asc,size-desc,price-asc,price-desc' | split: ',' -%}
+              {%- for v in sort_values -%}
+                {%- assign sl = sort_labels[forloop.index0] | strip -%}
+                {%- if sl != blank -%}<option value="{{ v }}">{{ sl | escape }}</option>{%- endif -%}
+              {%- endfor -%}
+            </select>
+          </label>
+        </div>
+        <p class="size-grid__count" role="status"><span data-count>{{ total }}</span> {{ ss.count_label | escape }}</p>
+      {%- endif -%}
+
+      <div class="size-grid__grid" data-grid>
+        {%- liquid
+          comment
+            Featured order: the list order; with "all materials", standard wood sizes, then composite, then compact.
+          endcomment
+          assign passes = 'list'
+          if all_mode
+            assign passes = 'wood,composite,compact'
+          endif
+          assign passes = passes | split: ','
+          assign idx = 0
+        -%}
+        {%- for pass in passes -%}
+          {%- for item in items -%}
+            {%- liquid
+              assign show = true
+              if pass != 'list'
+                assign it_mt = item.material.value | append: ' ' | append: item.deck_material.value.name.value | append: ' ' | append: item.product.value.title | downcase
+                assign it_compact = false
+                if item.width.value < 12
+                  assign it_compact = true
+                endif
+                assign show = false
+                if pass == 'compact' and it_compact
+                  assign show = true
+                elsif pass == 'composite' and it_compact == false and it_mt contains 'compos'
+                  assign show = true
+                elsif pass == 'wood' and it_compact == false
+                  unless it_mt contains 'compos'
+                    assign show = true
+                  endunless
+                endif
+              endif
+            -%}
+            {%- if show -%}
+              {%- assign idx = idx | plus: 1 -%}
+              {% render 'size-card', ds: item, mode: 'card', title_tag: title_tag, s: ss, index: idx %}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endfor -%}
+      </div>
+      <p class="size-grid__empty" data-empty hidden>{{ ss.empty_text | escape }}</p>
+    {%- else -%}
+      {%- liquid
+        assign current_id = ds.system.id
+        assign groups = 'standard,compact' | split: ','
+      -%}
+      {%- for group in groups -%}
+        {%- liquid
+          if group == 'compact'
+            assign group_n = n_compact
+            assign group_label = ss.group_compact
+          else
+            assign group_n = n_standard
+            assign group_label = ss.group_standard
+          endif
+        -%}
+        {%- if group_n > 0 -%}
+          <div class="size-grid__group">
+            {%- if group_label != blank -%}
+              <h3 class="size-grid__group-title">{{ group_label | escape }}<i aria-hidden="true"></i></h3>
+            {%- endif -%}
+            <div class="size-grid__tiles">
+              {%- for item in items -%}
+                {%- liquid
+                  assign is_compact = false
+                  if item.width.value < 12
+                    assign is_compact = true
+                  endif
+                  assign show = false
+                  if group == 'compact' and is_compact
+                    assign show = true
+                  elsif group == 'standard' and is_compact == false
+                    assign show = true
+                  endif
+                  assign is_current = false
+                  if current_id != blank and item.system.id == current_id
+                    assign is_current = true
+                  endif
+                -%}
+                {%- if show -%}
+                  {% render 'size-card', ds: item, mode: 'tile', current: is_current, tile_link: ss.tile_link, s: ss %}
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+
+      {%- capture all_label -%}{%- render 'deck-tokens', text: ss.all_link_label, ds: ds, dm: dm -%}{%- endcapture -%}
+      {%- assign all_url = ss.all_link | default: dm.collection.value.url -%}
+      {%- if ds != blank and all_label != blank and all_url != blank -%}
+        <a class="size-grid__all" href="{{ all_url }}">{{ all_label | escape }}{% render 'icon', name: 'arrow', size: 14 %}</a>
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'cta_box' -%}
+        <div class="size-grid__cta" {{ block.shopify_attributes }}>
+          <div class="size-grid__cta-text">
+            <h3 class="size-grid__cta-title">{{ block.settings.heading | escape }}</h3>
+            {%- if block.settings.text != blank -%}<p>{{ block.settings.text | escape }}</p>{%- endif -%}
+          </div>
+          {%- if block.settings.button_label != blank -%}
+            {% render 'button', label: block.settings.button_label, link: block.settings.button_link, style: 'light', class: 'size-grid__cta-button' %}
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</size-grid>
+
+{%- if mode == 'card' and ss.emit_itemlist and total > 0 -%}
+  {%- capture list_name -%}{%- render 'deck-tokens', text: heading, ds: ds, dm: dm -%}{%- endcapture -%}
+  {% render 'json-ld-itemlist', size_pages: items, name: list_name %}
+  {%- if heading_tag == 'h1' and collection != blank -%}
+    {%- liquid
+      assign crumbs = collection.title
+      if ss.breadcrumb_parent != blank
+        assign crumbs = ss.breadcrumb_parent | append: '::' | append: collection.title
+      endif
+    -%}
+    {% render 'json-ld-breadcrumbs', items: crumbs %}
+  {%- endif -%}
+{%- endif -%}
+
+<script src="{{ 'size-grid.js' | asset_url }}" defer="defer"></script>
+
+{% schema %}
+{
+  "name": "Size grid",
+  "tag": "section",
+  "class": "section section--size-grid",
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "info": "Small line above the heading. Tokens: [size], [material].", "default": "Shop by size" },
+    { "type": "url", "id": "eyebrow_link", "label": "Eyebrow link", "info": "Optional: turns the eyebrow into a link (e.g. back to Deck kits by material)." },
+    { "type": "text", "id": "heading", "label": "Heading", "info": "Section heading. Tokens: [size], [material], [area].", "default": "Deck Kits by Size" },
+    { "type": "select", "id": "heading_tag", "label": "Heading tag", "info": "Use H1 only when this is the page's first heading (By size, material pages).", "default": "h1",
+      "options": [ { "value": "h1", "label": "H1" }, { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }, { "value": "h4", "label": "H4" }, { "value": "p", "label": "Paragraph" } ] },
+    { "type": "richtext", "id": "text", "label": "Intro", "info": "Text under the heading. Tokens allowed.", "default": "<p>Every A-DIY deck kit, size by size. Pressure-treated wood from 6x12 to 16x28, composite from 12x12 to 16x28 — each one engineered to fit, delivered in 10–14 business days and built with just a drill.</p>" },
+    { "type": "checkbox", "id": "use_page_data", "label": "Use the material's heading and intro", "info": "On material collections, the deck_material h1 and intro replace the heading and intro above.", "default": true },
+    { "type": "header", "content": "Data" },
+    { "type": "select", "id": "source", "label": "Sizes source", "info": "Auto: the page's deck material sizes (material and size pages), else the list below, else every material's sizes. All: every deck material's sizes, wood first (By size hub).", "default": "auto",
+      "options": [ { "value": "auto", "label": "Auto (page data, then list, then all)" }, { "value": "list", "label": "List below" }, { "value": "all", "label": "All deck materials" } ] },
+    { "type": "metaobject_list", "id": "size_pages", "metaobject_type": "deck_size_page", "label": "Deck size pages", "info": "Sizes shown in this order. Leave empty to use the page data or all materials." },
+    { "type": "checkbox", "id": "emit_itemlist", "label": "Output ItemList structured data", "info": "Card mode only: lists the size pages for search engines.", "default": true },
+    { "type": "text", "id": "breadcrumb_parent", "label": "Breadcrumb parent", "info": "Structured-data breadcrumb before this collection, as Label|/url (e.g. Deck Kits by Material|/collections/deck-kits-by-material). Output with an H1 heading only." },
+    { "type": "header", "content": "Layout" },
+    { "type": "select", "id": "card_style", "label": "Card style", "info": "Card: shop cards with price. Tile: footprint tiles grouped by series.", "default": "card",
+      "options": [ { "value": "card", "label": "Card" }, { "value": "tile", "label": "Tile" } ] },
+    { "type": "checkbox", "id": "show_toolbar", "label": "Show filter tabs, sort and count", "info": "Card mode only.", "default": true },
+    { "type": "select", "id": "tile_link", "label": "Tile link", "info": "Tile mode: open the size page, or the product with that size selected.", "default": "page",
+      "options": [ { "value": "page", "label": "Size page" }, { "value": "product", "label": "Product with size" } ] },
+    { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id for in-page links (e.g. sizes for #sizes)." },
+    { "type": "header", "content": "Card copy" },
+    { "type": "text", "id": "label_wood", "label": "Material label: wood", "info": "Small label above wood card titles.", "default": "Pressure-treated wood" },
+    { "type": "text", "id": "label_composite", "label": "Material label: composite", "info": "Small label above composite card titles.", "default": "Composite" },
+    { "type": "text", "id": "title_wood", "label": "Card title: wood", "info": "[size] becomes e.g. 12×12.", "default": "[size] Wood Deck Kit" },
+    { "type": "text", "id": "title_composite", "label": "Card title: composite", "info": "[size] becomes e.g. 12×12.", "default": "[size] Composite Deck Kit" },
+    { "type": "text", "id": "badge_pattern", "label": "Sale badge", "info": "Shown when the variant has a discount_value. [amount] = that discount.", "default": "Save [amount]" },
+    { "type": "text", "id": "compact_label", "label": "Compact badge", "info": "Badge on compact-series cards.", "default": "Compact" },
+    { "type": "text", "id": "code_label", "label": "Promo code text", "info": "Shown before the promo code from theme settings.", "default": "with code" },
+    { "type": "text", "id": "area_pattern", "label": "Area text", "info": "[area] = square feet.", "default": "[area] sq ft" },
+    { "type": "text", "id": "swatch_label", "label": "Colour swatches label", "info": "Screen-reader label of the composite colour swatches.", "default": "Colour" },
+    { "type": "header", "content": "Toolbar copy" },
+    { "type": "text", "id": "filter_label", "label": "Filter group label", "info": "Screen-reader label of the tabs.", "default": "Filter deck kits" },
+    { "type": "text", "id": "sort_label", "label": "Sort label", "info": "Screen-reader label of the sort menu.", "default": "Sort deck kits" },
+    { "type": "textarea", "id": "sort_options", "label": "Sort options", "info": "Five lines, in this order: featured, size small to large, size large to small, price low to high, price high to low. A blank line hides that option.", "default": "Sort: Featured\nSize: small to large\nSize: large to small\nPrice: low to high\nPrice: high to low" },
+    { "type": "text", "id": "count_label", "label": "Count label", "info": "After the number of visible kits.", "default": "deck kits" },
+    { "type": "text", "id": "empty_text", "label": "Empty message", "info": "Shown when a tab has no kits.", "default": "No deck kits to show yet." },
+    { "type": "header", "content": "Tile copy" },
+    { "type": "text", "id": "group_standard", "label": "Standard series heading", "info": "Tile mode group heading.", "default": "Standard series" },
+    { "type": "text", "id": "group_compact", "label": "Compact series heading", "info": "Tile mode group heading (hidden when there are no compact sizes).", "default": "Compact series" },
+    { "type": "text", "id": "current_label", "label": "Current tile label", "info": "Tag on the tile of the size page being viewed.", "default": "This page" },
+    { "type": "text", "id": "all_link_label", "label": "See-all link", "info": "Size pages only. Tokens: [material].", "default": "See all [material] deck kits" },
+    { "type": "url", "id": "all_link", "label": "See-all link URL", "info": "Blank: the deck material's collection." },
+    { "type": "header", "content": "Style" },
+    { "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Section background from the palette.", "default": "surface",
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface grey" }, { "value": "brand-soft", "label": "Brand soft" }, { "value": "brand", "label": "Brand" }, { "value": "ink", "label": "Ink" } ] },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 56 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 88 },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "info": "Phone px.", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (phone)", "info": "Phone px.", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 64 }
+  ],
+  "blocks": [
+    {
+      "type": "usp",
+      "name": "USP tile",
+      "limit": 4,
+      "settings": [
+        { "type": "select", "id": "icon", "label": "Icon", "info": "Icon in the round badge.", "default": "truck",
+          "options": [ { "value": "truck", "label": "Truck" }, { "value": "tool", "label": "Tool" }, { "value": "check", "label": "Check" }, { "value": "chat", "label": "Chat" }, { "value": "shield", "label": "Shield" }, { "value": "phone", "label": "Phone" } ] },
+        { "type": "text", "id": "title", "label": "Title", "info": "Bold first line.", "default": "Delivered in 10–14 days" },
+        { "type": "text", "id": "text", "label": "Text", "info": "Second line.", "default": "Packed in order of use" }
+      ]
+    },
+    {
+      "type": "tab",
+      "name": "Filter tab",
+      "limit": 6,
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "info": "Tab text; the count is added automatically. Tabs with no kits are hidden.", "default": "All sizes" },
+        { "type": "select", "id": "filter", "label": "Filter", "info": "Which cards the tab shows.", "default": "all",
+          "options": [ { "value": "all", "label": "All" }, { "value": "wood", "label": "Pressure-treated wood" }, { "value": "composite", "label": "Composite" }, { "value": "compact", "label": "Compact series" }, { "value": "standard", "label": "Standard series" } ] }
+      ]
+    },
+    {
+      "type": "cta_box",
+      "name": "CTA box",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "info": "Box heading (H3).", "default": "Don’t see your size? We build many more." },
+        { "type": "text", "id": "text", "label": "Text", "info": "Box text.", "default": "Plenty of sizes aren’t listed here. Chat with a deck specialist to find out what we can build for your yard." },
+        { "type": "text", "id": "button_label", "label": "Button label", "info": "Blank hides the button.", "default": "Chat now" },
+        { "type": "text", "id": "button_link", "label": "Button link", "info": "A URL, or #chat to open the chat.", "default": "#chat" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Size grid",
+      "blocks": [
+        { "type": "usp" },
+        { "type": "tab" }
+      ]
+    }
+  ]
+}
+{% endschema %}

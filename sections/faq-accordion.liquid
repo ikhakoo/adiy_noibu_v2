@@ -1,0 +1,237 @@
+{% comment %}
+  faq-accordion (#27) — question/answer list with one answer open at a time (I-48..I-51).
+  Layouts: centred (State/City, first item open, chevron), split (RV, DvP, Financing, Partners, landing: heading
+  column + list, +/−), aside (Material/Size pages: heading + brand "Still have a question?" card, items as white
+  cards with a round sign that turns 45°, all closed).
+  Data: source "auto" = the page's FAQ list (deck_size_page.faqs, then deck_material.faqs, then page custom.faqs),
+  else the `faqs` list setting, else `item` blocks. FAQPage JSON-LD from the same list (json-ld-faq, core).
+  Templates: collection.deck-material, collection.deck-size-master (aside); others by the location/content builds.
+  Depends on: assets/adiy-accordion.js (home build: <adiy-accordion>, [data-acc-item]/[data-acc-trigger]/[data-acc-panel]),
+  section-style, button, icon, json-ld-faq (core), deck-tokens; assets/section-faq-accordion.css.
+{% endcomment %}
+{{ 'section-faq-accordion.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'adiy-accordion.js' | asset_url }}" defer="defer"></script>
+{%- render 'section-style', section: section -%}
+
+{%- liquid
+  assign ss = section.settings
+  assign ds = collection.metafields.custom.deck_size.value
+  assign dm = collection.metafields.custom.deck_material.value
+  if dm == blank and ds != blank
+    assign dm = ds.deck_material.value
+  endif
+
+  assign faqs = null
+  if ss.source == 'auto'
+    if ds != blank and ds.faqs.value != blank
+      assign faqs = ds.faqs.value
+    elsif dm != blank and dm.faqs.value != blank
+      assign faqs = dm.faqs.value
+    elsif page.metafields.custom.faqs.value != blank
+      assign faqs = page.metafields.custom.faqs.value
+    endif
+  endif
+  if faqs == blank and ss.faqs != blank
+    assign faqs = ss.faqs
+  endif
+  assign item_blocks = section.blocks | where: 'type', 'item'
+  assign use_blocks = false
+  if faqs == blank
+    assign use_blocks = true
+  endif
+
+  assign layout = ss.layout
+  assign first_open = false
+  if layout != 'aside' and ss.first_open
+    assign first_open = true
+  endif
+  assign q_tag = ss.question_tag | default: 'h3'
+  assign icon_style = ss.icon_style | default: 'plus'
+  if layout == 'centred'
+    assign icon_style = 'chevron'
+  endif
+-%}
+
+<div
+  class="faq-acc faq-acc--{{ layout }} faq-acc--{{ ss.type_scale | default: 'default' }}{% if ss.boxed %} faq-acc--boxed{% endif %} scheme-{{ ss.color_scheme }}"
+  {% if ss.anchor_id != blank %}id="{{ ss.anchor_id | handle }}"{% endif %}
+>
+  <div class="faq-acc__inner">
+    {%- capture eyebrow -%}{%- render 'deck-tokens', text: ss.eyebrow, ds: ds, dm: dm -%}{%- endcapture -%}
+    {%- capture heading -%}{%- render 'deck-tokens', text: ss.heading, ds: ds, dm: dm -%}{%- endcapture -%}
+    <div class="faq-acc__head">
+      {%- if eyebrow != blank -%}<p class="faq-acc__eyebrow">{{ eyebrow | escape }}</p>{%- endif -%}
+      {%- if heading != blank -%}
+        <{{ ss.heading_tag }} class="faq-acc__heading">{{ heading | escape }}</{{ ss.heading_tag }}>
+      {%- endif -%}
+      {%- if ss.text != blank -%}<div class="faq-acc__text">{{ ss.text }}</div>{%- endif -%}
+      {%- if ss.show_contact_links -%}
+        {%- assign email = settings[ss.contact_email_source] | default: settings.email -%}
+        <ul class="faq-acc__contact">
+          {%- if settings.phone_display != blank -%}
+            <li><a href="tel:{{ settings.phone_tel | default: settings.phone_display }}">{% render 'icon', name: 'phone', size: 18 %}{{ settings.phone_display | escape }}</a></li>
+          {%- endif -%}
+          {%- if email != blank -%}
+            <li><a href="mailto:{{ email }}">{% render 'icon', name: 'mail', size: 18 %}{{ email | escape }}</a></li>
+          {%- endif -%}
+          {%- if ss.chat_label != blank -%}
+            <li><a href="{{ settings.chat_selector | default: '#chat' }}" data-chat>{% render 'icon', name: 'chat', size: 18 %}{{ ss.chat_label | escape }}</a></li>
+          {%- endif -%}
+        </ul>
+      {%- endif -%}
+      {%- if ss.button_label != blank -%}
+        <div class="faq-acc__button">{% render 'button', label: ss.button_label, link: ss.button_link, style: ss.button_style %}</div>
+      {%- endif -%}
+
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when 'aside_card' -%}
+            {%- capture card_text -%}{%- render 'deck-tokens', text: block.settings.text, ds: ds, dm: dm -%}{%- endcapture -%}
+            <div class="faq-acc__card" {{ block.shopify_attributes }}>
+              {%- if block.settings.eyebrow != blank -%}<p class="faq-acc__card-eyebrow">{{ block.settings.eyebrow | escape }}</p>{%- endif -%}
+              {%- if block.settings.heading != blank -%}<h3 class="faq-acc__card-heading">{{ block.settings.heading | escape }}</h3>{%- endif -%}
+              {%- if card_text != blank -%}<p class="faq-acc__card-text">{{ card_text | escape }}</p>{%- endif -%}
+              <ul class="faq-acc__card-links">
+                {%- if block.settings.show_phone and settings.phone_display != blank -%}
+                  <li><a href="tel:{{ settings.phone_tel | default: settings.phone_display }}">{% render 'icon', name: 'phone', size: 18 %}{{ settings.phone_display | escape }}</a></li>
+                {%- endif -%}
+                {%- if block.settings.chat_label != blank -%}
+                  <li><a href="{{ settings.chat_selector | default: '#chat' }}" data-chat>{% render 'icon', name: 'chat', size: 18 %}{{ block.settings.chat_label | escape }}</a></li>
+                {%- endif -%}
+              </ul>
+            </div>
+          {%- when 'button' -%}
+            <div class="faq-acc__button" {{ block.shopify_attributes }}>
+              {% render 'button', label: block.settings.label, link: block.settings.link, style: block.settings.style %}
+            </div>
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+
+    <adiy-accordion class="faq-acc__list" data-exclusive="true" data-first-open="false">
+      {%- if use_blocks -%}
+        {%- for block in item_blocks -%}
+          {%- capture q -%}{%- render 'deck-tokens', text: block.settings.question, ds: ds, dm: dm -%}{%- endcapture -%}
+          {%- capture a -%}{%- render 'deck-tokens', text: block.settings.answer, ds: ds, dm: dm -%}{%- endcapture -%}
+          {%- liquid
+            assign is_open = false
+            if first_open and forloop.first
+              assign is_open = true
+            endif
+          -%}
+          {%- render 'faq-acc-item', question: q, answer: a, id: block.id, q_tag: q_tag, icon_style: icon_style, open: is_open, attrs: block.shopify_attributes -%}
+        {%- endfor -%}
+      {%- else -%}
+        {%- for faq in faqs -%}
+          {%- liquid
+            assign q = faq.question.value
+            if faq.answer.type contains 'rich_text'
+              assign a = faq.answer | metafield_tag
+            else
+              assign a = faq.answer.value
+            endif
+            assign item_id = section.id | append: '-' | append: forloop.index
+            assign is_open = false
+            if first_open and forloop.first
+              assign is_open = true
+            endif
+          -%}
+          {%- render 'faq-acc-item', question: q, answer: a, id: item_id, q_tag: q_tag, icon_style: icon_style, open: is_open -%}
+        {%- endfor -%}
+      {%- endif -%}
+    </adiy-accordion>
+  </div>
+</div>
+
+{%- if ss.emit_json_ld -%}
+  {%- if use_blocks -%}
+    {% render 'json-ld-faq', items: item_blocks %}
+  {%- else -%}
+    {% render 'json-ld-faq', items: faqs %}
+  {%- endif -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "FAQ accordion",
+  "tag": "section",
+  "class": "section section--faq-accordion",
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "info": "Small line above the heading. Tokens: [size], [material].", "default": "[material] deck FAQ" },
+    { "type": "text", "id": "heading", "label": "Heading", "info": "Tokens: [size], [material].", "default": "Frequently Asked Questions About [material] Deck Kits" },
+    { "type": "richtext", "id": "text", "label": "Text", "info": "Optional text under the heading (split layout)." },
+    { "type": "text", "id": "button_label", "label": "Button label", "info": "Optional button under the heading (split layout)." },
+    { "type": "text", "id": "button_link", "label": "Button link", "info": "A URL, or #chat to open the chat." },
+    { "type": "select", "id": "button_style", "label": "Button style", "info": "Style of the button.", "default": "outline",
+      "options": [ { "value": "primary", "label": "Primary" }, { "value": "outline", "label": "Outline" }, { "value": "pill", "label": "Pill" } ] },
+    { "type": "checkbox", "id": "show_contact_links", "label": "Show contact links", "info": "Phone, email and chat links under the heading (from theme settings).", "default": false },
+    { "type": "select", "id": "contact_email_source", "label": "Email to show", "info": "Which theme-settings email the contact links use.", "default": "email",
+      "options": [ { "value": "email", "label": "Store email" }, { "value": "partners_email", "label": "Partners email" } ] },
+    { "type": "text", "id": "chat_label", "label": "Chat link label", "info": "Contact links: blank hides the chat link.", "default": "Start a live chat" },
+    { "type": "header", "content": "Data" },
+    { "type": "select", "id": "source", "label": "Questions source", "info": "Auto: the page's FAQ list (size page, deck material, or page custom.faqs), then the list below, then Question blocks.", "default": "auto",
+      "options": [ { "value": "auto", "label": "Auto (page data)" }, { "value": "list", "label": "List / blocks" } ] },
+    { "type": "metaobject_list", "id": "faqs", "metaobject_type": "state_seo_faq", "label": "FAQ items", "info": "Used when the page has no FAQ list." },
+    { "type": "checkbox", "id": "emit_json_ld", "label": "Output FAQPage structured data", "info": "Only one FAQ section per page should output it.", "default": true },
+    { "type": "header", "content": "Layout" },
+    { "type": "select", "id": "layout", "label": "Layout", "info": "Centred list, split (heading left), or aside (heading + contact card left).", "default": "aside",
+      "options": [ { "value": "centred", "label": "Centred" }, { "value": "split", "label": "Split" }, { "value": "aside", "label": "Aside" } ] },
+    { "type": "select", "id": "icon_style", "label": "Toggle icon", "info": "Plus turns into a cross (aside) or minus (split); the centred layout always uses a chevron.", "default": "plus",
+      "options": [ { "value": "plus", "label": "Plus" }, { "value": "chevron", "label": "Chevron" } ] },
+    { "type": "checkbox", "id": "boxed", "label": "Boxed", "info": "Puts the section content in a rounded card.", "default": false },
+    { "type": "select", "id": "type_scale", "label": "Type scale", "info": "Compact uses smaller headings (Partners, Financing).", "default": "default",
+      "options": [ { "value": "default", "label": "Default" }, { "value": "compact", "label": "Compact" } ] },
+    { "type": "checkbox", "id": "first_open", "label": "Open the first answer", "info": "Centred and split layouts only; aside starts closed.", "default": true },
+    { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id for in-page links (e.g. faq)." },
+    { "type": "header", "content": "Style" },
+    { "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Section background from the palette.", "default": "surface",
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface grey" }, { "value": "brand-soft", "label": "Brand soft" } ] },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 112 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 112 },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "info": "Phone px.", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 72 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (phone)", "info": "Phone px.", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 72 },
+    { "type": "header", "content": "SEO" },
+    { "type": "select", "id": "heading_tag", "label": "Heading tag", "info": "Section heading level.", "default": "h2",
+      "options": [ { "value": "h1", "label": "H1" }, { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }, { "value": "h4", "label": "H4" }, { "value": "p", "label": "Paragraph" } ] },
+    { "type": "select", "id": "question_tag", "label": "Question tag", "info": "Wrapper of each question (H3 under an H2 heading).", "default": "h3",
+      "options": [ { "value": "h3", "label": "H3" }, { "value": "h4", "label": "H4" }, { "value": "p", "label": "Paragraph" }, { "value": "span", "label": "Span" } ] }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Question",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "info": "Tokens: [size], [material]." },
+        { "type": "richtext", "id": "answer", "label": "Answer", "info": "Answer text. Leave the item out rather than inventing an answer." }
+      ]
+    },
+    {
+      "type": "aside_card",
+      "name": "Contact card",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "eyebrow", "label": "Eyebrow", "info": "Small line at the top of the card.", "default": "Still have a question?" },
+        { "type": "text", "id": "heading", "label": "Heading", "info": "Card heading (H3).", "default": "Talk to an A-DIY deck specialist" },
+        { "type": "textarea", "id": "text", "label": "Text", "info": "Tokens: [size], [material].", "default": "Send a photo of your yard and we will tell you which size fits, how high it should sit and what it will cost delivered." },
+        { "type": "checkbox", "id": "show_phone", "label": "Show phone", "info": "Number from theme settings (Contact).", "default": true },
+        { "type": "text", "id": "chat_label", "label": "Chat link label", "info": "Opens the chat. Blank hides it.", "default": "Start a live chat" }
+      ]
+    },
+    {
+      "type": "button",
+      "name": "Button",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "info": "Split layout button under the heading.", "default": "Chat with us" },
+        { "type": "text", "id": "link", "label": "Link", "info": "A URL, or #chat to open the chat.", "default": "#chat" },
+        { "type": "select", "id": "style", "label": "Style", "info": "Button style.", "default": "outline",
+          "options": [ { "value": "primary", "label": "Primary" }, { "value": "outline", "label": "Outline" }, { "value": "pill", "label": "Pill" } ] }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "FAQ accordion", "blocks": [ { "type": "aside_card" } ] }
+  ]
+}
+{% endschema %}
