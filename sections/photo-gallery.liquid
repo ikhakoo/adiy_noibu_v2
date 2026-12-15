@@ -4,6 +4,8 @@
   static (all groups shown, no buttons), strip (one row of square tiles, scrolls on phones). Every photo opens the
   lightbox (I-39, GalBox) with arrows, counter and Esc.
   Photos come from `photo` blocks (image + optional alt override), 7 per group; group feature tile alternates left/right.
+  Tiles and groups count photos, not blocks: a block without an image is skipped on the storefront (in the editor it
+  stays as a "[To be supplied]" tile so it can be found). With no photo at all the section renders nothing on the storefront.
   Templates: index. Later: page.free-design-consultation, page.why-a-diy, page.deck-vs-patio, page.modular-rv-deck, landing.
   Depends on: snippets/section-style, responsive-image, button, icon; assets/section-photo-gallery.css, adiy-gallery.js.
 {% endcomment %}
@@ -20,7 +22,15 @@
     assign initial = 999
   endif
   assign photo_count = 0
+  assign tile_total = 0
+  for block in photos
+    if block.settings.image != blank or request.design_mode
+      assign tile_total = tile_total | plus: 1
+    endif
+  endfor
+  assign tile = -1
 -%}
+{%- if tile_total > 0 -%}
 <div
   class="photo-gallery photo-gallery--{{ s.layout }} scheme-{{ s.color_scheme }}"
   {% if s.anchor_id != blank %}
@@ -37,16 +47,19 @@
           <p class="photo-gallery__label">{{ s.label | escape }}</p>
         {%- endif -%}
         {%- if s.text != blank -%}
-          <p class="photo-gallery__text">{{ s.text }}</p>
+          <p class="photo-gallery__text">{{ s.text | escape }}</p>
         {%- endif -%}
       </div>
     {%- endif -%}
 
     <div class="photo-gallery__groups">
       {%- for block in photos -%}
+        {%- if block.settings.image == blank and request.design_mode != true -%}{%- continue -%}{%- endif -%}
         {%- liquid
-          assign pos = forloop.index0 | modulo: group_size
-          assign group_index = forloop.index0 | divided_by: group_size
+          assign tile = tile | plus: 1
+          assign last_tile = tile_total | minus: 1
+          assign pos = tile | modulo: group_size
+          assign group_index = tile | divided_by: group_size
           assign side = group_index | modulo: 2
           assign alt = block.settings.image_alt | default: block.settings.image.alt
         -%}
@@ -66,7 +79,7 @@
             <button
               type="button"
               class="photo-gallery__open"
-              data-index="{{ forloop.index0 }}"
+              data-index="{{ tile }}"
               data-src="{{ block.settings.image | image_url: width: 1800 }}"
               data-alt="{{ alt | escape }}"
               aria-label="{{ s.open_label | escape }}{% if alt != blank %}: {{ alt | escape }}{% endif %}"
@@ -84,19 +97,19 @@
             <span class="placeholder-text">{{ 'adiy.general.to_be_supplied' | t }}</span>
           {%- endif -%}
         </div>
-        {%- if pos == 6 or forloop.last -%}
+        {%- if pos == 6 or tile == last_tile -%}
           </div>
         {%- endif -%}
       {%- endfor -%}
     </div>
 
-    {%- assign group_total = photos.size | plus: 6 | divided_by: group_size -%}
+    {%- assign group_total = tile_total | plus: 6 | divided_by: group_size -%}
     {%- if s.layout == 'mosaic_more' and group_total > initial -%}
       <div class="photo-gallery__actions">
         {%- render 'button', label: s.button_label_less, style: 'loadmore', class: 'photo-gallery__btn', attrs: 'data-less hidden' -%}
         {%- render 'button', label: s.button_label, style: 'loadmore', class: 'photo-gallery__btn', attrs: 'data-more' -%}
       </div>
-      <p class="visually-hidden" data-status aria-live="polite"></p>
+      <p class="visually-hidden" data-status data-status-template="{{ s.status_template | default: '[count] more photos loaded' | escape }}" aria-live="polite"></p>
     {%- endif -%}
 
     {%- if photo_count > 0 and s.lightbox -%}
@@ -118,6 +131,7 @@
     {%- endif -%}
   </adiy-gallery>
 </div>
+{%- endif -%}
 
 {% schema %}
 {
@@ -133,6 +147,7 @@
     { "type": "checkbox", "id": "lightbox", "label": "Open photos in a lightbox", "info": "Off = photos are plain images.", "default": true },
     { "type": "text", "id": "button_label", "label": "Load more label", "info": "Button that shows the next group of 7 photos.", "default": "LOAD MORE" },
     { "type": "text", "id": "button_label_less", "label": "Show less label", "info": "Button that hides the last shown group.", "default": "SHOW LESS" },
+    { "type": "text", "id": "status_template", "label": "Load more announcement", "info": "Screen-reader message after LOAD MORE; [count] is replaced with the number of new photos.", "default": "[count] more photos loaded" },
     { "type": "text", "id": "open_label", "label": "Open photo label", "info": "Screen-reader text of each photo button.", "default": "Open photo" },
     { "type": "header", "content": "Layout" },
     {

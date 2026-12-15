@@ -6,6 +6,8 @@
   Masonry: cards are moved into N column wrappers (N from the CSS custom property --rw-cols, 4 desktop / 1 phone),
   each card into the currently shortest column, keeping source order across rows. Without JS the CSS column fallback shows.
   Collapsed walls make cards below the fold inert, so keyboard users never tab into hidden cards.
+  Columns are rebuilt only when the column count changes (resize) or while images are still loading and the visitor
+  has not opened a card yet; Read More toggles in place, so the pressed button keeps keyboard focus (WCAG 2.4.3).
   Used by: reviews-wall (home, PDP, Reviews page, material/size pages...).
 */
 (() => {
@@ -29,28 +31,35 @@
       this.resizeObserver = new ResizeObserver(() => {
         if (Math.abs(this.clientWidth - this.lastWidth) < 1) return;
         this.lastWidth = this.clientWidth;
-        this.requestLayout();
+        this.requestLayout(false);
       });
       this.resizeObserver.observe(this);
-      this.wall.addEventListener('load', () => this.requestLayout(), true);
-      this.requestLayout();
+      this.touched = false;
+      this.wall.addEventListener('load', () => this.requestLayout(!this.touched), true);
+      this.requestLayout(true);
     }
 
     disconnectedCallback() {
       if (this.resizeObserver) this.resizeObserver.disconnect();
     }
 
-    requestLayout() {
+    // reflow = true rebuilds the columns even when their number is unchanged (first paint, image loads)
+    requestLayout(reflow) {
+      this.pendingReflow = this.pendingReflow || reflow === true;
       cancelAnimationFrame(this.frame);
       this.frame = requestAnimationFrame(() => {
+        const force = this.pendingReflow;
+        this.pendingReflow = false;
         this.syncReadMore();
-        if (this.layout === 'masonry') this.masonry();
+        if (this.layout === 'masonry') this.masonry(force);
         this.applyCollapse();
       });
     }
 
-    masonry() {
+    masonry(force) {
       const count = parseInt(getComputedStyle(this).getPropertyValue('--rw-cols'), 10) || 1;
+      if (!force && count === this.columns) return;
+      const focused = this.contains(document.activeElement) ? document.activeElement : null;
       const cols = [];
       for (let i = 0; i < count; i += 1) {
         const col = document.createElement('div');
@@ -71,6 +80,7 @@
       });
       this.wall.replaceChildren(fragment);
       this.columns = count;
+      if (focused && focused !== document.activeElement) focused.focus({ preventScroll: true });
     }
 
     applyCollapse() {
@@ -106,7 +116,10 @@
         card.classList.toggle('is-expanded', open);
         btn.setAttribute('aria-expanded', String(open));
         btn.textContent = open ? btn.dataset.lessLabel : btn.dataset.moreLabel;
-        this.requestLayout();
+        // in place: no column rebuild, so the card stays put and the button keeps focus
+        this.touched = true;
+        this.syncReadMore();
+        this.applyCollapse();
       });
     }
 

@@ -7,6 +7,8 @@
   <adiy-rotator>   one-active-item rotator with autoplay (logo bar, I-43).
     Markup: [data-item] buttons, [data-quote] text node, [data-rail] translated when not all items fit;
     data-interval (ms, default 3000). Stops on hover/focus, never autoplays under prefers-reduced-motion.
+    Optional [data-rotator-toggle] pause/play button (WCAG 2.2.2), rendered hidden and shown only while autoplay
+    can run; aria-pressed="true" = paused. A paused rotator stays paused through hover/focus changes.
     Used by: logo-bar.
 */
 (() => {
@@ -157,17 +159,48 @@
         this.rail = this.querySelector('[data-rail]');
         this.interval = parseInt(this.dataset.interval, 10) || 3000;
         this.index = Math.max(0, this.items.findIndex((item) => item.classList.contains('is-active')));
+        this.paused = false;
+        this.hovered = false;
+        this.focused = false;
 
         this.items.forEach((item, i) => {
-          item.addEventListener('mouseenter', () => {
-            this.stop();
-            this.activate(i, true);
-          });
-          item.addEventListener('mouseleave', () => this.start());
+          item.addEventListener('mouseenter', () => this.activate(i, true));
           item.addEventListener('focus', () => this.activate(i, true));
         });
-        this.addEventListener('focusin', () => this.stop());
-        this.addEventListener('focusout', () => this.start());
+        this.addEventListener('mouseenter', () => {
+          this.hovered = true;
+          this.stop();
+        });
+        this.addEventListener('mouseleave', () => {
+          this.hovered = false;
+          this.start();
+        });
+        this.addEventListener('focusin', (e) => {
+          if (e.target === this.toggle) return;
+          this.focused = true;
+          this.stop();
+        });
+        this.addEventListener('focusout', (e) => {
+          if (this.contains(e.relatedTarget) && e.relatedTarget !== this.toggle) return;
+          this.focused = false;
+          this.start();
+        });
+
+        this.toggle = this.querySelector('[data-rotator-toggle]');
+        if (this.toggle) {
+          this.toggle.hidden = reducedMotion() || this.items.length < 2;
+          this.toggle.addEventListener('click', () => {
+            this.paused = !this.paused;
+            this.toggle.setAttribute('aria-pressed', String(this.paused));
+            if (this.paused) {
+              this.stop();
+            } else {
+              this.hovered = false;
+              this.focused = false;
+              this.start();
+            }
+          });
+        }
 
         this.resizeObserver = new ResizeObserver(() => this.position());
         this.resizeObserver.observe(this);
@@ -182,7 +215,7 @@
 
       start() {
         this.stop();
-        if (reducedMotion() || this.items.length < 2) return;
+        if (this.paused || this.hovered || this.focused || reducedMotion() || this.items.length < 2) return;
         this.timer = setInterval(() => this.activate((this.index + 1) % this.items.length, false), this.interval);
       }
 
@@ -196,7 +229,8 @@
         this.index = i;
         this.items.forEach((item, n) => {
           item.classList.toggle('is-active', n === i);
-          item.setAttribute('aria-pressed', String(n === i));
+          if (n === i) item.setAttribute('aria-current', 'true');
+          else item.removeAttribute('aria-current');
         });
         const text = this.items[i].dataset.quote;
         if (this.quote && text && this.quote.textContent !== text) {
