@@ -26,7 +26,7 @@
   --c-error-soft: #fdecea;     /* error backgrounds */
 
   /* ---------- Derived: transparency of palette tokens (the ONLY alpha values in the theme) ----------
-     9 values, each with one job. Anything translucent anywhere in the theme uses one of these; no other
+     10 values, each with one job. Anything translucent anywhere in the theme uses one of these; no other
      percentages, no rgba() literals, no color-mix() outside this file (qa/palette-check.mjs enforces it). */
   --c-body: color-mix(in srgb, var(--c-text) 75%, transparent);            /* body copy on light backgrounds */
   --c-muted-on-brand: color-mix(in srgb, var(--c-white) 80%, transparent); /* secondary text on brand/ink/photo scrims (AA; #a0a0a0 fails on brand) */
@@ -35,7 +35,8 @@
   --c-tint: color-mix(in srgb, var(--c-ink) 4%, transparent);              /* subtle fills on light, hairline frames around photos/video (= surface on white) */
   --c-shadow: color-mix(in srgb, var(--c-ink) 10%, transparent);           /* every drop shadow */
   --c-overlay: color-mix(in srgb, var(--c-ink) 50%, transparent);          /* drawer/modal backdrop, dark chips on photos */
-  --c-scrim: color-mix(in srgb, var(--c-ink) 60%, transparent);            /* photo gradients behind white text, lightbox, video controls */
+  --c-scrim: color-mix(in srgb, var(--c-ink) 60%, transparent);            /* photo gradients behind white text, video controls */
+  --c-backdrop: color-mix(in srgb, var(--c-ink) 90%, transparent);         /* full-screen photo lightbox backdrop (GalBox .9, I-39) */
   --scheme-veil: color-mix(in srgb, var(--scheme-bg) 85%, transparent);    /* scheme background laid over a photo (re-derived per scheme below) */
   --c-placeholder: var(--c-surface);                                       /* empty image boxes */
 
@@ -324,6 +325,16 @@ html:has(.adiy-chat-pill--desktop) {
   --scheme-outline: var(--c-white);
   --focus-color: var(--c-white);
   --stars-off: var(--c-line-on-dark);
+}
+
+/* --focus-ring is resolved where it is declared, so each scheme re-declares it to pick up its own --focus-color
+   (white ring on brand and ink, brand ring on the light schemes). */
+.scheme-white,
+.scheme-surface,
+.scheme-brand-soft,
+.scheme-brand,
+.scheme-ink {
+  --focus-ring: var(--focus-width) solid var(--focus-color);
 }
 
 /* #a0a0a0 on brand green fails AA: secondary text on brand is white at 80%. #a0a0a0 stays for text on ink. */

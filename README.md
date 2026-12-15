@@ -137,7 +137,7 @@ The palette has **11 colours**. They live in `assets/adiy-tokens.css` and can be
 | `--c-error` | `color_error` | `#b3261e` | Error text and borders |
 | `--c-error-soft` | `color_error_soft` | `#fdecea` | Error backgrounds |
 
-Derived values: transparency of a palette colour, **only these 9** (all in `adiy-tokens.css`; no other alpha value, `rgba()` or `color-mix()` anywhere else):
+Derived values: transparency of a palette colour, **only these 10** (all in `adiy-tokens.css`; no other alpha value, `rgba()` or `color-mix()` anywhere else):
 
 | Token | Value | Use |
 |---|---|---|
@@ -148,7 +148,8 @@ Derived values: transparency of a palette colour, **only these 9** (all in `adiy
 | `--c-tint` | ink 4% | Subtle fills on light backgrounds (= surface on white), hairline frames around photos and video |
 | `--c-shadow` | ink 10% | Every drop shadow (`--sh-*` tokens only set geometry) |
 | `--c-overlay` | ink 50% | Drawer/modal backdrop, dark chips on photos |
-| `--c-scrim` | ink 60% | Photo gradients behind white text, lightbox, video controls |
+| `--c-scrim` | ink 60% | Photo gradients behind white text, video controls |
+| `--c-backdrop` | ink 90% | Full-screen photo lightbox backdrop (GalBox `.9`) |
 | `--scheme-veil` | scheme background 85% | Scheme colour laid over a photo (image banner fade, reviews fade) |
 
 `--c-placeholder` (= surface) names empty image boxes. Borders on light backgrounds are always `--c-line` (frames drawn over a photo use `--c-tint`, so they never show as a light ring). Dawn CSS keeps its `rgb(var(--color-*))` triplets; `head-styles` prints them from the palette settings.
@@ -157,7 +158,7 @@ Check: `node qa/palette-check.mjs <theme>` (wireframe repo) fails on any colour 
 **Colour schemes.** Each A-DIY section has a `color_scheme` select: `white`, `surface`, `brand-soft`, `brand`, `ink`. It adds the class `scheme-<value>`, which sets `--scheme-bg`, `--scheme-text`, `--scheme-body`, `--scheme-muted`, `--scheme-line`, `--scheme-link` and the button variables.
 Dawn's `color_schemes` (scheme-1 … scheme-5) are only for the Dawn sections still in use (cart, search, collection grid, password). Keep them equal to the palette: 1 White, 2 Surface, 3 Brand, 4 Ink, 5 Brand tint.
 
-**Rule: no new colours.** Do not add hues, shades or colour settings. Pick one of the 11 or one of the 9 derived tokens above. Hover goes brand → ink. Focus ring: 2px solid brand, 2px offset (white on ink or brand).
+**Rule: no new colours.** Do not add hues, shades or colour settings. Pick one of the 11 or one of the 10 derived tokens above. Hover goes brand → ink. Focus ring: 2px solid brand, 2px offset (white on ink or brand).
 
 ### 2.2 Reviews
 

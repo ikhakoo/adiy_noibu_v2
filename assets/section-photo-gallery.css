@@ -105,10 +105,22 @@
   margin: 0;
   padding: 0;
   border: 0;
-  background: transparent;
+  background: var(--c-backdrop); /* GalBox rgba(0,0,0,.9); on the full-screen dialog, so it reads the token in every browser */
 }
 
-.photo-gallery__lightbox::backdrop { background: var(--c-scrim); }
+.photo-gallery__lightbox::backdrop { background: transparent; }
+
+/* GalBox: the lightbox fades in over .2s (I-39) */
+.photo-gallery__lightbox[open] { animation: adiy-lb-in 0.2s ease; }
+
+@keyframes adiy-lb-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-gallery__lightbox[open] { animation: none; }
+}
 
 .photo-gallery__lb-frame {
   display: flex;
@@ -135,8 +147,8 @@
   position: fixed;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 56px; /* GalBox 56 x 56 controls (I-39) */
+  height: 56px;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -157,6 +169,7 @@
 @media screen and (min-width: 750px) {
   .photo-gallery__heading { font-size: 40px; line-height: 48px; }
   .photo-gallery__groups { gap: 16px; }
+  .photo-gallery__lb-img { max-width: calc(100% - 150px); } /* GalBox: room for the 56px arrows */
 
   .photo-gallery__group {
     grid-template-columns: repeat(5, minmax(0, 1fr));
