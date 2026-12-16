@@ -150,7 +150,7 @@
   {%- endstyle -%}
 {%- endif -%}
 <div
-  class="section multicolumn scheme-{{ scheme }} multicolumn--{{ mc_style }} multicolumn--{{ s.container }} multicolumn--m{{ cols_m }} multicolumn--{{ s.type_scale | default: 'default' }}{% if s.boxed %} multicolumn--boxed{% endif %}{% if s.card_style == 'plain-bordered' %} multicolumn--bordered{% endif %}{% if s.layout == 'side-image' %} multicolumn--side-image{% endif %}{% if s.layout == 'aside' %} multicolumn--aside{% endif %}{% if s.mobile_scroll %} multicolumn--scroll{% endif %}{% if s.card_style == 'split-panels-contained' %} multicolumn--contained{% endif %}{% if s.heading_size == 'landing' %} multicolumn--heading-landing{% endif %}{% if s.phone_icon_grid and s.media_ratio == 'circle' %} multicolumn--phone-icons{% endif %}{% if s.layout == 'moments' or s.layout == 'tailored' %} multicolumn--live-{{ s.layout }}{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
+  class="section multicolumn scheme-{{ scheme }} multicolumn--{{ mc_style }} multicolumn--{{ s.container }} multicolumn--m{{ cols_m }} multicolumn--{{ s.type_scale | default: 'default' }}{% if s.boxed %} multicolumn--boxed{% endif %}{% if s.card_style == 'plain-bordered' %} multicolumn--bordered{% endif %}{% if s.layout == 'side-image' %} multicolumn--side-image{% endif %}{% if s.layout == 'aside' %} multicolumn--aside{% endif %}{% if s.mobile_scroll %} multicolumn--scroll{% endif %}{% if s.card_style == 'split-panels-contained' %} multicolumn--contained{% endif %}{% if s.heading_size == 'landing' %} multicolumn--heading-landing{% endif %}{% if s.phone_icon_grid and s.media_ratio == 'circle' %} multicolumn--phone-icons{% endif %}{% if s.layout == 'moments' or s.layout == 'tailored' %} multicolumn--live-{{ s.layout }}{% endif %}{% if s.columns_tablet == '1' or s.columns_tablet == '2' %} multicolumn--t{{ s.columns_tablet }}{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handle }}"
   {% endif %}
@@ -913,6 +913,18 @@
       "info": "Cards per row on phones (ignored when swipe row is on)."
     },
     {
+      "type": "select",
+      "id": "columns_tablet",
+      "label": "Columns (tablet)",
+      "options": [
+        { "value": "desktop", "label": "Same as desktop" },
+        { "value": "1", "label": "1" },
+        { "value": "2", "label": "2" }
+      ],
+      "default": "desktop",
+      "info": "Cards per row from 750 to 989px wide. 1 stacks the cards like a-diy.com's size pages (What can you fit, Tailored to your space)."
+    },
+    {
       "type": "checkbox",
       "id": "mobile_scroll",
       "visible_if": "{{ section.settings.layout != 'aside' }}",
@@ -1154,6 +1166,7 @@
       "default": 28,
       "info": "Space below the section on phones."
     },
+    { "type": "checkbox", "id": "padding_tablet_phone", "label": "Phone padding on tablets", "info": "From 750 to 989px wide the section uses the phone padding, like a-diy.com's size and material pages.", "default": false },
     {
       "type": "header",
       "content": "Style"

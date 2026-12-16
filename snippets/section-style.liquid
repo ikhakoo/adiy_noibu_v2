@@ -7,6 +7,8 @@
   - padding_top, padding_bottom {range px} desktop padding (default: token --pad-s, 36px)
   - padding_top_mobile, padding_bottom_mobile {range px} optional; otherwise mobile = 75% of desktop (wireframe ratio 36/27)
   - padding_mobile_auto {checkbox} optional; when true the two phone values are ignored and mobile = 75% of desktop
+  - padding_tablet_phone {checkbox} optional; when true the phone padding also applies from 750 to 989px (a-diy.com size
+    and material pages, whose sections drop to 72px below 990px)
   - body_text_mobile {select} optional; 'compact' = phones get 16px body text inside the section, as on the a-diy.com
     State / City pages: the section inherits 16 / 28.8 (live body), and the 18px body-text classes of the location
     sections listed in the rule below drop to 16px (their line heights stay). Smaller text (14-15px notes) keeps its size.
@@ -71,7 +73,7 @@
         {%- if has_bottom %} --pad-bottom: {{ s.padding_bottom }}px;{% endif %}
       {%- endif %}
     }
-    @media screen and (max-width: 749px) {
+    @media screen and (max-width: {% if s.padding_tablet_phone == true %}989{% else %}749{% endif %}px) {
       #shopify-section-{{ section.id }} {
         {%- if has_top %} --pad-top: {{ top_mobile }}px;{% endif -%}
         {%- if has_bottom %} --pad-bottom: {{ bottom_mobile }}px;{% endif %}
