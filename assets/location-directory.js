@@ -5,6 +5,9 @@
     [data-location-search] (hero-split `search` block), through one delegated document submit listener. Search
     follows the PROTOTYPE boards (DiSearch / DiNone): submit, then jump to the matching state tile (outline), with the message injected after the form. SpecMedia's "filter as you type"
     is NOT implemented (spec conflict, see report). City names are searched too (JSON index from city_seo_state).
+    City panels (live a-diy.com directory): a tile's pill button [data-ld-open] opens its state's hidden panel
+    [data-ld-panel] under the region grid (one open at a time); [data-ld-close] or Escape closes it and returns focus
+    to the pill. Region tabs and the toggle close any open panel.
   - <location-load-more> (#39 location-cities, state mode): reveals the hidden city cards, then removes itself.
   Respects prefers-reduced-motion (no smooth scroll). No dependencies.
 */
@@ -29,6 +32,37 @@
         }
         this.tabs.forEach((tab) => tab.addEventListener('click', () => this.setRegion(tab.dataset.ldTab)));
         if (this.toggle) this.toggle.addEventListener('change', () => this.apply());
+        this.openers = Array.from(this.querySelectorAll('[data-ld-open]'));
+        this.openers.forEach((btn) => btn.addEventListener('click', () => {
+          if (btn.getAttribute('aria-expanded') === 'true') this.closePanels(btn);
+          else this.openPanel(btn);
+        }));
+        this.querySelectorAll('[data-ld-panel]').forEach((panel) => {
+          const close = panel.querySelector('[data-ld-close]');
+          const opener = () => this.querySelector(`[data-ld-open="${CSS.escape(panel.dataset.ldPanel)}"]`);
+          if (close) close.addEventListener('click', () => this.closePanels(opener()));
+          panel.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') this.closePanels(opener());
+          });
+        });
+      }
+
+      openPanel(btn) {
+        this.closePanels();
+        const panel = this.querySelector(`#ld-panel-${CSS.escape(btn.dataset.ldOpen)}`);
+        if (!panel) return;
+        panel.hidden = false;
+        btn.setAttribute('aria-expanded', 'true');
+        const wrap = btn.closest('[data-ld-tile]');
+        if (wrap) wrap.classList.add('is-open');
+        panel.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
+      }
+
+      closePanels(focusTo) {
+        this.querySelectorAll('[data-ld-panel]').forEach((p) => (p.hidden = true));
+        (this.openers || []).forEach((b) => b.setAttribute('aria-expanded', 'false'));
+        this.querySelectorAll('[data-ld-tile].is-open').forEach((t) => t.classList.remove('is-open'));
+        if (focusTo) focusTo.focus();
       }
 
       setRegion(key) {
@@ -42,6 +76,7 @@
       }
 
       apply() {
+        this.closePanels();
         const citiesOnly = this.toggle ? this.toggle.checked : false;
         let shown = 0;
         this.regions.forEach((region) => {

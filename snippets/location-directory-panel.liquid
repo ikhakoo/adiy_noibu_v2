@@ -1,0 +1,66 @@
+{%- comment -%}
+  location-directory-panel: the city panel of one state in location-directory (#38), as on the live a-diy.com
+  directory: path line, title, text, state guide link, close button, then one card per city guide (photo, name,
+  "Permits, costs & builders", "View city guide"). Starts hidden; assets/location-directory.js opens it from the
+  tile's pill button (data-ld-open) and closes it (data-ld-close).
+  Params:
+    handle (string) state handle (panel id ld-panel-<handle>)
+    name (string) state name
+    url (string) state page URL
+    cities (list) city_seo_city entries (name, page_handle, image, image_alt) or entries with page / link
+    title, guide_label, close_label (string) labels with tokens already replaced
+    title_tag (string) heading tag of the panel title (the tile name level)
+    s (settings) the section settings (panel_path_root, panel_path_end, panel_text, city_meta, city_link_label)
+  Used by: sections/location-directory.liquid. Dependencies: responsive-image, icon.
+{%- endcomment -%}
+<div class="ld-panel" id="ld-panel-{{ handle }}" data-ld-panel="{{ handle }}" hidden>
+  <div class="ld-panel__head">
+    <div class="ld-panel__copy">
+      <p class="ld-panel__path">
+        {%- if s.panel_path_root != blank -%}<span>{{ s.panel_path_root | escape }}</span><span aria-hidden="true">›</span>{%- endif -%}
+        <b>{{ name | escape }}</b>
+        {%- if s.panel_path_end != blank -%}<span aria-hidden="true">›</span><span>{{ s.panel_path_end | escape }}</span>{%- endif -%}
+      </p>
+      <{{ title_tag }} class="ld-panel__title">{{ title | escape }}</{{ title_tag }}>
+      {%- if s.panel_text != blank -%}<p class="ld-panel__text">{{ s.panel_text | escape }}</p>{%- endif -%}
+    </div>
+    <div class="ld-panel__actions">
+      {%- if url != blank and guide_label != blank -%}
+        <a class="ld-panel__guide" href="{{ url }}">{{ guide_label | escape }}{%- render 'icon', name: 'arrow', size: 16 -%}</a>
+      {%- endif -%}
+      <button type="button" class="ld-panel__close" data-ld-close aria-label="{{ close_label | escape }}">{%- render 'icon', name: 'close', size: 18 -%}</button>
+    </div>
+  </div>
+  <ul class="ld-cities" role="list">
+    {%- for c in cities -%}
+      {%- liquid
+        assign c_name = c.name.value | default: c.title.value
+        assign c_url = c.page.value.url
+        if c_url == blank and c.page_handle.value != blank
+          assign c_url = '/pages/' | append: c.page_handle.value
+        endif
+        if c_url == blank
+          assign c_url = c.link.value
+        endif
+        assign c_alt = c.image_alt.value | default: c_name
+        if c_name == blank or c_url == blank
+          continue
+        endif
+      -%}
+      <li>
+        <a class="ld-city" href="{{ c_url }}">
+          <span class="ld-city__media">
+            {%- if c.image.value != blank -%}
+              {%- render 'responsive-image', image: c.image.value, widths: '360,480,720,960', sizes: '(min-width: 1100px) 320px, (min-width: 750px) 30vw, 45vw', alt: c_alt, class: 'ld-city__img' -%}
+            {%- endif -%}
+          </span>
+          <span class="ld-city__body">
+            <span class="ld-city__name">{{ c_name | escape }}</span>
+            {%- if s.city_meta != blank -%}<span class="ld-city__meta">{{ s.city_meta | escape }}</span>{%- endif -%}
+            {%- if s.city_link_label != blank -%}<span class="ld-city__link">{{ s.city_link_label | escape }}{%- render 'icon', name: 'arrow', size: 14 -%}</span>{%- endif -%}
+          </span>
+        </a>
+      </li>
+    {%- endfor -%}
+  </ul>
+</div>

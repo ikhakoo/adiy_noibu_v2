@@ -57,6 +57,57 @@
 .ld-tile--off .ld-tile__badge { background: var(--c-line); color: var(--c-text); }
 .ld-tile--off .ld-tile__sub { font-weight: 400; color: var(--c-muted); }
 
+/* City panel (live a-diy.com directory): the pill is a button above the tile's link overlay; the panel opens
+   under the region grid. Closed by default, so the closed layout is unchanged. */
+.ld-tile__open { position: relative; z-index: 1; border: 0; font-family: inherit; cursor: pointer; }
+.ld-tile__open:hover { background: var(--c-brand); color: var(--c-white); }
+.ld-tile__open:focus-visible { outline: 2px solid var(--c-brand); outline-offset: 2px; }
+.ld-tile__pill-open, .ld-tile__open[aria-expanded="true"] .ld-tile__pill-closed { display: none; }
+.ld-tile__open[aria-expanded="true"] .ld-tile__pill-open { display: inline; }
+.ld-tile__open[aria-expanded="true"] { background: var(--c-brand); color: var(--c-white); }
+.ld-tile-wrap.is-open .ld-tile { border-color: var(--c-brand); }
+
+.ld-panel { margin-top: 16px; padding: 28px; background: var(--c-white); border: 1px solid var(--c-brand); border-radius: 18px; box-shadow: var(--sh-search); }
+.ld-panel[hidden] { display: none; }
+.ld-panel__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px 24px; margin-bottom: 24px; }
+.ld-panel__path { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; font-size: 13px; line-height: 18px; color: var(--c-muted); }
+.ld-panel__path b { font-weight: 600; color: var(--c-text); }
+.ld-panel__title { margin: 0 0 8px; font-size: 26px; line-height: 33px; font-weight: 600; color: var(--c-text); }
+.ld-panel__text { margin: 0; max-width: 640px; font-size: 16px; line-height: 24px; color: var(--c-muted); }
+.ld-panel__actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.ld-panel__guide { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 1px solid var(--c-line); border-radius: 999px; color: var(--c-text); font-size: 15px; line-height: 20px; font-weight: 600; text-decoration: none; }
+.ld-panel__guide:hover { border-color: var(--c-brand); color: var(--c-brand); }
+.ld-panel__close { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--c-line); border-radius: 50%; background: var(--c-white); color: var(--c-text); cursor: pointer; }
+.ld-panel__close:hover { border-color: var(--c-brand); color: var(--c-brand); }
+.ld-panel__guide:focus-visible, .ld-panel__close:focus-visible, .ld-city:focus-visible { outline: 2px solid var(--c-brand); outline-offset: 2px; }
+
+.ld-cities { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.ld-city { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid var(--c-line); border-radius: 14px; background: var(--c-white); color: var(--c-text); text-decoration: none; transition: border-color .15s ease; }
+.ld-city:hover { border-color: var(--c-brand); }
+.ld-city__media { display: block; aspect-ratio: 4 / 3; background: var(--c-surface); }
+.ld-city__img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ld-city__body { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 14px; }
+.ld-city__name { font-size: 17px; line-height: 22px; font-weight: 600; }
+.ld-city__meta { font-size: 13px; line-height: 18px; color: var(--c-muted); }
+.ld-city__link { display: block; margin-top: 4px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--c-brand); }
+.ld-city__link svg { display: inline-block; margin-left: 4px; vertical-align: -2px; }
+
+@media screen and (min-width: 750px) and (max-width: 1099px) {
+  .ld-cities { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media screen and (max-width: 749px) {
+  .ld-panel { padding: 20px 16px; border-radius: 16px; }
+  .ld-panel__head { flex-direction: column; }
+  .ld-panel__title { font-size: 22px; line-height: 28px; }
+  .ld-cities { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .ld-city__body { padding: 10px 12px 12px; }
+  .ld-city__name { font-size: 16px; line-height: 21px; }
+  .ld-city__link { font-size: 13px; line-height: 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ld-city { transition: none; }
+}
+
 .ld__empty { margin: 40px 0 0; padding: 18px 22px; border-radius: 12px; background: var(--c-white); color: var(--c-text); font-size: 16px; line-height: 24px; }
 
 /* "Find my guide" message, injected after the hero-split search form */

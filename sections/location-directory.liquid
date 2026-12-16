@@ -9,7 +9,10 @@
   delivery_available (false = "Kit delivery not available" tile, not a link). States named in Theme settings > Cart
   and delivery > States not served (settings.states_not_served, default Alaska; same rule as snippets/state-not-served,
   applied inline here) get a "not served" tile with no link and are left out of the search index and ItemList JSON-LD.
-  The city panel is NOT drawn in the wireframe: tiles with cities link to the state page (BUILD_PLAN §7).
+  City panel (from the live a-diy.com directory, not drawn in the wireframe): a state with city guides keeps its
+  name link to the state page, and its pill is a button that opens a panel under the region grid listing every city
+  guide (photo, name, link) plus a link to the state guide (settings "City panel"; panels start hidden, so the
+  closed layout is unchanged). Every city page is therefore linked from the directory, as on the live site.
   Dependencies: section-css, section-style, icon (arrow), assets/section-location-directory.css, assets/location-directory.js.
 {%- endcomment -%}
 {% render 'section-css', file: 'section-location-directory.css', section: section %}
@@ -56,6 +59,7 @@
       assign ld_states = ld_parts[1] | split: ','
       assign ld_region_count = 0
       assign ld_region_cities = 0
+      assign ld_panels = ''
     -%}
     {%- capture ld_tiles -%}
       {%- for ld_state in ld_states -%}
@@ -127,6 +131,16 @@
             endif
           endif
 
+          if ld_kind == 'cities' and section.settings.show_city_panels
+            assign ld_p_title = section.settings.panel_title | replace: '[count]', ld_city_count | replace: '[state]', ld_name
+            assign ld_p_guide = section.settings.panel_guide_label | replace: '[state]', ld_name
+            assign ld_p_close = section.settings.panel_close_label | replace: '[state]', ld_name
+            capture ld_panel
+              render 'location-directory-panel', handle: ld_handle, name: ld_name, url: ld_url, cities: ld_cities, title: ld_p_title, title_tag: ld_tile_tag, guide_label: ld_p_guide, close_label: ld_p_close, s: section.settings
+            endcapture
+            assign ld_panels = ld_panels | append: ld_panel
+          endif
+
           if ld_kind != 'off'
             assign ld_pos = ld_pos | plus: 1
             assign j_n = ld_name | json
@@ -175,7 +189,13 @@
             <div class="ld-tile ld-tile--{{ ld_kind }}" id="state-{{ ld_handle }}" tabindex="-1">
               <span class="ld-tile__top">
                 <span class="ld-tile__badge" aria-hidden="true">{{ ld_abbr | escape }}</span>
-                {%- if ld_kind == 'cities' -%}
+                {%- if ld_kind == 'cities' and section.settings.show_city_panels -%}
+                  {%- assign ld_pill_open = section.settings.pill_open_label | replace: '[count]', ld_city_count -%}
+                  <button type="button" class="ld-tile__pill ld-tile__open" data-ld-open="{{ ld_handle }}" aria-expanded="false" aria-controls="ld-panel-{{ ld_handle }}">
+                    <span class="ld-tile__pill-closed">{{ ld_pill | escape }}</span>
+                    <span class="ld-tile__pill-open">{{ ld_pill_open | escape }}</span>
+                  </button>
+                {%- elsif ld_kind == 'cities' -%}
                   <span class="ld-tile__pill">{{ ld_pill | escape }}</span>
                 {%- else -%}
                   <span class="ld-tile__arrow" aria-hidden="true">{%- render 'icon', name: 'arrow', size: 16 -%}</span>
@@ -203,6 +223,7 @@
       <ul class="ld-grid" role="list" aria-labelledby="{{ section.id }}-{{ ld_region_key }}">
         {{- ld_tiles -}}
       </ul>
+      {{- ld_panels -}}
     </div>
     {%- capture ld_tab -%}
       <button type="button" class="ld-tab" data-ld-tab="{{ ld_region_key }}" aria-pressed="false">
@@ -287,6 +308,17 @@
     { "type": "text", "id": "guide_label", "label": "State guide line", "default": "Open state guide", "info": "Second line of a tile for a state without city guides." },
     { "type": "text", "id": "cities_pill_label", "label": "City count pill", "default": "[count] city guides", "info": "Pill on tiles of states with city guides. [count] = number of cities." },
     { "type": "text", "id": "more_label", "label": "More cities suffix", "default": "+ [count] more", "info": "Appended to the two-city teaser, e.g. Buffalo · Brentwood + 8 more." },
+    { "type": "header", "content": "City panel" },
+    { "type": "checkbox", "id": "show_city_panels", "label": "Show city panels", "default": true, "info": "The city-count pill opens a panel with every city guide of that state (City SEO · State entry → cities)." },
+    { "type": "text", "id": "pill_open_label", "visible_if": "{{ section.settings.show_city_panels }}", "label": "Pill label when open", "default": "Showing [count] cities ▾", "info": "[count] = number of cities." },
+    { "type": "text", "id": "panel_path_root", "visible_if": "{{ section.settings.show_city_panels }}", "label": "Panel path: first item", "default": "Directory", "info": "Small path line above the panel title: first item › state › last item." },
+    { "type": "text", "id": "panel_path_end", "visible_if": "{{ section.settings.show_city_panels }}", "label": "Panel path: last item", "default": "Choose a city", "info": "Last item of the path line, after the state name." },
+    { "type": "text", "id": "panel_title", "visible_if": "{{ section.settings.show_city_panels }}", "label": "Panel title", "default": "Deck guides for [count] [state] cities", "info": "[count] = cities, [state] = state name." },
+    { "type": "textarea", "id": "panel_text", "visible_if": "{{ section.settings.show_city_panels }}", "label": "Panel text", "default": "Each city guide covers who issues deck permits there, typical costs and what to ask a local builder.", "info": "Under the panel title." },
+    { "type": "text", "id": "panel_guide_label", "visible_if": "{{ section.settings.show_city_panels }}", "label": "State guide link", "default": "Open [state] state guide", "info": "Link to the state page in the panel. [state] = state name." },
+    { "type": "text", "id": "panel_close_label", "visible_if": "{{ section.settings.show_city_panels }}", "label": "Close button name (screen readers)", "default": "Close [state] cities", "info": "Read out for the ✕ button. [state] = state name." },
+    { "type": "text", "id": "city_meta", "visible_if": "{{ section.settings.show_city_panels }}", "label": "City card line", "default": "Permits, costs & builders", "info": "Under each city name." },
+    { "type": "text", "id": "city_link_label", "visible_if": "{{ section.settings.show_city_panels }}", "label": "City card link text", "default": "View city guide", "info": "Last line of each city card, before the arrow." },
     { "type": "text", "id": "off_label", "label": "No-delivery line", "default": "Kit delivery not available", "info": "Second line of tiles for states without kit delivery (not clickable)." },
     { "type": "text", "id": "msg_count", "label": "Result count (screen readers)", "default": "[count] states shown", "info": "Announced after a tab or the toggle changes the list. [count] = number of states shown." },
     { "type": "text", "id": "msg_filter_empty", "label": "No states shown message", "default": "No state matches these filters.", "info": "Shown when the tab and toggle hide every tile." },
