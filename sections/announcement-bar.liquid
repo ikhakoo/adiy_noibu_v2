@@ -5,10 +5,10 @@
   (settings.promo_enabled) is checked; otherwise the optional "Message when the promotion is off" shows, if set.
   Used by: sections/header-group.json (every page on layout/theme.liquid). The landing pages (HowTo, WhyCustomers)
   use sections/landing-topbar instead; the "landing" look stays for a bar added to sections/landing-group.json.
-  Looks: normal (light bar), home (dark bar on the home page, desktop only), landing (dark, static, no sticky header).
-  Behaviour: fades out past 60px scroll (assets/adiy-sticky-header.js toggles html.adiy-scrolled).
+  Looks: normal (light bar), home (dark bar on the home page, every screen size), landing (dark, no sticky header).
+  Behaviour (live parity): static, in the page flow; it scrolls away with the page while the header below it sticks.
   Chat item: assets/adiy-chat.js (any [data-chat] / a[href="#chat"]).
-  Dependencies: snippets section-css, stars, icon, responsive-image, review-tokens ([rating] / [count]); assets/section-announcement-bar.css.
+  Dependencies: snippets section-css, stars (or the rating block's Star image), icon, responsive-image, review-tokens ([rating] / [count]); assets/section-announcement-bar.css.
   Spec: specs/css-commerce.md §1, specs/interactions.md I-01, I-02.
 {% endcomment %}
 {% render 'section-css', file: 'section-announcement-bar.css', section: section %}
@@ -23,14 +23,6 @@
     endif
   endif
 -%}
-
-{%- unless look == 'landing' -%}
-  {%- comment -%} Heights the sticky header stacks under; absent section = 0 {%- endcomment -%}
-  {%- style -%}
-    :root { --adiy-ann-h: 61.4px; }
-    @media screen and (max-width: 749px) { :root { --adiy-ann-h: 57.8px; } }
-  {%- endstyle -%}
-{%- endunless -%}
 
 <div
   class="adiy-ann adiy-ann--{{ look }}{% if section.settings.hide_labels_mobile %} adiy-ann--icons-mobile{% endif %}"
@@ -59,7 +51,20 @@
           -%}
           {%- capture rating_line -%}{%- render 'review-tokens', text: rating_line -%}{%- endcapture -%}
           {%- capture rating_inner -%}
-            <span class="adiy-ann__stars">{%- render 'stars', rating: rating_stars, size: 18 -%}</span>
+            <span class="adiy-ann__stars">
+              {%- if b.star_image != blank -%}
+                {%- render 'responsive-image',
+                  image: b.star_image,
+                  widths: '100,200,300',
+                  sizes: '100px',
+                  alt: '',
+                  loading: 'eager',
+                  class: 'adiy-ann__stars-img'
+                -%}
+              {%- else -%}
+                {%- render 'stars', rating: rating_stars, size: 18 -%}
+              {%- endif -%}
+            </span>
             <span class="adiy-ann__text">{{ rating_line | escape }}</span>
           {%- endcapture -%}
           {%- if rating_link != blank -%}
@@ -98,7 +103,12 @@
               aria-label="{{ block.settings.label | escape }}"
               {{ block.shopify_attributes }}
             >
-              <span class="adiy-ann__chat-icon" aria-hidden="true">{%- render 'icon', name: 'chat', size: 22 -%}</span>
+              <span class="adiy-ann__chat-icon" aria-hidden="true">
+                {%- comment -%} Speech-bubble outline drawn as on the live bar (20px grid, current text colour) {%- endcomment -%}
+                <svg width="22" height="22" viewBox="0 0 20 20" fill="none" focusable="false">
+                  <path d="M17.5 12.33V6c0-.93 0-1.4-.18-1.75a1.67 1.67 0 0 0-.73-.73c-.36-.19-.82-.19-1.76-.19H5.17c-.94 0-1.4 0-1.76.19-.31.16-.57.41-.73.73-.18.35-.18.82-.18 1.75v9.56c0 .89 0 1.33.18 1.56a.83.83 0 0 0 .65.31c.3 0 .64-.28 1.33-.83l1.27-1.02c.27-.21.41-.32.56-.4.13-.07.28-.12.42-.15.17-.03.34-.03.69-.03h7.23c.94 0 1.4 0 1.76-.18.31-.16.57-.42.73-.73.18-.36.18-.82.18-1.75Z" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
               <span class="adiy-ann__label" aria-hidden="true">{{ block.settings.label | escape }}</span>
             </a>
           {%- when 'phone' -%}
@@ -159,7 +169,7 @@
       "type": "select",
       "id": "style",
       "label": "Look",
-      "info": "Auto = dark bar on the home page (desktop), light bar elsewhere. Landing = dark static top bar for landing pages.",
+      "info": "Auto = dark bar on the home page, light bar elsewhere (every screen size, as on the live site). Landing = dark top bar for landing pages.",
       "options": [
         { "value": "auto", "label": "Auto (home dark, others light)" },
         { "value": "normal", "label": "Light" },
@@ -185,6 +195,12 @@
         {
           "type": "header",
           "content": "Content"
+        },
+        {
+          "type": "image_picker",
+          "id": "star_image",
+          "label": "Star image",
+          "info": "Optional picture of the stars (the live bar uses star_img.png), shown 100px wide (70px below 1300px, 60px on phones). Empty = stars drawn in brand green from the rating."
         },
         {
           "type": "range",

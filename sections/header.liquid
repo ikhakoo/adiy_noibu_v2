@@ -11,6 +11,8 @@
   Keeps for Dawn JS: section class `section-header`, `.header-wrapper` ancestor + <header-drawer>/<details
   id="Details-menu-drawer-container"> (global.js HeaderDrawer: focus trap, Esc, focus return, scroll lock),
   `#cart-icon-bubble` (cart-drawer.js opens the drawer; cart.js swaps its contents via section cart-icon-bubble).
+  Sticky behaviour (live parity): the section wrapper is position: sticky (section-header.css); adiy-sticky-header.js
+  toggles html.adiy-scrolled once the page scrolls past the bar (bar drops to "Scrolled bar offset", home bar turns green).
   JS: assets/adiy-sticky-header.js (I-01), adiy-mega-menu.js (I-03, I-04 sub-level), adiy-chat.js (I-05, loaded once per page by
   snippets/layout-scripts).
   Dependencies: snippets header-nav-list, mega-card, header-cart-icon, icon, responsive-image, header-search (optional),
@@ -45,17 +47,19 @@
   endif
 -%}
 
-{%- comment -%} Width cap of the announcement + header stack (wireframe .hwr max-width) {%- endcomment -%}
+{%- comment -%}
+  Width cap of the announcement + header stack, the bar's offset from the top once scrolled, and the logo width
+  (Theme settings > Logo width).
+{%- endcomment -%}
 {%- style -%}
-  :root { --adiy-header-max: {{ section.settings.max_width | default: 1440 }}px; }
+  :root {
+    --adiy-header-max: {{ section.settings.max_width | default: 1920 }}px;
+    --adiy-header-stuck-top: {{ section.settings.sticky_offset | default: 20 }}px;
+    --adiy-logo-w: {{ settings.logo_width | default: 90 }}px;
+  }
 {%- endstyle -%}
 
-<div class="adiy-header-spacer" aria-hidden="true"></div>
-
-<adiy-sticky-header
-  class="header-wrapper adiy-header{% if is_home %} adiy-header--home{% endif %}"
-  data-threshold="{{ section.settings.scroll_threshold }}"
->
+<adiy-sticky-header class="header-wrapper adiy-header{% if is_home %} adiy-header--home{% endif %}">
   <header class="adiy-header__bar">
     {%- comment -%} Drawer menu (phone + tablet, ≤989px) {%- endcomment -%}
     <header-drawer class="adiy-header__drawer" data-breakpoint="tablet">
@@ -166,7 +170,12 @@
                 {%- endif -%}
                 {%- if section.settings.drawer_chat_label != blank -%}
                   <a class="adiy-drawer__btn" href="#chat" data-chat>
-                    <span aria-hidden="true">{%- render 'icon', name: 'chat', size: 14 -%}</span>
+                    <span aria-hidden="true">
+                      {%- comment -%} Speech-bubble outline, as on the live drawer and announcement bar {%- endcomment -%}
+                      <svg width="14" height="14" viewBox="0 0 20 20" fill="none" focusable="false">
+                        <path d="M17.5 12.33V6c0-.93 0-1.4-.18-1.75a1.67 1.67 0 0 0-.73-.73c-.36-.19-.82-.19-1.76-.19H5.17c-.94 0-1.4 0-1.76.19-.31.16-.57.41-.73.73-.18.35-.18.82-.18 1.75v9.56c0 .89 0 1.33.18 1.56a.83.83 0 0 0 .65.31c.3 0 .64-.28 1.33-.83l1.27-1.02c.27-.21.41-.32.56-.4.13-.07.28-.12.42-.15.17-.03.34-.03.69-.03h7.23c.94 0 1.4 0 1.76-.18.31-.16.57-.42.73-.73.18-.36.18-.82.18-1.75Z" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
                     {{ section.settings.drawer_chat_label | escape }}
                   </a>
                 {%- endif -%}
@@ -199,7 +208,7 @@
       {%- endif -%}
     </nav>
 
-    <a href="{{ routes.root_url }}" class="adiy-header__logo" style="--logo-w: {{ settings.logo_width | default: 90 }}px">
+    <a href="{{ routes.root_url }}" class="adiy-header__logo">
       {%- if settings.logo != blank -%}
         {%- render 'responsive-image',
           image: settings.logo,
@@ -420,30 +429,30 @@
       "type": "range",
       "id": "max_width",
       "label": "Maximum width",
-      "info": "Widest the announcement bar and header bar get, side gutters included. Wider screens centre them.",
+      "info": "Widest the announcement bar and header bar get, side gutters included. Wider screens centre them. 1920 = full width on almost every screen, as on the live site.",
       "min": 1000,
       "max": 1920,
       "step": 20,
       "unit": "px",
-      "default": 1440
+      "default": 1920
     },
     {
       "type": "checkbox",
       "id": "home_dark",
       "label": "Dark bar on the home page",
-      "info": "Desktop home page: black bar over the hero that turns green once the page scrolls.",
+      "info": "Home page, every screen size: dark bar (and dark announcement bar) over the hero; the header bar turns green once the page scrolls past it.",
       "default": true
     },
     {
       "type": "range",
-      "id": "scroll_threshold",
-      "label": "Scroll threshold",
-      "info": "Pixels scrolled before the announcement hides and the bar moves up.",
+      "id": "sticky_offset",
+      "label": "Scrolled bar offset",
+      "info": "The bar scrolls up with the page and sticks to the top of the window. Once the page has scrolled past the bar, it slides down to this distance from the top (0.2s). 0 = stays flush with the top.",
       "min": 0,
-      "max": 200,
-      "step": 10,
+      "max": 40,
+      "step": 2,
       "unit": "px",
-      "default": 60
+      "default": 20
     },
     {
       "type": "checkbox",

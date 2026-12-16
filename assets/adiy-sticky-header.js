@@ -1,45 +1,103 @@
 /*
   adiy-sticky-header.js — <adiy-sticky-header> (sections/header.liquid). Replaces Dawn's <sticky-header>.
-  Spec: specs/interactions.md I-01.
-  - window scroll (passive); deltas under 6px are ignored.
-  - scrollY > threshold (data-threshold, default 60): adds html.adiy-scrolled. CSS then hides the announcement
-    (opacity 0 + visibility hidden, .2s), moves the bar up to 20px from the top (.25s) and turns the home bar green (.4s).
-  - scrollY <= threshold: class removed, rest state restored. Evaluated once on load (anchor/back navigation).
-  - any downward scroll closes open mega menus (event "adiy:mega-close").
-  - keeps --adiy-header-bottom (bar bottom in px) on <html> for the phone drawer position.
-  - keeps --adiy-ann-h (height of the fixed announcement section) on <html>, measured on load, resize and when the
-    bar's size changes (wrapping sale text, fonts). The Liquid value in announcement-bar.liquid is the first paint.
-    observeAnnouncement() re-finds the bar; assets/adiy-editor.js calls it on shopify:section:load (theme editor only).
+  Spec: specs/interactions.md I-01, measured against the live theme (sticky-header, type "always").
+  - The section wrapper is position: sticky; top: 0 (section-header.css). The announcement bar above it is static, so
+    the bar scrolls up with the page until it reaches the top of the window, then stays there.
+  - "Past the header": scrolling down with scrollY beyond the bar's resting bottom (announcement + bar: 119.4px
+    desktop / 115.8px phone) adds html.adiy-scrolled. CSS then moves the bar to "Scrolled bar offset" (top 20px,
+    .2s ease-in-out) and turns the home bar green (.4s).
+  - Back at the bar's resting top (scrollY <= announcement height) the class is removed (no transition: the bar
+    snaps back into the page flow). Between the two lines the class is left as it is, as on the live site.
+  - Resting top/bottom are measured from the element before the section (the announcement), which never moves, on
+    load and on resize; they do not depend on the current sticky offset.
+  - keeps --adiy-header-bottom (bar bottom in px, viewport) on <html> for the phone drawer position.
   Reduced motion: handled in CSS (transitions off).
-  No forced layout (perf-audit-2 #6): the bar position is read in a requestAnimationFrame after class/variable
-  writes (scheduleBottom), and the announcement height comes from the ResizeObserver entry (its first callback runs
-  after the first layout), not from offsetHeight at init.
+  No forced layout in the scroll path: measurements run in a requestAnimationFrame after class writes.
 */
 (() => {
   if (customElements.get('adiy-sticky-header')) return;
 
   class AdiyStickyHeader extends HTMLElement {
     connectedCallback() {
-      this.threshold = parseInt(this.dataset.threshold, 10);
-      if (Number.isNaN(this.threshold)) this.threshold = 60;
+      this.section = this.closest('.shopify-section') || this.parentElement;
       this.bar = this.querySelector('.adiy-header__bar');
       this.lastY = window.scrollY;
       this.ticking = false;
+      this.bounds = { top: 0, bottom: 0 };
 
       this.onScroll = this.onScroll.bind(this);
+      this.onResize = this.onResize.bind(this);
       this.updateBottom = this.updateBottom.bind(this);
       this.scheduleBottom = this.scheduleBottom.bind(this);
 
       window.addEventListener('scroll', this.onScroll, { passive: true });
-      window.addEventListener('resize', this.scheduleBottom, { passive: true });
-      this.addEventListener('transitionend', this.scheduleBottom);
+      window.addEventListener('resize', this.onResize, { passive: true });
+      this.section.addEventListener('transitionend', this.scheduleBottom);
       // Dawn's drawer reads the position when it opens.
       this.querySelector('header-drawer summary')?.addEventListener('click', this.updateBottom);
 
-      this.updateAnnouncement = this.updateAnnouncement.bind(this);
       this.observeAnnouncement();
 
-      this.apply(window.scrollY);
+      window.requestAnimationFrame(() => {
+        this.measure();
+        this.apply(window.scrollY, true);
+      });
+    }
+
+    // Announcement height changes (wrapping sale text, fonts) move the resting position. Also called by
+    // assets/adiy-editor.js after the announcement section is reloaded in the theme editor (new element).
+    observeAnnouncement() {
+      this.resizeObserver?.disconnect();
+      if (!('ResizeObserver' in window)) return;
+      this.resizeObserver = new ResizeObserver(this.onResize);
+      this.resizeObserver.observe(this.section);
+      if (this.section.previousElementSibling) this.resizeObserver.observe(this.section.previousElementSibling);
+    }
+
+    disconnectedCallback() {
+      window.removeEventListener('scroll', this.onScroll);
+      window.removeEventListener('resize', this.onResize);
+      this.resizeObserver?.disconnect();
+      document.documentElement.classList.remove('adiy-scrolled');
+    }
+
+    // Resting position of the bar in document coordinates: right below the element before the section.
+    measure() {
+      const prev = this.section.previousElementSibling;
+      const top = prev
+        ? prev.getBoundingClientRect().bottom + window.scrollY
+        : this.section.parentElement.getBoundingClientRect().top + window.scrollY;
+      this.bounds = { top, bottom: top + this.section.offsetHeight };
+    }
+
+    onResize() {
+      if (this.resizeQueued) return;
+      this.resizeQueued = true;
+      window.requestAnimationFrame(() => {
+        this.resizeQueued = false;
+        this.measure();
+        this.updateBottom();
+      });
+    }
+
+    onScroll() {
+      if (this.ticking) return;
+      this.ticking = true;
+      window.requestAnimationFrame(() => {
+        this.ticking = false;
+        this.apply(window.scrollY, false);
+      });
+    }
+
+    apply(y, initial) {
+      const root = document.documentElement;
+      const was = root.classList.contains('adiy-scrolled');
+      let next = was;
+      if (y > this.bounds.bottom && (initial || y !== this.lastY)) next = true;
+      else if (y <= this.bounds.top) next = false;
+      this.lastY = y;
+      if (next !== was) root.classList.toggle('adiy-scrolled', next);
+      this.scheduleBottom();
     }
 
     // One bar measurement per frame, after pending style writes have been laid out.
@@ -50,52 +108,6 @@
         this.bottomQueued = false;
         this.updateBottom();
       });
-    }
-
-    // Also called by adiy-editor.js after the announcement section is reloaded in the theme editor (new element).
-    observeAnnouncement() {
-      this.annObserver?.disconnect();
-      this.annObserver = null;
-      this.announcement = document.querySelector('.announcement-bar-section:not(:has(.adiy-ann--landing))');
-      if (this.announcement && 'ResizeObserver' in window) {
-        this.annObserver = new ResizeObserver(this.updateAnnouncement);
-        this.annObserver.observe(this.announcement); // first callback arrives after layout
-      } else {
-        this.updateAnnouncement();
-      }
-    }
-
-    updateAnnouncement(entries) {
-      if (!this.announcement) return;
-      const size = entries && entries[0] && entries[0].borderBoxSize && entries[0].borderBoxSize[0];
-      const h = Math.round(size ? size.blockSize : this.announcement.offsetHeight);
-      if (h > 0) document.documentElement.style.setProperty('--adiy-ann-h', `${h}px`);
-      this.scheduleBottom();
-    }
-
-    disconnectedCallback() {
-      window.removeEventListener('scroll', this.onScroll);
-      window.removeEventListener('resize', this.scheduleBottom);
-      this.annObserver?.disconnect();
-      document.documentElement.classList.remove('adiy-scrolled');
-    }
-
-    onScroll() {
-      if (this.ticking) return;
-      this.ticking = true;
-      window.requestAnimationFrame(() => {
-        this.ticking = false;
-        const y = window.scrollY;
-        if (Math.abs(y - this.lastY) < 6) return;
-        if (y > this.lastY) document.dispatchEvent(new CustomEvent('adiy:mega-close'));
-        this.lastY = y;
-        this.apply(y);
-      });
-    }
-
-    apply(y) {
-      document.documentElement.classList.toggle('adiy-scrolled', y > this.threshold);
-      this.scheduleBottom();
     }
 
     updateBottom() {

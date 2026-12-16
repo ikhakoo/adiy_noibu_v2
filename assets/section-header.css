@@ -1,96 +1,97 @@
 /*
   section-header.css — sections/header.liquid (+ snippets header-nav-list, mega-card, header-cart-icon).
   Bar, desktop menus + mega panel, phone drawer, floating chat pill.
-  Values: specs/css-commerce.md §2 header, §3 mega menu, §4 drawer + chat pill; motion: specs/interactions.md I-01..I-05.
+  Values: measured on the live theme (a-diy.com) with Playwright at 1440/1280/1024/768/390/360 (computed styles,
+  scroll timings), see qa/reports/live-header. Motion: specs/interactions.md I-01..I-05.
   Colour mapping (palette tokens only): bar #194636 → --c-brand; bar edge #2b4f42 → --c-brand; home bar #292a29 →
-  --c-ink; mega image bg #f4f4f4 + drawer buttons #f5f5f5 → --c-surface; dividers #e0e0e0/#eee → --c-line;
-  #000/#121212/#1a1a1a/#222/#333 text → --c-text; #555 → --c-muted; chat pill gradient → --c-brand-soft, dot #b5cc18 → --c-brand.
-  Breakpoints: ≤989px the bar shows the drawer toggle + logo + cart (Dawn's "tablet", the drawer's
-  data-breakpoint; the two desktop menus no longer fit on one row below ~990px); ≤749px phone spacing.
-
-  Desktop alignment rule (on the bar's own grid, not the measured wireframe offsets, see qa/reports/nav):
-  - Content box = 2px border + 20px padding, the same 20px inner inset as the announcement bar above.
-  - Logo centred on the bar (equal 1fr columns). The two menus mirror around it: the gap from the logo box to the
-    nearest nav label is the same on both sides (--adiy-nav-logo-gap), so the group reads as one centred cluster.
-  - Labels, not hit areas, sit on the grid: the 12px link padding (tap target) bleeds outside the menu edges.
-  - Equal label gaps in both menus: 30px list gap + 2 × 12px padding = 54px (Shop's chevron button included).
-  - Cart sits on the right content edge (no negative margin), so its label lines up under the phone number in
-    the announcement bar. Mega panel: max 1180px, centred on the bar, never wider than the bar.
+  --c-text; mega border rgba(0,0,0,.06) → --c-tint; mega image bg #f4f4f4 + drawer buttons #f5f5f5 → --c-surface;
+  drawer dividers #eee → --c-surface; #000 titles/buttons → --c-ink; #121212/#1a1a1a/#222/#333 text → --c-text;
+  #555 → --c-muted; chat pill gradient → --c-brand-soft, dot #b5cc18 → --c-brand.
+  Live layout (Dawn header, logo middle-center):
+  - Gutters 30px (10px ≤628px). Bar: flex, space-between, 20px column gap, 5px 20px padding, 2px border, radius 8,
+    min-height 58px.
+  - Left menu box = 40% of the bar's content width, labels right-aligned, pulled 12px left (link padding bleeds).
+    Logo link (7.5px padding) sits in the free space; icons box = 40% (padding-right 8px): right menu (pulled 12px
+    left) at its start, cart (-12px right margin) at its end.
+  - Menu labels 14px/18.2px, letter-spacing .6px, 12px padding, 30px apart (20px ≤1250px, 0 ≤1150px); the icons
+    box gap is 40px (10px ≤1100px). Hover: 1px underline across the whole item, from the centre, .3s.
+  - ≤989px: drawer toggle box 30% (-12px left) | logo | icons box 30%; the menus move into the drawer.
+  - Mega panel: min(90vw, 1180px), centred, 10px under the bar, opens in .35s (cubic-bezier(.16,1,.3,1)).
+  Sticky behaviour: see the "Sticky stack" rules below and assets/adiy-sticky-header.js.
 */
 
-/* ---------- Sticky stack (I-01) ---------- */
-/* doubled class beats Dawn's `div:empty { display: none }` */
-.adiy-header-spacer.adiy-header-spacer {
-  display: block;
-  height: calc(var(--adiy-ann-h, 0px) + 58px); /* announcement + 58px bar: 119px desktop / 116px phone (I-01) */
+/* ---------- Sticky stack (I-01, live parity) ----------
+   The section wrapper sticks (like the live theme's sticky-header "always"): the announcement bar above it is static
+   and scrolls away with the page, the bar scrolls up with it and sticks at the top of the window. Once the page has
+   scrolled past the bar's own bottom (119.4px desktop / 115.8px phone) adiy-sticky-header.js sets html.adiy-scrolled
+   and the bar slides down to the "Scrolled bar offset" (20px) in 0.2s ease-in-out; back at the bar's resting place
+   (scrollY <= the announcement height) the class goes and the bar snaps back with no transition, as on the live site.
+   Doubled class: beats base.css `.section-header.shopify-section-group-header-group { z-index: 3 }`. */
+.section-header.section-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+}
+
+.adiy-scrolled .section-header.section-header {
+  top: var(--adiy-header-stuck-top, 20px);
+  transition: top 0.2s ease-in-out;
 }
 
 .adiy-header {
-  position: fixed;
-  top: var(--adiy-ann-h, 0px);
-  left: 0;
-  right: 0;
-  z-index: 60;
+  position: relative;
   display: block;
-  /* wireframe .hwr: no background (beats base.css .header-wrapper bg), capped and centred
-     (max-width:1440px; margin:0 auto, the 30px gutters included). Width: header setting "Maximum width". */
-  max-width: var(--adiy-header-max, 1440px);
+  /* no background (beats base.css .header-wrapper bg); width cap = header setting "Maximum width" */
+  max-width: var(--adiy-header-max, 1920px);
   margin-inline: auto;
   padding: 0 30px;
   background: transparent;
-  transition: top 0.25s ease;
 }
 
-/* Past the threshold the bar moves up to 20px from the top. `top` (not transform) so the fixed phone
-   drawer inside keeps the viewport as its containing block. */
-.adiy-scrolled .adiy-header {
-  top: min(20px, var(--adiy-ann-h, 0px));
-}
-
-/* ---------- Bar ---------- */
+/* ---------- Bar (live: flex, menu 40% | logo | icons 40%, space-between) ---------- */
 .adiy-header__bar {
   position: relative;
-  /* nav-to-logo gap: 32px at 990px, ~94px at 1440px (wireframe average), capped there */
-  --adiy-nav-logo-gap: clamp(32px, calc(13.8vw - 105px), 94px);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  display: flex;
   align-items: center;
-  column-gap: var(--adiy-nav-logo-gap);
+  justify-content: space-between;
+  column-gap: 20px;
   min-height: 58px;
   padding: 5px 20px;
   border: 2px solid var(--c-brand);
   border-radius: 8px;
   background: var(--c-brand);
   color: var(--c-white);
-  transition: background-color 0.4s;
+  transition: background-color 0.4s ease;
 }
 
 .adiy-header__drawer {
   display: none;
 }
 
+/* the 12px link padding (tap area) bleeds past the menu edge, so the first label sits on the content edge */
 .adiy-header__nav--left {
   display: flex;
   justify-content: flex-end;
+  flex: 0 0 auto;
+  width: 40%;
+  margin-left: -12px;
+}
+
+.adiy-header__nav--left > .adiy-nav {
+  width: 100%;
 }
 
 .adiy-header__icons {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
+  justify-content: space-between;
   gap: 40px;
+  width: 40%;
+  padding-right: 8px;
 }
 
-/* the right menu hugs the logo; search/account/apps/cart are pushed to the right content edge */
 .adiy-header__nav--right {
-  margin-right: auto;
-}
-
-/* the outer link padding (12px tap area) bleeds past each menu edge, so the labels sit on the grid */
-.adiy-header__nav--left > .adiy-nav {
-  margin-right: -12px;
-}
-
-.adiy-header__nav--right > .adiy-nav {
   margin-left: -12px;
 }
 
@@ -105,13 +106,21 @@
   list-style: none;
 }
 
+/* Hover underline (live): 1px, the full width of the item (label, chevron and 12px paddings), on its bottom edge,
+   growing from the centre in .3s. Drawn as a background so the item stays unpositioned: the mega panel inside it
+   must take the bar as its containing block. */
 .adiy-nav__item {
   display: flex;
   align-items: center;
+  background: linear-gradient(currentColor, currentColor) 50% 100% / 0 1px no-repeat;
+  color: var(--c-white);
+  transition: background-size 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.adiy-nav__item--dropdown {
-  position: relative;
+.adiy-nav__item:hover,
+.adiy-nav__item:focus-within,
+.adiy-nav__item:has(.adiy-mega.is-open) {
+  background-size: 100% 1px;
 }
 
 .adiy-mega {
@@ -133,44 +142,16 @@
   text-decoration: none;
 }
 
-.adiy-nav__text {
-  position: relative;
-}
-
-/* underline grows from the left (I-69) */
-.adiy-nav__text::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -3px;
-  height: 1px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.3s;
-}
-
-.adiy-nav__link:hover .adiy-nav__text::after,
-.adiy-nav__link[aria-current='page'] .adiy-nav__text::after,
-.adiy-mega.is-open .adiy-nav__text::after {
-  transform: scaleX(1);
-}
-
-.adiy-header__nav--right .adiy-nav__link:hover {
-  color: var(--c-muted-on-brand);
-}
-
 .adiy-nav__item--mega .adiy-nav__link,
 .adiy-nav__item--dropdown .adiy-nav__link {
   padding-right: 0;
 }
 
+/* chevron 10x6 drawn 6px after the label, 4px below its centre line; the button keeps a 42px tall tap area */
 .adiy-nav__toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 22px;
   min-height: 42px;
   margin: 0;
   padding: 4px 12px 0 6px;
@@ -180,13 +161,13 @@
   cursor: pointer;
 }
 
-/* The icon snippet draws on a 24px grid; a 20px box shows a 10x5px chevron, trimmed by the negative margins. */
+/* The icon snippet draws on a 24px grid: a 20px box shows a 10x5px chevron, trimmed to 10x6 by the negative margins. */
 .adiy-nav__chevron {
   display: inline-flex;
   width: 20px;
   height: 20px;
   margin: -7px -5px;
-  transition: transform 0.3s;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .adiy-nav__chevron svg {
@@ -194,28 +175,35 @@
   height: 20px;
 }
 
+.adiy-nav__item:hover .adiy-nav__chevron,
 .adiy-nav__toggle[aria-expanded='true'] .adiy-nav__chevron {
   transform: rotate(180deg);
 }
 
-/* ---------- Mega panel (I-03, §3) ---------- */
+/* ---------- Mega panel (I-03, §3; live: 90vw, max 1180px, centred, 10px under the bar) ---------- */
+.adiy-nav__item--dropdown {
+  position: relative;
+}
+
 .adiy-mega__panel {
   position: absolute;
-  top: 100%;
-  /* bar outer edges (the containing block is the bar's padding box, inside its 2px border) */
-  left: -2px;
-  right: -2px;
+  /* containing block = the bar's padding box: + 2px border = the bar's outer bottom edge */
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
   z-index: 2;
-  max-width: 1180px;
+  width: min(90vw, 1180px);
   margin: 10px auto 0;
   opacity: 0;
   visibility: hidden;
-  transform: translateY(-8px);
+  transform: translateY(-12px) scale(0.99);
   pointer-events: none;
-  transition: opacity 0.25s, transform 0.25s, visibility 0.25s;
+  transition: opacity var(--dur-drawer) var(--ease-drawer), transform var(--dur-drawer) var(--ease-drawer),
+    visibility var(--dur-drawer) ease;
 }
 
 .adiy-nav__item--dropdown .adiy-mega__panel {
+  top: 100%;
   left: 0;
   right: auto;
   width: max-content;
@@ -235,7 +223,7 @@
   flex-direction: column;
   gap: 20px;
   padding: 30px;
-  border: 1px solid var(--c-line);
+  border: 1px solid var(--c-tint);
   border-radius: 12px;
   background: var(--c-white);
   box-shadow: var(--sh-mega);
@@ -318,7 +306,7 @@
 
 .adiy-mega-card__title {
   margin: 0;
-  color: var(--c-text);
+  color: var(--c-ink);
   font-size: 16px;
   line-height: 20.8px;
   font-weight: 400;
@@ -408,8 +396,8 @@
 .adiy-header__logo img,
 .adiy-header__logo-img {
   display: block;
-  width: var(--logo-w, 90px);
-  max-width: var(--logo-w, 90px);
+  width: var(--adiy-logo-w, 90px);
+  max-width: var(--adiy-logo-w, 90px);
   height: auto;
 }
 
@@ -422,7 +410,7 @@
   white-space: nowrap;
 }
 
-/* ---------- Cart link (#cart-icon-bubble) ---------- */
+/* ---------- Cart link (#cart-icon-bubble; live: 15px icon, 10px gap, 18px label, -12px into the bar padding) ---------- */
 .adiy-cart-link {
   position: relative;
   display: flex;
@@ -430,16 +418,27 @@
   justify-content: center;
   gap: 10px;
   min-height: 44px;
+  margin-right: -12px;
   color: var(--c-white);
   text-decoration: none;
   cursor: pointer;
 }
 
-.adiy-cart-link__icon,
+/* 15x15 glyph (live): the icon snippet draws the cart from x 3-20 / y 4-21 of its 24px grid, so the SVG is drawn at
+   21px and pulled back by the empty grid margin */
+.adiy-cart-link__icon {
+  display: block;
+  flex: 0 0 15px;
+  width: 15px;
+  height: 15px;
+}
+
 .adiy-cart-link__icon svg {
   display: block;
-  width: 19px;
-  height: 19px;
+  width: 21px;
+  height: 21px;
+  max-width: none;
+  margin: -3.5px 0 0 -2.6px;
 }
 
 .adiy-cart-link__item {
@@ -492,54 +491,42 @@
   opacity: 0.7;
 }
 
-/* ---------- Home look (desktop only): ink bar → brand when scrolled ---------- */
-@media screen and (min-width: 750px) {
-  .adiy-header--home .adiy-header__bar {
-    background: var(--c-ink);
-  }
-
-  .adiy-scrolled .adiy-header--home .adiy-header__bar {
-    background: var(--c-brand);
-  }
+/* ---------- Home look (every width, live): dark bar → brand once scrolled (.4s, on the bar's transition) ----------
+   live #292a29 → --c-text (nearest palette token) */
+.adiy-header--home .adiy-header__bar {
+  background: var(--c-text);
 }
 
-@media screen and (min-width: 990px) and (max-width: 1099px) {
+.adiy-scrolled .adiy-header--home .adiy-header__bar {
+  background: var(--c-brand);
+}
+
+/* ---------- Live breakpoints: 1250 / 1150 / 1100 (menu gaps tighten before the drawer takes over at 989) ---------- */
+@media screen and (max-width: 1250px) {
   .adiy-nav {
-    gap: 6px;
+    gap: 20px;
   }
+}
 
+@media screen and (max-width: 1150px) {
+  .adiy-nav {
+    gap: 0;
+  }
+}
+
+@media screen and (max-width: 1100px) {
   .adiy-header__icons {
-    gap: 12px;
-  }
-
-  .adiy-mega-card__specs {
-    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
   }
 }
 
-/* ---------- Phone spacing (≤749px) ---------- */
-@media screen and (max-width: 749px) {
-  .adiy-header {
-    padding: 0 10px;
-  }
-}
-
-/* narrow phones (<375px): tighter bar padding so the one-line text logo fits between the two 98px icon groups */
-@media screen and (max-width: 374px) {
-  .adiy-header__bar {
-    padding-inline: 12px;
-  }
-}
-
-/* ---------- Drawer layout: phone + tablet (≤989px) ---------- */
+/* ---------- Drawer layout: phone + tablet (≤989px; live: toggle 30% | logo | cart 30%) ---------- */
 @media screen and (max-width: 989px) {
   .overflow-hidden-tablet {
     overflow: hidden;
   }
 
   .adiy-header__bar {
-    display: flex;
-    justify-content: space-between;
     column-gap: 0;
   }
 
@@ -551,19 +538,15 @@
 
   .adiy-header__drawer {
     display: block;
-    flex: 0 0 98px;
+    flex: 0 0 auto;
+    width: 30%;
+    margin-left: -12px;
   }
 
-  /* phone spec §2: icons pad 0 8px 0 0, cart mar 0 -12px 0 0 (unchanged on phones) */
   .adiy-header__icons {
-    flex: 0 0 98px;
     justify-content: flex-end;
+    width: 30%;
     gap: 10px;
-    padding-right: 8px;
-  }
-
-  .adiy-cart-link {
-    margin-right: -12px;
   }
 
   .adiy-header__menu-toggle {
@@ -572,7 +555,6 @@
     justify-content: center;
     width: 44px;
     height: 44px;
-    margin-left: -12px;
     color: var(--c-white);
     list-style: none;
     cursor: pointer;
@@ -619,14 +601,14 @@
     top: calc(var(--adiy-header-bottom, 126px) + 10px);
     left: 0;
     right: 0;
-    height: min(626px, calc(100dvh - var(--adiy-header-bottom, 126px) - 10px));
+    height: calc(100dvh - var(--adiy-header-bottom, 126px));
     z-index: 9;
     overflow: hidden auto;
     overscroll-behavior: contain;
     color: var(--c-text);
     visibility: hidden;
     transform: translateX(-100%);
-    transition: transform 0.3s ease, visibility 0.3s;
+    transition: transform 0.2s ease, visibility 0.2s ease;
   }
 
   .menu-opening > .adiy-drawer {
@@ -638,8 +620,8 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    min-height: calc(100% - 10px);
-    margin: 0 10px 10px;
+    min-height: 98%;
+    margin: 0 10px;
     padding-bottom: 50px;
     border-radius: 10px;
     background: var(--c-white);
@@ -651,8 +633,9 @@
     list-style: none;
   }
 
+  /* live divider #eee → --c-surface (nearest palette token) */
   .adiy-drawer__item {
-    border-bottom: 1px solid var(--c-line);
+    border-bottom: 1px solid var(--c-surface);
   }
 
   .adiy-drawer__summary,
@@ -660,16 +643,19 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 52px;
     padding: 10px 0;
     color: var(--c-text);
-    font-size: 18px;
-    line-height: 32.4px;
+    font-size: 16px;
+    line-height: 28.8px;
     letter-spacing: 0.6px;
     white-space: nowrap;
     text-decoration: none;
     list-style: none;
     cursor: pointer;
+  }
+
+  .adiy-drawer__summary {
+    color: var(--c-ink);
   }
 
   .adiy-drawer__summary::-webkit-details-marker {
@@ -734,7 +720,7 @@
 
   .adiy-drawer-card__title {
     margin: 0 0 6px;
-    color: var(--c-text);
+    color: var(--c-ink);
     font-size: 16px;
     line-height: 20.8px;
     font-weight: 600;
@@ -819,11 +805,10 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-height: 42px;
     padding: 10px;
     border-radius: 6px;
     background: var(--c-surface);
-    color: var(--c-text);
+    color: var(--c-ink);
     font-size: 12px;
     line-height: 21.6px;
     font-weight: 500;
@@ -835,6 +820,13 @@
   .adiy-drawer__btn svg {
     width: 14px;
     height: 14px;
+  }
+}
+
+/* ---------- Phone gutters (live breakpoint 628px: 10px instead of 30px each side) ---------- */
+@media screen and (max-width: 628px) {
+  .adiy-header {
+    padding: 0 10px;
   }
 }
 
@@ -910,9 +902,9 @@
 
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .adiy-header,
+  .adiy-scrolled .section-header.section-header,
   .adiy-header__bar,
-  .adiy-nav__text::after,
+  .adiy-nav__item,
   .adiy-nav__chevron,
   .adiy-mega__panel,
   .adiy-drawer,

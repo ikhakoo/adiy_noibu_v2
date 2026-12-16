@@ -7,7 +7,8 @@
     data-close-delay ms (default 160). The "Shop" link itself still navigates.
   - Keyboard/touch: the chevron button toggles; focus entering the panel keeps it open; Esc closes and returns
     focus to the button; focus leaving item + panel closes it. Only one panel is open at a time.
-  - document "adiy:mega-close" (sent on downward scroll by adiy-sticky-header.js) closes every panel.
+  - document "adiy:mega-close" closes every panel (the header no longer sends it on scroll: as on the live site the
+    open panel rides along with the sticky bar).
   - Open state = class .is-open + aria-expanded="true" (CSS: opacity/visibility/translateY .25s, chevron 180°).
 
   Phone drawer: the Shop row is an inline <details class="adiy-drawer__sub"> (accordion, as drawn). Dawn's
