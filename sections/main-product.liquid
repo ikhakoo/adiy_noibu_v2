@@ -5,8 +5,9 @@
   - reserve  → templates/product.250-products.json ($250 reservation: reserve_form, no price/promo/financing)
   - split    → templates/product.split-payments.json (payment_plans from product.selling_plan_groups)
   Blocks that do not belong to the chosen mode are skipped, so one block list works for all three.
-  Block assurance_card (reserve + split templates): the wireframe in-flow card under the accordions with the
-  owner's "5-Year Structural Warranty · 30-Day Money Back" line; its button submits product_form_id.
+  Block assurance_card "Sticky buy bar" (reserve + split templates, live custom-sticky-atc-bar / mobile-sticky-atc):
+  the card with the owner's "5-Year Structural Warranty · 30-Day Money Back" line floats at the bottom of the buy-box
+  column while the main Add to cart is off screen; optional phone slide-up bar; both buttons submit product_form_id.
 
   Dependencies
   - Dawn JS kept as is: product-info.js (variant change → section re-render, URL ?variant=),
@@ -46,8 +47,18 @@
   {%- comment -%} Printed once here, not per payment-options render (perf-audit-2 #3) {%- endcomment -%}
   <script src="{{ 'adiy-affirm.js' | asset_url }}" defer="defer"></script>
 {%- endif -%}
+{%- liquid
+  # The lightbox is only needed while the photo click opens it, or for video / 3D media (their play buttons use it).
+  assign image_media_count = product.media | where: 'media_type', 'image' | size
+  assign needs_modal = false
+  if product.media.size > 0
+    if section.settings.image_zoom != 'none' or image_media_count < product.media.size
+      assign needs_modal = true
+    endif
+  endif
+-%}
 {%- if product.media.size > 0 -%}
-  <script src="{{ 'product-modal.js' | asset_url }}" defer="defer"></script>
+  {%- if needs_modal -%}<script src="{{ 'product-modal.js' | asset_url }}" defer="defer"></script>{%- endif -%}
   <script src="{{ 'media-gallery.js' | asset_url }}" defer="defer"></script>
 {%- endif -%}
 
@@ -194,7 +205,7 @@
             -%}
             {%- if rating != blank -%}
               <a class="pdp-rating" href="{{ block.settings.link | default: '#' }}" {{ block.shopify_attributes }}>
-                {%- render 'stars', rating: rating, size: 21 -%}
+                {%- render 'stars', rating: rating, size: 21, boxed: block.settings.boxed_stars -%}
                 <span class="pdp-rating__text">{{ rating_label }}</span>
                 {%- if rating_count != blank -%}<span class="pdp-rating__count">{{ count_label }}</span>{%- endif -%}
               </a>
@@ -378,8 +389,9 @@
                       {%- endif -%}
                       {%- render 'loading-spinner' -%}
                     </button>
-                    {%- if block.settings.show_dynamic_checkout and mode != 'reserve' -%}
-                      <div class="pdp-buy__dynamic">{{ form | payment_button }}</div>
+                    {%- if block.settings.show_dynamic_checkout -%}
+                      {%- comment -%} Reserve: dimmed and blocked until a delivery month is picked (live), adiy-purchase.js {%- endcomment -%}
+                      <div class="pdp-buy__dynamic{% if mode == 'reserve' %} is-locked{% endif %}"{% if mode == 'reserve' %} data-reserve-lock{% endif %}>{{ form | payment_button }}</div>
                     {%- endif -%}
                   </div>
                 {%- endform -%}
@@ -451,7 +463,23 @@
                 endif
               endif
             -%}
-            <div class="pdp-assure{% unless block.settings.show_mobile %} pdp-assure--desktop{% endunless %}" id="Assure-{{ block.id }}" data-adiy-refresh {{ block.shopify_attributes }}>
+            {%- comment -%}
+              Sticky buy bar (live snippets/custom-sticky-atc-bar + mobile-sticky-atc): with "Float" on, the card is the
+              last item of the buy-box column and sticks 20px above the bottom of the screen while the main Add to cart
+              is off screen (hidden while it is in view; space kept, no layout shift). The phone bar slides up once the
+              buy box has scrolled past. Both buttons submit the main product form (form=), so the reserve month check,
+              line-item properties, spinner and cart drawer are the main buy box's. Prices refresh with the variant
+              (data-adiy-refresh). Behaviour: assets/adiy-purchase.js <adiy-sticky-buy>.
+            {%- endcomment -%}
+            <adiy-sticky-buy
+              class="pdp-assure{% unless block.settings.show_mobile %} pdp-assure--desktop{% endunless %}{% if block.settings.sticky %} pdp-assure--sticky{% endif %}"
+              id="Assure-{{ block.id }}"
+              data-adiy-refresh
+              data-section="{{ section.id }}"
+              data-sticky="{{ block.settings.sticky }}"
+              {%- if block.settings.mobile_bar %} data-bar="StickyBar-{{ block.id }}"{% endif %}
+              {{ block.shopify_attributes }}
+            >
               <div class="pdp-assure__main">
                 <p class="pdp-assure__prices">
                   {%- if card_struck > 0 -%}<s class="pdp-assure__struck">{{ card_struck | money }}</s> {% endif -%}
@@ -479,7 +507,22 @@
                   {%- if variant.available -%}{{ block.settings.button_label | escape }}{%- else -%}{{ 'products.product.sold_out' | t }}{%- endif -%}
                 </button>
               {%- endif -%}
-            </div>
+            </adiy-sticky-buy>
+            {%- if block.settings.mobile_bar -%}
+              <div class="pdp-bar" id="StickyBar-{{ block.id }}" data-adiy-refresh>
+                <p class="pdp-bar__prices">
+                  {%- if card_struck > 0 -%}<s class="pdp-bar__struck">{{ card_struck | money }}</s>{%- endif -%}
+                  <span class="pdp-bar__price">{{ variant.price | money }}</span>
+                  {%- if block.settings.bar_badge != blank -%}<span class="pdp-bar__badge">{{ block.settings.bar_badge | escape }}</span>{%- endif -%}
+                </p>
+                {%- if block.settings.bar_show_size and product.has_only_default_variant == false -%}
+                  <p class="pdp-bar__size">{{ variant.title | escape }}</p>
+                {%- endif -%}
+                <button type="submit" name="add" form="{{ product_form_id }}" class="pdp-bar__atc"{% unless variant.available %} disabled{% endunless %}>
+                  {%- if variant.available -%}{{ block.settings.bar_button_label | default: block.settings.button_label | escape }}{%- else -%}{{ 'products.product.sold_out' | t }}{%- endif -%}
+                </button>
+              </div>
+            {%- endif -%}
 
           {%- when 'text' -%}
             {%- if block.settings.text != blank -%}
@@ -490,7 +533,7 @@
     </div>
   </adiy-purchase>
 
-  {%- if product.media.size > 0 -%}
+  {%- if needs_modal -%}
     {% render 'product-media-modal', variant_images: variant_images %}
   {%- endif -%}
 </product-info>
@@ -539,7 +582,7 @@
       "type": "select",
       "id": "image_zoom",
       "label": "Photo click",
-      "info": "Lightbox opens the photo full screen when the main photo is clicked.",
+      "info": "No zoom (live site): clicking the main photo does nothing. Open lightbox shows it full screen.",
       "options": [
         {
           "value": "lightbox",
@@ -550,7 +593,7 @@
           "label": "No zoom"
         }
       ],
-      "default": "lightbox"
+      "default": "none"
     },
     {
       "type": "select",
@@ -850,6 +893,17 @@
           "id": "link",
           "label": "Link",
           "info": "Where the rating line goes, e.g. the Reviews page."
+        },
+        {
+          "type": "header",
+          "content": "Style"
+        },
+        {
+          "type": "checkbox",
+          "id": "boxed_stars",
+          "label": "Star boxes (Trustpilot style)",
+          "info": "On: five brand-green squares with a white star, as on the live site. Off: plain green stars.",
+          "default": true
         }
       ]
     },
@@ -1072,7 +1126,7 @@
           "type": "url",
           "id": "row_1_link",
           "label": "Lender 1 link",
-          "info": "Learn More link of row 1. Blank goes to /pages/financing."
+          "info": "Learn More link of row 1 when Learn More opens = Each row's link. Blank goes to /pages/financing."
         },
         {
           "type": "text",
@@ -1091,7 +1145,7 @@
           "type": "url",
           "id": "row_2_link",
           "label": "Lender 2 link",
-          "info": "Learn More link of row 2. Blank goes to /pages/financing."
+          "info": "Learn More link of row 2 when Learn More opens = Each row's link. Blank goes to /pages/financing."
         },
         {
           "type": "text",
@@ -1110,7 +1164,7 @@
           "type": "url",
           "id": "row_3_link",
           "label": "Lender 3 link",
-          "info": "Learn More link of row 3. Blank goes to /pages/financing."
+          "info": "Learn More link of row 3 when Learn More opens = Each row's link. Blank goes to /pages/financing."
         },
         {
           "type": "text",
@@ -1118,6 +1172,67 @@
           "label": "Row button label",
           "info": "Button on each lender row.",
           "default": "Learn More"
+        },
+        {
+          "type": "header",
+          "content": "Learn More pop-up"
+        },
+        {
+          "type": "select",
+          "id": "learn_action",
+          "label": "Learn More opens",
+          "info": "Pop-up (live site): the \"Build now, pay later\" window below, on the page. Each row's link: goes to the Lender links.",
+          "options": [
+            {
+              "value": "popup",
+              "label": "Pop-up"
+            },
+            {
+              "value": "link",
+              "label": "Each row's link"
+            }
+          ],
+          "default": "popup"
+        },
+        {
+          "type": "text",
+          "id": "popup_title",
+          "visible_if": "{{ block.settings.learn_action == 'popup' }}",
+          "label": "Pop-up title",
+          "info": "Heading of the pop-up (shown in capitals). Blank falls back to the row links.",
+          "default": "BUILD NOW, PAY LATER"
+        },
+        {
+          "type": "text",
+          "id": "popup_text",
+          "visible_if": "{{ block.settings.learn_action == 'popup' }}",
+          "label": "Pop-up text",
+          "info": "Line under the title.",
+          "default": "Flexible monthly payment options are available at checkout."
+        },
+        {
+          "type": "text",
+          "id": "popup_button",
+          "visible_if": "{{ block.settings.learn_action == 'popup' }}",
+          "label": "Close button label",
+          "info": "Outline button that closes the pop-up.",
+          "default": "CLOSE"
+        },
+        {
+          "type": "text",
+          "id": "popup_close_aria",
+          "visible_if": "{{ block.settings.learn_action == 'popup' }}",
+          "label": "Close icon label",
+          "info": "Screen-reader name of the × in the corner.",
+          "default": "Close modal"
+        },
+        {
+          "type": "text",
+          "id": "popup_note",
+          "visible_if": "{{ block.settings.learn_action == 'popup' }}",
+          "label": "Small print",
+          "info": "Note at the bottom of the pop-up.",
+          "default": "*Subject to eligibility check and approval. Estimated payment amount excludes taxes and shipping fees"
         }
       ]
     },
@@ -1379,7 +1494,7 @@
       "settings": [
         {
           "type": "paragraph",
-          "content": "The date range is calculated in the browser from today + business days. Split mode: plans of N payments ship after the last payment (today + N−1 months + business days). Hidden in Reserve mode."
+          "content": "The date range is counted from today like the live site: business days become calendar days (+2 per 5), a weekend end moves to Monday, no year (16 Dec + 10–14 → December 30 – January 4). Split mode: plans of N payments ship after the last payment (today + N−1 months + business days). Hidden in Reserve mode."
         },
         {
           "type": "header",
@@ -1453,9 +1568,8 @@
         {
           "type": "checkbox",
           "id": "show_dynamic_checkout",
-          "visible_if": "{{ section.settings.purchase_mode != 'reserve' }}",
           "label": "Show \"More payment options\"",
-          "info": "Shopify's dynamic checkout link under the button. Never shown in Reserve mode (it would skip the delivery-month check).",
+          "info": "Shopify's Buy with Shop Pay button and More payment options link under Add to cart. Reserve mode: dimmed and blocked until a delivery month is picked, as on the live site.",
           "default": false
         }
       ]
@@ -1606,12 +1720,12 @@
     },
     {
       "type": "assurance_card",
-      "name": "Price and warranty card",
+      "name": "Sticky buy bar",
       "limit": 1,
       "settings": [
         {
           "type": "paragraph",
-          "content": "White card under the accordions: price (Reserve: struck deck price and the deposit), the warranty and money-back line, and an Add to cart that submits the buy box form."
+          "content": "White card at the end of the buy box: price (Reserve: struck deck price and the deposit), the warranty and money-back line, and an Add to cart that submits the buy box form. Live site: on for Reserve (card + phone bar) and Split payments (card only), off for standard kits."
         },
         {
           "type": "header",
@@ -1644,10 +1758,52 @@
         },
         {
           "type": "checkbox",
+          "id": "sticky",
+          "label": "Float at the bottom of the screen",
+          "info": "On (live): the card sticks 20px above the bottom of the screen at the end of the buy-box column while the main Add to cart is off screen, and hides while it is in view. Off: a plain card under the accordions.",
+          "default": true
+        },
+        {
+          "type": "checkbox",
           "id": "show_mobile",
-          "label": "Show on phones",
-          "info": "Off shows this card on desktop only (phones have the buy box button just above).",
+          "label": "Show the card on phones",
+          "info": "Off shows the card on desktop and tablet only (phones use the slide-up bar below).",
           "default": false
+        },
+        {
+          "type": "header",
+          "content": "Phone slide-up bar"
+        },
+        {
+          "type": "checkbox",
+          "id": "mobile_bar",
+          "label": "Show the phone bar",
+          "info": "Phones (under 750px): a bar slides up from the bottom of the screen once the buy box has scrolled past, and stays to the end of the page (live Reserve page).",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "bar_badge",
+          "visible_if": "{{ block.settings.mobile_bar }}",
+          "label": "Bar badge",
+          "info": "Green pill after the prices. Blank hides it.",
+          "default": "Reserve Your Deck"
+        },
+        {
+          "type": "checkbox",
+          "id": "bar_show_size",
+          "visible_if": "{{ block.settings.mobile_bar }}",
+          "label": "Show the selected size",
+          "info": "Selected variant name (e.g. 12 x 12) under the prices.",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "bar_button_label",
+          "visible_if": "{{ block.settings.mobile_bar }}",
+          "label": "Bar button label",
+          "info": "Submits the buy box form like the main button. Blank uses Button label above.",
+          "default": "Add To Cart"
         }
       ]
     },

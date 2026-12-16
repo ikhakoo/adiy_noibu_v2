@@ -9,12 +9,14 @@
   <adiy-promo-copy>        copies the promo code, shows "Copied!" for data-duration ms (I-23).
   <adiy-financing>         "Show more" / "Hide" lender box (PDP and size page), max-height + opacity transition, hidden
                            on transitionend or after a timeout fallback (I-24, I-34).
-  <adiy-reserve-form>      month radios built from today (YYYY-MM values, same as the live theme), blocks
+  <adiy-reserve-form>      month radios built from today by the live rule (YYYY-MM values, same as the live theme), blocks
                            submit with no month: error + red border + scroll + focus (I-26).
+  <adiy-sticky-buy>        sticky buy card (shown while the main Add to cart is off screen) + phone slide-up bar.
   <adiy-delivery-estimate> plan glue for the shared <delivery-estimate> (delivery-estimate.js): with a payment
                            plan of N payments the range starts N−1 months from today (I-27).
   <adiy-gallery-nav>       prev/next arrows over the Dawn media gallery, disabled at the ends; Left / Right keys on the
-                           focusable gallery (I-17).
+                           focusable gallery (I-17); turns the photos into a sliding track (300ms ease, drag/swipe)
+                           like live's Swiper.
   select.size-hero__select size page colour menu: repaints price, promo sale, footnote, the payment option links and the button label /
                            disabled state from the option's data-* (sections/size-hero.liquid, review H-1);
                            Affirm's amount is updated by assets/adiy-affirm.js from the same change event.
@@ -112,10 +114,37 @@
       'adiy-financing',
       class AdiyFinancing extends HTMLElement {
         connectedCallback() {
-          this.toggle = this.querySelector('[aria-controls]');
+          this.toggle = this.querySelector('[aria-expanded][aria-controls]');
           this.box = this.toggle && document.getElementById(this.toggle.getAttribute('aria-controls'));
+          this.bindPopup();
           if (!this.toggle || !this.box) return;
           this.toggle.addEventListener('click', () => this.setOpen(this.toggle.getAttribute('aria-expanded') !== 'true'));
+        }
+
+        /* Learn More pop-up (live klarna-modal, snippets/payment-options): native <dialog> + showModal(), so the page
+           behind is inert and focus stays inside; Esc (cancel), the × / Close buttons and a click on the dark overlay
+           close it; focus returns to the Learn More button; the page does not scroll behind it. */
+        bindPopup() {
+          const dialog = this.querySelector('dialog.fin-pop');
+          if (!dialog || typeof dialog.showModal !== 'function') return;
+          this.addEventListener('click', (event) => {
+            const opener = event.target.closest('[data-financing-open]');
+            if (!opener || !this.contains(opener)) return;
+            event.preventDefault();
+            this.opener = opener;
+            dialog.showModal();
+            document.documentElement.classList.add('fin-pop-open');
+            const first = dialog.querySelector('[data-financing-close]');
+            if (first) first.focus();
+          });
+          dialog.addEventListener('click', (event) => {
+            // The card fills the dialog box minus its padding: a click on the dialog itself is on the overlay.
+            if (event.target === dialog || event.target.closest('[data-financing-close]')) dialog.close();
+          });
+          dialog.addEventListener('close', () => {
+            document.documentElement.classList.remove('fin-pop-open');
+            if (this.opener && this.opener.isConnected) this.opener.focus();
+          });
         }
 
         setOpen(open) {
@@ -169,24 +198,48 @@
           this.form = document.getElementById(this.dataset.formId);
           if (this.calendar && !this.calendar.childElementCount) this.build();
           this.addEventListener('change', (event) => {
-            if (event.target.matches('input[type="radio"]')) this.setError(false);
+            if (event.target.matches('input[type="radio"]')) {
+              this.setError(false);
+              this.lockExpress();
+            }
           });
           if (this.form && !this.form.dataset.reserveGuard) {
             this.form.dataset.reserveGuard = 'true';
             // Capture phase: runs before Dawn's product-form submit handler.
             this.form.addEventListener('submit', (event) => this.guard(event), true);
           }
+          // Buy with Shop Pay / More payment options (block buy_buttons, [data-reserve-lock]): dimmed and blocked until
+          // a month is picked, as on the live site; a click (or Enter) before that shows the month error instead.
+          this.express = this.form ? this.form.querySelector('[data-reserve-lock]') : null;
+          if (this.express) {
+            this.express.addEventListener('click', (event) => this.guard(event), true);
+            this.lockExpress();
+          }
+        }
+
+        lockExpress() {
+          if (!this.express) return;
+          const locked = !this.querySelector('input[type="radio"]:checked');
+          this.express.classList.toggle('is-locked', locked);
+          if (locked) this.express.setAttribute('aria-disabled', 'true');
+          else this.express.removeAttribute('aria-disabled');
         }
 
         build() {
+          // Live rule (a-diy.com reserve block): the list runs from the current month (Theme settings > Reserve >
+          // Offer the current month) or the next one, or two months out when the minimum lead time is over 30 days,
+          // to the current month + (Months available − 1). Default 12: Dec 2026 – Nov 2027 on 16 Dec 2026.
           const ahead = Math.max(1, parseInt(this.dataset.monthsAhead, 10) || 12);
-          // First month = the month of today + 30 days (live rule: delivery at least 30 days out, I-26).
+          const minDays = parseInt(this.dataset.minDays, 10);
+          let startOffset = (Number.isNaN(minDays) ? 30 : minDays) > 30 ? 2 : 0;
+          if (startOffset === 0 && this.dataset.currentMonth === 'false') startOffset = 1;
           const today = new Date();
-          const first = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 30);
+          const count = Math.max(1, ahead - startOffset);
+          const first = new Date(today.getFullYear(), today.getMonth() + startOffset, 1);
           const name = this.dataset.inputName;
           const formId = this.dataset.formId;
           const years = new Map();
-          for (let i = 0; i < ahead; i += 1) {
+          for (let i = 0; i < count; i += 1) {
             const d = new Date(first.getFullYear(), first.getMonth() + i, 1);
             if (!years.has(d.getFullYear())) years.set(d.getFullYear(), []);
             years.get(d.getFullYear()).push(d.getMonth());
@@ -248,6 +301,60 @@
     );
   }
 
+  /* ---------- Sticky buy bar (block assurance_card; live custom-sticky-atc-bar + mobile-sticky-atc) ---------- */
+  /* The card (this element) is shown while the main Add to cart is off screen and faded out (space kept) while it is
+     in view. The phone bar (data-bar) slides up once the main button has scrolled above the screen (phones only, CSS)
+     and stays to the end of the page. Both buttons are form= submit buttons of the main form: no JS submit here. */
+  if (!customElements.get('adiy-sticky-buy')) {
+    customElements.define(
+      'adiy-sticky-buy',
+      class AdiyStickyBuy extends HTMLElement {
+        connectedCallback() {
+          this.sticky = this.dataset.sticky === 'true';
+          this.bar = this.dataset.bar ? document.getElementById(this.dataset.bar) : null;
+          if (!this.sticky && !this.bar) return;
+          this.onScroll = () => {
+            if (this.frame) return;
+            this.frame = requestAnimationFrame(() => {
+              this.frame = null;
+              this.check();
+            });
+          };
+          window.addEventListener('scroll', this.onScroll, { passive: true });
+          window.addEventListener('resize', this.onScroll, { passive: true });
+          this.check();
+        }
+
+        disconnectedCallback() {
+          if (!this.onScroll) return;
+          window.removeEventListener('scroll', this.onScroll);
+          window.removeEventListener('resize', this.onScroll);
+          document.documentElement.classList.remove('has-pdp-bar');
+        }
+
+        mainButton() {
+          // Looked up each time: a variant change may re-render the buy box.
+          return document.getElementById(`ProductSubmitButton-${this.dataset.section}`);
+        }
+
+        check() {
+          const button = this.mainButton();
+          if (!button) return;
+          const rect = button.getBoundingClientRect();
+          const height = window.innerHeight || document.documentElement.clientHeight;
+          const inView = rect.bottom > 0 && rect.top < height;
+          if (this.sticky) this.classList.toggle('is-hidden', inView);
+          if (this.bar) {
+            const show = rect.bottom < 0;
+            this.bar.classList.toggle('is-visible', show);
+            document.documentElement.classList.toggle('has-pdp-bar', show);
+            if (show) document.documentElement.style.setProperty('--pdp-bar-h', `${this.bar.offsetHeight}px`);
+          }
+        }
+      }
+    );
+  }
+
   /* ---------- Delivery estimate: split-plan glue around the shared <delivery-estimate> ---------- */
   /* The range itself comes from snippets/delivery-estimate + assets/delivery-estimate.js. This element only
      tells it to start N−1 months later for an N-payment plan (or to show the typed ETA) and swaps sub-lines. */
@@ -290,6 +397,8 @@
           if (estimate) {
             estimate.dataset.fixedText = this.typedEta(checked);
             estimate.dataset.offsetMonths = String(Math.max(0, n - 1));
+            // Live: with a plan chosen the range is counted in business days from the final payment (plus the year).
+            estimate.toggleAttribute('data-plan-mode', Boolean(checked));
           }
           const stock = this.querySelector('[data-delivery-sub="stock"]');
           const plan = this.querySelector('[data-delivery-sub="plan"]');
@@ -357,7 +466,11 @@
     );
   }
 
-  /* ---------- Gallery arrows over Dawn's media gallery ---------- */
+  /* ---------- Gallery arrows + sliding track over Dawn's media gallery ---------- */
+  /* Live a-diy.com (Swiper): the photos sit side by side on a track that slides 300ms ease on arrows, keys,
+     thumbnails and swipes, and follows the finger while it drags. Dawn shows one .is-active photo at a time;
+     this element turns the list into that track (.is-track, CSS in section-product.css), keeps Dawn's
+     .is-active in step (thumbnails, variant photo, modal) and sets --pdp-slide / --pdp-drag on the list. */
   if (!customElements.get('adiy-gallery-nav')) {
     customElements.define(
       'adiy-gallery-nav',
@@ -371,13 +484,25 @@
             button.addEventListener('click', () => this.go(parseInt(button.dataset.dir, 10)))
           );
           this.list = this.gallery.querySelector('.product__media-list');
-          this.list?.addEventListener('scroll', () => this.update(), { passive: true });
-          this.gallery.addEventListener('click', () => requestAnimationFrame(() => this.update()));
+          this.index = 0;
+          if (this.list) {
+            this.list.classList.add('is-track');
+            this.index = Math.max(0, this.activeIndex());
+            this.paint();
+            // Thumbnails, the variant photo (product-info.js) and Dawn's own calls move .is-active: follow them.
+            this.observer = new MutationObserver(() => this.sync());
+            this.observer.observe(this.list, { attributes: true, attributeFilter: ['class'], subtree: true, childList: true });
+            this.bindSwipe();
+          }
           // Keyboard (I-17): the gallery (Dawn's <media-gallery>, role=region, labelled "Gallery Viewer") takes focus,
           // and Left / Right change the image like the arrows. Focus ring: base.css *:focus-visible.
           if (!this.gallery.hasAttribute('tabindex')) this.gallery.tabIndex = 0;
           this.gallery.addEventListener('keydown', (event) => this.onKeydown(event));
           this.update();
+        }
+
+        disconnectedCallback() {
+          if (this.observer) this.observer.disconnect();
         }
 
         onKeydown(event) {
@@ -393,32 +518,102 @@
           return this.list ? Array.from(this.list.querySelectorAll(':scope > [data-media-id]')) : [];
         }
 
-        currentIndex(items) {
-          const list = this.list;
-          if (list && list.scrollWidth > list.clientWidth + 1 && items[0]) {
-            return Math.round(list.scrollLeft / items[0].offsetWidth);
-          }
-          const active = items.findIndex((item) => item.classList.contains('is-active'));
-          return active < 0 ? 0 : active;
+        activeIndex() {
+          return this.items().findIndex((item) => item.classList.contains('is-active'));
+        }
+
+        sync() {
+          const active = this.activeIndex();
+          if (active < 0 || active === this.index) return;
+          this.index = active;
+          this.paint();
+          this.update();
+        }
+
+        paint() {
+          if (!this.list) return;
+          this.list.style.setProperty('--pdp-slide', String(this.index));
+          // The next photos are lazy and sit outside the clipped frame: start loading them before they slide in.
+          const items = this.items();
+          [this.index - 1, this.index, this.index + 1].forEach((i) => {
+            const img = items[i] && items[i].querySelector('img[loading="lazy"]');
+            if (img) img.loading = 'eager';
+          });
         }
 
         go(dir) {
           const items = this.items();
-          const index = Math.min(Math.max(this.currentIndex(items) + dir, 0), items.length - 1);
+          const index = Math.min(Math.max(this.index + dir, 0), items.length - 1);
           const target = items[index];
           if (!target) return;
+          this.index = index;
+          this.paint();
           if (typeof this.gallery.setActiveMedia === 'function') {
             this.gallery.setActiveMedia(target.dataset.mediaId, false);
+          } else {
+            items.forEach((item) => item.classList.toggle('is-active', item === target));
           }
-          if (this.list && this.list.scrollWidth > this.list.clientWidth + 1) {
-            this.list.scrollTo({ left: target.offsetLeft, behavior: reduceMotion() ? 'auto' : 'smooth' });
-          }
-          requestAnimationFrame(() => this.update(index));
+          this.update();
         }
 
-        update(known) {
+        bindSwipe() {
+          const list = this.list;
+          let start = null;
+          let dragging = false;
+          let width = 1;
+          const setDrag = (px) => list.style.setProperty('--pdp-drag', `${px}px`);
+          const end = (event) => {
+            if (!start) return;
+            const dx = event.clientX - start.x;
+            const wasDragging = dragging;
+            start = null;
+            dragging = false;
+            list.classList.remove('is-dragging');
+            setDrag(0);
+            if (!wasDragging) return;
+            // Swiper-like: a drag over 50px (or a quick flick) changes the photo, anything less springs back.
+            const quick = Date.now() - this.dragStart < 300 && Math.abs(dx) > 20;
+            if (Math.abs(dx) > Math.min(50, width / 4) || quick) this.go(dx < 0 ? 1 : -1);
+            // Swallow the click that follows a drag (no lightbox / link on release).
+            this.justDragged = true;
+            setTimeout(() => { this.justDragged = false; }, 50);
+          };
+          list.addEventListener('click', (event) => {
+            if (!this.justDragged) return;
+            event.preventDefault();
+            event.stopPropagation();
+          }, true);
+          list.addEventListener('dragstart', (event) => event.preventDefault());
+          list.addEventListener('pointerdown', (event) => {
+            if (event.button !== 0 || this.items().length < 2) return;
+            if (event.target.closest('video, model-viewer, iframe, button.deferred-media__poster')) return;
+            start = { x: event.clientX, y: event.clientY, id: event.pointerId };
+            width = list.getBoundingClientRect().width || 1;
+            this.dragStart = Date.now();
+          });
+          list.addEventListener('pointermove', (event) => {
+            if (!start || event.pointerId !== start.id) return;
+            const dx = event.clientX - start.x;
+            const dy = event.clientY - start.y;
+            if (!dragging) {
+              if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) { start = null; return; }
+              if (Math.abs(dx) < 8) return;
+              dragging = true;
+              list.classList.add('is-dragging');
+              try { list.setPointerCapture(event.pointerId); } catch (e) { /* pointer already gone */ }
+            }
+            const last = this.items().length - 1;
+            // Resist past the first and the last photo, like Swiper's edge resistance.
+            const atEdge = (this.index === 0 && dx > 0) || (this.index === last && dx < 0);
+            setDrag(atEdge ? dx / 3 : dx);
+          });
+          list.addEventListener('pointerup', end);
+          list.addEventListener('pointercancel', end);
+        }
+
+        update() {
           const items = this.items();
-          const index = typeof known === 'number' ? known : this.currentIndex(items);
+          const index = this.index;
           if (this.prev) this.prev.disabled = index <= 0;
           if (this.next) this.next.disabled = index >= items.length - 1;
           const current = this.gallery.querySelector('.slider-counter--current');

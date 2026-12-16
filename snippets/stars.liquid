@@ -10,6 +10,8 @@
     (and "[To be supplied]" in the theme editor)
   - size {number} star size in px, default 16
   - class {string} extra classes
+  - boxed {boolean} Trustpilot-style row: five brand-green squares with a white star in each (the product page rating,
+    as on the live site); the unrated part shows line-grey squares. Drawn inline (only one per page), not from the sprite.
 
   Output is one element with role="img" and the accessible name "Rated X out of 5".
 
@@ -24,13 +26,21 @@
     assign rating_label = rating_num | round: 1
   -%}
   <span
-    class="stars {{ class }}"
+    class="stars{% if boxed %} stars--boxed{% endif %} {{ class }}"
     role="img"
     aria-label="{{ 'adiy.stars.rated' | t: rating: rating_label }}"
     style="--stars-pct: {{ rating_pct }}%;"
   >
     {%- capture star_row -%}
-      <svg class="stars__svg" width="{{ star_size | times: 128 | divided_by: 24.0 | round: 1 }}" height="{{ star_size }}" viewBox="0 0 128 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#adiy-stars-row"></use></svg>
+      {%- if boxed -%}
+        <svg class="stars__svg" width="{{ star_size | times: 128 | divided_by: 24.0 | round: 1 }}" height="{{ star_size }}" viewBox="0 0 128 24" aria-hidden="true" focusable="false">
+          {%- for i in (0..4) -%}
+            <rect class="stars__box" x="{{ i | times: 26 }}" width="24" height="24"/><path class="stars__glyph" transform="translate({{ i | times: 26 }} 0)" d="M12 4.5l2.3 4.8 5.2.6-3.9 3.6 1 5.2L12 16.1l-4.6 2.6 1-5.2-3.9-3.6 5.2-.6z"/>
+          {%- endfor -%}
+        </svg>
+      {%- else -%}
+        <svg class="stars__svg" width="{{ star_size | times: 128 | divided_by: 24.0 | round: 1 }}" height="{{ star_size }}" viewBox="0 0 128 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#adiy-stars-row"></use></svg>
+      {%- endif -%}
     {%- endcapture -%}
     <span class="stars__row stars__row--off" aria-hidden="true">{{ star_row }}</span>
     <span class="stars__row stars__row--on" aria-hidden="true">{{ star_row }}</span>

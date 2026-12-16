@@ -134,8 +134,10 @@
   right: 12px;
 }
 
+/* live: hover darkens the arrow and grows it 1.05; the arrow already uses the darkest brand token, so only the
+   scale changes (no new colour) */
 .pdp-gallery__arrow:hover:not(:disabled) {
-  background: var(--c-ink);
+  background: var(--c-brand);
   transform: scale(1.05);
 }
 
@@ -146,6 +148,45 @@
 
 .pdp-gallery {
   --pdp-frame: calc((min(100vw, 1400px) - 100px) * 0.6 * 0.51282);
+}
+
+/* Sliding track (assets/adiy-purchase.js <adiy-gallery-nav> adds .is-track; without JS Dawn's one-photo view stays):
+   every photo sits side by side and the list slides by whole frames, 300ms ease like live's Swiper; while a finger or
+   mouse drags, --pdp-drag follows it with no transition. */
+.pdp slider-component:has(> .product__media-list.is-track) {
+  display: block;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.pdp .product__media-list.is-track {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  scroll-snap-type: none;
+  transform: translate3d(calc(var(--pdp-slide, 0) * -100% + var(--pdp-drag, 0px)), 0, 0);
+  transition: transform var(--dur-base) var(--ease-base);
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.pdp .product__media-list.is-track.is-dragging {
+  transition: none;
+  cursor: grabbing;
+}
+
+.pdp .product__media-list.is-track > .product__media-item {
+  display: block;
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
 }
 
 .pdp .thumbnail-slider {
@@ -208,16 +249,12 @@
   box-shadow: 0 2px 6px var(--c-shadow);
 }
 
+/* live: no hover effect and no click on these tiles */
 .pdp-photo-grid__img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.3s;
-}
-
-.pdp-photo-grid__item:hover .pdp-photo-grid__img {
-  transform: scale(1.04);
 }
 
 /* the current thumbnail keeps its 2.5px ring, so focus needs its own: Dawn sets outline 0 on .thumbnail[aria-current]:focus
@@ -623,10 +660,10 @@ legend.pdp-step__head {
   border-color: var(--c-brand);
 }
 
+/* live: selected = one 1px brand border on a light grey card (#ecebeb; no inset second line) */
 .pdp-material__card.is-active {
   border-color: var(--c-brand);
-  box-shadow: inset 0 0 0 1px var(--c-brand);
-  background: var(--c-surface);
+  background: var(--c-tint); /* 4% ink over the surface section = live #ecebeb */
 }
 
 .pdp-material__img,
@@ -724,15 +761,15 @@ legend.pdp-step__head {
   pointer-events: none;
 }
 
+/* live: hover turns the border brand green; selected = one 1px brand border on a light grey card */
 .pdp-card:hover,
 .pdp-color:hover {
-  border-color: var(--c-text);
+  border-color: var(--c-brand);
 }
 
 .pdp-card__input:checked + .pdp-card {
   border-color: var(--c-brand);
-  box-shadow: inset 0 0 0 1px var(--c-brand);
-  background: var(--c-surface);
+  background: var(--c-tint); /* 4% ink over the surface section = live #ecebeb */
 }
 
 .pdp-card__input.is-unavailable + .pdp-card,
@@ -937,14 +974,17 @@ legend.pdp-step__head {
   transition: background-color 0.2s, border-color 0.2s, color 0.2s;
 }
 
-.reserve__month span:hover {
-  border-color: var(--c-brand);
+/* live: hover darkens the cell (bg #eaeaea, border #bbb → line / muted-on-dark); selected is solid green, white 600 */
+.reserve__month:hover input:not(:checked) + span {
+  border-color: var(--c-muted-on-dark);
+  background: var(--c-line);
 }
 
 .reserve__month input:checked + span {
   border-color: var(--c-brand);
   background: var(--c-brand);
   color: var(--c-white);
+  font-weight: var(--fw-semibold);
 }
 
 .reserve__month input:focus-visible + span {
@@ -1469,7 +1509,7 @@ legend.pdp-step__head {
   text-decoration-thickness: 2px;
 }
 
-/* In-flow price and warranty card under the accordions (block assurance_card; wireframe Reserve / Split boards) */
+/* Price and warranty card at the end of the buy box (block assurance_card "Sticky buy bar"; live right-column-sticky-box) */
 .pdp-assure {
   position: relative;
   display: flex;
@@ -1547,6 +1587,112 @@ legend.pdp-step__head {
 .pdp-assure__atc:hover:not([disabled]) { background: var(--c-ink); }
 .pdp-assure__atc:focus-visible { outline: 2px solid var(--c-brand); outline-offset: 2px; }
 .pdp-assure__atc[disabled] { cursor: not-allowed; opacity: 0.5; }
+
+/* Sticky buy bar (block assurance_card "Float", live right-column-sticky-box): the card is the last item of the buy-box
+   column and sticks 20px above the bottom of the screen; while the main Add to cart is in view it is hidden (live
+   display none; here visibility, so the column keeps its height and nothing below moves). */
+.pdp-assure--sticky {
+  position: sticky;
+  bottom: 20px;
+  z-index: 6;
+}
+
+.pdp-assure--sticky.is-hidden {
+  visibility: hidden;
+}
+
+/* Phone slide-up bar (live mobile-sticky-atc): fixed to the bottom on phones only, slides in 300ms ease-in-out once
+   the buy box has scrolled past (adiy-purchase.js adds .is-visible). Hidden bars are not focusable (visibility). */
+.pdp-bar {
+  display: none;
+}
+
+@media screen and (max-width: 749px) {
+  .pdp-bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 16px max(12px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--c-line);
+    background: var(--c-white);
+    box-shadow: 0 -4px 12px var(--c-shadow);
+    transform: translateY(100%);
+    visibility: hidden;
+    transition: transform 0.3s ease-in-out, visibility 0s linear 0.3s;
+  }
+
+  .pdp-bar.is-visible {
+    transform: translateY(0);
+    visibility: visible;
+    transition: transform 0.3s ease-in-out, visibility 0s;
+  }
+
+  /* the chat pill rides above the bar while it is up; keyboard focus scrolls clear of it (WCAG 2.4.11) */
+  html.has-pdp-bar .adiy-chat-pill {
+    bottom: calc(var(--pdp-bar-h, 158px) + 12px);
+  }
+
+  html.has-pdp-bar {
+    scroll-padding-bottom: calc(var(--pdp-bar-h, 158px) + 16px);
+  }
+}
+
+.pdp-bar__prices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 16px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 25.2px;
+  color: var(--c-ink);
+}
+
+.pdp-bar__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 150px;
+  background: var(--c-brand-soft);
+  color: var(--c-ink);
+}
+
+.pdp-bar__size {
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 25.2px;
+  font-weight: 500;
+  color: var(--c-ink);
+}
+
+.pdp-bar__atc {
+  width: 100%;
+  min-height: 47px;
+  margin-top: 12px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--c-brand);
+  color: var(--c-white);
+  font-family: var(--ff-body);
+  font-size: 16px;
+  line-height: 1.6;
+  letter-spacing: 0.6px;
+  text-transform: capitalize;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.pdp-bar__atc:hover:not([disabled]) { background: var(--c-ink); }
+.pdp-bar__atc:focus-visible { outline: 2px solid var(--c-brand); outline-offset: 2px; }
+.pdp-bar__atc[disabled] { cursor: not-allowed; opacity: 0.5; }
 
 /* Tablet (750-899): the info column is too narrow for prices + trust line beside the button (56px of text at 750),
    so the button drops under the text at full width. */
@@ -1681,6 +1827,13 @@ legend.pdp-step__head {
   }
 }
 
+/* Reserve: Buy with Shop Pay / More payment options stay dimmed and unclickable until a delivery month is picked (live
+   opacity 0.5, pointer-events none; adiy-purchase.js <adiy-reserve-form> lockExpress) */
+.pdp-buy__dynamic.is-locked {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
 /* Add to cart: 470px at desktop (spec §29a), Dawn's section-main-product.css caps it at 44rem */
 .pdp-buy .product-form__buttons {
   max-width: 470px;
@@ -1690,6 +1843,11 @@ legend.pdp-step__head {
    pills; the two help-card buttons stay side by side and their labels wrap (the phone number breaks over lines). */
 @media screen and (min-width: 750px) and (max-width: 1199px) {
   .help-card__btn { white-space: normal; }
+}
+/* narrow phones: the boxed stars, "4.8 / 5 stars" and "30,215 reviews" stay on one line down to 330px of content
+   (live keeps one line at 390; 12px gaps fit at 390, 8px below) */
+@media screen and (max-width: 389px) {
+  .pdp-rating { gap: 0 8px; }
 }
 /* narrow phones (<375px): the phone number spilled 3px out of its half-width help-card button at 320 */
 @media screen and (max-width: 374px) {
@@ -1741,5 +1899,148 @@ legend.pdp-step__head {
 
   .pdp-trust__item {
     flex: 0 0 calc(50% - 3px);
+  }
+}
+
+/* ---------- Financing "Learn More" pop-up (snippets/payment-options, live snippets/klarna-modal) ----------
+   Native <dialog> (top layer): dark overlay, centred white card up to 580px, brand title in capitals, outline Close
+   button that fills brand on hover, brand small print. Fades in over 300ms like live. */
+.fin-pop {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 20px;
+  border: 0;
+  background: transparent;
+  color: var(--c-text);
+}
+
+.fin-pop[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fin-pop-in var(--dur-base) var(--ease-base);
+}
+
+.fin-pop::backdrop {
+  background: var(--c-scrim);
+}
+
+.fin-pop[open]::backdrop {
+  animation: fin-pop-in var(--dur-base) var(--ease-base);
+}
+
+@keyframes fin-pop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+html.fin-pop-open {
+  overflow: hidden;
+}
+
+.fin-pop__card {
+  position: relative;
+  box-sizing: border-box;
+  width: 90%;
+  max-width: 580px;
+  padding: 45px 35px 30px;
+  border-radius: 12px;
+  background: var(--c-white);
+  box-shadow: 0 10px 25px var(--c-shadow);
+  text-align: center;
+}
+
+.fin-pop__x {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--c-text);
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.fin-pop__x:hover {
+  opacity: 0.6;
+}
+
+.fin-pop__title {
+  margin: 0 0 16px;
+  font-family: var(--ff-body);
+  font-size: 24px;
+  line-height: 1.3;
+  font-weight: var(--fw-bold);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--c-brand);
+}
+
+.fin-pop__text {
+  margin: 0 0 25px;
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 500;
+  color: var(--c-ink);
+}
+
+.fin-pop__close {
+  display: block;
+  width: 100%;
+  margin: 0 0 25px;
+  padding: 12px 0;
+  border: 1px solid var(--c-line);
+  background: transparent;
+  color: var(--c-text);
+  font-family: var(--ff-body);
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: var(--fw-semibold);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.fin-pop__close:hover {
+  background: var(--c-brand);
+  color: var(--c-white);
+}
+
+.fin-pop__x:focus-visible,
+.fin-pop__close:focus-visible {
+  outline: 2px solid var(--c-brand);
+  outline-offset: 2px;
+}
+
+.fin-pop__note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--c-brand);
+}
+
+/* Learn More as a button (pop-up mode) looks like the link it replaces */
+button.pay-opts__learn {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fin-pop[open],
+  .fin-pop[open]::backdrop {
+    animation: none;
   }
 }

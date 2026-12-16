@@ -1,17 +1,20 @@
 /*
  * delivery-estimate.js — <delivery-estimate data-min="10" data-max="14">
- * Recounts the delivery range in business days (Mon–Fri, weekends skipped) from today in the
- * browser, so a cached page never shows a stale date. Liquid (snippets/delivery-estimate.liquid)
- * prints the same range at render time; this only replaces the text when it differs.
- * Format: "December 24–28" · "December 30 – January 5" · ", 2027" appended when the range ends next year.
- * Options: data-offset-months="N" starts counting N months from today; data-fixed-text replaces the range.
- * Both are observed, so assets/adiy-purchase.js (<adiy-delivery-estimate>) only sets them on a plan change.
+ * Recounts the delivery range from today in the browser, so a cached page never shows a stale date. Liquid
+ * (snippets/delivery-estimate.liquid) prints the same range at render time; this only replaces the text when it differs.
+ * Two counts, both copied from the live theme (a-diy.com main-product estimated_delivery + cart drawer):
+ * - default: business days turned into calendar days (+2 per whole 5 days), then a Saturday / Sunday end is moved to
+ *   Monday. Format "December 24–28" · "December 30 – January 4" (no year), e.g. 16 Dec 2026 + 10/14 → Dec 30 – Jan 4.
+ * - payment plan (data-plan-mode, set by adiy-purchase.js while a selling plan is chosen): from the final payment
+ *   (today + N−1 months, day clamped) count Mon–Fri business days; ", 2027" is added when the end is in another year.
+ * Options: data-offset-months="N" (plan mode: months to the final payment); data-fixed-text replaces the range.
+ * All three are observed, so assets/adiy-purchase.js (<adiy-delivery-estimate>) only sets them on a plan change.
  * Used by: cart drawer promo box, main-product delivery block, size-hero. No motion, no dependencies.
  */
 if (!customElements.get('delivery-estimate')) {
   class DeliveryEstimate extends HTMLElement {
     static get observedAttributes() {
-      return ['data-offset-months', 'data-fixed-text'];
+      return ['data-offset-months', 'data-fixed-text', 'data-plan-mode'];
     }
 
     connectedCallback() {
@@ -33,17 +36,40 @@ if (!customElements.get('delivery-estimate')) {
       const min = parseInt(this.dataset.min, 10);
       const max = parseInt(this.dataset.max, 10);
       if (Number.isNaN(min) || Number.isNaN(max)) return;
-      const offset = parseInt(this.dataset.offsetMonths, 10) || 0;
       const now = new Date();
-      let from = now;
-      if (offset > 0) {
-        // First-of-month arithmetic, then clamp the day: Jan 31 + 1 month = Feb 28/29, not Mar 2/3 (review L-6).
-        const target = new Date(now.getFullYear(), now.getMonth() + offset, 1);
-        const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
-        from = new Date(target.getFullYear(), target.getMonth(), Math.min(now.getDate(), lastDay));
+      let text;
+      if (this.hasAttribute('data-plan-mode')) {
+        const offset = parseInt(this.dataset.offsetMonths, 10) || 0;
+        let from = now;
+        if (offset > 0) {
+          // First-of-month arithmetic, then clamp the day: Jan 31 + 1 month = Feb 28/29, not Mar 2/3 (review L-6).
+          const target = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+          const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+          from = new Date(target.getFullYear(), target.getMonth(), Math.min(now.getDate(), lastDay));
+        }
+        text = DeliveryEstimate.format(min, Math.max(min, max), from, now);
+      } else {
+        text = DeliveryEstimate.formatCalendar(min, Math.max(min, max), now);
       }
-      const text = DeliveryEstimate.format(min, Math.max(min, max), from, now);
       if (text && this.textContent.trim() !== text) this.textContent = text;
+    }
+
+    /* Live count: business days → calendar days (+2 per whole 5), a weekend end moves to Monday. */
+    static addCalendarDays(from, days) {
+      const date = new Date(from.getFullYear(), from.getMonth(), from.getDate() + days + Math.floor(days / 5) * 2);
+      const day = date.getDay();
+      if (day === 0) date.setDate(date.getDate() + 1);
+      else if (day === 6) date.setDate(date.getDate() + 2);
+      return date;
+    }
+
+    static formatCalendar(min, max, today) {
+      const locale = document.documentElement.lang || 'en-US';
+      const start = DeliveryEstimate.addCalendarDays(today, min);
+      const end = DeliveryEstimate.addCalendarDays(today, max);
+      const month = (d) => d.toLocaleDateString(locale, { month: 'long' });
+      if (month(start) === month(end)) return `${month(start)} ${start.getDate()}–${end.getDate()}`;
+      return `${month(start)} ${start.getDate()} – ${month(end)} ${end.getDate()}`;
     }
 
     static addBusinessDays(from, days) {

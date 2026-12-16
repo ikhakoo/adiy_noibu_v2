@@ -12,7 +12,9 @@
   Params:
   - price {number} variant price in cents (required)
   - opts {object} block settings (pass block.settings) with these ids: prefix, toggle_label, toggle_label_open,
-    row_1_logo, row_1_text, row_1_link … row_3_*, button_label, qualify_label, qualify_link
+    row_1_logo, row_1_text, row_1_link … row_3_*, button_label, qualify_label, qualify_link, and for the Learn More
+    pop-up (live klarna-modal): learn_action (popup | link), popup_title, popup_text, popup_button, popup_note,
+    popup_close_aria
   - id {string} unique id (block.id)
   - compact {boolean} line + optional link only
   adiy-affirm.js is not printed here (affirm-promo script: false): sections/main-product prints it once, because a
@@ -31,6 +33,14 @@
     {%- endif -%}
   </div>
 {%- else -%}
+  {%- liquid
+    # Learn More = the live "BUILD NOW, PAY LATER" pop-up (block setting learn_action), or each row's link.
+    assign use_popup = false
+    if opts.learn_action == 'popup' and opts.popup_title != blank
+      assign use_popup = true
+    endif
+    assign popup_id = 'FinancingPopup-' | append: id
+  -%}
   <adiy-financing class="pay-opts">
     <div class="pay-opts__row">
       <div class="pay-opts__line">{{ line }}</div>
@@ -64,12 +74,34 @@
             </div>
             <div class="pay-opts__provider-text">{{ row_text }}</div>
             {%- if opts.button_label != blank -%}
-              {%- comment -%} A blank row link goes to the financing page (never a dead "#"). {%- endcomment -%}
-              <a class="pay-opts__learn" href="{{ opts[link_key] | default: '/pages/financing' }}">{{ opts.button_label }}</a>
+              {%- if use_popup -%}
+                <button type="button" class="pay-opts__learn" aria-haspopup="dialog" aria-controls="{{ popup_id }}" data-financing-open="{{ popup_id }}">{{ opts.button_label }}</button>
+              {%- else -%}
+                {%- comment -%} A blank row link goes to the financing page (never a dead "#"). {%- endcomment -%}
+                <a class="pay-opts__learn" href="{{ opts[link_key] | default: '/pages/financing' }}">{{ opts.button_label }}</a>
+              {%- endif -%}
             {%- endif -%}
           </div>
         {%- endif -%}
       {%- endfor -%}
     </div>
+    {%- if use_popup -%}
+      {%- comment -%}
+        Live snippets/klarna-modal: dark overlay, white card, title, line, outline close button, small print. Native
+        <dialog> opened with showModal(): the page behind is inert (focus stays inside), Esc and a click on the
+        overlay close it, focus goes back to the Learn More button (adiy-purchase.js <adiy-financing>).
+      {%- endcomment -%}
+      <dialog class="fin-pop" id="{{ popup_id }}" aria-labelledby="{{ popup_id }}-title"{% if opts.popup_text != blank %} aria-describedby="{{ popup_id }}-text"{% endif %}>
+        <div class="fin-pop__card">
+          <button type="button" class="fin-pop__x" data-financing-close aria-label="{{ opts.popup_close_aria | default: opts.popup_button | escape }}">
+            <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 2l12 12M14 2L2 14"/></svg>
+          </button>
+          <h2 class="fin-pop__title" id="{{ popup_id }}-title">{{ opts.popup_title | escape }}</h2>
+          {%- if opts.popup_text != blank -%}<p class="fin-pop__text" id="{{ popup_id }}-text">{{ opts.popup_text | escape }}</p>{%- endif -%}
+          {%- if opts.popup_button != blank -%}<button type="button" class="fin-pop__close" data-financing-close>{{ opts.popup_button | escape }}</button>{%- endif -%}
+          {%- if opts.popup_note != blank -%}<p class="fin-pop__note">{{ opts.popup_note | escape }}</p>{%- endif -%}
+        </div>
+      </dialog>
+    {%- endif -%}
   </adiy-financing>
 {%- endif -%}
