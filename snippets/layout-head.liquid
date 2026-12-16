@@ -9,7 +9,7 @@
   predictive-search.js, standard-actions-override.js. No localization (country / language) form is rendered
   anywhere, so Dawn's component-localization-form.css and localization-form.js are not loaded (removed).
   Depends on: snippets/meta-tags (Dawn, Open Graph + Twitter), snippets/head-styles, section-css, snippets/json-ld-organization,
-  snippets/json-ld-website, assets/adiy-tokens.css, assets/base.css; settings favicon, seo_share_image, color_brand,
+  snippets/json-ld-website, assets/adiy-tokens.css, assets/base.css, assets/base-tap-targets.css; settings favicon, seo_share_image, color_brand,
   ahrefs_key (Ahrefs Web Analytics, as hard-coded in the live layout/theme.liquid).
   Remote asset (Theme Check RemoteAsset disabled on that line): the Ahrefs analytics.js tag must load from
   analytics.ahrefs.com — it is Ahrefs' hosted, versioned script tied to the site key and cannot be served from the
@@ -177,6 +177,8 @@
 {{ 'adiy-tokens.css' | asset_url | stylesheet_tag }}
 {%- render 'head-styles' -%}
 {{ 'base.css' | asset_url | stylesheet_tag }}
+{%- comment -%} Phone-only tap-target hit areas (≤749px): render-blocking on phones only {%- endcomment -%}
+{{ 'base-tap-targets.css' | asset_url | stylesheet_tag: media: 'screen and (max-width: 749px)' }}
 {%- comment -%} JavaScript off: non-blocking section CSS loads from <noscript>, so do not hide those sections (base.css). {%- endcomment -%}
 <noscript><style>.shopify-section:has(link[data-section-css]) { visibility: visible !important; }</style></noscript>
 {%- if request.page_type == 'policy' -%}

@@ -11,7 +11,8 @@
     title, guide_label, close_label (string) labels with tokens already replaced
     title_tag (string) heading tag of the panel title (the tile name level)
     s (settings) the section settings (panel_path_root, panel_path_end, panel_text, city_meta, city_link_label)
-  Used by: sections/location-directory.liquid. Dependencies: responsive-image, icon.
+  Used by: sections/location-directory.liquid (which also prints the #ld-arrow symbol used by the city cards).
+  Dependencies: responsive-image, icon.
 {%- endcomment -%}
 <div class="ld-panel" id="ld-panel-{{ handle }}" data-ld-panel="{{ handle }}" hidden>
   <div class="ld-panel__head">
@@ -32,6 +33,11 @@
     </div>
   </div>
   <ul class="ld-cities" role="list">
+    {%- comment -%}
+      Every city link stays in the HTML (crawlable internal links), but each card is printed lean: no whitespace
+      between tags and the arrow is a <use> of the #ld-arrow symbol printed once by sections/location-directory
+      (a11y-perf-7 R5; the panel markup was ~1 KB per city).
+    {%- endcomment -%}
     {%- for c in cities -%}
       {%- liquid
         assign c_name = c.name.value | default: c.title.value
@@ -47,20 +53,14 @@
           continue
         endif
       -%}
-      <li>
-        <a class="ld-city" href="{{ c_url }}">
-          <span class="ld-city__media">
-            {%- if c.image.value != blank -%}
-              {%- render 'responsive-image', image: c.image.value, widths: '360,480,720,960', sizes: '(min-width: 1100px) 320px, (min-width: 750px) 30vw, 45vw', alt: c_alt, class: 'ld-city__img' -%}
-            {%- endif -%}
-          </span>
-          <span class="ld-city__body">
-            <span class="ld-city__name">{{ c_name | escape }}</span>
-            {%- if s.city_meta != blank -%}<span class="ld-city__meta">{{ s.city_meta | escape }}</span>{%- endif -%}
-            {%- if s.city_link_label != blank -%}<span class="ld-city__link">{{ s.city_link_label | escape }}{%- render 'icon', name: 'arrow', size: 14 -%}</span>{%- endif -%}
-          </span>
-        </a>
-      </li>
+      <li><a class="ld-city" href="{{ c_url }}"><span class="ld-city__media">
+        {%- if c.image.value != blank -%}
+          {%- render 'responsive-image', image: c.image.value, widths: '360,480,720,960', sizes: '(min-width: 1100px) 320px, (min-width: 750px) 30vw, 45vw', alt: c_alt, class: 'ld-city__img' -%}
+        {%- endif -%}
+      </span><span class="ld-city__body"><span class="ld-city__name">{{ c_name | escape }}</span>
+        {%- if s.city_meta != blank -%}<span class="ld-city__meta">{{ s.city_meta | escape }}</span>{%- endif -%}
+        {%- if s.city_link_label != blank -%}<span class="ld-city__link">{{ s.city_link_label | escape }}<svg width="14" height="14" aria-hidden="true" focusable="false"><use href="#ld-arrow"/></svg></span>{%- endif -%}
+      </span></a></li>
     {%- endfor -%}
   </ul>
 </div>
