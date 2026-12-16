@@ -231,21 +231,24 @@
 
       activate(i, byUser) {
         const forward = i >= this.index;
+        const switched = i !== this.index;
         this.index = i;
         this.items.forEach((item, n) => {
           item.classList.toggle('is-active', n === i);
           if (n === i) item.setAttribute('aria-current', 'true');
           else item.removeAttribute('aria-current');
         });
+        // The quote slides in again on every logo switch (LogoBar: opacity + translateY ±90%, .4s), also when the logos
+        // share one quote and the text stays the same; the first activate() on load only fills the text.
         const text = this.items[i].dataset.quote;
-        if (this.quote && text && this.quote.textContent !== text) {
+        if (this.quote && text && (switched || this.quote.textContent !== text)) {
           this.quote.setAttribute('aria-live', byUser ? 'polite' : 'off');
           if (reducedMotion()) {
             this.quote.textContent = text;
           } else {
             this.quote.classList.remove('is-in');
             this.quote.dataset.from = forward ? 'below' : 'above';
-            this.quote.textContent = text;
+            if (this.quote.textContent !== text) this.quote.textContent = text; // same text: replay only, nothing new to announce
             void this.quote.offsetWidth;
             this.quote.classList.add('is-in');
           }
