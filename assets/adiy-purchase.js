@@ -7,12 +7,14 @@
                            HTML (promo line, monthly amounts, reserve deck price, payment plans), keeping the
                            chosen payment plan (I-20, I-27).
   <adiy-promo-copy>        copies the promo code, shows "Copied!" for data-duration ms (I-23).
-  <adiy-financing>         "Show more" / "Hide" lender box, max-height transition (I-24).
+  <adiy-financing>         "Show more" / "Hide" lender box (PDP and size page), max-height + opacity transition, hidden
+                           on transitionend or after a timeout fallback (I-24, I-34).
   <adiy-reserve-form>      month radios built from today (YYYY-MM values, same as the live theme), blocks
                            submit with no month: error + red border + scroll + focus (I-26).
   <adiy-delivery-estimate> plan glue for the shared <delivery-estimate> (delivery-estimate.js): with a payment
                            plan of N payments the range starts N−1 months from today (I-27).
-  <adiy-gallery-nav>       prev/next arrows over the Dawn media gallery, disabled at the ends (I-17).
+  <adiy-gallery-nav>       prev/next arrows over the Dawn media gallery, disabled at the ends; Left / Right keys on the
+                           focusable gallery (I-17).
   select.size-hero__select size page colour menu: repaints price, promo sale, footnote, the payment option links and the button label /
                            disabled state from the option's data-* (sections/size-hero.liquid, review H-1);
                            Affirm's amount is updated by assets/adiy-affirm.js from the same change event.
@@ -121,9 +123,11 @@
           this.toggle.setAttribute('aria-expanded', String(open));
           if (label) label.textContent = open ? this.toggle.dataset.labelOpen : this.toggle.dataset.labelClosed;
           const box = this.box;
+          clearTimeout(this.hideTimer);
           if (reduceMotion()) {
             box.hidden = !open;
             box.style.removeProperty('--box-h');
+            box.style.removeProperty('--box-o');
             return;
           }
           if (open) {
@@ -137,13 +141,16 @@
           } else {
             box.style.setProperty('--box-h', '0px');
             box.style.setProperty('--box-o', '0');
-            box.addEventListener(
-              'transitionend',
-              () => {
-                if (this.toggle.getAttribute('aria-expanded') === 'false') box.hidden = true;
-              },
-              { once: true }
-            );
+            // Hide once the close transition ends; the timer is a fallback for when no transitionend fires
+            // (box styles without the transition, display changes, tab in the background).
+            const hide = (event) => {
+              if (event && event.target !== box) return;
+              clearTimeout(this.hideTimer);
+              box.removeEventListener('transitionend', hide);
+              if (this.toggle.getAttribute('aria-expanded') === 'false') box.hidden = true;
+            };
+            box.addEventListener('transitionend', hide);
+            this.hideTimer = setTimeout(hide, 400);
           }
         }
       }
@@ -366,7 +373,19 @@
           this.list = this.gallery.querySelector('.product__media-list');
           this.list?.addEventListener('scroll', () => this.update(), { passive: true });
           this.gallery.addEventListener('click', () => requestAnimationFrame(() => this.update()));
+          // Keyboard (I-17): the gallery (Dawn's <media-gallery>, role=region, labelled "Gallery Viewer") takes focus,
+          // and Left / Right change the image like the arrows. Focus ring: base.css *:focus-visible.
+          if (!this.gallery.hasAttribute('tabindex')) this.gallery.tabIndex = 0;
+          this.gallery.addEventListener('keydown', (event) => this.onKeydown(event));
           this.update();
+        }
+
+        onKeydown(event) {
+          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+          if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return;
+          if (event.target.closest('input, select, textarea, [contenteditable], video, model-viewer, iframe')) return;
+          event.preventDefault();
+          this.go(event.key === 'ArrowRight' ? 1 : -1);
         }
 
         items() {

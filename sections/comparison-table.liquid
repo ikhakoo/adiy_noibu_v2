@@ -186,8 +186,10 @@
               {%- assign c = col.settings -%}
               <div class="cmp-vs__col{% if c.highlight %} cmp-vs__col--highlight{% endif %}" {{ col.shopify_attributes }}>
                 {%- if phone_cards and c.image != blank -%}
-                  {%- assign photo_alt = c.image.alt | default: c.title -%}
-                  {% render 'responsive-image', image: c.image, widths: '375,550,750', sizes: '50vw', class: 'cmp-vs__photo', alt: photo_alt %}
+                  {%- comment -%} The file's alt wins; without one the photo is a backdrop for the heading that names the column (alt="") {%- endcomment -%}
+                  {%- assign photo_decorative = false -%}
+                  {%- if c.image.alt == blank -%}{%- assign photo_decorative = true -%}{%- endif -%}
+                  {% render 'responsive-image', image: c.image, widths: '375,550,750', sizes: '50vw', class: 'cmp-vs__photo', decorative: photo_decorative %}
                 {%- endif -%}
                 {%- if c.tag != blank -%}<span class="cmp-vs__tag">{{ c.tag }}</span>{%- endif -%}
                 <{{ c.title_tag | default: 'h3' }} class="cmp-vs__title">{{ c.title }}</{{ c.title_tag | default: 'h3' }}>
@@ -198,10 +200,10 @@
               {%- endif -%}
             {%- endfor -%}
           </div>
+          {%- if s.caption_label != blank -%}
+            <p class="cmp-vs__caption" aria-hidden="true">{{ s.caption_label }}</p>
+          {%- endif -%}
           <dl class="cmp-vs__rows">
-            {%- if s.caption_label != blank -%}
-              <p class="cmp-vs__caption" aria-hidden="true">{{ s.caption_label }}</p>
-            {%- endif -%}
             {%- for row in rows -%}
               {%- assign r = row.settings -%}
               <div class="cmp-vs__row" {{ row.shopify_attributes }}>
@@ -318,9 +320,19 @@
             {%- if t.text != blank -%}<div class="cmp__takeaway-text rte">{{ t.text }}</div>{%- endif -%}
           </div>
           {%- if t.button_label != blank or t.button_label_2 != blank -%}
+            {%- liquid
+              # Green box on desktop and phone (Deck vs Patio): the solid white "light" and white "outline" buttons, as
+              # on the directory CTA band (light hover brand-soft / brand, outline hover white / brand, no glow or lift).
+              assign tk_btn = 'primary'
+              assign tk_btn_2 = 'secondary'
+              if s.takeaway_style == 'box' and phone_cards
+                assign tk_btn = 'light'
+                assign tk_btn_2 = 'outline'
+              endif
+            -%}
             <div class="cmp__takeaway-actions">
-              {% render 'button', label: t.button_label, link: t.button_link, style: 'primary' %}
-              {% render 'button', label: t.button_label_2, link: t.button_link_2, style: 'secondary' %}
+              {% render 'button', label: t.button_label, link: t.button_link, style: tk_btn %}
+              {% render 'button', label: t.button_label_2, link: t.button_link_2, style: tk_btn_2 %}
             </div>
           {%- endif -%}
         </div>
