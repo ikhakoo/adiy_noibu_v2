@@ -46,6 +46,9 @@ if (!customElements.get('product-form')) {
         const variantId = formData.get('id');
         const quantity = parseInt(formData.get('quantity')) || 1;
         const linesUpdateDeferred = this.createCartLinesUpdateEvent(variantId, quantity);
+        // Set once /cart/add answered with JSON and no error status, i.e. the line is in the cart.
+        // A later render or subscriber error must not tell the shopper the add failed (review M-1).
+        let added = false;
 
         fetch(`${routes.cart_add_url}`, config)
           .then((response) => response.json())
@@ -69,11 +72,13 @@ if (!customElements.get('product-form')) {
               this.error = true;
               return;
             } else if (!this.cart) {
+              added = true;
               this.resolveCartLinesUpdate(linesUpdateDeferred);
               window.location = window.routes.cart_url;
               return;
             }
 
+            added = true;
             this.resolveCartLinesUpdate(linesUpdateDeferred);
 
             const startMarker = CartPerformance.createStartingMarker('add:wait-for-subscribers');
@@ -108,6 +113,8 @@ if (!customElements.get('product-form')) {
           })
           .catch((e) => {
             console.error(e);
+            // The add went through; only the drawer render or a subscriber failed. Do not report a failure.
+            if (added) return;
             this.dispatchCartErrorEvent(e.message || 'Network error', 'SERVICE_UNAVAILABLE');
             // Tell the shopper too (e.g. a rate-limit or HTML response that is not JSON).
             this.handleErrorMessage(window.cartStrings?.error);
