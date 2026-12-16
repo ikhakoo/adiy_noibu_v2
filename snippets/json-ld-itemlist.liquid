@@ -10,6 +10,9 @@
                 used when size_pages and products are blank)
     name        list name (optional)
   Nothing is output when no item has a URL.
+  On collection pages the list is wrapped in a CollectionPage (mainEntity = the ItemList, as live's TinySEO block), so
+  each collection has one CollectionPage + ItemList. snippets/layout-content adds this list (the collection's products)
+  on collection pages whose sections output none (size collections, /collections/all).
   Once per page: the script carries `data-adiy-itemlist`; snippets/layout-content keeps only the first ItemList.
 {% endcomment %}
 {%- liquid
@@ -59,7 +62,14 @@
   endcapture
 -%}
 {%- if position > 0 -%}
+  {%- capture item_list -%}{"@type":"ItemList",{% if name != blank %}"name":{{ name | strip_html | json }},{% endif %}"numberOfItems":{{ position }},"itemListElement":[{{ list_json }}]}{%- endcapture -%}
   <script type="application/ld+json" data-adiy-itemlist>
-    {"@context":"https://schema.org","@type":"ItemList",{% if name != blank %}"name":{{ name | strip_html | json }},{% endif %}"numberOfItems":{{ position }},"itemListElement":[{{ list_json }}]}
+    {%- if request.page_type == 'collection' and collection -%}
+      {%- assign cp_url = canonical_url | default: collection.url -%}
+      {%- assign cp_description = collection.description | strip_html | strip_newlines | split: ' ' | join: ' ' | truncate: 300 -%}
+    {"@context":"https://schema.org","@type":"CollectionPage","@id":{{ cp_url | json }},"url":{{ cp_url | json }},"name":{{ collection.title | strip_html | json }},{% if cp_description != blank %}"description":{{ cp_description | json }},{% endif %}"isPartOf":{"@id":{{ request.origin | append: '/#website' | json }}},"mainEntity":{{ item_list }}}
+    {%- else %}
+    {"@context":"https://schema.org",{{ item_list | remove_first: '{' }}
+    {%- endif %}
   </script>
 {%- endif -%}

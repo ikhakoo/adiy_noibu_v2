@@ -1,0 +1,103 @@
+{% comment %}
+  json-ld-video: VideoObject structured data (one @graph) for the customer videos a section shows.
+  Used by: sections/video-carousel (setting emit_video_schema). Not used for decorative background videos.
+  Depends on: json-ld-organization @id (publisher).
+
+  Accepts:
+  - entries {array} customer_video metaobjects (fields video, poster, title, caption, upload_date), or
+  - blocks {array} video-carousel `video` blocks (settings video, poster, title, caption, upload_date); used when entries is blank
+  - upload_date {string} optional YYYY-MM-DD fallback for videos whose own upload date is empty (section setting)
+
+  Google requires name, thumbnailUrl and uploadDate (description is required by this theme too, so the markup matches
+  the visible caption). Liquid does not expose a video file's upload/created date, so uploadDate comes ONLY from the
+  entry's `upload_date` field, the block's Upload date setting or the section fallback. A video missing any of
+  title, caption, thumbnail (poster or the video's preview image) or upload date is left out; with none left,
+  nothing is output.
+  Once per page: the script carries `data-adiy-videos`; snippets/layout-content keeps only the first one.
+
+  Usage: {% render 'json-ld-video', entries: source_list, upload_date: section.settings.ld_upload_date %}
+         {% render 'json-ld-video', blocks: video_blocks, upload_date: section.settings.ld_upload_date %}
+{% endcomment %}
+{%- liquid
+  assign list = entries
+  assign from_blocks = false
+  if list == blank
+    assign list = blocks
+    assign from_blocks = true
+  endif
+  assign fallback_date = upload_date | strip
+  assign video_json = ''
+  for item in list
+    if from_blocks
+      assign v = item.settings.video
+      assign v_poster = item.settings.poster
+      assign v_name = item.settings.title
+      assign v_desc = item.settings.caption
+      assign v_date = item.settings.upload_date | strip
+    else
+      assign v = item.video.value
+      assign v_poster = item.poster.value
+      assign v_name = item.title.value
+      assign v_desc = item.caption.value
+      assign v_date = ''
+      if item.upload_date.value != blank
+        assign v_date = item.upload_date.value | date: '%Y-%m-%d'
+      endif
+    endif
+    if v == blank
+      continue
+    endif
+    if v_date == blank
+      assign v_date = fallback_date
+    endif
+    assign v_thumb = v_poster | default: v.preview_image
+    assign v_name = v_name | strip_html | strip_newlines | strip
+    assign v_desc = v_desc | strip_html | strip_newlines | split: ' ' | join: ' '
+    if v_name == blank or v_desc == blank or v_thumb == blank or v_date == blank
+      continue
+    endif
+    # uploadDate: midnight in the shop's time zone, as on live (2026-08-13T00:00:00-04:00); an unparseable value is skipped
+    assign v_iso = v_date | date: '%Y-%m-%dT%H:%M:%S%:z'
+    unless v_iso contains 'T'
+      continue
+    endunless
+    assign v_src = ''
+    assign v_height = 0
+    for source in v.sources
+      if source.mime_type == 'video/mp4' and source.height > v_height
+        assign v_src = source.url
+        assign v_height = source.height
+      endif
+    endfor
+    capture entry
+      echo '{"@type":"VideoObject","name":'
+      echo v_name | json
+      echo ',"description":'
+      echo v_desc | json
+      echo ',"thumbnailUrl":'
+      echo v_thumb | image_url: width: 1200 | prepend: 'https:' | json
+      echo ',"uploadDate":'
+      echo v_iso | json
+      if v_src != blank
+        echo ',"contentUrl":'
+        echo v_src | json
+      endif
+      if v.duration > 0
+        assign v_seconds = v.duration | divided_by: 1000.0 | round
+        echo ',"duration":"PT' | append: v_seconds | append: 'S"'
+      endif
+      echo ',"publisher":{"@id":'
+      echo request.origin | append: '/#organization' | json
+      echo '}}'
+    endcapture
+    if video_json != blank
+      assign video_json = video_json | append: ','
+    endif
+    assign video_json = video_json | append: entry
+  endfor
+-%}
+{%- if video_json != blank -%}
+  <script type="application/ld+json" data-adiy-videos>
+    {"@context":"https://schema.org","@graph":[{{ video_json }}]}
+  </script>
+{%- endif -%}

@@ -8,6 +8,8 @@
     or Home > blog > article.
   Usage: {% render 'json-ld-breadcrumbs' %}  or  {% render 'json-ld-breadcrumbs', items: 'News::/blogs/news||Post title::' %}
   Relative URLs are made absolute with request.origin.
+  Once per page: the script carries `data-adiy-breadcrumbs`; snippets/layout-content keeps only the first BreadcrumbList,
+  and adds Home > title on collection / page / blog pages whose sections output none (setting seo_breadcrumbs_auto).
 {% endcomment %}
 {%- liquid
   # No items: build the trail from the current template. Titles may contain '|' (e.g. 'Deck Financing | A-DIY'):
@@ -68,7 +70,7 @@
 {%- if crumb_source != blank -%}
   {%- assign crumb_list = crumb_source | split: '::' -%}
   {%- assign position = 1 -%}
-  <script type="application/ld+json">
+  <script type="application/ld+json" data-adiy-breadcrumbs>
     {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",

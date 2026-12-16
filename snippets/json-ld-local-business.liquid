@@ -1,0 +1,68 @@
+{% comment %}
+  json-ld-local-business: optional LocalBusiness structured data (address, phone, opening hours, geo) for the home page.
+  Replaces the live TinySEO "store" block (WholesaleStore) with theme settings, so nothing comes from the app.
+  Used by: snippets/json-ld-organization (itself rendered by layout-head), home page only (request.page_type == 'index'). Render once.
+  Depends on: settings seo_local_type, seo_local_address (else contact_address), seo_local_hours (snippets/json-ld-hours),
+  seo_local_lat, seo_local_lng, seo_local_price_range, seo_org_name, seo_org_logo / logo, phone_tel, email;
+  json-ld-organization @id (parentOrganization).
+
+  Off by default (seo_local_type "none"): Google's local business rules expect a place customers can visit or a
+  service area with real opening hours, which only the owner can confirm. Nothing is output while the type is "none"
+  or no address is set. Hours, geo and price range are each left out while their setting is empty.
+  Address format (same as Theme settings › Contact › Address): "Street, City, ST 12345".
+{% endcomment %}
+{%- liquid
+  assign lb_type = settings.seo_local_type | default: 'none'
+  assign lb_address = settings.seo_local_address | default: settings.contact_address | strip_newlines | strip
+-%}
+{%- if lb_type != 'none' and lb_address != blank -%}
+  {%- liquid
+    assign lb_parts = lb_address | split: ','
+    assign lb_logo = settings.seo_org_logo | default: settings.logo
+    assign lb_lat = settings.seo_local_lat | strip
+    assign lb_lng = settings.seo_local_lng | strip
+    assign lb_price = settings.seo_local_price_range | strip
+  -%}
+  {%- capture lb_hours -%}{%- render 'json-ld-hours', text: settings.seo_local_hours -%}{%- endcapture -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": {{ lb_type | json }},
+      "@id": {{ request.origin | append: '/#localbusiness' | json }},
+      "name": {{ settings.seo_org_name | default: shop.name | json }},
+      "url": {{ request.origin | append: routes.root_url | json }},
+      "parentOrganization": { "@id": {{ request.origin | append: '/#organization' | json }} },
+      {%- if lb_logo != blank %}
+      "image": {{ lb_logo | image_url: width: 600 | prepend: 'https:' | json }},
+      {%- endif %}
+      {%- if settings.phone_tel != blank %}
+      "telephone": {{ settings.phone_tel | json }},
+      {%- endif %}
+      {%- if settings.email != blank %}
+      "email": {{ settings.email | json }},
+      {%- endif %}
+      {%- if lb_price != blank %}
+      "priceRange": {{ lb_price | json }},
+      {%- endif %}
+      {%- if lb_hours != blank %}
+      "openingHoursSpecification": {{ lb_hours }},
+      {%- endif %}
+      {%- if lb_lat != blank and lb_lng != blank %}
+      "geo": { "@type": "GeoCoordinates", "latitude": {{ lb_lat | plus: 0 | json }}, "longitude": {{ lb_lng | plus: 0 | json }} },
+      {%- endif %}
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": {{ lb_parts[0] | strip | json }},
+        {%- if lb_parts.size > 2 -%}
+          {%- assign lb_region_postal = lb_parts[2] | strip | split: ' ' %}
+        "addressLocality": {{ lb_parts[1] | strip | json }},
+        "addressRegion": {{ lb_region_postal[0] | json }},
+        {%- if lb_region_postal.size > 1 %}
+        "postalCode": {{ lb_region_postal[1] | json }},
+        {%- endif -%}
+        {%- endif %}
+        "addressCountry": "US"
+      }
+    }
+  </script>
+{%- endif -%}

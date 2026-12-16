@@ -19,7 +19,6 @@
   else
     assign categories = metaobjects.faq_category.values
   endif
-  assign all_items = '' | split: ''
   assign uid = section.id | handleize
 -%}
 <div
@@ -86,9 +85,6 @@
               {%- endfor -%}
             </adiy-accordion>
           </div>
-          {%- if cat_items != blank -%}
-            {%- assign all_items = all_items | concat: cat_items -%}
-          {%- endif -%}
         {%- endfor -%}
       </adiy-tabs>
     {%- elsif request.design_mode -%}
@@ -96,8 +92,8 @@
     {%- endif -%}
   </div>
 </div>
-{%- if s.json_ld and all_items.size > 0 -%}
-  {%- render 'json-ld-faq', items: all_items -%}
+{%- if s.json_ld and categories.size > 0 -%}
+  {%- render 'json-ld-faq', categories: categories -%}
 {%- endif -%}
 
 {% schema %}

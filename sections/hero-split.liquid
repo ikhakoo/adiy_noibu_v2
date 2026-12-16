@@ -6,7 +6,7 @@
   Templates: page.deck-financing, page.partners, page.state-seo, page.modular-rv-deck, page.deck-builders-near-me,
   page.how-to-build-a-deck, page.why-customers-choose-adiy.
   Dependencies: snippets section-css, section-style, responsive-image, button, icon, stars, review-tokens, breadcrumbs,
-  location-crumbs, json-ld-breadcrumbs, metafield-source (heading_source, button_source), state-not-served (chips skip
+  location-crumbs, json-ld-breadcrumbs, json-ld-page-article (emit_article_schema, State pages), metafield-source (heading_source, button_source), state-not-served (chips skip
   states A-DIY does not serve);
   assets section-hero-split.css; global settings rating_value, rating_count; price card: snippets/affirm-promo (Affirm live message).
   The directory `search` block only renders markup (data-location-search); location-directory.js wires it.
@@ -20,6 +20,8 @@
 {%- render 'section-style', section: section -%}
 
 {%- liquid
+  # H1 text for Article JSON-LD (emit_article_schema), set by the first h1 heading block
+  assign hs_ld_headline = ''
   assign style = section.settings.style
   assign scheme = section.settings.color_scheme
   assign media = section.settings.media
@@ -192,6 +194,9 @@
                   render 'token-replace', text: block.settings.heading_accent, state: hs_loc[0], city: hs_loc[1], abbr: hs_loc[2]
                 endcapture
                 assign hs_accent = hs_accent | strip
+                if tag == 'h1' and hs_ld_headline == blank
+                  assign hs_ld_headline = hs_heading | append: ' ' | append: hs_accent | strip
+                endif
               -%}
               {%- if hs_heading != blank or hs_accent != blank -%}
                 <{{ tag }} class="hero-split__heading{% if block.settings.heading_color == 'ink' %} hero-split__heading--ink{% endif %}" {{ block.shopify_attributes }}>
@@ -400,6 +405,9 @@
 {%- if section.settings.emit_breadcrumb_schema -%}
   {%- render 'json-ld-breadcrumbs' -%}
 {%- endif -%}
+{%- if section.settings.emit_article_schema -%}
+  {%- render 'json-ld-page-article', headline: hs_ld_headline, image: section.settings.image -%}
+{%- endif -%}
 
 {% schema %}
 {
@@ -551,6 +559,13 @@
       "id": "emit_breadcrumb_schema",
       "label": "Output breadcrumb structured data",
       "info": "Adds BreadcrumbList JSON-LD for pages without a visible breadcrumb block (Financing, Partners).",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "emit_article_schema",
+      "label": "Output article structured data",
+      "info": "Adds Article JSON-LD (headline = this section's H1, image = the hero image, description = the page's meta description, published date) as on the live State pages. Pages only; turn on in one section per page.",
       "default": false
     },
     {

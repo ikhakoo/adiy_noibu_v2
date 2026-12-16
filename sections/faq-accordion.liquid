@@ -64,19 +64,12 @@
 
   assign layout = ss.layout
   assign groups = null
-  assign group_items = '' | split: ''
   if layout == 'grouped'
     if ss.categories != blank and ss.categories.size > 0
       assign groups = ss.categories
     else
       assign groups = metaobjects.faq_category.values
     endif
-    for g in groups
-      assign g_items = g.items.value
-      if g_items != blank
-        assign group_items = group_items | concat: g_items
-      endif
-    endfor
   endif
   assign first_open = false
   if layout != 'aside' and ss.first_open
@@ -281,7 +274,7 @@
 
 {%- if ss.emit_json_ld -%}
   {%- if layout == 'grouped' -%}
-    {% render 'json-ld-faq', items: group_items %}
+    {% render 'json-ld-faq', categories: groups %}
   {%- elsif use_blocks -%}
     {% render 'json-ld-faq', items: item_blocks, ds: ds, dm: dm %}
   {%- else -%}

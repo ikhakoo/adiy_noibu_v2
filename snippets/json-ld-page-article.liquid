@@ -1,0 +1,55 @@
+{% comment %}
+  json-ld-page-article: Article structured data for a long-form content page (state and city location pages, as on live).
+  Used by: sections/hero-split and sections/image-banner (setting emit_article_schema, on in page.state-seo and
+  page.city-seo only). Pages only (request.page_type == 'page'); render once per page.
+  Depends on: settings.seo_org_name, settings.seo_org_logo / settings.logo, json-ld-organization @id.
+
+  Accepts:
+  - headline {string} required: the page's visible H1 text (nothing is output without it)
+  - image {image} optional: the hero image (left out when empty)
+  Description = the page's meta description (page_description); datePublished = page.published_at. Liquid exposes no
+  page updated date, so dateModified is left out rather than guessed. Author and publisher are the Organization,
+  as in snippets/json-ld-article.
+
+  Usage: {% render 'json-ld-page-article', headline: hs_ld_headline, image: section.settings.image %}
+{% endcomment %}
+{%- liquid
+  assign pa_headline = headline | newline_to_br | replace: '<br />', ' ' | strip_html | strip_newlines | split: ' ' | join: ' '
+  assign pa_url = canonical_url
+  if pa_url == blank
+    assign pa_url = request.origin | append: request.path
+  endif
+-%}
+{%- if request.page_type == 'page' and pa_headline != blank -%}
+  {%- liquid
+    assign pa_logo = settings.seo_org_logo | default: settings.logo
+    assign pa_description = page_description | strip_html | strip_newlines | strip
+    assign pa_name = settings.seo_org_name | default: shop.name
+  -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "mainEntityOfPage": { "@type": "WebPage", "@id": {{ pa_url | json }} },
+      "headline": {{ pa_headline | truncate: 110 | json }},
+      {%- if pa_description != blank %}
+      "description": {{ pa_description | json }},
+      {%- endif %}
+      {%- if image != blank %}
+      "image": [{{ image | image_url: width: 1200 | prepend: 'https:' | json }}],
+      {%- endif %}
+      {%- if page.published_at != blank %}
+      "datePublished": {{ page.published_at | date: '%Y-%m-%dT%H:%M:%S%:z' | json }},
+      {%- endif %}
+      "author": { "@type": "Organization", "@id": {{ request.origin | append: '/#organization' | json }}, "name": {{ pa_name | json }}, "url": {{ request.origin | append: routes.root_url | json }} },
+      "publisher": {
+        "@type": "Organization",
+        "@id": {{ request.origin | append: '/#organization' | json }},
+        "name": {{ pa_name | json }}
+        {%- if pa_logo != blank -%},
+        "logo": { "@type": "ImageObject", "url": {{ pa_logo | image_url: width: 600 | prepend: 'https:' | json }} }
+        {%- endif %}
+      }
+    }
+  </script>
+{%- endif -%}

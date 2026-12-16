@@ -10,7 +10,9 @@
   Accessibility: region_label names the carousel landmark (empty = no landmark); arrow, play and mute labels are settings.
   Templates: index, product, product.250-products, product.split-payments, page.free-design-consultation, page.why-a-diy, page.state-seo, page.city-seo,
   collection.deck-material, collection.deck-size-master, page.deck-vs-patio, page.modular-rv-deck.
-  Depends on: snippets/section-css, section-style, video-card, icon; assets/section-video-carousel.css, component-video-card.css,
+  SEO: emit_video_schema (default on) outputs VideoObject JSON-LD for the shown videos through snippets/json-ld-video
+  (only videos with title, caption, thumbnail and an upload date; ld_upload_date is the fallback date).
+  Depends on: snippets/section-css, section-style, video-card, icon, json-ld-video; assets/section-video-carousel.css, component-video-card.css,
   adiy-carousel.js, adiy-video-card.js (both loaded by snippets/layout-scripts).
 {% endcomment %}
 {% render 'section-css', file: 'section-video-carousel.css', section: section %}
@@ -124,6 +126,13 @@
     </ul>
   </adiy-carousel>
 </div>
+{%- if s.emit_video_schema -%}
+  {%- if has_list -%}
+    {%- render 'json-ld-video', entries: source_list, upload_date: s.ld_upload_date -%}
+  {%- else -%}
+    {%- render 'json-ld-video', blocks: video_blocks, upload_date: s.ld_upload_date -%}
+  {%- endif -%}
+{%- endif -%}
 {%- endunless -%}
 
 {% schema %}
@@ -167,7 +176,9 @@
       "type": "select", "id": "heading_tag", "label": "Heading tag", "info": "This section never outputs the page H1.",
       "options": [ { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }, { "value": "p", "label": "Paragraph" } ],
       "default": "h2"
-    }
+    },
+    { "type": "checkbox", "id": "emit_video_schema", "label": "Output video structured data", "info": "Adds VideoObject JSON-LD for the videos shown here. A video is included only when it has a title, a caption, a poster or preview image and an upload date (Customer video entry field Upload date, the block's Upload date, or the fallback below). Shopify does not expose a file's upload date to the theme. One video list per page: only the first carousel's counts.", "default": true },
+    { "type": "text", "id": "ld_upload_date", "visible_if": "{{ section.settings.emit_video_schema }}", "label": "Fallback upload date (YYYY-MM-DD)", "info": "Used for videos whose own upload date is empty. Enter the real date the videos were first published (the live site uses 2026-08-13). Empty = such videos are left out of the structured data." }
   ],
   "blocks": [
     {
@@ -176,7 +187,8 @@
         { "type": "video", "id": "video", "label": "Video", "info": "Shopify-hosted vertical video (9:16)." },
         { "type": "image_picker", "id": "poster", "label": "Poster", "info": "Optional; defaults to the video's preview image." },
         { "type": "text", "id": "title", "label": "Title", "info": "Used in the play button's name and the caption." },
-        { "type": "textarea", "id": "caption", "visible_if": "{{ section.settings.show_captions or section.settings.hidden_captions }}", "label": "Caption", "info": "Shown when Show captions is on; visually hidden when only Captions for screen readers is on." }
+        { "type": "textarea", "id": "caption", "visible_if": "{{ section.settings.show_captions or section.settings.hidden_captions or section.settings.emit_video_schema }}", "label": "Caption", "info": "Shown when Show captions is on; visually hidden when only Captions for screen readers is on. Also the video description in structured data." },
+        { "type": "text", "id": "upload_date", "visible_if": "{{ section.settings.emit_video_schema }}", "label": "Upload date (YYYY-MM-DD)", "info": "Date the video was first published, for VideoObject structured data. Empty uses the section's fallback upload date." }
       ]
     }
   ],
