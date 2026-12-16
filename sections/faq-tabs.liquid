@@ -14,10 +14,19 @@
 {%- liquid
   assign s = section.settings
   assign heading_tag = s.heading_tag | default: 'h2'
-  if s.categories != blank and s.categories.size > 0
+  # A metaobject_list setting is a drop on Shopify: `.size` is not reliable on it, so count by looping.
+  assign picked_count = 0
+  if s.categories != blank
+    for c in s.categories
+      assign picked_count = picked_count | plus: 1
+    endfor
+  endif
+  if picked_count > 0
     assign categories = s.categories
+    assign cat_count = picked_count
   else
     assign categories = metaobjects.faq_category.values
+    assign cat_count = categories.size | default: 0
   endif
   assign uid = section.id | handleize
 -%}
@@ -32,7 +41,7 @@
       <{{ heading_tag }} class="faq-tabs__heading">{{ s.heading | escape }}</{{ heading_tag }}>
     {%- endif -%}
 
-    {%- if categories.size > 0 -%}
+    {%- if cat_count > 0 -%}
       <adiy-tabs class="faq-tabs__tabs">
         <div class="faq-tabs__list" role="tablist"{% if s.heading != blank %} aria-label="{{ s.heading | escape }}"{% endif %}>
           {%- for cat in categories -%}
@@ -92,7 +101,7 @@
     {%- endif -%}
   </div>
 </div>
-{%- if s.json_ld and categories.size > 0 -%}
+{%- if s.json_ld and cat_count > 0 -%}
   {%- render 'json-ld-faq', categories: categories -%}
 {%- endif -%}
 

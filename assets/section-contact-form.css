@@ -80,8 +80,8 @@
   display: block;
   width: 100%;
   padding: 12px 14px;
-  /* --c-muted border: 3:1+ against the white card and the surface fill (WCAG 1.4.11, review M-7) */
-  border: 1px solid var(--c-muted);
+  /* a-diy.com: cream #faf9f5 fill, light #e5e3dd border → nearest palette tokens --c-surface / --c-line */
+  border: 1px solid var(--c-line);
   border-radius: 2px;
   background: var(--c-surface);
   color: var(--c-text);
@@ -89,17 +89,23 @@
   font-size: 14px;
   line-height: normal;
   letter-spacing: normal;
-  transition: border-color 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .contact-form__field textarea { min-height: 134px; resize: vertical; }
 
+/* a-diy.com focus: brand border, a 3px white ring and a soft shadow (no outline) */
 .contact-form__field input:focus,
-.contact-form__field textarea:focus { outline: none; border-color: var(--c-brand); }
+.contact-form__field textarea:focus,
 .contact-form__field input:focus-visible,
-.contact-form__field textarea:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.contact-form__field textarea:focus-visible {
+  outline: none;
+  border-color: var(--c-brand);
+  box-shadow: 0 0 0 3px var(--c-white), 0 0 5px 4px var(--c-shadow);
+}
 
-.contact-form__field [aria-invalid="true"] { outline: 2px solid var(--c-error); outline-offset: 0; }
-.contact-form__field [aria-invalid="true"]:focus-visible { outline: 2px solid var(--c-error); outline-offset: 2px; }
+.contact-form__field [aria-invalid="true"] { border-color: var(--c-error); outline: 1px solid var(--c-error); outline-offset: 0; }
+.contact-form__field [aria-invalid="true"]:focus,
+.contact-form__field [aria-invalid="true"]:focus-visible { border-color: var(--c-error); outline: 1px solid var(--c-error); outline-offset: 0; }
 
 .contact-form__submit {
   display: inline-block;
@@ -116,10 +122,11 @@
   text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.2s ease, filter 0.2s ease;
 }
-.contact-form__submit:hover { background: var(--c-ink); }
-.contact-form__submit:active { transform: scale(0.98); filter: brightness(0.88); }
+/* a-diy.com: hover darkens the green (#1d4333 → #132e23); no extra colour token, so the brand fill is darkened */
+.contact-form__submit:hover { filter: brightness(0.75); }
+.contact-form__submit:active { transform: scale(0.98); filter: brightness(0.7); }
 .contact-form__submit:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
 
 .contact-form__message {

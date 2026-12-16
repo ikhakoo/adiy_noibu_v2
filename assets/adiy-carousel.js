@@ -4,6 +4,7 @@
     Markup: [data-track] scroller; [data-prev]/[data-next] buttons; optional [data-thumb-bar] > [data-thumb];
     attribute data-drag enables mouse drag with snap to the nearest card; with data-free as well the row stays
     where the drag ends (no snapping, product-cards snap_mobile off).
+    Arrows step one card; at the ends they stay as they are (aria-disabled only), like a-diy.com.
     Used by: video-carousel (arrows), product-cards (phone scroll + thumb). Later: comparison-table.
   <adiy-rotator>   one-active-item rotator with autoplay (logo bar, I-43).
     Markup: [data-item] buttons, [data-quote] text node, [data-rail] translated when not all items fit;
@@ -56,9 +57,9 @@
         return first.getBoundingClientRect().width + gap;
       }
 
+      // One card (card width + gap) per click, as on a-diy.com (330px there: 310 card + 20 gap).
       step(direction) {
-        const amount = Math.max(320, this.track.clientWidth / 2);
-        this.track.scrollBy({ left: direction * amount, behavior: this.behavior() });
+        this.track.scrollBy({ left: direction * this.cardWidth(), behavior: this.behavior() });
       }
 
       maxScroll() {
@@ -68,8 +69,10 @@
       update() {
         const max = this.maxScroll();
         const left = this.track.scrollLeft;
-        if (this.prev) this.prev.disabled = left <= 1;
-        if (this.next) this.next.disabled = left >= max - 1;
+        // a-diy.com keeps both arrows fully visible and clickable at the ends (a click there does nothing);
+        // aria-disabled tells assistive tech the same without dimming or removing the button from the tab order.
+        if (this.prev) this.prev.setAttribute('aria-disabled', String(left <= 1));
+        if (this.next) this.next.setAttribute('aria-disabled', String(left >= max - 1));
         this.classList.toggle('is-static', max <= 1);
         if (this.bar && this.thumb) {
           const barWidth = this.bar.clientWidth;

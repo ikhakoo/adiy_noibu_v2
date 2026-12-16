@@ -24,7 +24,8 @@
 {%- liquid
   assign s = section.settings
   assign heading_tag = s.heading_tag | default: 'h2'
-  if s.reviews != blank and s.reviews.size > 0
+  # no `.size` on a metaobject_list setting: it is a drop on Shopify and `.size` is not reliable on it
+  if s.reviews != blank
     assign source_list = s.reviews
   elsif s.use_all
     assign source_list = metaobjects.review.values

@@ -3,7 +3,8 @@
   Layouts: mosaic (groups of 7, first `initial_groups` shown, LOAD MORE / SHOW LESS one group at a time, I-38),
   static (all groups shown, no buttons), strip (one row of square tiles, scrolls on phones; `strip_edge` makes it
   full-bleed with fixed-height photos and no gaps, 2 per row on phones). Every photo opens the
-  lightbox (I-39, GalBox) with arrows, counter and Esc.
+  lightbox laid out like a-diy.com (photo up to 900 wide, arrows on the photo's edges, × top right; the "2 / 14" counter is
+  for screen readers only), with Esc, arrow keys, focus return and scroll lock kept from I-39.
   Photos come from `photo` blocks (image + optional alt override), 7 per group; group feature tile alternates left/right.
   Tiles and groups count photos, not blocks: a block without an image is skipped on the storefront (in the editor it
   stays as a "[To be supplied]" tile so it can be found). With no photo at all the section renders nothing on the storefront.
@@ -123,19 +124,21 @@
 
     {%- if photo_count > 0 and s.lightbox -%}
       <dialog class="photo-gallery__lightbox" data-lightbox aria-label="{{ s.heading | default: s.open_label | escape }}">
-        <div class="photo-gallery__lb-frame">
-          <img class="photo-gallery__lb-img" data-lb-img src="data:," alt="" width="1800" height="1200">
-          <p class="photo-gallery__lb-count" data-lb-count aria-live="polite" aria-atomic="true"></p>
-        </div>
         <button type="button" class="photo-gallery__lb-btn photo-gallery__lb-close" data-lb-close aria-label="{{ 'accessibility.close' | t }}">
           {%- render 'icon', name: 'close', size: 22 -%}
         </button>
-        <button type="button" class="photo-gallery__lb-btn photo-gallery__lb-prev" data-lb-prev aria-label="{{ 'adiy.accessibility.previous' | t }}">
-          {%- render 'icon', name: 'chevron-left', size: 22 -%}
-        </button>
-        <button type="button" class="photo-gallery__lb-btn photo-gallery__lb-next" data-lb-next aria-label="{{ 'adiy.accessibility.next' | t }}">
-          {%- render 'icon', name: 'chevron-right', size: 22 -%}
-        </button>
+        <div class="photo-gallery__lb-stage">
+          <button type="button" class="photo-gallery__lb-btn photo-gallery__lb-prev" data-lb-prev aria-label="{{ 'adiy.accessibility.previous' | t }}">
+            {%- render 'icon', name: 'chevron-left', size: 22 -%}
+          </button>
+          <div class="photo-gallery__lb-frame">
+            <img class="photo-gallery__lb-img" data-lb-img src="data:," alt="" width="1800" height="1200">
+            <p class="photo-gallery__lb-count visually-hidden" data-lb-count aria-live="polite" aria-atomic="true"></p>
+          </div>
+          <button type="button" class="photo-gallery__lb-btn photo-gallery__lb-next" data-lb-next aria-label="{{ 'adiy.accessibility.next' | t }}">
+            {%- render 'icon', name: 'chevron-right', size: 22 -%}
+          </button>
+        </div>
       </dialog>
     {%- endif -%}
   </adiy-gallery>
