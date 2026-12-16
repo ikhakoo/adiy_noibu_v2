@@ -120,7 +120,11 @@ if (!customElements.get('product-info')) {
         this.abortController = new AbortController();
 
         fetch(requestUrl, { signal: this.abortController.signal })
-          .then((response) => response.text())
+          .then((response) => {
+            // A non-OK reply (429 rate limit, 5xx) carries no section to render: handle it like a network failure.
+            if (!response.ok) throw new Error(`Variant request failed: HTTP ${response.status}`);
+            return response.text();
+          })
           .then((responseText) => {
             this.pendingRequestUrl = null;
             const html = new DOMParser().parseFromString(responseText, 'text/html');
@@ -132,7 +136,25 @@ if (!customElements.get('product-info')) {
             // An AbortError only means a newer variant request superseded this one: nothing to report.
             if (error.name !== 'AbortError') console.error(error);
             this.variantSelectors?.rejectPendingSelectPromise(error);
+            if (error.name !== 'AbortError') this.restoreProductFormState();
           });
+      }
+
+      // The variant request failed, so the form still holds the last rendered variant: put the picker back on it
+      // (the radios' checked attributes are that render) and give the button that variant's state back, instead of
+      // leaving it disabled by resetProductFormState.
+      restoreProductFormState() {
+        this.pendingRequestUrl = null;
+        this.variantSelectors
+          ?.querySelectorAll('input[type="radio"]')
+          .forEach((input) => (input.checked = input.defaultChecked));
+
+        const variant = this.getSelectedVariant(this);
+        if (!variant) {
+          this.setUnavailable();
+          return;
+        }
+        this.productForm?.toggleSubmitButton(!variant.available, window.variantStrings.soldOut);
       }
 
       parseJsonScript(parent, selector) {
