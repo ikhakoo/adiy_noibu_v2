@@ -8,6 +8,13 @@
 {% endcomment %}
 {%- render 'section-style', section: section -%}
 {%- assign s = section.settings -%}
+{%- if s.chat_safe_space_mobile > 0 -%}
+  {%- style -%}
+    @media screen and (max-width: 749px) {
+      #shopify-section-{{ section.id }} { --mcf-chat-safe: {{ s.chat_safe_space_mobile }}px; }
+    }
+  {%- endstyle -%}
+{%- endif -%}
 
 <div
   class="mcf scheme-{{ s.color_scheme }}{% if cart.item_count == 0 %} is-empty{% endif %}"
@@ -152,6 +159,17 @@
       "label": "Bottom padding (phone)",
       "info": "Space below the checkout button on phones. Default 36 px.",
       "default": 36
+    },
+    {
+      "type": "range",
+      "id": "chat_safe_space_mobile",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "label": "Chat button safe space (phone)",
+      "info": "Phones only: keeps at least this much space under the checkout button (plus the iPhone home-bar inset), so a floating chat button in the bottom-right corner (about 64 px) does not sit on the total or Check out. Used instead of the phone bottom padding when larger. 0 = off.",
+      "default": 0
     },
     {
       "type": "header",

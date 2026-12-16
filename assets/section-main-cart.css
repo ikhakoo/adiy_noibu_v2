@@ -216,6 +216,11 @@
   padding-left: 40px;
 }
 
+/* text column is 300 px wide (Cart c81-c88, Dawn's 30rem), whatever the column width */
+.mc-line__details > * {
+  max-width: 300px;
+}
+
 .mc-line__name {
   font-size: 20px;
   line-height: 26px;
@@ -239,6 +244,11 @@
   color: var(--mc-body);
 }
 
+/* Cart c88: 4 px between option / property rows */
+.mc-line__options > div + div {
+  margin-top: 4px;
+}
+
 .mc-line__options dt,
 .mc-line__options dd {
   display: inline;
@@ -253,14 +263,17 @@
   padding-left: 50px;
 }
 
+/* Cart c91-c99: stepper inset 5 px (top/right/bottom), bin 10 px after it, both top-aligned */
 .mc-line__qty-row {
   display: flex;
-  align-items: center;
-  padding: 5px 5px 5px 0;
+  align-items: flex-start;
 }
 
-.mc-qty {
+/* two classes: the cart drawer loads component-form.css again later, and its `.quantity { width }` must not win */
+.mc-line__qty-row .mc-qty {
   display: flex;
+  flex: 0 0 auto;
+  margin: 5px 5px 5px 0;
   width: 142px;
   height: 47px;
   border: 0;
@@ -320,13 +333,17 @@
   margin: 0;
 }
 
+.mc-line__qty-row cart-remove-button {
+  display: flex;
+  margin-left: 10px;
+}
+
 .mc-line__remove {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 35px;
   height: 56px;
-  margin-left: 4px;
   color: var(--mc-body);
   transition: color 0.1s ease;
 }
@@ -341,7 +358,12 @@
   color: var(--c-error);
 }
 
-.mc-line__error:has(.cart-item__error-text:empty) {
+/* Cart c103: the (empty) error slot keeps its 2 px top margin, as in the wireframe */
+.mc-line__error {
+  margin-top: 2px;
+}
+
+.mc-line__error .cart-item__error-text:empty {
   display: none;
 }
 
@@ -567,7 +589,7 @@
   }
 
   .mc-line {
-    grid-template-columns: 102px minmax(0, 1fr) minmax(0, 1fr) 75px;
+    grid-template-columns: 102px minmax(0, 1fr) minmax(0, 1fr) auto;
     grid-template-areas:
       'media details details total'
       '. qty qty qty';
@@ -607,6 +629,8 @@
 
   .mcf {
     padding-top: var(--pad-top, 15px);
+    /* chat-button safe space (main-cart-footer "Chat button safe space (phone)"); 0 = the phone bottom padding */
+    padding-bottom: max(var(--pad-bottom, 36px), calc(var(--mcf-chat-safe, 0px) + env(safe-area-inset-bottom, 0px)));
   }
 
   .mcf__inner {
@@ -633,11 +657,11 @@
 
 /* narrow phones (<375px): a slimmer stepper keeps the remove button inside the qty row */
 @media screen and (max-width: 374px) {
-  .mc-qty {
+  .mc-line__qty-row .mc-qty {
     width: 120px;
   }
 
-  .mc-line__remove {
+  .mc-line__qty-row cart-remove-button {
     margin-left: 0;
   }
 }
