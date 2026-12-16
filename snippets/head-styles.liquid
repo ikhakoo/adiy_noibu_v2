@@ -28,12 +28,45 @@
     {{ heading_bold | font_face: font_display: 'swap' }}
   {%- endif %}
 
+  {%- comment -%}
+    Metric-matched fallback for Outfit (perf-3 #10): local Arial (Liberation Sans / Arimo on Linux, same metrics)
+    scaled to Outfit's average glyph width, with Outfit's ascent (1.0 em) and descent (0.26 em). Text set in the
+    fallback before the web font swaps in takes the same box, so the swap neither reflows nor repaints larger (lab LCP
+    stays at FCP). Measured against outfit 400 / 700 on sample text: regular 97.8 %, bold 94.9 %. unicode-range lists
+    only the code points Outfit has (checked glyph by glyph), so a glyph Outfit lacks (e.g. ″ U+2033) still falls
+    through to the next family, exactly as before.
+  {%- endcomment -%}
+  {%- assign outfit_fallback = '' -%}
+  {%- if body_font.family == 'Outfit' or heading_font.family == 'Outfit' -%}
+    {%- assign outfit_fallback = '"Outfit Fallback", ' -%}
+    @font-face {
+      font-family: "Outfit Fallback";
+      src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Arimo");
+      font-weight: 100 549;
+      size-adjust: 97.8%;
+      ascent-override: 102.2%;
+      descent-override: 26.6%;
+      line-gap-override: 0%;
+      unicode-range: U+0020-00FF, U+0131, U+0152-0153, U+02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+2000-200F, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2024-202F, U+2038-203B, U+2040-2044, U+204A, U+204C-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+    }
+    @font-face {
+      font-family: "Outfit Fallback";
+      src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"), local("Arimo Bold"), local("Arimo-Bold");
+      font-weight: 550 900;
+      size-adjust: 94.9%;
+      ascent-override: 105.4%;
+      descent-override: 27.4%;
+      line-gap-override: 0%;
+      unicode-range: U+0020-00FF, U+0131, U+0152-0153, U+02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+2000-200F, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2024-202F, U+2038-203B, U+2040-2044, U+204A, U+204C-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+    }
+  {%- endif %}
+
   :root {
-    --font-body-family: {{ body_font.family }}, {{ body_font.fallback_families }};
+    --font-body-family: {{ body_font.family }}, {% if body_font.family == 'Outfit' %}{{ outfit_fallback }}{% endif %}{{ body_font.fallback_families }};
     --font-body-style: {{ body_font.style }};
     --font-body-weight: {{ body_font.weight }};
     --font-body-weight-bold: {{ body_font.weight | plus: 300 | at_most: 1000 }};
-    --font-heading-family: {{ heading_font.family }}, {{ heading_font.fallback_families }};
+    --font-heading-family: {{ heading_font.family }}, {% if heading_font.family == 'Outfit' %}{{ outfit_fallback }}{% endif %}{{ heading_font.fallback_families }};
     --font-heading-style: {{ heading_font.style }};
     --font-heading-weight: {{ heading_weight }};
 

@@ -22,7 +22,9 @@
     its own terms and delivery profile)
 
   shippingDetails / hasMerchantReturnPolicy come only from the theme settings seo_ship_* / seo_return_* (filled from
-  the store's Shipping and Refund policies); nothing is emitted while seo_ship_country is empty.
+  the store's Shipping and Refund policies); nothing is emitted while seo_ship_country is empty. They are written out
+  once, in the first Offer, as nodes with an @id (<origin>/#shipping, #shipping-excluded, #returns); every other
+  Offer references them by @id (perf-3 #11: the same block was repeated in each of 15 offers, 21 KB).
 
   Prices are variant.price divided by 100.0 (never money_without_currency). AggregateRating is ONLY emitted from the
   product's reviews.rating metafield with reviews.rating_count > 0 — never from the global typed rating settings, even
@@ -67,11 +69,17 @@
     # seo_ship_excluded_regions: state codes marked doesNotShip (Alaska is not served)
     assign ship_excluded = settings.seo_ship_excluded_regions | upcase | remove: ' ' | split: ','
   -%}
+  {%- liquid
+    assign ld_ship_id = request.origin | append: '/#shipping' | json
+    assign ld_ship_excluded_id = request.origin | append: '/#shipping-excluded' | json
+    assign ld_returns_id = request.origin | append: '/#returns' | json
+  -%}
   {%- capture offer_policies -%}
     {%- if ship_country != blank -%}
       {%- if ship_rate != blank or ship_max != blank -%}
       "shippingDetails": [{
         "@type": "OfferShippingDetails",
+        "@id": {{ ld_ship_id }},
         {%- if ship_rate != blank %}
         "shippingRate": { "@type": "MonetaryAmount", "value": {{ ship_rate | plus: 0 | json }}, "currency": {{ shop.currency | json }} },
         {%- endif %}
@@ -87,6 +95,7 @@
       {%- if ship_excluded.size > 0 -%}
       , {
         "@type": "OfferShippingDetails",
+        "@id": {{ ld_ship_excluded_id }},
         "doesNotShip": true,
         "shippingDestination": { "@type": "DefinedRegion", "addressCountry": {{ ship_country | json }}, "addressRegion": {{ ship_excluded | json }} }
       }
@@ -96,6 +105,7 @@
       {%- if settings.seo_return_days != blank %}
       "hasMerchantReturnPolicy": {
         "@type": "MerchantReturnPolicy",
+        "@id": {{ ld_returns_id }},
         "applicableCountry": {{ ship_country | json }},
         "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
         "merchantReturnDays": {{ settings.seo_return_days | json }},
@@ -104,6 +114,19 @@
         {%- endif %}
         "returnMethod": "https://schema.org/ReturnByMail"
       },
+      {%- endif -%}
+    {%- endif -%}
+  {%- endcapture -%}
+  {%- comment -%} The same policies by reference, for offers 2+ {%- endcomment -%}
+  {%- capture offer_policy_refs -%}
+    {%- if ship_country != blank -%}
+      {%- if ship_rate != blank or ship_max != blank -%}
+      "shippingDetails": [{ "@id": {{ ld_ship_id }} }
+      {%- if ship_excluded.size > 0 -%}, { "@id": {{ ld_ship_excluded_id }} }{%- endif -%}
+      ],
+      {%- endif -%}
+      {%- if settings.seo_return_days != blank %}
+      "hasMerchantReturnPolicy": { "@id": {{ ld_returns_id }} },
       {%- endif -%}
     {%- endif -%}
   {%- endcapture -%}
@@ -175,7 +198,7 @@
             "priceValidUntil": {{ price_valid_until | json }},
             {%- endif %}
             "itemCondition": "https://schema.org/NewCondition",
-            {{ offer_policies }}
+            {% if forloop.first %}{{ offer_policies }}{% else %}{{ offer_policy_refs }}{% endif %}
             "availability": "https://schema.org/{% if ov.available %}InStock{% else %}OutOfStock{% endif %}",
             "seller": { "@id": {{ request.origin | append: '/#organization' | json }} }
           }{% unless forloop.last %},{% endunless %}

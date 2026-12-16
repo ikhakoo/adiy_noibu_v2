@@ -16,7 +16,10 @@
 
 {%- if section.settings.enable_filtering or section.settings.enable_sorting -%}
   {% render 'section-css', file: 'component-facets.css', section: section %}
-  <script src="{{ 'facets.js' | asset_url }}" defer="defer"></script>
+  {%- comment -%} facets.js only when a facet form renders (search performed, filters available; perf-3 #9) {%- endcomment -%}
+  {%- if search.performed and search.filters != empty -%}
+    <script src="{{ 'facets.js' | asset_url }}" defer="defer"></script>
+  {%- endif -%}
 {%- endif -%}
 
 <script src="{{ 'main-search.js' | asset_url }}" defer="defer"></script>

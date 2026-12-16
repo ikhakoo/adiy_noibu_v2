@@ -75,14 +75,16 @@
         const force = this.pendingReflow;
         this.pendingReflow = false;
         this.syncReadMore();
-        if (this.layout === 'masonry') this.masonry(force);
-        this.applyCollapse();
+        const geometry = this.layout === 'masonry' ? this.masonry(force) : null;
+        this.applyCollapse(geometry);
       });
     }
 
+    // Returns the new geometry ({ height, tops }) when the columns were rebuilt, so applyCollapse() needs no second
+    // layout pass (perf-3 #4); null when nothing changed.
     masonry(force) {
       const count = parseInt(getComputedStyle(this).getPropertyValue('--rw-cols'), 10) || 1;
-      if (!force && count === this.columns) return;
+      if (!force && count === this.columns) return null;
       const focused = this.contains(document.activeElement) ? document.activeElement : null;
       const cols = [];
       for (let i = 0; i < count; i += 1) {
@@ -96,27 +98,44 @@
       const heights = new Array(count).fill(0);
       const sizes = this.cards.map((card) => card.getBoundingClientRect().height);
       this.cards.forEach((card, i) => this.heights.set(card, sizes[i]));
+      // Same geometry the browser lays out after the move: a column is as wide as a CSS column of the fallback
+      // (both N equal columns, 14px apart), so card heights do not change; cards stack ROW_GAP apart from the wall top.
+      const ROW_GAP = 20; // .reviews-wall__col gap (assets/section-reviews-wall.css)
+      const bottoms = new Array(count).fill(0);
+      const tops = new Array(this.cards.length).fill(0);
       this.wall.classList.add('is-masonry');
       this.cards.forEach((card, i) => {
         let target = 0;
         for (let c = 1; c < count; c += 1) if (heights[c] < heights[target] - 1) target = c;
+        if (cols[target].childElementCount) bottoms[target] += ROW_GAP;
+        tops[i] = bottoms[target];
+        bottoms[target] += sizes[i];
         cols[target].appendChild(card);
         heights[target] += sizes[i] || 1;
       });
       this.wall.replaceChildren(fragment);
       this.columns = count;
       if (focused && focused !== document.activeElement) focused.focus({ preventScroll: true });
+      return { height: Math.max(...bottoms), tops };
     }
 
-    applyCollapse() {
+    // geometry: from masonry() right after a rebuild (no measuring); otherwise the wall is measured.
+    applyCollapse(geometry) {
       if (!this.collapse || this.expanded) {
         this.classList.remove('is-collapsed');
         this.cards.forEach((card) => card.removeAttribute('inert'));
         return;
       }
-      const overflows = this.wall.scrollHeight > this.collapse + 40;
-      const top = this.wall.getBoundingClientRect().top;
-      const hidden = this.cards.map((card) => overflows && card.getBoundingClientRect().top - top > this.collapse - 150);
+      let overflows;
+      let hidden;
+      if (geometry) {
+        overflows = Math.round(geometry.height) > this.collapse + 40;
+        hidden = geometry.tops.map((cardTop) => overflows && cardTop > this.collapse - 150);
+      } else {
+        overflows = this.wall.scrollHeight > this.collapse + 40;
+        const top = this.wall.getBoundingClientRect().top;
+        hidden = this.cards.map((card) => overflows && card.getBoundingClientRect().top - top > this.collapse - 150);
+      }
       this.cards.forEach((card, i) => {
         if (hidden[i]) card.setAttribute('inert', '');
         else card.removeAttribute('inert');
