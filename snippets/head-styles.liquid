@@ -2,7 +2,7 @@
   head-styles: settings-driven CSS for the <head> (font faces, palette overrides, Dawn scheme triplets).
   Used by: layout/theme.liquid, layout/theme.landing.liquid, layout/password.liquid, templates/gift_card.liquid.
   Depends on: assets/adiy-tokens.css (must be loaded BEFORE this snippet so these values override the defaults),
-  config/settings_schema.json groups Colours, Typography, Layout, Buttons.
+  config/settings_schema.json groups Colours, Typography, Layout (page width, side padding, reveal timing), Buttons.
   No colour literals here: every value comes from a theme setting.
 {% endcomment %}
 {%- liquid
@@ -51,9 +51,16 @@
 
     --page: {{ settings.page_width | default: 1400 }}px;
     --page-width: {{ settings.page_width | default: 1400 | divided_by: 10.0 }}rem;
+    --page-gutter: {{ settings.page_gutter | default: 50 }}px;
+    --reveal-stagger: {{ settings.animations_reveal_stagger | default: 75 }}ms;
     --r-btn: {{ settings.button_radius | default: 8 }}px;
     --r-btn-landing: {{ settings.button_radius_landing | default: 5 }}px;
     --color-shadow: {{ settings.color_ink.red }},{{ settings.color_ink.green }},{{ settings.color_ink.blue }};
+  }
+  @media screen and (max-width: 749px) {
+    :root {
+      --page-gutter: {{ settings.page_gutter_mobile | default: 15 }}px;
+    }
   }
 
   {%- comment -%}

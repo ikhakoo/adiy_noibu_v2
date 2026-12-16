@@ -210,12 +210,34 @@
         "type": "range",
         "id": "page_width",
         "label": "Page width",
-        "info": "Maximum width of the standard content container (.page-width), including the 50 px side padding. Design value 1400 px.",
+        "info": "Maximum width of the standard content container (.page-width), side padding included, as on a-diy.com: 1400 px wide with 50 px padding leaves 1300 px of content. Design value 1400 px.",
         "min": 1000,
         "max": 1600,
         "step": 100,
         "unit": "px",
         "default": 1400
+      },
+      {
+        "type": "range",
+        "id": "page_gutter",
+        "label": "Side padding (750 px and wider)",
+        "info": "Space between the screen edge and the content on tablets and desktops, inside the page width. a-diy.com uses 50 px. Full-width sections (banners, colour bands) are not affected.",
+        "min": 0,
+        "max": 80,
+        "step": 5,
+        "unit": "px",
+        "default": 50
+      },
+      {
+        "type": "range",
+        "id": "page_gutter_mobile",
+        "label": "Side padding (phones)",
+        "info": "Space between the screen edge and the content on screens narrower than 750 px. a-diy.com uses 15 px.",
+        "min": 0,
+        "max": 40,
+        "step": 1,
+        "unit": "px",
+        "default": 15
       },
       {
         "type": "header",
@@ -224,9 +246,33 @@
       {
         "type": "checkbox",
         "id": "animations_reveal_on_scroll",
-        "label": "Reveal sections on scroll",
-        "info": "Sections below the fold fade in and rise 20 px over 0.6 s, once. Skipped for visitors who prefer reduced motion.",
+        "label": "Reveal on scroll",
+        "info": "Content fades in and rises 20 px over 0.6 s (cubic-bezier 0, 0, .3, 1), once: on page load when it is on screen, otherwise when it scrolls into view. Skipped for visitors who prefer reduced motion and in the theme editor.",
         "default": true
+      },
+      {
+        "type": "select",
+        "id": "animations_reveal_scope",
+        "label": "What reveals",
+        "info": "Like a-diy.com: the banner text slides in and its image fades in, image with text blocks and rich text blocks slide in, the product summary slides in and its gallery fades in, blog posts fade in. Every other section stays still. Every section: each section of the page rises as a whole when it scrolls into view (sections on screen at load do not move).",
+        "options": [
+          { "value": "live", "label": "Like a-diy.com" },
+          { "value": "sections", "label": "Every section" }
+        ],
+        "default": "live",
+        "visible_if": "{{ settings.animations_reveal_on_scroll }}"
+      },
+      {
+        "type": "range",
+        "id": "animations_reveal_stagger",
+        "label": "Delay between blocks",
+        "info": "Like a-diy.com: the heading, text and buttons of a rich text section start one after another, this far apart. Design value 75 ms.",
+        "min": 0,
+        "max": 200,
+        "step": 25,
+        "unit": "ms",
+        "default": 75,
+        "visible_if": "{{ settings.animations_reveal_on_scroll and settings.animations_reveal_scope == 'live' }}"
       }
     ]
   },
