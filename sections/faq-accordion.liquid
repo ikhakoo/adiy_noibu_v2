@@ -4,8 +4,8 @@
   column + list, +/−), aside (Material/Size pages: heading + brand "Still have a question?" card, items as white
   cards with a round sign that turns 45°, all closed).
   Data: source "auto" = the page's FAQ list (deck_size_page.faqs, then the material entry's faqs via material-context,
-  then page custom.faqs). Items: state_seo_faq (answer rich_text → metafield_tag) or live deck_faq (question, answer
-  multi_line_text → escaped, line breaks kept by faq-acc-item),
+  then page custom.faqs). Items: state_seo_faq (answer rich_text → metafield_tag) or live deck_faq (question and answer
+  run through deck-tokens; the answer is merchant HTML, printed as is; plain text keeps its line breaks via faq-acc-item),
   else the `faqs` list setting, else `item` blocks. FAQPage JSON-LD from the same list (json-ld-faq, core).
   Templates: collection.deck-material, collection.deck-size-master (aside); page.state-seo, page.city-seo (centred);
   page.modular-rv-deck, page.deck-vs-patio, page.deck-financing, page.partners (split); page.how-to-build-a-deck,
@@ -236,7 +236,16 @@
             if faq.answer.type contains 'rich_text'
               assign a = faq.answer | metafield_tag
             else
-              assign a = faq.answer.value | escape
+              comment
+                deck_faq (size and material pages): question and answer carry deck tokens ([size_x], [price], ...),
+                and the answer is merchant HTML (paragraphs and links), printed as HTML.
+              endcomment
+              capture q
+                render 'deck-tokens', text: faq.question.value, ds: ds, dm: dm
+              endcapture
+              capture a
+                render 'deck-tokens', text: faq.answer.value, ds: ds, dm: dm
+              endcapture
             endif
             assign item_id = section.id | append: '-' | append: forloop.index
             assign is_open = false
@@ -259,7 +268,7 @@
   {%- elsif use_blocks -%}
     {% render 'json-ld-faq', items: item_blocks, ds: ds, dm: dm %}
   {%- else -%}
-    {% render 'json-ld-faq', items: faqs %}
+    {% render 'json-ld-faq', items: faqs, ds: ds, dm: dm %}
   {%- endif -%}
 {%- endif -%}
 

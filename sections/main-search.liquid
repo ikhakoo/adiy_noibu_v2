@@ -216,8 +216,21 @@
               data-id="{{ section.id }}"
             >
               <div class="loading-overlay gradient"></div>
-              {%- comment -%} SEO outline: an H2 between the page H1 and the h3 result cards (no h1 -> h3 skip). {%- endcomment -%}
-              <h2 class="visually-hidden">{{ 'templates.search.results_with_count' | t: terms: search.terms, count: search.results_count }}</h2>
+              {%- comment -%}
+                SEO outline: an H2 between the page H1 and the h3 result cards (no h1 -> h3 skip). With filtering or
+                sorting on, the facets already print the "N results" H2 (product count), so this one would repeat it.
+              {%- endcomment -%}
+              {%- liquid
+                assign facets_count_shown = false
+                if search.filters != empty
+                  if section.settings.enable_filtering or section.settings.enable_sorting
+                    assign facets_count_shown = true
+                  endif
+                endif
+              -%}
+              {%- unless facets_count_shown -%}
+                <h2 class="visually-hidden">{{ 'templates.search.results_with_count' | t: terms: search.terms, count: search.results_count }}</h2>
+              {%- endunless -%}
               <ul
                 class="grid product-grid  grid--{{ section.settings.columns_mobile }}-col-tablet-down grid--{{ section.settings.columns_desktop }}-col-desktop"
                 role="list"

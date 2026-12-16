@@ -51,8 +51,20 @@
     settings resolved through metafield-source count as content) the section renders nothing on the storefront
     instead of an empty padded band; the theme editor shows a note instead.
   endcomment
+  # cards / use_cases: a dynamic source (….use_cases.value) arrives already resolved as a list, a picked
+  # metaobject_list may need .value; take whichever shape has entries.
+  assign mc_cards = s.cards.value
+  if mc_cards.size == 0 or mc_cards == blank
+    assign mc_cards = s.cards
+  endif
+  assign mc_use_cases = s.use_cases.value
+  if mc_use_cases.size == 0 or mc_use_cases == blank
+    assign mc_use_cases = s.use_cases
+  endif
+  assign mc_cards_n = mc_cards.size | default: 0
+  assign mc_use_cases_n = mc_use_cases.size | default: 0
   assign mc_has_content = false
-  if s.heading != blank or s.text != blank or s.cards.value.size > 0 or s.use_cases.value.size > 0 or s.quote_text != blank or s.quote_review != blank
+  if s.heading != blank or s.text != blank or mc_cards_n > 0 or mc_use_cases_n > 0 or s.quote_text != blank or s.quote_review != blank
     assign mc_has_content = true
   elsif s.quote_text_source != blank
     capture mc_src
@@ -140,7 +152,7 @@
       tone: s.heading_color
     %}
 
-    {%- if section.blocks.size > 0 or s.cards != blank or s.use_cases != blank -%}
+    {%- if section.blocks.size > 0 or mc_cards_n > 0 or mc_use_cases_n > 0 -%}
       <ul
         class="multicolumn__grid list-unstyled multicolumn__grid--{{ s.media_ratio }} multicolumn__grid--{{ s.text_align }}"
         role="list"
@@ -149,7 +161,7 @@
         {% endif %}
       >
         {%- comment -%} Cards from a content_card metaobject list (size pages: deck_size_page.fit_cards) {%- endcomment -%}
-        {%- for entry in s.cards.value -%}
+        {%- for entry in mc_cards -%}
           <li class="mc-card{% if entry.image != blank %} mc-card--has-image{% endif %}">
             {%- if entry.image != blank -%}
               <div class="mc-card__media">
@@ -164,7 +176,7 @@
           </li>
         {%- endfor -%}
         {%- comment -%} Cards from the live deck_use_case list (size pages: deck_size_page.use_cases: title, text, image, image_alt) {%- endcomment -%}
-        {%- for entry in s.use_cases.value -%}
+        {%- for entry in mc_use_cases -%}
           <li class="mc-card{% if entry.image != blank %} mc-card--has-image{% endif %}">
             {%- if entry.image != blank -%}
               <div class="mc-card__media">
@@ -501,10 +513,27 @@
         {%- elsif mc_quote_text != blank -%}
           {%- comment -%} Live size pages: deck_size_page quote_text / quote_name / quote_cite (plain text). {%- endcomment -%}
           {%- liquid
+            # Caption Sandra · Trustpilot review · 12×12 deck (wireframe SizePage, live sdp-use-cases): name, review
+            # source (deck_size_page quote_source: trustpilot / google), context.
             assign q_caption = s.quote_name | strip
+            assign q_src = s.quote_review_source | strip | downcase
+            assign q_src_label = ''
+            if q_src == 'trustpilot'
+              assign q_src_label = 'Trustpilot review'
+            elsif q_src == 'google'
+              assign q_src_label = 'Google review'
+            elsif q_src != blank
+              assign q_src_label = s.quote_review_source | strip
+            endif
+            if q_src_label != blank
+              if q_caption != blank
+                assign q_caption = q_caption | append: ' · '
+              endif
+              assign q_caption = q_caption | append: q_src_label
+            endif
             if s.quote_cite != blank
               if q_caption != blank
-                assign q_caption = q_caption | append: ', '
+                assign q_caption = q_caption | append: ' · '
               endif
               assign q_caption = q_caption | append: s.quote_cite
             endif
@@ -658,6 +687,12 @@
       "id": "quote_name",
       "label": "Quote name",
       "info": "Who said the quote (size pages: deck_size_page quote_name)."
+    },
+    {
+      "type": "text",
+      "id": "quote_review_source",
+      "label": "Quote source",
+      "info": "Where the quote comes from: trustpilot or google shows \"Trustpilot review\" / \"Google review\"; other text is shown as is (size pages: deck_size_page quote_source)."
     },
     {
       "type": "text",

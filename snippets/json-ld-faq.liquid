@@ -11,8 +11,9 @@
   Items whose question or answer is blank, or whose answer is a "[... to be supplied]" placeholder, are skipped;
   nothing is output when no item qualifies.
 
-  - ds, dm {metaobject} optional: when given, [size]/[material]/... tokens in block question/answer settings are
-      replaced through deck-tokens, so the JSON-LD matches the visible (token-replaced) text.
+  - ds, dm {metaobject} optional: when given, [size]/[material]/[price]/... tokens in block question/answer settings
+      and in deck_faq items (plain/HTML answer, not rich_text) are replaced through deck-tokens, so the JSON-LD matches
+      the visible (token-replaced) text. HTML is then stripped to plain text.
 
   One FAQPage per page: the script carries `data-adiy-faqpage`; snippets/layout-content (used by every layout
   that renders content_for_layout) keeps the first one and neutralises any later one, so two FAQ sections on a
@@ -37,10 +38,24 @@
       endif
     else
       assign q = item.question.value | default: item.question
-      if item.answer.type
+      assign tokens = false
+      if item.answer.type contains 'rich_text'
         assign a = item.answer | metafield_text
+      elsif item.answer.type
+        assign a = item.answer.value
+        assign tokens = true
       else
         assign a = item.answer.value | default: item.answer
+      endif
+      if tokens
+        if ds != blank or dm != blank
+          capture q
+            render 'deck-tokens', text: q, ds: ds, dm: dm
+          endcapture
+          capture a
+            render 'deck-tokens', text: a, ds: ds, dm: dm
+          endcapture
+        endif
       endif
     endif
     assign q = q | replace: '<', ' <' | strip_html | replace: '&amp;', '&' | replace: '&nbsp;', ' ' | replace: '&quot;', '"' | replace: '&#39;', "'" | strip_newlines | split: ' ' | join: ' '

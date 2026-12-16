@@ -14,7 +14,7 @@
   specs / spec_rows). The section's blocks are an editor-only placeholder: on the storefront a product/collection
   without that data shows nothing, never another material's facts.
   Templates: product, product.250-products, product.split-payments (product layout); collection.deck-material, collection.deck-size-master (material layout).
-  Texts (eyebrow, heading, intro, sub-headings) run the deck tokens [size], [material] … (snippet deck-tokens).
+  Texts (eyebrow, heading, intro, sub-headings, button label) run the deck tokens [size], [material] … (snippet deck-tokens).
   Depends on: assets/section-kit-inclusions.css, snippets section-css, section-style, section-heading, responsive-image, button,
   deck-tokens, material-context, deck-extra.
 {% endcomment %}
@@ -94,6 +94,7 @@
 {%- capture t_specs -%}{% render 'deck-tokens', text: s.specs_heading, ds: ds, dm: material %}{%- endcapture -%}
 {%- capture t_included -%}{% render 'deck-tokens', text: s.included_heading, ds: ds, dm: material %}{%- endcapture -%}
 {%- capture t_crate -%}{% render 'deck-tokens', text: s.crate_heading, ds: ds, dm: material %}{%- endcapture -%}
+{%- capture t_button -%}{% render 'deck-tokens', text: s.button_label, ds: ds, dm: material %}{%- endcapture -%}
 {%- if t_crate == blank -%}{%- assign t_crate = t_included -%}{%- endif -%}
 
 <div
@@ -197,7 +198,7 @@
             subheading: t_text,
             class: 'kit__heading'
           %}
-          {% render 'button', label: s.button_label, link: s.button_link, style: 'primary' %}
+          {% render 'button', label: t_button, link: s.button_link, style: 'primary' %}
         </div>
       </div>
 
@@ -319,7 +320,7 @@
       "id": "button_label",
       "visible_if": "{{ section.settings.layout == 'material' }}",
       "label": "Button label",
-      "info": "Material layout only, e.g. Choose your size. Leave blank to hide."
+      "info": "Material layout only, e.g. Choose your size. Leave blank to hide. Tokens: [size], [material_word] (wood / composite)."
     },
     {
       "type": "url",
@@ -333,7 +334,7 @@
       "id": "specs_heading",
       "label": "Specs heading",
       "default": "Product Specs",
-      "info": "Heading above the specifications."
+      "info": "Heading above the specifications. Tokens: [size], [material_lower]."
     },
     {
       "type": "text",
