@@ -244,11 +244,13 @@
                   {%- when 'image' -%}
                     <div class="mc-card__media">
                       {%- if b.image != blank -%}
+                        {%- assign card_img_alt = b.image.alt | default: b.image_alt -%}
                         {%- if card_link != blank -%}<a href="{{ card_link }}" class="mc-card__media-link" tabindex="-1" aria-hidden="true">{%- endif -%}
                         {% render 'responsive-image',
                           image: b.image,
                           sizes: img_sizes,
                           class: 'mc-card__img',
+                          alt: card_img_alt,
                           decorative: b.image_decorative
                         %}
                         {%- if card_link != blank -%}</a>{%- endif -%}
@@ -1500,6 +1502,13 @@
           "visible_if": "{{ block.settings.media == 'image' }}",
           "label": "Image",
           "info": "Used when Media is Image."
+        },
+        {
+          "type": "text",
+          "id": "image_alt",
+          "visible_if": "{{ block.settings.media == 'image' }}",
+          "label": "Image alt text (fallback)",
+          "info": "Used when the image file has no alt text"
         },
         {
           "type": "checkbox",

@@ -87,7 +87,8 @@
     <div class="steps__body">
       {%- if layout == 'image-list' or layout == 'image-split' -%}{%- if ss.image != blank -%}
         <div class="steps__media">
-          {% render 'responsive-image', image: ss.image, widths: '400,632,800,1264', sizes: '(min-width: 750px) 632px, calc(100vw - 40px)', class: 'steps__img' %}
+          {%- assign steps_img_alt = ss.image.alt | default: ss.image_alt -%}
+          {% render 'responsive-image', image: ss.image, widths: '400,632,800,1264', sizes: '(min-width: 750px) 632px, calc(100vw - 40px)', class: 'steps__img', alt: steps_img_alt %}
         </div>
       {%- endif -%}{%- endif -%}
 
@@ -190,6 +191,7 @@
       "options": [ { "value": "material", "label": "Deck material timeline" }, { "value": "blocks", "label": "Step blocks" } ] },
     { "type": "header", "content": "Media" },
     { "type": "image_picker", "id": "image", "visible_if": "{{ section.settings.layout == 'image-list' or section.settings.layout == 'image-split' }}", "label": "Image", "info": "Image list (square, left) and Text and image (632 × 613, right) layouts." },
+    { "type": "text", "id": "image_alt", "visible_if": "{{ section.settings.layout == 'image-list' or section.settings.layout == 'image-split' }}", "label": "Image alt text (fallback)", "info": "Used when the image file has no alt text" },
     { "type": "image_picker", "id": "video_poster", "visible_if": "{{ section.settings.layout == 'cards-row' }}", "label": "Video poster", "info": "Cards row layout: optional wide video poster under the cards." },
     { "type": "video_url", "id": "video_url", "visible_if": "{{ section.settings.layout == 'cards-row' }}", "label": "Video link", "accept": ["youtube", "vimeo"], "info": "YouTube or Vimeo link; opens in a new tab." },
     { "type": "text", "id": "video_label", "visible_if": "{{ section.settings.layout == 'cards-row' }}", "label": "Video button label", "info": "Screen-reader label of the play button.", "default": "Play video" },
