@@ -9,6 +9,8 @@
   place of the number (snippet review-tokens, Theme settings > Reviews). Older copy with the number typed in still
   works through "Typed rating" / "Typed count" (decision 8.5). A bar block with an empty Percent takes its share
   from Theme settings > Reviews > Distribution by position (first bar = 5 stars, fifth = 1 star).
+  Layout settings: heading_width (full 1052 | narrow 660, WhyCustomers c155) and quote_lines (0 = full | 6 | 7: line clamp so
+  the verbatim reviews, longer than the wireframe's, keep the card height: WhyCustomers c183 6 lines, HowTo c177 7 lines).
   No Review / AggregateRating structured data here (typed values must never reach JSON-LD).
   Used by: templates/page.how-to-build-a-deck.json, page.why-customers-choose-adiy.json.
   Dependencies: assets/section-landing.css; snippets section-css, section-style, section-heading, stars, button, icon, review-tokens.
@@ -60,7 +62,7 @@
   assign pills = section.blocks | where: 'type', 'pill'
 -%}
 
-<div class="adiy-lrev scheme-{{ s.color_scheme }}">
+<div class="adiy-lrev scheme-{{ s.color_scheme }}{% if s.heading_width == 'narrow' %} adiy-lrev--head-narrow{% endif %}{% if s.quote_lines != blank and s.quote_lines != '0' %} adiy-lrev--quote-{{ s.quote_lines }}{% endif %}">
   <div class="adiy-lrev__inner">
     {% render 'section-heading', eyebrow: s.eyebrow, heading: s.heading, tag: heading_tag, class: 'adiy-lrev__head' %}
 
@@ -293,6 +295,22 @@
     {
       "type": "header",
       "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "heading_width",
+      "label": "Heading width",
+      "info": "Full uses the whole 1052px text column (How to build). Narrow keeps the eyebrow and heading within 660px (Why customers).",
+      "options": [ { "value": "full", "label": "Full (1052px)" }, { "value": "narrow", "label": "Narrow (660px)" } ],
+      "default": "full"
+    },
+    {
+      "type": "select",
+      "id": "quote_lines",
+      "label": "Quote length",
+      "info": "Full shows every review in full. 6 or 7 lines cut long reviews off with … so the cards keep the wireframe height (Why customers 6, How to build 7). The full text stays in the page for screen readers and search.",
+      "options": [ { "value": "0", "label": "Full" }, { "value": "6", "label": "6 lines" }, { "value": "7", "label": "7 lines" } ],
+      "default": "0"
     },
     {
       "type": "range",

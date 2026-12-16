@@ -14,7 +14,11 @@
     | outline | photo | raised (State three_ways: shadowed white cards, 32px icon, Tone Highlight scales a card 1.03)
     | joined (Why customers crate c145: white cells in one rounded box, 1px line dividers)
     (split-panels + panels_contained = rounded panels inside the page width; contact = icon beside the title)
-  - container page (1300px) | narrow (1100px) | wide (1360px)
+  - container page (1300px) | narrow (1100px) | wide (1360px) | landing (1052px, 24px sides: HowTo c207 / MHowTo c179)
+  - heading_size landing: eyebrow 11/18.15 brand + H2 42/48.3 (27/31.05 phones), the landing-page heading (HowTo c120-c122)
+  - type_scale review: review cards, 14/23.1 muted quote, 13 px bold name, 11 px grey eyebrow (HowTo stories c214-c216)
+  - phone_icon_grid (circle media only): phones get a 72px grey icon tile, 18/24 titles, 14/21 text, 32/16 gaps
+    (MConsultation "why build 2x2" overrides on multicolumn_cReQwD)
   - columns_desktop 1-6, columns_mobile 1-2, or mobile_scroll (horizontal swipe row, 288px cards)
   - media_ratio auto | landscape (16:9) | wide (516x288) | portrait (2:3) | square | classic (406x284)
   - layout stacked (heading above the grid) | aside (heading, intro and grid left, aside_image photo right; RV best c193-c213)
@@ -117,7 +121,7 @@
   {%- endif -%}
 {%- else -%}
 <div
-  class="section multicolumn scheme-{{ scheme }} multicolumn--{{ s.card_style }} multicolumn--{{ s.container }} multicolumn--m{{ cols_m }} multicolumn--{{ s.type_scale | default: 'default' }}{% if s.boxed %} multicolumn--boxed{% endif %}{% if s.card_border %} multicolumn--bordered{% endif %}{% if s.side_image %} multicolumn--side-image{% endif %}{% if s.layout == 'aside' %} multicolumn--aside{% endif %}{% if s.mobile_scroll %} multicolumn--scroll{% endif %}{% if s.card_style == 'split-panels' and s.panels_contained %} multicolumn--contained{% endif %}"
+  class="section multicolumn scheme-{{ scheme }} multicolumn--{{ s.card_style }} multicolumn--{{ s.container }} multicolumn--m{{ cols_m }} multicolumn--{{ s.type_scale | default: 'default' }}{% if s.boxed %} multicolumn--boxed{% endif %}{% if s.card_border %} multicolumn--bordered{% endif %}{% if s.side_image %} multicolumn--side-image{% endif %}{% if s.layout == 'aside' %} multicolumn--aside{% endif %}{% if s.mobile_scroll %} multicolumn--scroll{% endif %}{% if s.card_style == 'split-panels' and s.panels_contained %} multicolumn--contained{% endif %}{% if s.heading_size == 'landing' %} multicolumn--heading-landing{% endif %}{% if s.phone_icon_grid and s.media_ratio == 'circle' %} multicolumn--phone-icons{% endif %}"
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handle }}"
   {% endif %}
@@ -588,8 +592,8 @@
       "default": "h2",
       "info": "H1 is not offered: the page title is in the hero section."
     },
-    { "type": "select", "id": "heading_size", "label": "Heading size", "info": "Standard 40 px. Display sizes are for editorial pages: Deck vs Patio uses 56 px, RV decks 52 px (32 px on phones).",
-      "options": [ { "value": "standard", "label": "Standard (40 px)" }, { "value": "display", "label": "Display (56 px)" }, { "value": "display_s", "label": "Display small (52 px)" } ],
+    { "type": "select", "id": "heading_size", "label": "Heading size", "info": "Standard 40 px. Display sizes are for editorial pages: Deck vs Patio uses 56 px, RV decks 52 px (32 px on phones). Landing = 42 px (27 px on phones) with a small green eyebrow, as on How to build.",
+      "options": [ { "value": "standard", "label": "Standard (40 px)" }, { "value": "display", "label": "Display (56 px)" }, { "value": "display_s", "label": "Display small (52 px)" }, { "value": "landing", "label": "Landing (42 px, small green eyebrow)" } ],
       "default": "standard" },
     { "type": "select", "id": "heading_color", "label": "Heading colour", "info": "Brand = green heading (editorial pages). On green or black backgrounds keep Text: the scheme sets white.",
       "options": [ { "value": "text", "label": "Text" }, { "value": "brand", "label": "Brand green" } ],
@@ -832,6 +836,14 @@
       "info": "Crop of card images and videos. Round icon = a 96px circle centred over the text (Consultation 'Why Build With A-DIY?')."
     },
     {
+      "type": "checkbox",
+      "id": "phone_icon_grid",
+      "label": "Compact icon cards on phones",
+      "info": "Phones only: the round icon becomes a 72px grey tile, titles 18 px, text 14 px, rows 32px apart (Consultation 'Why Build With A-DIY?'). Off keeps the standard phone cards.",
+      "default": false,
+      "visible_if": "{{ section.settings.media_ratio == 'circle' }}"
+    },
+    {
       "type": "select",
       "id": "text_align",
       "label": "Card text alignment",
@@ -881,10 +893,14 @@
         {
           "value": "wide",
           "label": "Wide (1360px content, editorial pages)"
+        },
+        {
+          "value": "landing",
+          "label": "Landing (1052px content)"
         }
       ],
       "default": "narrow",
-      "info": "Maximum width of the grid. Text and cards beside a photo needs Wide."
+      "info": "Maximum width of the grid. Text and cards beside a photo needs Wide. Landing = 1052px with 24px sides, as the other How to build / Why customers sections."
     },
     {
       "type": "select",
@@ -910,10 +926,14 @@
         {
           "value": "xl",
           "label": "Brand titles (26 px)"
+        },
+        {
+          "value": "review",
+          "label": "Reviews (14 px quotes)"
         }
       ],
       "default": "default",
-      "info": "Compact uses smaller card headings and text (partner and landing pages). Medium = 24 px titles, 16 px text (Still deciding?). Large = 28 px titles, 18 px text (deck-type, State and Consultation cards). Brand titles = 26 px brand-green titles, 17 px text, 20 px intro (Financing ways)."
+      "info": "Compact uses smaller card headings and text (partner and landing pages). Medium = 24 px titles, 16 px text (Still deciding?). Large = 28 px titles, 18 px text (deck-type, State and Consultation cards). Brand titles = 26 px brand-green titles, 17 px text, 20 px intro (Financing ways). Reviews = 14 px grey quote, 13 px bold name, 11 px grey eyebrow (How to build stories)."
     },
     {
       "type": "checkbox",
