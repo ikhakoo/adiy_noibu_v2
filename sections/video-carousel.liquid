@@ -1,7 +1,9 @@
 {% comment %}
   video-carousel: "Every Deck Has a Story" - customer video cards in a horizontal slider with arrows.
-  Source: a `customer_video` metaobject list (setting `videos`) or, when that is empty, `video` blocks.
-  use_all (default off): with no list and no blocks, show every Customer video entry (metaobjects.customer_video.values,
+  Source: a `customer_video` metaobject list (setting `videos`); when that is empty, the `videos_handles` text (comma-separated
+  handles looked up with metaobjects.customer_video[h], via snippets/metaobject-picks: Shopify leaves a picker value written
+  into template JSON by hand blank); else `video` blocks.
+  use_all (default off): with no list, no resolving handles and no blocks, show every Customer video entry (metaobjects.customer_video.values,
   store order, first 50). The templates set it, so the cards still render if the picked references do not resolve.
   Each card: poster, play/pause, mute, progress (snippets/video-card, mode player); one video plays at a time.
   Entries with no video file are skipped and not counted: a picked list with none falls back to use_all, then to blocks.
@@ -12,7 +14,7 @@
   collection.deck-material, collection.deck-size-master, page.deck-vs-patio, page.modular-rv-deck.
   SEO: emit_video_schema (default on) outputs VideoObject JSON-LD for the shown videos through snippets/json-ld-video
   (only videos with title, caption, thumbnail and an upload date; ld_upload_date is the fallback date).
-  Depends on: snippets/section-css, section-style, video-card, icon, json-ld-video; assets/section-video-carousel.css, component-video-card.css,
+  Depends on: snippets/section-css, section-style, metaobject-picks, video-card, icon, json-ld-video; assets/section-video-carousel.css, component-video-card.css,
   adiy-carousel.js, adiy-video-card.js (both loaded by snippets/layout-scripts).
 {% endcomment %}
 {% render 'section-css', file: 'section-video-carousel.css', section: section %}
@@ -24,15 +26,33 @@
   assign video_blocks = section.blocks | where: 'type', 'video'
   # Count entries that have a video file: entries without one are skipped below, so a list of only
   # such entries must count as empty (picked list first, then use_all), or hide_when_empty never hides.
+  # Picker if it has entries with a video, else the "Video handles" text (looked up one by one: Shopify leaves a picker
+  # written into template JSON by hand blank), else use_all / blocks below. snippets/metaobject-picks decides.
   assign video_count = 0
-  if s.videos != blank
+  assign by_handle = false
+  capture picks
+    render 'metaobject-picks', list: s.videos, handles: s.videos_handles, require: 'video'
+  endcapture
+  assign picks = picks | strip
+  if picks == '@list'
     for entry in s.videos
       if entry.video.value != blank
         assign video_count = video_count | plus: 1
       endif
     endfor
+    assign source_list = s.videos
+  elsif picks != blank
+    assign found = ''
+    assign pick_handles = picks | split: ','
+    for h in pick_handles
+      if metaobjects.customer_video[h].video.value != blank
+        assign found = found | append: ',' | append: h
+        assign video_count = video_count | plus: 1
+      endif
+    endfor
     if video_count > 0
-      assign source_list = s.videos
+      assign source_list = found | remove_first: ',' | split: ','
+      assign by_handle = true
     endif
   endif
   if video_count == 0 and s.use_all and video_blocks.size == 0 and metaobjects.customer_video.values_count > 0
@@ -91,7 +111,8 @@
 
     <ul class="video-carousel__track" data-track role="list">
       {%- if has_list -%}
-        {%- for entry in source_list -%}
+        {%- for list_item in source_list -%}
+          {%- if by_handle -%}{%- assign entry = metaobjects.customer_video[list_item] -%}{%- else -%}{%- assign entry = list_item -%}{%- endif -%}
           {%- if entry.video.value == blank -%}{%- continue -%}{%- endif -%}
           <li class="video-carousel__slide">
             {%- render 'video-card',
@@ -133,7 +154,11 @@
 </div>
 {%- if s.emit_video_schema -%}
   {%- if has_list -%}
-    {%- render 'json-ld-video', entries: source_list, upload_date: s.ld_upload_date -%}
+    {%- if by_handle -%}
+      {%- render 'json-ld-video', entry_handles: source_list, upload_date: s.ld_upload_date -%}
+    {%- else -%}
+      {%- render 'json-ld-video', entries: source_list, upload_date: s.ld_upload_date -%}
+    {%- endif -%}
   {%- else -%}
     {%- render 'json-ld-video', blocks: video_blocks, upload_date: s.ld_upload_date -%}
   {%- endif -%}
@@ -153,7 +178,8 @@
     { "type": "header", "content": "Content" },
     { "type": "text", "id": "heading", "label": "Heading", "info": "Section heading.", "default": "Every Deck Has a Story" },
     { "type": "textarea", "id": "text", "label": "Text", "info": "Line under the heading.", "default": "From the first piece coming together to your new favorite place, see the A-DIY experience through the people who’ve built it." },
-    { "type": "metaobject_list", "id": "videos", "metaobject_type": "customer_video", "label": "Customer videos", "info": "Pick entries of the Customer video metaobject. When empty, the Video blocks below are used." },
+    { "type": "metaobject_list", "id": "videos", "metaobject_type": "customer_video", "label": "Customer videos", "info": "Pick entries of the Customer video metaobject. When empty, the handles below are used, else the Video blocks." },
+    { "type": "text", "id": "videos_handles", "label": "Video handles (fallback)", "info": "The picker above wins when used; otherwise these Customer video handles are shown, in this order (unknown ones and entries without a video are skipped). E.g. \"video-01, video-02\"." },
     { "type": "checkbox", "id": "use_all", "label": "When no videos are picked, show all Customer video entries", "info": "Used only when the list above is empty and there are no Video blocks. Shows every Customer video entry in store order.", "default": false },
     { "type": "checkbox", "id": "hide_when_empty", "label": "Hide when there are no videos", "info": "On: the whole section stays hidden on the live page until videos are picked above, added as Video blocks, or shown by the option above. It still shows in the theme editor so you can add them.", "default": false },
     { "type": "checkbox", "id": "show_captions", "label": "Show captions", "info": "Shows each video's title and caption under the card.", "default": false },

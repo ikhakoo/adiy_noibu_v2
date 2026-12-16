@@ -11,6 +11,8 @@
   - categories {array} optional, instead of items: faq_category metaobjects; their `items` lists (FAQ item
       metaobjects) are read in order. Used by faq-tabs and faq-accordion (grouped): a metaobject list value is a drop,
       not an array, so `concat` on it returns nothing on Shopify; looping it here avoids building a merged array.
+  - category_handles {array} optional, instead of categories: faq_category handles (strings), each looked up with
+      metaobjects.faq_category[handle] (faq-tabs / faq-accordion when their "Category handles" fallback is used).
   Items whose question or answer is blank, or whose answer is a "[... to be supplied]" placeholder, are skipped;
   nothing is output when no item qualifies.
 
@@ -25,17 +27,21 @@
   page (faq-tabs + faq-accordion, article-faq + an FAQ in the article body) can never emit two FAQPage blocks.
 
   Usage: {% render 'json-ld-faq', items: section.settings.faqs.value %}  /  {% render 'json-ld-faq', items: section.blocks %}
-         {% render 'json-ld-faq', categories: categories %}
+         {% render 'json-ld-faq', categories: categories %}  /  {% render 'json-ld-faq', category_handles: handles %}
 {% endcomment %}
 {%- liquid
   assign faq_json = ''
-  if categories != blank
+  if category_handles != blank
+    assign faq_sources = category_handles
+  elsif categories != blank
     assign faq_sources = categories
   else
     assign faq_sources = 'items' | split: ','
   endif
   for faq_source in faq_sources
-  if categories != blank
+  if category_handles != blank
+    assign source_items = metaobjects.faq_category[faq_source].items.value
+  elsif categories != blank
     assign source_items = faq_source.items.value
   else
     assign source_items = items
