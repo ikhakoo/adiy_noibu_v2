@@ -48,6 +48,15 @@
     assign layout = 'split adiy-cta--split-wide'
   endif
   assign cards = section.blocks | where: 'type', 'card'
+  comment
+    A card with neither title nor text is skipped on the storefront (still shown in the theme editor so it can be filled).
+  endcomment
+  assign cards_shown = 0
+  for c in cards
+    if c.settings.title != blank or c.settings.text != blank or request.design_mode
+      assign cards_shown = cards_shown | plus: 1
+    endif
+  endfor
   assign heading_block = section.blocks | where: 'type', 'heading' | first
   comment
     Landmark: in a template the band is a named <section>; in the footer group (outside <main>) it is an <aside>.
@@ -90,7 +99,8 @@
           {%- case block.type -%}
             {%- when 'eyebrow' -%}
               {%- capture t %}{% render 'token-replace', text: block.settings.text, state: loc[0], city: loc[1], abbr: loc[2] %}{% endcapture -%}
-              <p class="adiy-cta__eyebrow" {{ block.shopify_attributes }}>{{ t | strip | escape }}</p>
+              {%- assign t = t | strip -%}
+              {%- if t != blank -%}<p class="adiy-cta__eyebrow" {{ block.shopify_attributes }}>{{ t | escape }}</p>{%- endif -%}
             {%- when 'heading' -%}
               {%- liquid
                 assign cta_heading_src = block.settings.heading
@@ -113,9 +123,10 @@
         {%- endfor -%}
       </div>
 
-      {%- if cards.size > 0 -%}
+      {%- if cards_shown > 0 -%}
         <div class="adiy-cta__cards">
           {%- for block in cards -%}
+            {%- if block.settings.title == blank and block.settings.text == blank and request.design_mode != true -%}{%- continue -%}{%- endif -%}
             <div class="adiy-cta__item" {{ block.shopify_attributes }}>
               {%- if block.settings.icon != blank and block.settings.icon != 'none' -%}
                 <span class="adiy-cta__item-icon" aria-hidden="true">{%- render 'icon', name: block.settings.icon, size: 26 -%}</span>
@@ -198,7 +209,8 @@
             </p>
           {%- when 'note' -%}
             {%- capture t %}{% render 'token-replace', text: block.settings.text, state: loc[0], city: loc[1], abbr: loc[2] %}{% endcapture -%}
-            <p class="adiy-cta__note" {{ block.shopify_attributes }}>{{ t | strip | escape }}</p>
+            {%- assign t = t | strip -%}
+            {%- if t != blank -%}<p class="adiy-cta__note" {{ block.shopify_attributes }}>{{ t | escape }}</p>{%- endif -%}
         {%- endcase -%}
       {%- endfor -%}
     </div>
@@ -319,12 +331,6 @@
       "info": "Space below the banner on phones."
     },
     {
-      "type": "text",
-      "id": "anchor_id",
-      "label": "Anchor ID",
-      "info": "Optional id so in-page links (e.g. #cta) can scroll to this banner."
-    },
-    {
       "type": "header",
       "content": "Style"
     },
@@ -341,7 +347,17 @@
       ],
       "default": "consultant"
     },
-    { "type": "select", "id": "button_size", "label": "Button size", "options": [ { "value": "default", "label": "Standard, 47 px" }, { "value": "landing_band", "label": "Landing band, 51 px" }, { "value": "caps_dir", "label": "Caps, small corners, 52 px" }, { "value": "partner", "label": "Partner, small text, 48 px" }, { "value": "caps", "label": "Caps, 53 px" }, { "value": "caps_spaced", "label": "Caps, extra letter spacing, 51 px" }, { "value": "caps_square", "label": "Caps, square corners, 53 px" }, { "value": "caps_square_s", "label": "Caps, square corners, small, 48 px" }, { "value": "pill_l", "label": "Pill, large, 54 px" }, { "value": "pill_l_caps", "label": "Pill, large caps, 56 px" }, { "value": "pill_xl", "label": "Pill, extra large, 58 px" }, { "value": "pill_m", "label": "Pill, medium, 53 px" }, { "value": "text_l", "label": "Standard, large text, 47 px" }, { "value": "text_s", "label": "Standard, small text, 47 px" }, { "value": "wide", "label": "Wide, 54 px" } ], "default": "default", "info": "Size and lettering of this section's buttons; colours come from each button's style. Used on: Caps = State and City pages (extra letter spacing = State comparison). Caps, square corners = material and size pages (small = cross-links). Pill, large = Financing and RV (large caps = RV steps). Pill, extra large / medium = Deck vs Patio. Large / small text = Why A-DIY bands / About cards. Wide = Contact. Landing band = Why customers. Caps, small corners = Directory. Partner = Partners." }
+    { "type": "select", "id": "button_size", "label": "Button size", "options": [ { "value": "default", "label": "Standard, 47 px" }, { "value": "landing_band", "label": "Landing band, 51 px" }, { "value": "caps_dir", "label": "Caps, small corners, 52 px" }, { "value": "partner", "label": "Partner, small text, 48 px" }, { "value": "caps", "label": "Caps, 53 px" }, { "value": "caps_spaced", "label": "Caps, extra letter spacing, 51 px" }, { "value": "caps_square", "label": "Caps, square corners, 53 px" }, { "value": "caps_square_s", "label": "Caps, square corners, small, 48 px" }, { "value": "pill_l", "label": "Pill, large, 54 px" }, { "value": "pill_l_caps", "label": "Pill, large caps, 56 px" }, { "value": "pill_xl", "label": "Pill, extra large, 58 px" }, { "value": "pill_m", "label": "Pill, medium, 53 px" }, { "value": "text_l", "label": "Standard, large text, 47 px" }, { "value": "text_s", "label": "Standard, small text, 47 px" }, { "value": "wide", "label": "Wide, 54 px" } ], "default": "default", "info": "Button size; colour is set per button. Caps: State, City (spaced: State comparison). Square caps: material, size (small: cross-links). Pill large: Financing, RV (caps: RV steps). Pill XL / medium: Deck vs Patio. Large / small text: Why A-DIY / About. Wide: Contact. Landing band: Why customers. Caps, small corners: Directory. Partner: Partners." },
+    {
+      "type": "header",
+      "content": "SEO"
+    },
+    {
+      "type": "text",
+      "id": "anchor_id",
+      "label": "Anchor ID",
+      "info": "Optional id so in-page links (e.g. #cta) can scroll to this banner."
+    }
   ],
   "blocks": [
     {
@@ -377,6 +393,7 @@
           "label": "Heading source (metafield)",
           "info": "Optional: a metafield of this page or collection, as namespace.key or namespace.key.field (metaobject field). When filled, it replaces the setting above."
         },
+        { "type": "header", "content": "SEO" },
         {
           "type": "select",
           "id": "heading_tag",
@@ -463,6 +480,7 @@
         {
           "type": "url",
           "id": "link_1",
+          "visible_if": "{{ block.settings.source_1 == 'custom' }}",
           "label": "Button 1 link",
           "info": "Where button 1 goes. Enter #chat (or leave blank) to open the live chat."
         },
@@ -501,6 +519,7 @@
         {
           "type": "url",
           "id": "link_2",
+          "visible_if": "{{ block.settings.source_2 == 'custom' }}",
           "label": "Button 2 link",
           "info": "Use #chat to open the chat."
         },
@@ -599,7 +618,7 @@
       ]
     },
     { "name": "CTA banner: Brand", "settings": { "style": "brand" }, "blocks": [ { "type": "heading" }, { "type": "text" }, { "type": "buttons" } ] },
-    { "name": "CTA banner: Ink with cards", "settings": { "style": "ink" }, "blocks": [ { "type": "heading" }, { "type": "text" }, { "type": "card" }, { "type": "card" }, { "type": "card" }, { "type": "buttons" } ] },
+    { "name": "CTA banner: Ink with cards", "settings": { "style": "ink", "layout": "center" }, "blocks": [ { "type": "heading" }, { "type": "text" }, { "type": "card", "settings": { "title": "Card title", "text": "Card text" } }, { "type": "card", "settings": { "title": "Card title", "text": "Card text" } }, { "type": "card", "settings": { "title": "Card title", "text": "Card text" } }, { "type": "buttons" } ] },
     { "name": "CTA banner: Landing closing band", "settings": { "style": "landing", "layout": "center" }, "blocks": [ { "type": "eyebrow" }, { "type": "heading" }, { "type": "text" }, { "type": "buttons" }, { "type": "note" } ] }
   ]
 }

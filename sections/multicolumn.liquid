@@ -10,9 +10,9 @@
   metafield-source (quote_text_source, card list_source / button_source, quote block quote_source).
 
   Layout:
-  - card_style plain | white | tint | dark | image-top | numbered | list-row | split-panels | choice | text | contact | checklist | kit
+  - card_style (17 values) plain | white | tint | dark | image-top | numbered | list-row | split-panels | text | choice | contact
     | outline | photo | raised (State three_ways: shadowed white cards, 32px icon, Tone Highlight scales a card 1.03)
-    | joined (Why customers crate c145: white cells in one rounded box, 1px line dividers)
+    | checklist | kit | joined (Why customers crate c145: white cells in one rounded box, 1px line dividers)
     (split-panels + panels_contained = rounded panels inside the page width; contact = icon beside the title)
   - container page (1300px) | narrow (1100px) | wide (1360px) | landing (1052px, 24px sides: HowTo c207 / MHowTo c179)
   - heading_size landing: eyebrow 11/18.15 brand + H2 42/48.3 (27/31.05 phones), the landing-page heading (HowTo c120-c122)
@@ -571,27 +571,6 @@
       "label": "Heading",
       "info": "Section heading. Leave blank to hide."
     },
-    {
-      "type": "select",
-      "id": "heading_tag",
-      "label": "Heading tag",
-      "options": [
-        {
-          "value": "h2",
-          "label": "H2"
-        },
-        {
-          "value": "h3",
-          "label": "H3"
-        },
-        {
-          "value": "p",
-          "label": "Paragraph"
-        }
-      ],
-      "default": "h2",
-      "info": "H1 is not offered: the page title is in the hero section."
-    },
     { "type": "select", "id": "heading_size", "label": "Heading size", "info": "Standard 40 px. Display sizes are for editorial pages: Deck vs Patio uses 56 px, RV decks 52 px (32 px on phones). Landing = 42 px (27 px on phones) with a small green eyebrow, as on How to build.",
       "options": [ { "value": "standard", "label": "Standard (40 px)" }, { "value": "display", "label": "Display (56 px)" }, { "value": "display_s", "label": "Display small (52 px)" }, { "value": "landing", "label": "Landing (42 px, small green eyebrow)" } ],
       "default": "standard" },
@@ -765,7 +744,7 @@
         }
       ],
       "default": "image-top",
-      "info": "Contact = icon on the title row (FAQ). Image on top = Tailored to Your Space. White + portrait media = video cards. Side-by-side panels = halves (✗ vs ✓), Tone Tint greys a panel. Choice = 'Two paths' on Ink, Tone Highlight makes a card green. Text = deck-type cards. Outlined = Financing. Photo = Deck vs Patio reasons. Raised = State three ways, Tone Highlight lifts a card. Checklist = State contractor panels, Tone Dark = black card. Kit = City included. Joined = Why customers 4×2 box."
+      "info": "Contact: icon by title (FAQ). Image on top: Tailored to Your Space. White + portrait media: videos. Panels: ✗ vs ✓ (Tint tone greys one). Choice: Two paths (Highlight = green). Text: deck-type. Outlined: Financing. Photo: Deck vs Patio. Raised: State three ways. Checklist: State contractors (Dark = black). Kit: City included. Joined: Why customers."
     },
     {
       "type": "range",
@@ -798,6 +777,7 @@
     {
       "type": "checkbox",
       "id": "mobile_scroll",
+      "visible_if": "{{ section.settings.layout != 'aside' }}",
       "label": "Swipe row (phone)",
       "default": false,
       "info": "Phones show the cards in one horizontal row that scrolls sideways."
@@ -863,6 +843,7 @@
     {
       "type": "select",
       "id": "heading_align",
+      "visible_if": "{{ section.settings.layout != 'aside' }}",
       "label": "Heading alignment",
       "options": [
         {
@@ -933,7 +914,7 @@
         }
       ],
       "default": "default",
-      "info": "Compact uses smaller card headings and text (partner and landing pages). Medium = 24 px titles, 16 px text (Still deciding?). Large = 28 px titles, 18 px text (deck-type, State and Consultation cards). Brand titles = 26 px brand-green titles, 17 px text, 20 px intro (Financing ways). Reviews = 14 px grey quote, 13 px bold name, 11 px grey eyebrow (How to build stories)."
+      "info": "Compact: smaller headings and text (partner, landing pages). Medium: 24 px titles, 16 px text (Still deciding?). Large: 28 px titles, 18 px text (deck-type, State, Consultation). Brand titles: 26 px green titles, 17 px text, 20 px intro (Financing ways). Reviews: 14 px grey quote, 13 px bold name, 11 px eyebrow (How to build stories)."
     },
     {
       "type": "checkbox",
@@ -1037,7 +1018,7 @@
       "type": "header",
       "content": "Style"
     },
-    { "type": "select", "id": "button_size", "label": "Button size", "options": [ { "value": "default", "label": "Standard, 47 px" }, { "value": "caps", "label": "Caps, 53 px" }, { "value": "caps_spaced", "label": "Caps, extra letter spacing, 51 px" }, { "value": "caps_square", "label": "Caps, square corners, 53 px" }, { "value": "caps_square_s", "label": "Caps, square corners, small, 48 px" }, { "value": "pill_l", "label": "Pill, large, 54 px" }, { "value": "pill_l_caps", "label": "Pill, large caps, 56 px" }, { "value": "pill_xl", "label": "Pill, extra large, 58 px" }, { "value": "pill_m", "label": "Pill, medium, 53 px" }, { "value": "text_l", "label": "Standard, large text, 47 px" }, { "value": "text_s", "label": "Standard, small text, 47 px" }, { "value": "wide", "label": "Wide, 54 px" } ], "default": "default", "info": "Size and lettering of this section's buttons; colours come from each button's style. Text links and card buttons keep their own size. Used on: Caps = State and City pages (extra letter spacing = State comparison). Caps, square corners = material and size pages (small = cross-links). Pill, large = Financing and RV (large caps = RV steps). Pill, extra large / medium = Deck vs Patio. Large / small text = Why A-DIY bands / About cards. Wide = Contact." },
+    { "type": "select", "id": "button_size", "label": "Button size", "options": [ { "value": "default", "label": "Standard, 47 px" }, { "value": "caps", "label": "Caps, 53 px" }, { "value": "caps_spaced", "label": "Caps, extra letter spacing, 51 px" }, { "value": "caps_square", "label": "Caps, square corners, 53 px" }, { "value": "caps_square_s", "label": "Caps, square corners, small, 48 px" }, { "value": "pill_l", "label": "Pill, large, 54 px" }, { "value": "pill_l_caps", "label": "Pill, large caps, 56 px" }, { "value": "pill_xl", "label": "Pill, extra large, 58 px" }, { "value": "pill_m", "label": "Pill, medium, 53 px" }, { "value": "text_l", "label": "Standard, large text, 47 px" }, { "value": "text_s", "label": "Standard, small text, 47 px" }, { "value": "wide", "label": "Wide, 54 px" } ], "default": "default", "info": "Button size; colour is per button; text links and card buttons keep their size. Caps: State, City (spaced: State comparison). Square caps: material, size (small: cross-links). Pill large: Financing, RV (caps: RV steps). Pill XL / medium: Deck vs Patio. Large / small text: Why A-DIY / About. Wide: Contact." },
     {
       "type": "select",
       "id": "color_scheme",
@@ -1055,6 +1036,27 @@
       "id": "anchor_id",
       "label": "Anchor ID",
       "info": "Optional id so links like #tailored can jump to this section."
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading tag",
+      "options": [
+        {
+          "value": "h2",
+          "label": "H2"
+        },
+        {
+          "value": "h3",
+          "label": "H3"
+        },
+        {
+          "value": "p",
+          "label": "Paragraph"
+        }
+      ],
+      "default": "h2",
+      "info": "H1 is not offered: the page title is in the hero section."
     }
   ],
   "blocks": [
@@ -1235,7 +1237,7 @@
         },
         {
           "type": "header",
-          "content": "Meters"
+          "content": "Content: meters"
         },
         {
           "type": "text",
