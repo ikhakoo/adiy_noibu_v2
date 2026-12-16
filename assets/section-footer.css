@@ -2,6 +2,10 @@
   section-footer.css — sections/footer.liquid (footer-group). Rewritten in place (was Dawn's footer CSS; only the
   footer section loaded it).
   Values: specs/css-commerce.md §6 (desktop 1440 Main, mobile 390 MMain, NewsEmpty / NewsDone), I-15, I-69.
+  Layout, spacing and breakpoints match the live a-diy.com footer (.footer-centered) 1:1, measured with Playwright at
+  1920/1440/1280/1024/768/390/360/320 (qa/reports/live-footer/): 1200px max-width + 20px gutters, 4 columns,
+  2 columns at 900px and below, 1 centred column at 580px and below (live has no accordion), 16px/28.8px type on
+  phones, link rows 10px apart (44px tap rows on phones), Klaviyo pill, payment icons with 5px padding.
   Colour mapping (palette tokens only): bg #000 → --c-ink; #a0a0a0 / #737373 → --c-muted-on-dark;
   form #2b2b2b → white at .16 on ink; dividers #262626 → white at .15; legal links #b3923b (gold) → --c-white
   (brand green on black fails contrast); messages #9fe0c0 → --c-brand-soft, #ffb4ac → --c-error-soft.
@@ -10,6 +14,8 @@
   padding: var(--pad-top, 36px) 0 var(--pad-bottom, 36px);
   background: var(--c-ink);
   color: var(--c-white);
+  font-size: 18px;
+  line-height: 32.4px;
   letter-spacing: 0.6px;
 }
 
@@ -21,6 +27,8 @@
 
 .adiy-footer__top {
   display: flex;
+  max-width: 100%;
+  margin: 0 auto 40px;
   flex-direction: column;
   align-items: center;
   text-align: center;
@@ -144,6 +152,49 @@
   color: var(--c-error-soft);
 }
 
+/* Klaviyo embed (setting klaviyo_form_id): the same pill as live (.klaviyo.footer-centered__input-wrapper), 480px max,
+   padding 5px 4px 5px 20px (2px top/bottom on phones). Klaviyo ships its own class-based and inline styles, so the
+   overrides inside the pill need !important (as in section-consultation-form.css). Hidden until Klaviyo fills it. */
+.adiy-footer__klaviyo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 480px;
+  padding: 5px 4px 5px 20px;
+  border: 1px solid var(--c-muted-on-dark); /* field boundary 3:1+ on ink (1.4.11), as the Shopify form pill */
+  border-radius: 50px;
+  background: var(--c-line-on-dark);
+}
+
+.adiy-footer__klaviyo:empty {
+  display: none;
+}
+
+.adiy-footer__klaviyo > .needsclick {
+  width: 100%;
+}
+
+.adiy-footer__klaviyo input {
+  margin: 0 !important;
+  padding-left: 0 !important;
+}
+
+.adiy-footer__klaviyo input:focus-visible {
+  outline: none !important;
+}
+
+.adiy-footer__klaviyo:focus-within {
+  outline: 2px solid var(--c-white);
+  outline-offset: 2px;
+}
+
+.adiy-footer__klaviyo button {
+  height: auto !important;
+  margin: auto;
+  padding: 10px 30px !important;
+}
+
 /* Social row */
 .adiy-footer__social {
   display: flex;
@@ -157,7 +208,6 @@
   font-size: 16px;
   line-height: 28.8px;
   font-weight: 700;
-  white-space: nowrap;
 }
 
 .adiy-footer__social-list {
@@ -214,17 +264,14 @@
 }
 
 .adiy-footer__links {
-  display: flex;
-  flex-direction: column;
-  gap: 19px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* rows keep the footer's 18px/32.4px line box (16px/28.8px on phones) like live, so the 13px links sit 10px apart */
 .adiy-footer__links li {
-  font-size: 13px;
-  line-height: 23.4px;
+  margin: 0 0 10px;
 }
 
 .adiy-footer__link {
@@ -270,7 +317,8 @@
   border-top: 1px solid var(--c-line-on-dark);
 }
 
-.adiy-footer__copyright {
+.adiy-footer__legal {
+  flex: 1 1 500px;
   color: var(--c-muted-on-dark);
   font-size: 11px;
   line-height: 17.6px;
@@ -287,9 +335,6 @@
 
 .adiy-footer__policy-link {
   color: var(--c-white);
-  font-size: 11px;
-  line-height: 17.6px;
-  white-space: nowrap;
   text-decoration: none;
 }
 
@@ -297,19 +342,27 @@
   text-decoration: underline;
 }
 
-.adiy-footer__payment-list {
+.adiy-footer__payments {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  margin: 0;
-  padding: 0;
+}
+
+/* live .list-payment: 5px around each icon (48x34 per icon), centred on phones with 10px above, right-aligned from 750px */
+.adiy-footer__payment-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: -5px 0;
+  padding: 10px 0 0;
   list-style: none;
 }
 
 .adiy-footer__payment {
   display: flex;
   align-items: center;
+  padding: 5px;
 }
 
 .adiy-footer__payment-icon {
@@ -328,19 +381,26 @@
 }
 
 @media screen and (min-width: 750px) {
-  .adiy-footer__heading,
-  .adiy-footer__subheading {
-    white-space: nowrap;
+  .adiy-footer__payment-list {
+    justify-content: flex-end;
+    margin: -5px;
+    padding: 0;
   }
+}
 
-  .adiy-footer__link {
-    white-space: nowrap;
+/* tablets (live: 2 columns at 900px and below) */
+@media screen and (max-width: 900px) {
+  .adiy-footer__grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 30px 20px;
   }
 }
 
 @media screen and (max-width: 749px) {
+  /* phones: padding is already 75% via snippets/section-style (27px for the default 36px) */
   .adiy-footer {
-    padding: calc(var(--pad-top, 36px) * 0.75) 0 calc(var(--pad-bottom, 36px) * 0.75);
+    font-size: 16px;
+    line-height: 28.8px;
   }
 
   .adiy-footer__heading {
@@ -361,20 +421,18 @@
     padding: 9px 20px;
   }
 
-  .adiy-footer__handle {
-    font-size: 18px;
-    line-height: 32.4px;
+  .adiy-footer__klaviyo {
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+
+  .adiy-footer__klaviyo button {
+    padding: 9px 20px !important;
   }
 
   .adiy-footer__social-btn {
-    width: 44px;
-    height: 44px;
-  }
-
-  .adiy-footer__grid {
-    grid-template-columns: 1fr;
-    gap: 30px 20px;
-    text-align: center;
+    min-width: 44px;
+    min-height: 44px;
   }
 
   .adiy-footer__col-heading {
@@ -383,9 +441,8 @@
     line-height: 23.4px;
   }
 
-  .adiy-footer__links {
-    align-items: center;
-    gap: 0;
+  .adiy-footer__links li {
+    margin: 0;
   }
 
   .adiy-footer__link,
@@ -394,21 +451,21 @@
     align-items: center;
     min-height: 44px;
   }
+}
 
-  .adiy-footer__bottom,
-  .adiy-footer__legal {
-    justify-content: center;
+/* small phones (live: 1 centred column at 580px and below) */
+@media screen and (max-width: 580px) {
+  .adiy-footer__grid {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .adiy-footer__bottom {
     text-align: center;
   }
 
   .adiy-footer__policy {
     justify-content: center;
-  }
-
-  .adiy-footer__payments,
-  .adiy-footer__payment-list {
-    justify-content: center;
-    width: 100%;
   }
 }
 
@@ -416,7 +473,7 @@
    section-header.css) once the page is scrolled to the end */
 @media screen and (max-width: 749px) {
   :root:has(.adiy-chat-pill) .adiy-footer {
-    padding-bottom: calc(var(--pad-bottom, 36px) * 0.75 + 68px);
+    padding-bottom: calc(var(--pad-bottom, 27px) + 68px);
   }
 }
 
@@ -426,9 +483,4 @@
   .adiy-news__button {
     transition: none;
   }
-}
-
-/* narrow phones (<375px): the social row was 6px wider than its column at 320 */
-@media screen and (max-width: 374px) {
-  .adiy-footer__social { flex-wrap: wrap; gap: 10px; }
 }
