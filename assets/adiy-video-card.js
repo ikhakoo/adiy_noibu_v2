@@ -4,7 +4,8 @@
   Used by: snippets/video-card (video-carousel, reviews-wall, image-with-text background video, later multicolumn).
   - player (I-35): click poster/video/play button toggles; only one card plays at a time; starts muted; progress follows currentTime.
   - hover (I-42): mouse enter plays muted, leave pauses and rewinds; tap/click toggles; mute badge toggles sound.
-  - inview (I-37): muted loop while >= 20% visible; never autoplays under prefers-reduced-motion.
+  - inview (I-37): muted loop while >= 20% visible; never autoplays under prefers-reduced-motion. With data-controls the
+    native controls stay on (the visitor can pause, unmute or seek); a video they paused there is not resumed by scrolling.
 */
 (() => {
   if (customElements.get('adiy-video-card')) return;
@@ -17,7 +18,8 @@
       if (!this.video) return;
       this.mode = this.dataset.mode || 'player';
       this.video.muted = true;
-      this.video.removeAttribute('controls');
+      // data-controls (snippets/video-card `controls`, inview mode): keep the browser's own controls, as on a-diy.com.
+      if (!this.hasAttribute('data-controls')) this.video.removeAttribute('controls');
 
       if (this.mode === 'inview') {
         this.setupInView();
@@ -59,6 +61,15 @@
 
     setupInView() {
       if (reducedMotion() || !('IntersectionObserver' in window)) return;
+      if (this.hasAttribute('data-controls')) {
+        // A pause from the native controls (not one caused by scrolling out of view) sticks, like the pause button.
+        this.video.addEventListener('pause', () => {
+          // The pause event is queued, so the scroll pause is marked by a flag that this listener clears.
+          if (this.autoPausing) this.autoPausing = false;
+          else if (!this.video.ended) this.video.setAttribute('data-user-paused', '');
+        });
+        this.video.addEventListener('play', () => this.video.removeAttribute('data-user-paused'));
+      }
       this.observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
@@ -67,7 +78,8 @@
             if (entry.isIntersecting && !this.video.hasAttribute('data-user-paused')) {
               this.video.preload = 'auto';
               this.video.play().catch(() => {});
-            } else {
+            } else if (!this.video.paused) {
+              this.autoPausing = true;
               this.video.pause();
             }
           });

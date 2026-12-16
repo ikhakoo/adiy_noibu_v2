@@ -19,6 +19,9 @@
     the state (pressed = playing / muted), so "Play / Pause, pressed" is never announced (a11y-audit-2 #6). The old
     'Play / Pause' / 'Mute / Unmute' values (still saved in a store's settings) are mapped to the new names. Both
     buttons append the video title, so every card's buttons have unique names.
+  - controls: boolean, 'inview' mode only. Native browser controls on the video (play/pause, time, volume, full
+    screen) as on a-diy.com's Home "A Deck So Easy" video; the video stays focusable (no aria-hidden), the poster is
+    the video's own preview frame (the `poster` param is ignored) and no overlay image covers the controls.
   - sizes: sizes attribute for the poster
   - class: extra classes
 {% endcomment %}
@@ -39,12 +42,26 @@
   <adiy-video-card
     class="video-card video-card--{{ mode }} {{ class }}"
     data-mode="{{ mode }}"
-    {% if mode == 'inview' %}
+    {% if mode == 'inview' and controls %}
+      data-controls
+    {% elsif mode == 'inview' %}
       aria-hidden="true"
     {% endif %}
   >
     <div class="video-card__media">
-      {%- if mode == 'inview' -%}
+      {%- if mode == 'inview' and controls -%}
+        {{
+          video
+          | video_tag:
+            image_size: '1100x',
+            class: 'video-card__video',
+            muted: true,
+            loop: true,
+            controls: true,
+            playsinline: true,
+            preload: 'metadata'
+        }}
+      {%- elsif mode == 'inview' -%}
         {{
           video
           | video_tag:
@@ -67,7 +84,7 @@
             preload: 'none'
         }}
       {%- endif -%}
-      {%- if poster_image != blank -%}
+      {%- if poster_image != blank and controls != true -%}
         {%- render 'responsive-image',
           image: poster_image,
           widths: '310,540,620,1080',
