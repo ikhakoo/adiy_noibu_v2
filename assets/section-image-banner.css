@@ -777,3 +777,64 @@
   .image-banner--editorial .image-banner__text { margin-top: 28px; font-size: 22px; line-height: 34.1px; }
   .image-banner--editorial .image-banner__buttons { margin-top: 28px; }
 }
+
+/* Height follows the photo shape (height_mode ratio, Home like a-diy.com): the frame is as tall as its width times
+   --ib-ratio (desktop) / --ib-ratio-m (phone) and still grows with the text. */
+.image-banner--ratio .image-banner__frame {
+  min-height: 0;
+}
+.image-banner--ratio .image-banner__frame::before {
+  content: '';
+  display: block;
+  flex: none;
+  width: 0;
+  padding-bottom: var(--ib-ratio, 55.9%);
+}
+@media screen and (max-width: 749px) {
+  .image-banner--ratio .image-banner__frame {
+    min-height: 0;
+  }
+  .image-banner--ratio .image-banner__frame::before {
+    padding-bottom: var(--ib-ratio-m, 185.6%);
+  }
+}
+/* text_gap / buttons_gap (Home: heading -> text 10, text -> button 20 on desktop; 15 / 20 on phones) */
+:where(.image-banner__heading) + .image-banner__text {
+  margin-top: var(--ib-text-gap, 0);
+}
+@media screen and (min-width: 750px) {
+  .image-banner__buttons {
+    margin-top: var(--ib-buttons-gap, 30px);
+  }
+}
+@media screen and (max-width: 749px) {
+  :where(.image-banner__heading) + .image-banner__text {
+    margin-top: var(--ib-text-gap-m, 0);
+  }
+}
+/* type_style stepped (Home): a-diy.com steps the hero text and button down on small desktops and tablets,
+   and wraps the heading greedily (no balancing), so 750-1100 reads "Meet Your New Favorite / Place" */
+.image-banner--text-steps .image-banner__heading { text-wrap: wrap; }
+@media screen and (min-width: 750px) and (max-width: 1100px) {
+  .image-banner--text-steps .image-banner__text {
+    font-size: 14px;
+    line-height: 25.2px;
+  }
+  .image-banner--text-steps .image-banner__buttons .btn {
+    --btn-fs: 15px;
+  }
+}
+@media screen and (min-width: 750px) and (max-width: 989px) {
+  .image-banner--text-steps .image-banner__text {
+    font-size: 13px;
+    line-height: 23.4px;
+  }
+  .image-banner--text-steps .image-banner__buttons .btn {
+    --btn-fs: 13px;
+  }
+}
+@media screen and (max-width: 749px) {
+  .image-banner--text-steps .image-banner__buttons .btn {
+    --btn-fs: 16px;
+  }
+}

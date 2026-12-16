@@ -8,6 +8,16 @@
 {% endcomment %}
 {% render 'section-css', file: 'section-icon-strip.css', section: section %}
 {%- render 'section-style', section: section -%}
+{%- if section.settings.layout == 'row-marquee' and section.settings.marquee_tablet -%}
+  {%- style -%}
+    @media screen and (min-width: 750px) and (max-width: 768px) {
+      #shopify-section-{{ section.id }} {
+        --pad-top: {{ section.settings.padding_top_mobile }}px;
+        --pad-bottom: {{ section.settings.padding_bottom_mobile }}px;
+      }
+    }
+  {%- endstyle -%}
+{%- endif -%}
 {%- style -%}
   #shopify-section-{{ section.id }} {
     --is-speed: {{ section.settings.speed }}s;
@@ -68,7 +78,7 @@
 
 {%- if items.size > 0 -%}
   <div
-    class="icon-strip icon-strip--{{ s.layout }} icon-strip--{{ s.container }}{% if s.container == 'pill' %} icon-strip--box-{{ s.box_color | default: 'line' }}{% endif %} scheme-{{ s.color_scheme }}"
+    class="icon-strip icon-strip--{{ s.layout }} icon-strip--{{ s.container }}{% if s.container == 'pill' %} icon-strip--box-{{ s.box_color | default: 'line' }}{% endif %} scheme-{{ s.color_scheme }}{% if s.layout == 'row-marquee' and s.marquee_tablet %} icon-strip--marquee-tablet{% endif %}{% if s.compact_small_desktop %} icon-strip--compact-sd{% endif %}"
     {% if s.anchor_id != blank %}
       id="{{ s.anchor_id | handleize }}"
     {% endif %}
@@ -130,6 +140,8 @@
       "options": [ { "value": "row", "label": "Row" }, { "value": "marquee", "label": "Marquee" }, { "value": "row-marquee", "label": "Row (desktop) + marquee (phone)" } ],
       "default": "row-marquee"
     },
+    { "type": "checkbox", "id": "marquee_tablet", "visible_if": "{{ section.settings.layout == 'row-marquee' }}", "label": "Marquee on tablets too", "info": "Runs the phone marquee up to 950px wide, like a-diy.com's Home strip; from 750 to 768px it also uses the phone padding.", "default": false },
+    { "type": "checkbox", "id": "compact_small_desktop", "label": "Smaller text on small desktops", "info": "From 951 to 1100px wide: line 1 13px, line 2 11px and 20px between items (a-diy.com Home).", "default": false },
     {
       "type": "select", "id": "container", "label": "Container", "info": "Plain (Home), a rounded pill band (Deck kits), or a brand-green card with the heading inside and the items as a 4-column grid, icon above text (By material kit-promise band; use Row layout).",
       "options": [ { "value": "plain", "label": "Plain" }, { "value": "pill", "label": "Pill band" }, { "value": "card", "label": "Brand card" } ],

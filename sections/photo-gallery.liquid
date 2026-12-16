@@ -37,7 +37,7 @@
 -%}
 {%- if tile_total > 0 -%}
 <div
-  class="photo-gallery photo-gallery--{{ s.layout }} scheme-{{ s.color_scheme }}"
+  class="photo-gallery photo-gallery--{{ s.layout }}{% if s.tablet_grid %} photo-gallery--tablet-grid{% endif %}{% if s.min_row_180 %} photo-gallery--min-row{% endif %} scheme-{{ s.color_scheme }}"
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handleize }}"
   {% endif %}
@@ -163,6 +163,8 @@
       "options": [ { "value": "mosaic_more", "label": "Mosaic + load more" }, { "value": "mosaic", "label": "Static mosaic" }, { "value": "strip", "label": "Strip" } ],
       "default": "mosaic_more"
     },
+    { "type": "checkbox", "id": "tablet_grid", "visible_if": "{{ section.settings.layout != 'strip' }}", "label": "Phone grid up to 768px", "info": "Tablets up to 768px wide use the phone mosaic (large photo across, then two columns), like a-diy.com's Home gallery.", "default": false },
+    { "type": "checkbox", "id": "min_row_180", "visible_if": "{{ section.settings.layout != 'strip' }}", "label": "Rows at least 180px tall", "info": "Desktop mosaic rows never get shorter than 180px; on narrow desktops the small photos turn slightly portrait (a-diy.com Home).", "default": false },
     { "type": "range", "id": "initial_groups", "visible_if": "{{ section.settings.layout == 'mosaic_more' }}", "label": "Groups shown at load", "info": "Groups of 7 photos visible before LOAD MORE (mosaic only).", "min": 1, "max": 6, "step": 1, "default": 2 },
     { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "info": "Space above the section on screens 750px and wider.", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 36 },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "info": "Space below the section on screens 750px and wider.", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 36 },

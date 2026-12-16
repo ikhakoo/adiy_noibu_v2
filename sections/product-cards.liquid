@@ -38,7 +38,7 @@
   endif
 -%}
 <div
-  class="product-cards product-cards--{{ style }}{% if s.scroll_mobile %} product-cards--scroll{% endif %}{% if s.link_tap_mobile %} product-cards--link-tap{% endif %} scheme-{{ s.color_scheme }}"
+  class="product-cards product-cards--{{ style }}{% if s.scroll_mobile %} product-cards--scroll{% endif %}{% if s.link_tap_mobile %} product-cards--link-tap{% endif %}{% if s.scroll_mobile and s.scroll_width == 'percent' %} product-cards--scroll-pct{% endif %}{% if s.snap == false %} product-cards--no-snap{% endif %}{% if s.header_link_center %} product-cards--link-mid{% endif %}{% if s.features_narrow %} product-cards--features-narrow{% endif %}{% if s.price_small_mobile %} product-cards--price-s{% endif %} scheme-{{ s.color_scheme }}"
   {% if style == 'feature' %}
     style="--pc-feature-ratio: 100 / {{ s.feature_image_height | default: 72 }}"
   {% endif %}
@@ -309,6 +309,15 @@
       "default": "split"
     },
     { "type": "checkbox", "id": "scroll_mobile", "label": "Scroll cards (phone)", "info": "Phones show the cards in a horizontal scroller with a scroll bar; off = stacked.", "default": true },
+    {
+      "type": "select", "id": "scroll_width", "visible_if": "{{ section.settings.scroll_mobile }}", "label": "Scrolling card width", "info": "Fixed: 338px cards on phones. Share of the screen: 94% on phones, and tablets up to 850px scroll too with 85% cards and the scroll bar (a-diy.com Home).",
+      "options": [ { "value": "fixed", "label": "Fixed (phones)" }, { "value": "percent", "label": "Share of the screen (phones and tablets)" } ],
+      "default": "fixed"
+    },
+    { "type": "checkbox", "id": "snap", "visible_if": "{{ section.settings.scroll_mobile }}", "label": "Snap cards while swiping", "info": "Off = free scrolling with no snap, like a-diy.com's Home cards.", "default": true },
+    { "type": "checkbox", "id": "header_link_center", "visible_if": "{{ section.settings.header_align == 'split' }}", "label": "Centre the header link", "info": "Desktop: the link beside the heading sits on its middle line instead of its bottom line, 25px above the cards (a-diy.com Home).", "default": false },
+    { "type": "checkbox", "id": "features_narrow", "visible_if": "{{ section.settings.card_style == 'feature' }}", "label": "Narrow feature row", "info": "Feature cards: the icon row is 80% of the card on desktop (full width up to 850px), 10px under each icon and no gap under the row (a-diy.com Home).", "default": false },
+    { "type": "checkbox", "id": "price_small_mobile", "visible_if": "{{ section.settings.card_style == 'feature' }}", "label": "16px price on phones", "info": "Feature cards: the price uses 16 / 28.8px on phones too (a-diy.com Home).", "default": false },
     { "type": "checkbox", "id": "link_tap_mobile", "visible_if": "{{ section.settings.show_heading and section.settings.link_label != blank }}", "label": "Tall header link (phone)", "info": "Phones give the header link a 44 px tap height, which adds about 19 px under it (Thank-you page).", "default": false },
     { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "info": "Space above the section on screens 750px and wider.", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 36 },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "info": "Space below the section on screens 750px and wider.", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 36 },
