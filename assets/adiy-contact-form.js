@@ -1,60 +1,79 @@
 /*
   adiy-contact-form.js — <adiy-contact-form> custom element for sections/contact-form.liquid (#12).
-  Job: client-side required-field check before the Shopify contact form posts (CoEmpty state).
-  Empty or invalid [data-required] fields get aria-invalid + the error outline; the message box
-  (role="alert") shows the section's error text followed by one line per failing field
-  ("Email: enter a valid email address", a11y-audit-2 #1, WCAG 3.3.1/3.3.3) and receives focus.
-  Each line has an id and the field's aria-describedby points at its own line. Lines are built
-  with textContent (no HTML from labels). Without JS the native `required` attributes still apply.
-  No animation, so nothing to change for reduced motion.
+  Job: an accessible error summary on top of the browser's own validation (CoEmpty state).
+  The form is NOT set to novalidate: as on a-diy.com the browser checks the `required` / type="email" fields,
+  shows its own message on the first invalid field and blocks the post. This element only listens to the
+  `invalid` events that check fires and, once per submit attempt:
+  - marks each invalid field with aria-invalid and points its aria-describedby at its own line;
+  - fills the message box (role="alert") with the section's error text and one line per field
+    ("Email: <the browser's own, localised validation message>", a11y-audit-2 #1, WCAG 3.3.1/3.3.3).
+  Focus stays where the browser puts it (the first invalid field). Lines are built with textContent.
+  A field is unmarked as soon as it becomes valid; a valid submit clears the box. Without JS the native
+  `required` attributes work the same. No animation, so nothing to change for reduced motion.
 */
 if (!customElements.get('adiy-contact-form')) {
   class AdiyContactForm extends HTMLElement {
     connectedCallback() {
       this.form = this.querySelector('form');
       if (!this.form) return;
-      this.form.noValidate = true;
       this.message = this.form.querySelector('[data-client-error]');
-      this.onSubmit = this.onSubmit.bind(this);
+      this.invalidFields = [];
+      this.onInvalid = this.onInvalid.bind(this);
       this.onInput = this.onInput.bind(this);
-      this.form.addEventListener('submit', this.onSubmit);
+      this.onSubmit = this.onSubmit.bind(this);
+      // `invalid` does not bubble: listen in the capture phase
+      this.form.addEventListener('invalid', this.onInvalid, true);
       this.form.addEventListener('input', this.onInput);
+      this.form.addEventListener('submit', this.onSubmit);
     }
 
     disconnectedCallback() {
       if (!this.form) return;
-      this.form.removeEventListener('submit', this.onSubmit);
+      this.form.removeEventListener('invalid', this.onInvalid, true);
       this.form.removeEventListener('input', this.onInput);
+      this.form.removeEventListener('submit', this.onSubmit);
     }
 
-    isMissing(field) {
-      if (!field.value.trim()) return true;
-      return field.type === 'email' && field.validity && field.validity.typeMismatch;
+    onInvalid(event) {
+      // one submit attempt fires one `invalid` per failing field in the same task: collect, then render once
+      this.invalidFields.push(event.target);
+      if (this.renderQueued) return;
+      this.renderQueued = true;
+      setTimeout(() => {
+        this.renderQueued = false;
+        const fields = this.invalidFields;
+        this.invalidFields = [];
+        this.render(fields);
+      }, 0);
     }
 
-    onSubmit(event) {
-      const fields = Array.from(this.form.querySelectorAll('[data-required]'));
-      const missing = fields.filter((field) => this.isMissing(field));
-      fields.forEach((field) => this.mark(field, missing.includes(field)));
-      if (!missing.length) return;
-
-      event.preventDefault();
-      const box = this.message || this.form.querySelector('.contact-form__message--error');
-      if (box) {
-        box.textContent = this.dataset.errorText || '';
-        missing.forEach((field) => {
-          const line = document.createElement('span');
-          line.className = 'contact-form__error-detail';
-          line.id = `${field.id}-error`;
-          line.textContent = `${this.labelFor(field)}: ${this.reasonFor(field)}`;
-          box.appendChild(line);
-        });
-        fields.forEach((field) => this.mark(field, missing.includes(field)));
-        box.hidden = false;
-        box.focus();
-      } else {
-        missing[0].focus();
+    render(missing) {
+      const box = this.message;
+      Array.from(this.form.elements).forEach((field) => {
+        if (field.willValidate) this.mark(field, false);
+      });
+      if (!box) {
+        missing.forEach((field) => this.mark(field, true));
+        return;
       }
+      box.textContent = this.dataset.errorText || '';
+      missing.forEach((field) => {
+        const line = document.createElement('span');
+        line.className = 'contact-form__error-detail';
+        line.id = `${field.id}-error`;
+        line.textContent = `${this.labelFor(field)}: ${field.validationMessage}`;
+        box.appendChild(line);
+        this.mark(field, true);
+      });
+      box.hidden = missing.length === 0;
+    }
+
+    onSubmit() {
+      // only reached when the browser found every field valid
+      if (this.message && this.message.hasAttribute('data-client-error')) this.message.hidden = true;
+      Array.from(this.form.elements).forEach((field) => {
+        if (field.willValidate) this.mark(field, false);
+      });
     }
 
     labelFor(field) {
@@ -63,28 +82,23 @@ if (!customElements.get('adiy-contact-form')) {
       return text.replace('*', '').trim();
     }
 
-    reasonFor(field) {
-      if (field.type === 'email' && field.value.trim()) {
-        return this.dataset.errorInvalidEmail || 'enter a valid email address (name@example.com)';
-      }
-      return this.dataset.errorRequired || 'this field is required';
-    }
-
     onInput(event) {
       const field = event.target;
-      if (field.hasAttribute('data-required') && field.getAttribute('aria-invalid') === 'true' && !this.isMissing(field)) {
+      if (field.getAttribute('aria-invalid') === 'true' && field.validity && field.validity.valid) {
         this.mark(field, false);
+        const line = field.id && this.form.querySelector(`[id="${field.id}-error"]`);
+        if (line) line.remove();
+        if (this.message && !this.message.querySelector('.contact-form__error-detail')) this.message.hidden = true;
       }
     }
 
     mark(field, invalid) {
-      const box = this.message || this.form.querySelector('.contact-form__message--error');
       if (invalid) {
         field.setAttribute('aria-invalid', 'true');
         const own = field.id && this.form.querySelector(`[id="${field.id}-error"]`);
         if (own) field.setAttribute('aria-describedby', own.id);
-        else if (box && box.id) field.setAttribute('aria-describedby', box.id);
-      } else {
+        else if (this.message && this.message.id) field.setAttribute('aria-describedby', this.message.id);
+      } else if (field.getAttribute('aria-invalid') === 'true') {
         field.removeAttribute('aria-invalid');
         field.removeAttribute('aria-describedby');
       }

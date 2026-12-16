@@ -3,7 +3,7 @@
  * Values: specs/css-commerce.md §5 (Header.dc.html .ct* rules), I-06…I-13. Colours: tokens only.
  * Palette collapse: panel #f7f9fa → --c-surface; beige promo/total boxes, empty cards (#f5f3ee, #f7f5f3)
  * → --c-white + --c-line border (they sit on --c-surface); strip #1c1d1a → --c-ink; brown text #4a3e3d →
- * --c-text / --c-muted; tan truck #c4a484 and checkout #3a6958 → --c-brand (hover --c-ink);
+ * --c-text / --c-muted; tan truck #c4a484 and checkout #3a6958 → --c-brand (no hover change, as live);
  * qty border #d2c4bc and #e4e6e6 → --c-line; error #fdecea/#9c231b → --c-error-soft/--c-error.
  * Open/close are CSS transitions (not keyframes): Dawn's cart-drawer.js traps focus on `transitionend`.
  */
@@ -14,7 +14,7 @@
   justify-content: flex-end;
   color: var(--c-text);
   letter-spacing: 0.6px;
-  transition: visibility 0.35s;
+  transition: visibility 0.2s;
 }
 
 .ct *,
@@ -61,7 +61,7 @@
   opacity: 1;
 }
 
-/* panel: 500px desktop, 360px phone; slides from the right .35s cubic-bezier(.16,1,.3,1) */
+/* panel: 500px desktop, 360px phone; slides from the right in 0.2s with the default ease, like a-diy.com */
 .ct-panel {
   position: relative;
   display: flex;
@@ -72,7 +72,7 @@
   overflow: hidden;
   background: var(--c-surface);
   transform: translateX(100%);
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.2s ease;
 }
 
 .ct.active .ct-panel {
@@ -304,9 +304,10 @@
   background: var(--c-white);
 }
 
-/* neutralise Dawn's .quantity frame (base.css) */
-.ct-qty::before,
-.ct-qty::after {
+/* neutralise Dawn's square .quantity frame (component-form.css, which can load after this file: the extra .ct keeps
+   the pill shape whatever the load order) */
+.ct .ct-qty::before,
+.ct .ct-qty::after {
   content: none;
 }
 
@@ -336,7 +337,8 @@
   opacity: 0.55;
 }
 
-.ct-qty .quantity__button.disabled,
+/* a-diy.com: "−" stays at full strength at the minimum (a click there removes the line); only a truly
+   disabled button dims */
 .ct-qty .quantity__button:disabled {
   opacity: 0.35;
   cursor: default;
@@ -507,9 +509,7 @@
   letter-spacing: 2px;
 }
 
-.ct-checkout:hover {
-  background: var(--c-ink);
-}
+/* a-diy.com: the drawer checkout button keeps its colour on hover (no hover change) */
 
 .ct-checkout[aria-disabled='true'],
 .ct-checkout:disabled {

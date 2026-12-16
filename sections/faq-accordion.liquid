@@ -64,7 +64,13 @@
   endif
   assign item_blocks = section.blocks | where: 'type', 'item'
   assign use_blocks = false
-  assign faq_count = faqs.size | default: 0
+  # count by looping: a metaobject_list setting is a drop on Shopify and `.size` is not reliable on it
+  assign faq_count = 0
+  if faqs != blank
+    for f in faqs
+      assign faq_count = faq_count | plus: 1
+    endfor
+  endif
   if faq_count == 0
     assign use_blocks = true
   endif
@@ -72,7 +78,13 @@
   assign layout = ss.layout
   assign groups = null
   if layout == 'grouped'
-    if ss.categories != blank and ss.categories.size > 0
+    assign picked_count = 0
+    if ss.categories != blank
+      for c in ss.categories
+        assign picked_count = picked_count | plus: 1
+      endfor
+    endif
+    if picked_count > 0
       assign groups = ss.categories
     else
       assign groups = metaobjects.faq_category.values
@@ -130,7 +142,7 @@
         <div class="faq-acc__button">{% render 'button', label: ss.button_label, link: ss.button_link, style: ss.button_style %}</div>
       {%- endif -%}
 
-      {%- if layout == 'grouped' and groups.size > 0 -%}
+      {%- if layout == 'grouped' and groups != blank -%}
         <nav class="faq-acc__nav" aria-label="{{ ss.nav_label | default: heading | strip | escape }}" data-faq-nav>
           <ol class="faq-acc__nav-list" role="list">
             {%- for g in groups -%}
