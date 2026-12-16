@@ -17,7 +17,12 @@
   assign title_text = section.settings.heading | default: page.title
 -%}
 
-<div class="adiy-page adiy-page--{{ section.settings.title_style }} scheme-{{ section.settings.color_scheme }}">
+<div
+  class="adiy-page adiy-page--{{ section.settings.title_style }} scheme-{{ section.settings.color_scheme }}"
+  {% if section.settings.title_style == 'policy' %}
+    style="--policy-side: {{ section.settings.policy_side_padding }}px; --policy-side-m: {{ section.settings.policy_side_padding_mobile }}px;"
+  {% endif %}
+>
   <div class="adiy-page__inner">
     {%- if section.settings.show_breadcrumbs -%}
       {%- comment -%} Home is added by the snippet; a '|' in the title would split the trail {%- endcomment -%}
@@ -117,6 +122,30 @@
       "label": "Bottom padding (phone)",
       "info": "Space below the content on phones.",
       "default": 21
+    },
+    {
+      "type": "range",
+      "id": "policy_side_padding",
+      "visible_if": "{{ section.settings.title_style == 'policy' }}",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "label": "Side padding (desktop)",
+      "info": "Policy style only: space left and right of the text inside the 1400px column, on screens 750px and wider. 0 matches the a-diy.com policy pages.",
+      "default": 70
+    },
+    {
+      "type": "range",
+      "id": "policy_side_padding_mobile",
+      "visible_if": "{{ section.settings.title_style == 'policy' }}",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "label": "Side padding (phone)",
+      "info": "Policy style only: space left and right of the text on phones. 15 matches the a-diy.com policy pages.",
+      "default": 28
     },
     {
       "type": "header",
