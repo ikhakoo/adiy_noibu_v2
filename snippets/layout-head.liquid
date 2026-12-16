@@ -59,7 +59,19 @@
   the separator is a real en dash, and every output uses | escape.
 {%- endcomment -%}
 {%- liquid
-  assign seo_base = page_title | default: shop.name | replace: '&amp;', '&' | replace: '&amp;', '&' | replace: '&ndash;', '–' | replace: '&mdash;', '—' | replace: '&nbsp;', ' ' | replace: '&#39;', "'" | replace: '&apos;', "'" | replace: '&rsquo;', '’' | replace: '&lsquo;', '‘' | replace: '&quot;', '"' | replace: '&ldquo;', '“' | replace: '&rdquo;', '”' | replace: '&#8211;', '–' | replace: '&#x27;', "'" | replace: '&lt;', '<' | replace: '&gt;', '>'
+  comment
+    Size and material collections (as in the live theme's layout/theme.liquid): when the collection's
+    custom.deck_size entry (deck_size_page metaobject) has SEO data in its seo_meta JSON field, the title, meta
+    description and share preview (og/twitter, via meta-tags seo_entry:) come from it. Every other page uses
+    Shopify's own values unchanged.
+  endcomment
+  assign seo_entry = nil
+  assign seo_page_title = page_title
+  if template.name == 'collection' and collection.metafields.custom.deck_size.value.seo_meta.value != blank
+    assign seo_entry = collection.metafields.custom.deck_size.value
+    assign seo_page_title = seo_entry.seo_meta.value.title | default: page_title
+  endif
+  assign seo_base = seo_page_title | default: shop.name | replace: '&amp;', '&' | replace: '&amp;', '&' | replace: '&ndash;', '–' | replace: '&mdash;', '—' | replace: '&nbsp;', ' ' | replace: '&#39;', "'" | replace: '&apos;', "'" | replace: '&rsquo;', '’' | replace: '&lsquo;', '‘' | replace: '&quot;', '"' | replace: '&ldquo;', '“' | replace: '&rdquo;', '”' | replace: '&#8211;', '–' | replace: '&#x27;', "'" | replace: '&lt;', '<' | replace: '&gt;', '>'
   assign seo_title = seo_base
   if current_tags
     assign tags_label = current_tags | join: ', '
@@ -81,9 +93,15 @@
     2. The resource's own text: product description, collection description, article excerpt (else content),
        page content. HTML stripped, whitespace collapsed, truncated to 160 characters.
     3. Page-level override for section-built pages (empty body): page metafield custom.meta_description.
-    4. shop.description (Admin > Preferences), then the organisation name setting.
+    No shop-wide fallback (as on the live theme): a page with none of the above (cart, /policies/*, a product or
+    collection with no text) prints no meta description rather than the shop description duplicated sitewide.
+    og:/twitter:description still fall back to shop.description (snippets/meta-tags, as live).
+    Size / material collections: the deck_size entry's seo_meta.description comes first (see seo_entry above).
   endcomment
   assign seo_description = page_description
+  if seo_entry != blank
+    assign seo_description = seo_entry.seo_meta.value.description | default: page_description
+  endif
   if seo_description == blank
     case request.page_type
       when 'product'
@@ -100,7 +118,6 @@
   if seo_description == blank
     assign seo_description = page.metafields.custom.meta_description.value | default: page.metafields.custom.meta_description
   endif
-  assign seo_description = seo_description | default: shop.description | default: settings.seo_org_name
   # Same entity clean-up as the title: the description is escaped once on output (meta description, og/twitter).
   assign seo_description = seo_description | replace: '&amp;', '&' | replace: '&amp;', '&' | replace: '&ndash;', '–' | replace: '&mdash;', '—' | replace: '&nbsp;', ' ' | replace: '&#39;', "'" | replace: '&rsquo;', '’' | replace: '&quot;', '"'
 
@@ -140,14 +157,7 @@
   <meta name="robots" content="noindex">
 {%- endif %}
 
-{% render 'meta-tags', description: seo_description, canonical: seo_canonical, title: seo_base %}
-{%- if page_image == blank and settings.seo_share_image != blank -%}
-  {%- comment -%} meta-tags prints og:image only when the page has an image; fall back to the default share image. {%- endcomment -%}
-  <meta property="og:image" content="http:{{ settings.seo_share_image | image_url: width: 1200 }}">
-  <meta property="og:image:secure_url" content="https:{{ settings.seo_share_image | image_url: width: 1200 }}">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="{{ 1200 | divided_by: settings.seo_share_image.aspect_ratio | round }}">
-{%- endif %}
+{% render 'meta-tags', description: seo_description, canonical: seo_canonical, title: seo_base, seo_entry: seo_entry %}
 
 {%- unless settings.type_body_font.system? -%}
   {% comment %}theme-check-disable AssetPreload{% endcomment %}

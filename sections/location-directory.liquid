@@ -47,6 +47,13 @@
   endcase
 -%}
 
+{%- comment -%}
+  State entries are read once from metaobjects.city_seo_state.values (inside paginate, so all of them, not only the
+  first 50) and matched by handle. A per-state metaobjects.city_seo_state[handle] lookup in this 50-state loop came
+  back with the wrong entry on the store once many handles were looked up (29 tiles linked /pages/deck-builders-florida
+  with Florida's badge and cities), so the near-me hub lost its links to those state pages.
+{%- endcomment -%}
+{%- paginate metaobjects.city_seo_state.values by 250 -%}
 {%- capture ld_groups -%}
   {%- for ld_region in ld_regions -%}
     {%- liquid
@@ -71,7 +78,13 @@
           endif
           assign ld_abbr = ld_bits[1] | strip
           assign ld_handle = ld_name | handle
-          assign ld_entry = metaobjects.city_seo_state[ld_handle]
+          assign ld_entry = nil
+          for ld_candidate in metaobjects.city_seo_state.values
+            if ld_candidate.system.handle == ld_handle
+              assign ld_entry = ld_candidate
+              break
+            endif
+          endfor
           assign ld_url = section.settings.url_pattern | replace: '[handle]', ld_handle
           assign ld_cities = nil
           assign ld_city_count = 0
@@ -284,6 +297,7 @@
     {"@context":"https://schema.org","@type":"ItemList","name":{{ section.settings.heading | json }},"itemListElement":[{{ ld_itemlist }}]}
   </script>
 {%- endif -%}
+{%- endpaginate -%}
 
 {% schema %}
 {

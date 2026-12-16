@@ -12,12 +12,14 @@
   - source {string} "namespace.key" or "namespace.key.field[.field ...]", e.g. "city_seo.hero_intro",
     "custom.deck_size.quote_text", "custom.deck_size.twin.collection.url". Each step after namespace.key reads that
     field of the previous value and unwraps its .value (metaobject fields and reference metafields).
+    Several paths separated by commas are tried in order; the first with a value wins, e.g.
+    "custom.deck_size.twin.collection.url, custom.deck_size.xl_link" (size page: the twin's collection, else the
+    entry's own cross-link URL).
 
   Output: the plain value (no escaping, no wrapper); empty when the resource, metafield or field is missing.
   Usage: {%- capture txt -%}{% render 'metafield-source', source: block.settings.text_source %}{%- endcapture -%}
 {% endcomment %}
 {%- liquid
-  assign mfs_parts = source | strip | split: '.'
   assign mfs_res = nil
   case template.name
     when 'page'
@@ -32,19 +34,26 @@
       assign mfs_res = blog
   endcase
   assign mfs_val = nil
-  if mfs_res != nil and mfs_parts.size > 1
-    assign mfs_ns = mfs_parts[0]
-    assign mfs_key = mfs_parts[1]
-    assign mfs_val = mfs_res.metafields[mfs_ns][mfs_key].value
-    for mfs_field in mfs_parts offset: 2
-      if mfs_val == nil
-        break
-      endif
-      assign mfs_val = mfs_val[mfs_field]
-      if mfs_val.value != nil
-        assign mfs_val = mfs_val.value
-      endif
-    endfor
-  endif
+  assign mfs_sources = source | split: ','
+  for mfs_source in mfs_sources
+    assign mfs_parts = mfs_source | strip | split: '.'
+    if mfs_res != nil and mfs_parts.size > 1
+      assign mfs_ns = mfs_parts[0]
+      assign mfs_key = mfs_parts[1]
+      assign mfs_val = mfs_res.metafields[mfs_ns][mfs_key].value
+      for mfs_field in mfs_parts offset: 2
+        if mfs_val == nil
+          break
+        endif
+        assign mfs_val = mfs_val[mfs_field]
+        if mfs_val.value != nil
+          assign mfs_val = mfs_val.value
+        endif
+      endfor
+    endif
+    if mfs_val != blank
+      break
+    endif
+  endfor
   echo mfs_val
 -%}
