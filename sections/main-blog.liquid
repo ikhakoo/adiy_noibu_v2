@@ -73,7 +73,12 @@
             {%- endif -%}
             <div class="adiy-blog-card__body">
               <{{ card_heading_tag }} class="adiy-blog-card__title">
-                <a href="{{ article.url }}" class="adiy-blog-card__link">{{ article.title | escape }}</a>
+                {%- comment -%} Card title shortened as drawn (Blog: truncate 50 = 47 characters + "..."); the link keeps the full title for screen readers {%- endcomment -%}
+                {%- if section.settings.title_chars > 0 and article.title.size > section.settings.title_chars -%}
+                  <a href="{{ article.url }}" class="adiy-blog-card__link" aria-label="{{ article.title | escape }}">{{ article.title | truncate: section.settings.title_chars | escape }}</a>
+                {%- else -%}
+                  <a href="{{ article.url }}" class="adiy-blog-card__link">{{ article.title | escape }}</a>
+                {%- endif -%}
               </{{ card_heading_tag }}>
               {%- if section.settings.show_date -%}
                 <div class="adiy-blog-card__date">{{ article.published_at | time_tag: format: 'date' }}</div>
@@ -200,6 +205,16 @@
         { "value": "p", "label": "Paragraph" }
       ],
       "default": "h1"
+    },
+    {
+      "type": "range",
+      "id": "title_chars",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "label": "Post title length (characters)",
+      "info": "Longer titles are cut and end in \"...\" on the cards. 0 shows the whole title. The article page always shows the whole title.",
+      "default": 0
     },
     {
       "type": "checkbox",
