@@ -1,6 +1,6 @@
 /*
   product-global.js: Dawn product components split out of assets/global.js (perf-audit-2 #8), so content pages do not
-  download and compile them. Code unchanged.
+  download and compile them. Code unchanged, except SliderComponent measures in its ResizeObserver only (perf-3 #14).
     <slider-component>         snippets/product-media-gallery (PDP gallery)
     <variant-selects>          snippets/pdp-variant-picker (PDP options; assets/product-info.js listens to it)
     <product-recommendations>  Dawn related products (looked up by assets/product-info.js; no A-DIY template uses it)
@@ -21,7 +21,8 @@ class SliderComponent extends HTMLElement {
 
     if (!this.slider || !this.nextButton) return;
 
-    this.initPages();
+    // No initPages() here (perf-3 #14): it read clientWidth/offsetLeft of every slide in the constructor, forcing a
+    // layout; the ResizeObserver's first callback (after the first layout) runs it instead.
     const resizeObserver = new ResizeObserver((entries) => this.initPages());
     resizeObserver.observe(this.slider);
 

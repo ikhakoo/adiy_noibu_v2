@@ -70,9 +70,24 @@
 
     <adiy-carousel class="product-cards__carousel" data-drag>
       <div class="product-cards__track" data-track>
+        {%- comment -%}
+          Collection templates (perf-3 #1): the first-row cards are in the first viewport where the grid is section 1-3
+          (material hub: section 1; deck kits: section 3), so cards 1-2 load eager and, in section 1, card 1 (the
+          production LCP) also gets fetchpriority=high.
+        {%- endcomment -%}
+        {%- assign pc_card_n = 0 -%}
         {%- for block in section.blocks -%}
           {%- if block.type != 'card' -%}{%- continue -%}{%- endif -%}
           {%- liquid
+            assign pc_card_n = pc_card_n | plus: 1
+            assign pc_eager = false
+            assign pc_loading = nil
+            if template.name == 'collection' and section.index <= 3 and pc_card_n <= 2
+              assign pc_loading = 'eager'
+              if section.index == 1 and pc_card_n == 1
+                assign pc_eager = true
+              endif
+            endif
             assign bs = block.settings
             assign product = bs.product
             assign card_title = bs.title | default: product.title
@@ -109,7 +124,7 @@
             {%- capture media_html -%}
             <div class="pc-card__media">
               {%- if card_image != blank -%}
-                {%- render 'responsive-image', image: card_image, widths: '338,450,640,900,1280', sizes: card_sizes, class: 'pc-card__img', alt: card_alt -%}
+                {%- render 'responsive-image', image: card_image, widths: '338,450,640,900,1280', sizes: card_sizes, class: 'pc-card__img', alt: card_alt, loading: pc_loading, eager: pc_eager -%}
               {%- elsif request.design_mode -%}
                 <span class="placeholder-text">{{ 'adiy.general.to_be_supplied' | t }}</span>
               {%- endif -%}

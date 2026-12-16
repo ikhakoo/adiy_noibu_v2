@@ -26,7 +26,21 @@
   section-heading, responsive-image, button, icon.
 {% endcomment %}
 {% render 'section-css', file: 'section-comparison-table.css', section: section %}
-<script src="{{ 'comparison-table.js' | asset_url }}" defer="defer"></script>
+{%- liquid
+  # comparison-table.js defines <adiy-scroll-row>, printed only by the ink_brand table and the columns layout (perf-3 #9)
+  assign cmp_layout = section.settings.layout | default: 'columns'
+  assign cmp_scroll_row = false
+  if cmp_layout == 'table'
+    if section.settings.header_style == 'ink_brand'
+      assign cmp_scroll_row = true
+    endif
+  elsif cmp_layout != 'visual'
+    assign cmp_scroll_row = true
+  endif
+-%}
+{%- if cmp_scroll_row or request.design_mode -%}
+  <script src="{{ 'comparison-table.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
 {% render 'section-style', section: section %}
 
 {%- liquid

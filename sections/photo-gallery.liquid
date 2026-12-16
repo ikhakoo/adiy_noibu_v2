@@ -12,10 +12,9 @@
 {% endcomment %}
 {% render 'section-css', file: 'section-photo-gallery.css', section: section %}
 {%- comment -%}
-  defer, not type="module" (module loads from the Shopify CDN need CORS). With two of these sections on one page the
-  browser fetches the file once from cache; the script guards its customElements.define, so the second run does nothing.
+  assets/adiy-gallery.js is loaded once per page by snippets/layout-scripts, only when an <adiy-gallery> renders
+  (perf-3 #9 / #16: not on pages where the section has no photo, and no duplicate tag with two galleries).
 {%- endcomment -%}
-<script src="{{ 'adiy-gallery.js' | asset_url }}" defer="defer"></script>
 {%- render 'section-style', section: section -%}
 {%- liquid
   assign s = section.settings
@@ -42,6 +41,7 @@
     id="{{ s.anchor_id | handleize }}"
   {% endif %}
 >
+  {%- comment -%} Keep `class` right after the tag name: snippets/layout-scripts looks for '<adiy-gallery class=' {%- endcomment -%}
   <adiy-gallery class="photo-gallery__inner page-width" data-initial="{{ initial }}">
     {%- if s.heading != blank or s.label != blank or s.text != blank -%}
       <div class="photo-gallery__header">
