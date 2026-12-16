@@ -13,6 +13,8 @@
   Breadcrumb labels and the heading go through token-replace ([state], [abbr], [city], [city_state]) with the place
   resolved by snippets location-context, so one State template serves every state page.
   Image alt: the file's alt in Files, else the image_alt setting (bindable to state_seo.hero_image_alt).
+  State hero (MState c39-c59 / State c72): heading block "Heading colour" Black (ink); "Right column position (phone)"
+  Under the heading puts the image between the heading and the text on phones.
 {% endcomment %}
 {% render 'section-css', file: 'section-hero-split.css', section: section %}
 {%- render 'section-style', section: section -%}
@@ -117,7 +119,7 @@
 {%- endcapture -%}
 
 <section
-  class="hero-split hero-split--{{ style }} scheme-{{ scheme }}{% if section.settings.boxed %} hero-split--boxed{% endif %}{% unless has_media %} hero-split--no-media{% endunless %}"
+  class="hero-split hero-split--{{ style }} scheme-{{ scheme }}{% if section.settings.boxed %} hero-split--boxed{% endif %}{% if has_media and section.settings.media_position_mobile == 'after_heading' %} hero-split--m-media-heading{% endif %}{% unless has_media %} hero-split--no-media{% endunless %}"
   {% if section.settings.anchor_id != blank %}
     id="{{ section.settings.anchor_id | handle }}"
   {% endif %}
@@ -192,7 +194,7 @@
                 assign hs_accent = hs_accent | strip
               -%}
               {%- if hs_heading != blank or hs_accent != blank -%}
-                <{{ tag }} class="hero-split__heading" {{ block.shopify_attributes }}>
+                <{{ tag }} class="hero-split__heading{% if block.settings.heading_color == 'ink' %} hero-split__heading--ink{% endif %}" {{ block.shopify_attributes }}>
                   {{- hs_heading | escape | newline_to_br -}}
                   {%- if hs_accent != blank -%}
                     {%- if hs_heading != blank %}<br>{% endif -%}
@@ -472,6 +474,18 @@
       "default": false
     },
     {
+      "type": "select",
+      "id": "media_position_mobile",
+      "visible_if": "{{ section.settings.media != 'none' }}",
+      "label": "Right column position (phone)",
+      "info": "Where the image or card sits on phones: after the text and buttons, or between the heading and the text (MState c59).",
+      "options": [
+        { "value": "last", "label": "After the text and buttons" },
+        { "value": "after_heading", "label": "Under the heading" }
+      ],
+      "default": "last"
+    },
+    {
       "type": "range",
       "id": "padding_top",
       "label": "Top padding (desktop)",
@@ -658,6 +672,17 @@
             { "value": "p", "label": "Paragraph" }
           ],
           "default": "h1"
+        },
+        {
+          "type": "select",
+          "id": "heading_color",
+          "label": "Heading colour",
+          "info": "Scheme text follows the colour scheme. Black is the palette ink (State hero).",
+          "options": [
+            { "value": "scheme", "label": "Scheme text" },
+            { "value": "ink", "label": "Black" }
+          ],
+          "default": "scheme"
         }
       ]
     },
