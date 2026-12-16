@@ -29,7 +29,9 @@
   assign cards_in_content = false
   if media == 'image'
     # No image on the storefront: no empty grey slab; price/quote cards move under the copy (review M-4)
-    if section.settings.image != blank or request.design_mode or style == 'partners'
+    # image_asset: a photo shipped in the theme's assets (Financing: fin-hero-wood-deck.webp, the file a-diy.com shows; not in Files)
+    assign hs_asset = section.settings.image_asset | strip
+    if section.settings.image != blank or hs_asset != blank or request.design_mode or style == 'partners'
       assign has_media = true
     else
       assign cards_in_content = true
@@ -86,6 +88,13 @@
                           <p class="hero-split__price-label">{{ block.settings.label | escape }}</p>
                         {%- endif -%}
                         <p class="hero-split__price">{{ pc_variant.price | money_without_trailing_zeros }}</p>
+                        {%- if block.settings.monthly_text != blank -%}
+                          {%- comment -%} [monthly] = ceil(price ÷ 24), the shared rule in snippets/deck-sale (a-diy.com "Starting at $205/mo …") {%- endcomment -%}
+                          {%- capture pc_rec -%}{% render 'deck-sale', variant: pc_variant %}{%- endcapture -%}
+                          {%- assign pc_rec = pc_rec | strip | split: ',' -%}
+                          {%- assign pc_monthly = pc_rec[3] | plus: 0 | money_without_trailing_zeros -%}
+                          <p class="hero-split__price-monthly hero-split__price-monthly--text">{{ block.settings.monthly_text | escape | replace: '[monthly]', pc_monthly }}</p>
+                        {%- endif -%}
                         {%- if block.settings.show_affirm -%}
                           {%- comment -%} Affirm's live "as low as" message for this variant (no theme maths); empty line if Affirm does not load {%- endcomment -%}
                           <p class="hero-split__price-monthly">
@@ -362,6 +371,17 @@
         <div class="hero-split__media hero-split__media--{{ media }}">
           {%- if media == 'image' -%}
             <div class="hero-split__figure">
+              {%- if section.settings.image == blank and hs_asset != blank -%}
+                <img
+                  src="{{ hs_asset | asset_url }}"
+                  alt="{{ section.settings.image_alt | escape }}"
+                  class="hero-split__img"
+                  width="{{ section.settings.image_asset_width | default: 684 }}"
+                  height="{{ section.settings.image_asset_height | default: 600 }}"
+                  loading="eager"
+                  fetchpriority="high"
+                >
+              {%- else -%}
               {%- render 'responsive-image',
                 image: section.settings.image,
                 widths: '375,550,750,1100,1500',
@@ -370,6 +390,7 @@
                 class: 'hero-split__img',
                 alt: hs_image_alt
               -%}
+              {%- endif -%}
 
               {{- media_cards -}}
             </div>
@@ -446,7 +467,28 @@
       "id": "image_alt",
       "visible_if": "{{ section.settings.media == 'image' }}",
       "label": "Image alt text (fallback)",
-      "info": "Used only when the image file has no alt text in Files. Can be connected to a page metafield (e.g. state_seo.hero_image_alt)."
+      "info": "Used only when the image file has no alt text in Files (or for the theme photo below). Can be connected to a page metafield (e.g. state_seo.hero_image_alt)."
+    },
+    {
+      "type": "text",
+      "id": "image_asset",
+      "visible_if": "{{ section.settings.media == 'image' }}",
+      "label": "Theme photo (when no image is picked)",
+      "info": "File name of a photo in the theme's assets folder, used only while Image is empty (Financing: fin-hero-wood-deck.webp, the photo a-diy.com shows). Alt text comes from Image alt text."
+    },
+    {
+      "type": "number",
+      "id": "image_asset_width",
+      "visible_if": "{{ section.settings.media == 'image' and section.settings.image_asset != blank }}",
+      "label": "Theme photo width (px)",
+      "info": "The theme photo's real width, so the browser reserves its space. Blank uses 684."
+    },
+    {
+      "type": "number",
+      "id": "image_asset_height",
+      "visible_if": "{{ section.settings.media == 'image' and section.settings.image_asset != blank }}",
+      "label": "Theme photo height (px)",
+      "info": "The theme photo's real height. Blank uses 600."
     },
     {
       "type": "text",
@@ -1014,6 +1056,12 @@
           "label": "Label",
           "info": "Line above the price, e.g. the size shown.",
           "default": "Wood Deck 12×12"
+        },
+        {
+          "type": "text",
+          "id": "monthly_text",
+          "label": "Monthly line",
+          "info": "Optional line under the price. [monthly] = this variant's price ÷ 24, rounded up (same rule as the price cards), e.g. \"Starting at [monthly]/mo or 0% APR with Affirm\". Blank hides it."
         },
         {
           "type": "checkbox",

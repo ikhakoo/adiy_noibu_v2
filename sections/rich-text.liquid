@@ -51,7 +51,7 @@
                 endif
               -%}
               {%- if h != blank -%}
-                <{{ tag }} class="rich-text__heading rich-text__heading--{{ block.settings.size }}" {{ block.shopify_attributes }}>{{ h | escape }}</{{ tag }}>
+                <{{ tag }} class="rich-text__heading rich-text__heading--{{ block.settings.size }}{% if block.settings.weight == 'regular' %} rich-text__heading--regular{% endif %}{% if block.settings.layout == 'band' %} rich-text__heading--band{% endif %}" {{ block.shopify_attributes }}>{{ h | escape }}</{{ tag }}>
               {%- endif -%}
             {%- when 'text' -%}
               {%- capture t -%}{%- render 'deck-tokens', text: block.settings.text, ds: ds, dm: dm -%}{%- endcapture -%}
@@ -85,8 +85,17 @@
                 endif
               -%}
               {%- if q != blank -%}
-                <blockquote class="rich-text__quote" {{ block.shopify_attributes }}>
-                  <p>{{ q | strip_html | escape }}</p>
+                {%- liquid
+                  # Text that already opens with a quote mark (live state_seo.quote_text: "…") keeps its own marks; no second pair
+                  assign q = q | strip_html | strip
+                  assign q_first = q | slice: 0
+                  assign q_own_marks = false
+                  if q_first == '"' or q_first == '“' or q_first == '„'
+                    assign q_own_marks = true
+                  endif
+                -%}
+                <blockquote class="rich-text__quote{% if q_own_marks %} rich-text__quote--own-marks{% endif %}" {{ block.shopify_attributes }}>
+                  <p>{{ q | escape }}</p>
                   {%- if cite != blank -%}<cite>— {{ cite | escape }}</cite>{%- endif -%}
                 </blockquote>
               {%- endif -%}
@@ -157,6 +166,10 @@
         { "type": "header", "content": "Style" },
         { "type": "select", "id": "size", "label": "Size", "info": "Display 56 px (page intros), Large 40 px, Sub 40 px desktop / 22 px phone.", "default": "large",
           "options": [ { "value": "display", "label": "Display" }, { "value": "large", "label": "Large" }, { "value": "sub", "label": "Sub" } ] },
+        { "type": "select", "id": "weight", "label": "Weight", "info": "Bold, or Regular (400) like the a-diy.com deck-type page titles.", "default": "bold",
+          "options": [ { "value": "bold", "label": "Bold" }, { "value": "regular", "label": "Regular" } ] },
+        { "type": "select", "id": "layout", "label": "Heading width", "info": "Text column: the heading follows the section's text width and alignment. Full width, centred: the heading spans the page width (1400 px at 1440, inside a Boxed band too) and is centred, while text below keeps the column (deck-type titles).", "default": "column",
+          "options": [ { "value": "column", "label": "Text column" }, { "value": "band", "label": "Full width, centred" } ] },
         { "type": "header", "content": "SEO" },
         { "type": "select", "id": "heading_tag", "label": "Heading tag", "info": "Only the first section on a page may be H1 (one H1 per page). Used as the H1 on contact-us, faq, deck-type and deck kits.", "default": "h2",
           "options": [ { "value": "h1", "label": "H1" }, { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }, { "value": "h4", "label": "H4" }, { "value": "p", "label": "Paragraph" } ] }
@@ -191,7 +204,7 @@
       "limit": 1,
       "settings": [
         { "type": "metaobject", "id": "review", "metaobject_type": "review", "label": "Review", "info": "Optional: a review entry; its text and author replace the fields below." },
-        { "type": "textarea", "id": "quote", "label": "Quote", "info": "Quote text without quote marks." },
+        { "type": "textarea", "id": "quote", "label": "Quote", "info": "Quote text. Curly quote marks are added, unless the text already starts with a quote mark." },
         { "type": "text", "id": "quote_source", "label": "Quote source (metafield)", "info": "Optional: a metafield of this page or collection, as namespace.key or namespace.key.field (metaobject field). When filled, it replaces the setting above." },
         { "type": "text", "id": "cite", "label": "Attribution", "info": "Name and town, shown in capitals." }
       ]
