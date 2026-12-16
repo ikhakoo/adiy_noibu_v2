@@ -12,6 +12,8 @@
   - title: accessible name for the video (caption title)
   - caption: optional caption text shown under the card when show_caption is true
   - show_caption: boolean
+  - caption_hidden: boolean; with show_caption off, the title and caption are still output, visually hidden, for screen
+    readers and crawlers (live location pages: .pb-video-card__caption.visually-hidden)
   - mode: 'player' (default, click to play, controls) | 'hover' (review cards) | 'inview' (muted loop while visible)
   - play_label / mute_label: aria labels (defaults 'Play video', 'Mute video'). State-free names: aria-pressed carries
     the state (pressed = playing / muted), so "Play / Pause, pressed" is never announced (a11y-audit-2 #6). The old
@@ -124,14 +126,14 @@
           </button>
       {%- endcase -%}
     </div>
-    {%- if show_caption and mode == 'player' -%}
+    {%- if show_caption or caption_hidden -%}{%- if mode == 'player' -%}
       {%- if title != blank or caption != blank -%}
-        <div class="video-card__caption">
+        <div class="video-card__caption{% unless show_caption %} visually-hidden{% endunless %}">
           {%- if title != blank %}<p class="video-card__caption-title">{{ title }}</p>{% endif -%}
           {%- if caption != blank %}<p class="video-card__caption-text">{{ caption }}</p>{% endif -%}
         </div>
       {%- endif -%}
-    {%- endif -%}
+    {%- endif -%}{%- endif -%}
   </adiy-video-card>
 {%- elsif request.design_mode -%}
   <div class="video-card video-card--placeholder"><span class="placeholder-text">{{ 'adiy.general.to_be_supplied' | t }}</span></div>

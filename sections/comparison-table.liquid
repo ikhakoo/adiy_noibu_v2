@@ -2,7 +2,8 @@
   comparison-table: A-DIY vs the alternatives.
   Used by: product templates (columns), page.why-a-diy, page.free-design-consultation, page.why-customers-choose-adiy,
   page.deck-financing, page.partners (table), page.deck-vs-patio (visual), state pages, collection.deck-material-hub.
-  Data model (all layouts): column blocks (title, subtitle, tag, logo, highlight, button) + row blocks (label and one
+  Data model (all layouts): column blocks (title, subtitle, tag, logo + logo_label (screen-reader name after the logo,
+  live State "A-DIY SYSTEM"), highlight, button) + row blocks (label and one
   cell per data column: cell, cell_2 … cell_5) + optional takeaway block.
   - columns (PDPs, spec §23): one card per column; each card lists every row's label + that column's cell.
     The highlighted column is brand green (white logo = theme setting logo_footer when show_logo is on).
@@ -112,6 +113,7 @@
                     {%- endif -%}
                     {%- if logo != blank -%}
                       {% render 'responsive-image', image: logo, widths: '200,300', sizes: '100px', class: 'cmp__logo', alt: c.title %}
+                      {%- if c.logo_label != blank -%}<span class="visually-hidden">{{ c.logo_label }}</span>{%- endif -%}
                     {%- elsif c.button_link != blank -%}
                       {%- comment -%} Table layout: a column link makes the header a link (Material hub) {%- endcomment -%}
                       <a class="cmp__th-link" href="{{ c.button_link }}">{{ c.title }}</a>
@@ -259,6 +261,7 @@
                   <div class="cmp-col__head">
                     {%- if logo != blank -%}
                       {% render 'responsive-image', image: logo, widths: '200,300', sizes: '100px', class: 'cmp-col__logo', alt: c.title %}
+                      {%- if c.logo_label != blank -%}<span class="visually-hidden">{{ c.logo_label }}</span>{%- endif -%}
                     {%- elsif c.title != blank -%}
                       <{{ c.title_tag | default: 'h3' }} class="cmp-col__title">{{ c.title }}</{{ c.title_tag | default: 'h3' }}>
                     {%- endif -%}
@@ -483,6 +486,7 @@
         { "type": "header", "content": "Media" },
         { "type": "checkbox", "id": "show_logo", "label": "Show logo", "default": false, "info": "Shows the store logo instead of the title (white footer logo on a highlighted column)." },
         { "type": "image_picker", "id": "logo", "label": "Custom logo", "info": "Overrides the store logo for this column." },
+        { "type": "text", "id": "logo_label", "visible_if": "{{ block.settings.show_logo }}", "label": "Logo label", "info": "Optional name read by screen readers after the logo, e.g. A-DIY SYSTEM (live State pages). Not shown on screen, as on live. Leave blank for the logo alone." },
         { "type": "image_picker", "id": "image", "visible_if": "{{ section.settings.layout == 'visual' and section.settings.phone_layout == 'cards' }}", "label": "Photo (phones)", "info": "Phone layout One card: photo behind the column head (200 px tall, darkened at the bottom so the white text reads). Empty = grey box. Not shown on desktop." },
         { "type": "header", "content": "Style" },
         { "type": "checkbox", "id": "highlight", "label": "Highlight column", "default": false, "info": "Green column for the recommended option (A-DIY)." },

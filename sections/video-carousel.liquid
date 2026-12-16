@@ -5,7 +5,8 @@
   store order, first 50). The templates set it, so the cards still render if the picked references do not resolve.
   Each card: poster, play/pause, mute, progress (snippets/video-card, mode player); one video plays at a time.
   Entries with no video file are skipped and not counted: a picked list with none falls back to use_all, then to blocks.
-  hide_when_empty (default off): renders nothing outside the editor while there are no videos (page.deck-vs-patio).
+  show_captions shows each title + caption under the card; hidden_captions (show_captions off) outputs them visually hidden
+  (live location pages). hide_when_empty (default off): renders nothing outside the editor while there are no videos (page.deck-vs-patio).
   Accessibility: region_label names the carousel landmark (empty = no landmark); arrow, play and mute labels are settings.
   Templates: index, product, product.250-products, product.split-payments, page.free-design-consultation, page.why-a-diy, page.state-seo, page.city-seo,
   collection.deck-material, collection.deck-size-master, page.deck-vs-patio, page.modular-rv-deck.
@@ -92,6 +93,7 @@
               title: entry.title.value,
               caption: entry.caption.value,
               show_caption: s.show_captions,
+              caption_hidden: s.hidden_captions,
               mode: 'player',
               play_label: s.play_label,
               mute_label: s.mute_label
@@ -107,6 +109,7 @@
               title: block.settings.title,
               caption: block.settings.caption,
               show_caption: s.show_captions,
+              caption_hidden: s.hidden_captions,
               mode: 'player',
               play_label: s.play_label,
               mute_label: s.mute_label
@@ -140,6 +143,7 @@
     { "type": "checkbox", "id": "use_all", "label": "When no videos are picked, show all Customer video entries", "info": "Used only when the list above is empty and there are no Video blocks. Shows every Customer video entry in store order.", "default": false },
     { "type": "checkbox", "id": "hide_when_empty", "label": "Hide when there are no videos", "info": "On: the whole section stays hidden on the live page until videos are picked above, added as Video blocks, or shown by the option above. It still shows in the theme editor so you can add them.", "default": false },
     { "type": "checkbox", "id": "show_captions", "label": "Show captions", "info": "Shows each video's title and caption under the card.", "default": false },
+    { "type": "checkbox", "id": "hidden_captions", "visible_if": "{{ section.settings.show_captions == false }}", "label": "Captions for screen readers", "info": "With Show captions off, still outputs each video's title and caption, visually hidden, for screen readers and search engines (as on the live location pages).", "default": false },
     { "type": "header", "content": "Accessibility" },
     { "type": "text", "id": "region_label", "label": "Region label", "info": "Screen-reader name of the whole carousel (a landmark). Empty = no landmark.", "default": "Customer videos" },
     { "type": "text", "id": "prev_label", "label": "Previous button label", "info": "Screen-reader name of the left arrow.", "default": "Previous slide" },
@@ -172,7 +176,7 @@
         { "type": "video", "id": "video", "label": "Video", "info": "Shopify-hosted vertical video (9:16)." },
         { "type": "image_picker", "id": "poster", "label": "Poster", "info": "Optional; defaults to the video's preview image." },
         { "type": "text", "id": "title", "label": "Title", "info": "Used in the play button's name and the caption." },
-        { "type": "textarea", "id": "caption", "visible_if": "{{ section.settings.show_captions }}", "label": "Caption", "info": "Shown only when captions are on." }
+        { "type": "textarea", "id": "caption", "visible_if": "{{ section.settings.show_captions or section.settings.hidden_captions }}", "label": "Caption", "info": "Shown when Show captions is on; visually hidden when only Captions for screen readers is on." }
       ]
     }
   ],
