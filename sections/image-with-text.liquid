@@ -131,7 +131,23 @@
   {%- unless head_above -%}{{ head_html }}{%- endunless -%}
   {%- assign prev_type = '' -%}
   {%- assign photo_done = false -%}
+  {%- comment -%}
+    Compact banner (MaterialPage c168 / MMaterialPage c163): eyebrow, heading and text sit in one column (8px apart),
+    the button beside it (below on phones, 20px). Other layouts render the blocks as before.
+  {%- endcomment -%}
+  {%- assign copy_open = false -%}
   {%- for block in section.blocks -%}
+    {%- liquid
+      if s.layout == 'compact-banner'
+        if block.type == 'buttons' and copy_open
+          echo '</div>'
+          assign copy_open = false
+        elsif copy_open == false and 'eyebrow,heading,text' contains block.type
+          echo '<div class="iwt__copy">'
+          assign copy_open = true
+        endif
+      endif
+    -%}
     {%- case block.type -%}
       {%- when 'eyebrow' -%}
         {%- if block.settings.text != blank -%}
@@ -261,6 +277,7 @@
     {%- endcase -%}
     {%- assign prev_type = block.type -%}
   {%- endfor -%}
+  {%- if copy_open -%}{{ '</div>' }}{%- endif -%}
   {%- if s.button_label != blank or s.button_label_2 != blank -%}
     <div class="iwt__buttons">
       {%- render 'button', label: s.button_label, link: s.button_link, style: s.button_style, class: iwt_btn_class -%}

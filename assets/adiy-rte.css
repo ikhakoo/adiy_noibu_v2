@@ -32,8 +32,10 @@
 .shopify-policy__body .rte h3 { font-size: 28px; line-height: 36.4px; font-weight: 500; margin: 28px 0; }
 .adiy-rte h4,
 .shopify-policy__body .rte h4 { font-size: 20px; line-height: 26px; font-weight: 400; margin: 26.6px 0; }
-.adiy-rte :is(h5, h6),
-.shopify-policy__body .rte :is(h5, h6) { font-size: 18px; line-height: 23.4px; font-weight: 600; margin: 24px 0; }
+.adiy-rte h5,
+.shopify-policy__body .rte h5 { font-size: 16px; line-height: 20.8px; font-weight: 300; margin: 26.72px 0; } /* Article07 h5 */
+.adiy-rte h6,
+.shopify-policy__body .rte h6 { font-size: 18px; line-height: 23.4px; font-weight: 600; margin: 24px 0; }
 .adiy-rte :is(strong, b),
 .shopify-policy__body .rte :is(strong, b) { font-weight: 700; }
 .adiy-rte :is(ul, ol),
@@ -43,7 +45,8 @@
 .adiy-rte ol,
 .shopify-policy__body .rte ol { list-style-type: decimal; }
 
-/* Links: text at 85% -> full text colour on hover (spec), underline always */
+/* Links: underline always; hover = full text colour and a 2px underline (analysis 08 §2.4: .2rem).
+   The drawn rest colour is text at 85%; the palette has no 85% step, so links use the 75% body tone. */
 .adiy-rte a,
 .shopify-policy__body .rte a {
   color: var(--scheme-body, var(--c-body));
@@ -53,7 +56,7 @@
   transition: color 0.1s ease;
 }
 .adiy-rte a:hover,
-.shopify-policy__body .rte a:hover { color: var(--scheme-text, var(--c-text)); }
+.shopify-policy__body .rte a:hover { color: var(--scheme-text, var(--c-text)); text-decoration-thickness: 2px; }
 .adiy-rte a:focus-visible,
 .shopify-policy__body .rte a:focus-visible { outline: 2px solid var(--focus-color, var(--c-brand)); outline-offset: 2px; }
 
@@ -71,7 +74,10 @@
   border-left: 2px solid var(--scheme-outline, var(--c-brand));
 }
 
-/* Tables */
+/* Tables (analysis 08 §2.4; Article c95-c141): 14/25.2 on the table, but the editor wraps every cell in a <p> that
+   keeps the body type (18/32.4, margin 18px 0, regular weight, body colour); cells are centred vertically.
+   Dawn's table:not([class]) td (0,1,2) sets padding 1em, so the cell rules below carry the same weight; the cell borders
+   stay Dawn's (1px foreground at 20%, as drawn). */
 .adiy-rte table,
 .shopify-policy__body .rte table {
   width: 100%;
@@ -81,22 +87,23 @@
   margin: 18px 0;
   border: 1px solid var(--scheme-line, var(--c-line));
 }
-.adiy-rte :is(th, td),
-.shopify-policy__body .rte :is(th, td) {
-  border: 1px solid var(--scheme-line, var(--c-line));
+.adiy-rte table :is(th, td),
+.shopify-policy__body .rte table :is(th, td) {
   padding: 14px 12px;
-  vertical-align: top;
+  vertical-align: middle;
   text-align: left;
 }
-.adiy-rte th,
-.shopify-policy__body .rte th { padding: 14px; font-weight: 700; text-align: center; color: var(--scheme-text, var(--c-text)); }
+.adiy-rte table th,
+.shopify-policy__body .rte table th { padding: 14px; font-weight: 700; text-align: center; }
 .adiy-rte :is(td, th) p,
-.shopify-policy__body .rte :is(td, th) p { margin: 0; }
-.adiy-rte :is(td, th) p + p,
-.shopify-policy__body .rte :is(td, th) p + p { margin-top: 12px; }
+.shopify-policy__body .rte :is(td, th) p { margin: 18px 0; font-size: 18px; line-height: 32.4px; font-weight: 400; }
 .adiy-rte__table-scroll { margin: 18px 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .adiy-rte__table-scroll > table { margin: 0; }
 .adiy-rte__table-scroll:focus-visible { outline: 2px solid var(--focus-color, var(--c-brand)); outline-offset: 2px; }
+
+/* Policy lists (PolicyRefund c69/c70): a <p> inside a list item runs inline, with no margins */
+.adiy-page--policy .adiy-rte li > p,
+.shopify-policy__body .rte li > p { display: inline; margin: 0; }
 
 /* Empty <h2><br></h2> / empty paragraphs pasted into legal bodies collapse instead of adding gaps */
 .adiy-page--policy .adiy-rte h2:has(> br:only-child),
@@ -113,8 +120,8 @@
   .shopify-policy__body .rte h4 { font-size: 18px; line-height: 23.4px; margin: 23.94px 0; }
   .adiy-rte hr,
   .shopify-policy__body .rte hr { margin: 50px 0; }
-  .adiy-rte :is(th, td),
-  .shopify-policy__body .rte :is(th, td) { padding: 14px; }
+  .adiy-rte table :is(th, td),
+  .shopify-policy__body .rte table :is(th, td) { padding: 14px; }
   /* Decision (BUILD_PLAN §7 "Mobile tables"): scroll instead of squeezing to 334px; cells keep a readable width */
   .adiy-rte__table-scroll :is(th, td),
   .shopify-policy__body .rte :is(th, td) { min-width: 140px; }
