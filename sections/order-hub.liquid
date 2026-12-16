@@ -27,6 +27,12 @@
 {%- liquid
   assign oh_id = 'OrderHub-' | append: section.id
   assign oh_tag = section.settings.heading_tag | default: 'h1'
+  # Only the search view's title may be the H1: the welcome and live-progress views sit in the same HTML
+  # (hidden until a lookup), so their titles are one level down to keep exactly one H1 per page.
+  assign oh_sub_tag = 'h2'
+  if oh_tag == 'h2'
+    assign oh_sub_tag = 'h3'
+  endif
 -%}
 
 <order-hub
@@ -82,7 +88,7 @@
       {%- if section.settings.logo != blank -%}
         <div class="oh-search__logo">{%- render 'responsive-image', image: section.settings.logo, widths: '180,360', sizes: '180px', alt: section.settings.logo_alt, class: 'oh-search__logo-img' -%}</div>
       {%- endif -%}
-      <{{ oh_tag }} class="oh-found__title" tabindex="-1" data-hub-focus data-tpl-text="welcome"></{{ oh_tag }}>
+      <{{ oh_sub_tag }} class="oh-found__title" tabindex="-1" data-hub-focus data-tpl-text="welcome"></{{ oh_sub_tag }}>
       {%- if section.settings.found_text != blank -%}<p class="oh-found__text">{{ section.settings.found_text | escape }}</p>{%- endif -%}
       <div class="oh-order">
         <div class="oh-order__head">
@@ -150,7 +156,7 @@
     <div class="oh-live__inner">
       <button type="button" class="oh-back" data-hub-back>{%- render 'icon', name: 'arrow-left', size: 18 -%}{{ section.settings.back_label | escape }}</button>
       <span class="oh-pill" data-l="pill" data-step1="{{ lc.step1_pill | escape }}" data-step2="{{ lc.step2_pill | escape }}"></span>
-      <{{ oh_tag }} class="oh-live__title" tabindex="-1" data-hub-focus data-l="heading" data-step1="{{ lc.step1_heading | escape }}" data-step2="{{ lc.step2_heading | escape }}"></{{ oh_tag }}>
+      <{{ oh_sub_tag }} class="oh-live__title" tabindex="-1" data-hub-focus data-l="heading" data-step1="{{ lc.step1_heading | escape }}" data-step2="{{ lc.step2_heading | escape }}"></{{ oh_sub_tag }}>
       <p class="oh-live__sub" data-l="sub" data-step1="{{ lc.step1_sub | escape }}" data-step2="{{ lc.step2_sub | escape }}"></p>
       <span class="oh-eta" data-l="eta" data-step1="{{ lc.step1_eta | escape }}" data-step2="{{ lc.step2_eta | escape }}"></span>
 
@@ -300,7 +306,7 @@
     { "type": "header", "content": "Style" },
     { "type": "select", "id": "color_scheme", "label": "Colour scheme", "default": "white", "info": "Search view background (the live view uses surface).", "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" } ] },
     { "type": "header", "content": "SEO" },
-    { "type": "select", "id": "heading_tag", "label": "Heading tag", "default": "h1", "info": "Also used for the welcome and live-progress titles (only one view shows at a time). Keep H1: it is the page's main heading.", "options": [ { "value": "h1", "label": "H1" }, { "value": "h2", "label": "H2" } ] },
+    { "type": "select", "id": "heading_tag", "label": "Heading tag", "default": "h1", "info": "Search view title. The welcome and live-progress titles use one level lower, so the page keeps one H1. Keep H1: it is the page's main heading.", "options": [ { "value": "h1", "label": "H1" }, { "value": "h2", "label": "H2" } ] },
     { "type": "text", "id": "anchor_id", "label": "Anchor ID", "default": "hub", "info": "Lets links jump here." }
   ],
   "blocks": [
