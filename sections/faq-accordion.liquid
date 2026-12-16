@@ -15,6 +15,8 @@
   assets/faq-filter.js (<faq-filter>, loaded only for this layout). One FAQPage JSON-LD covers every group.
   Depends on: assets/adiy-accordion.js (home build: <adiy-accordion>, [data-acc-item]/[data-acc-trigger]/[data-acc-panel]),
   section-css, section-style, button, icon, json-ld-faq (core), deck-tokens, faq-acc-item; assets/section-faq-accordion.css.
+  Price tokens: [wood_from] / [composite_from] in metaobject answers become the lowest price of the products picked in
+  "Product for [wood_from]" / "Product for [composite_from]" (page.state-seo; same text in the FAQPage JSON-LD).
 {% endcomment %}
 {% render 'section-css', file: 'section-faq-accordion.css', section: section %}
 <script src="{{ 'adiy-accordion.js' | asset_url }}" defer="defer"></script>
@@ -81,6 +83,15 @@
     assign first_open = true
   endif
   assign q_tag = ss.question_tag | default: 'h3'
+  # Price tokens in FAQ answers (live state_seo_faq cost answers: "start at [wood_from] … and [composite_from]").
+  assign price_wood = ''
+  assign price_composite = ''
+  if ss.price_wood_product != blank
+    assign price_wood = ss.price_wood_product.price_min | money_without_trailing_zeros
+  endif
+  if ss.price_composite_product != blank
+    assign price_composite = ss.price_composite_product.price_min | money_without_trailing_zeros
+  endif
   assign icon_style = ss.icon_style | default: 'plus'
   if layout == 'centred'
     assign icon_style = 'chevron'
@@ -238,6 +249,12 @@
             else
               assign a = faq.answer.value | escape
             endif
+            if price_wood != blank
+              assign a = a | replace: '[wood_from]', price_wood
+            endif
+            if price_composite != blank
+              assign a = a | replace: '[composite_from]', price_composite
+            endif
             assign item_id = section.id | append: '-' | append: forloop.index
             assign is_open = false
             if first_open and forloop.first
@@ -259,7 +276,7 @@
   {%- elsif use_blocks -%}
     {% render 'json-ld-faq', items: item_blocks, ds: ds, dm: dm %}
   {%- else -%}
-    {% render 'json-ld-faq', items: faqs %}
+    {% render 'json-ld-faq', items: faqs, wood_from: price_wood, composite_from: price_composite %}
   {%- endif -%}
 {%- endif -%}
 
@@ -314,6 +331,8 @@
     { "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Section background from the palette.", "default": "surface",
       "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" } ] },
     { "type": "header", "content": "SEO" },
+    { "type": "product", "id": "price_wood_product", "label": "Product for [wood_from]", "info": "Its lowest price replaces [wood_from] in FAQ answers (e.g. state cost answers). Leave blank on pages whose answers have no price token." },
+    { "type": "product", "id": "price_composite_product", "label": "Product for [composite_from]", "info": "Its lowest price replaces [composite_from] in FAQ answers." },
     { "type": "checkbox", "id": "emit_json_ld", "label": "Output FAQPage structured data", "info": "Only one FAQ section per page should output it.", "default": true },
     { "type": "select", "id": "heading_tag", "label": "Heading tag", "info": "Section heading level.", "default": "h2",
       "options": [ { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }, { "value": "h4", "label": "H4" }, { "value": "p", "label": "Paragraph" } ] },

@@ -11,6 +11,8 @@
   Items whose question or answer is blank, or whose answer is a "[... to be supplied]" placeholder, are skipped;
   nothing is output when no item qualifies.
 
+  - wood_from, composite_from {string} optional: formatted prices that replace [wood_from] / [composite_from] in
+      metaobject answers, so the JSON-LD matches the visible answer (faq-accordion on location pages).
   - ds, dm {metaobject} optional: when given, [size]/[material]/... tokens in block question/answer settings are
       replaced through deck-tokens, so the JSON-LD matches the visible (token-replaced) text.
 
@@ -41,6 +43,12 @@
         assign a = item.answer | metafield_text
       else
         assign a = item.answer.value | default: item.answer
+      endif
+      if wood_from != blank
+        assign a = a | replace: '[wood_from]', wood_from
+      endif
+      if composite_from != blank
+        assign a = a | replace: '[composite_from]', composite_from
       endif
     endif
     assign q = q | replace: '<', ' <' | strip_html | replace: '&amp;', '&' | replace: '&nbsp;', ' ' | replace: '&quot;', '"' | replace: '&#39;', "'" | strip_newlines | split: ' ' | join: ' '
