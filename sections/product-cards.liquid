@@ -38,7 +38,7 @@
   endif
 -%}
 <div
-  class="product-cards product-cards--{{ style }}{% if s.scroll_mobile %} product-cards--scroll{% endif %}{% if s.link_tap_mobile %} product-cards--link-tap{% endif %} scheme-{{ s.color_scheme }}"
+  class="product-cards product-cards--{{ style }}{% if s.scroll_mobile %} product-cards--scroll{% if s.snap_mobile %} product-cards--snap{% endif %}{% endif %}{% if s.link_tap_mobile %} product-cards--link-tap{% endif %}{% if s.card_style == 'detailed' and s.detailed_mobile_fit == 'compact' %} product-cards--fit-compact{% endif %} scheme-{{ s.color_scheme }}"
   {% if style == 'feature' %}
     style="--pc-feature-ratio: 100 / {{ s.feature_image_height | default: 72 }}"
   {% endif %}
@@ -68,7 +68,7 @@
       </div>
     {%- endif -%}
 
-    <adiy-carousel class="product-cards__carousel" data-drag>
+    <adiy-carousel class="product-cards__carousel" data-drag{% unless s.snap_mobile %} data-free{% endunless %}>
       <div class="product-cards__track" data-track>
         {%- for block in section.blocks -%}
           {%- if block.type != 'card' -%}{%- continue -%}{%- endif -%}
@@ -309,6 +309,12 @@
       "default": "split"
     },
     { "type": "checkbox", "id": "scroll_mobile", "label": "Scroll cards (phone)", "info": "Phones show the cards in a horizontal scroller with a scroll bar; off = stacked.", "default": true },
+    {
+      "type": "select", "id": "detailed_mobile_fit", "visible_if": "{{ section.settings.card_style == 'detailed' }}", "label": "Detailed cards on phones", "info": "Wide: each card is 94% of the row and its button 255px. Compact (as on a-diy.com Deck kits, State and City pages): cards 86% of the row, so more of the next card peeks in, and the button fits its label.",
+      "options": [ { "value": "wide", "label": "Wide" }, { "value": "compact", "label": "Compact" } ],
+      "default": "wide"
+    },
+    { "type": "checkbox", "id": "snap_mobile", "visible_if": "{{ section.settings.scroll_mobile }}", "label": "Snap cards when swiping (phone)", "info": "On: a swipe stops with a card lined up at the left edge. Off (as on a-diy.com): the row scrolls freely and stops where the swipe ends.", "default": false },
     { "type": "checkbox", "id": "link_tap_mobile", "visible_if": "{{ section.settings.show_heading and section.settings.link_label != blank }}", "label": "Tall header link (phone)", "info": "Phones give the header link a 44 px tap height, which adds about 19 px under it (Thank-you page).", "default": false },
     { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "info": "Space above the section on screens 750px and wider.", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 36 },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "info": "Space below the section on screens 750px and wider.", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 36 },

@@ -11,6 +11,12 @@
 {% render 'section-css', file: 'section-content.css', section: section %}
 <script src="{{ 'adiy-rte.js' | asset_url }}" defer="defer"></script>
 {% render 'section-style', section: section %}
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    --art-hero-max: {{ section.settings.hero_max_width | default: 1300 }}px;
+    --art-text-max: {{ section.settings.text_max_width | default: 760 }}px;
+  }
+{%- endstyle -%}
 
 <article class="adiy-article scheme-{{ section.settings.color_scheme }}">
   {%- if section.settings.show_breadcrumbs -%}
@@ -32,7 +38,7 @@
             {% render 'responsive-image',
               image: article.image,
               widths: '375,750,1100,1500,1880',
-              sizes: '(min-width: 1440px) 1260px, (min-width: 750px) calc(100vw - 180px), calc(100vw - 26px)',
+              sizes: '(min-width: 1300px) 1300px, 100vw',
               eager: true,
               class: 'adiy-article__hero-img'
             %}
@@ -261,6 +267,28 @@
     {
       "type": "header",
       "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "hero_max_width",
+      "min": 900,
+      "max": 1440,
+      "step": 10,
+      "unit": "px",
+      "label": "Hero image width (desktop)",
+      "info": "Largest width of the featured image, centred; narrower screens show it edge to edge. a-diy.com: 1300 (70px from each side at 1440).",
+      "default": 1300
+    },
+    {
+      "type": "range",
+      "id": "text_max_width",
+      "min": 600,
+      "max": 1400,
+      "step": 10,
+      "unit": "px",
+      "label": "Text column width (desktop)",
+      "info": "Largest width of the post text, Share and back link column (the title keeps 1400), which starts 20px in at 1440 as on a-diy.com. a-diy.com runs it 1400 wide (about 170 characters a line at 18px); 760 keeps about 90 for easier reading.",
+      "default": 760
     },
     {
       "type": "range",

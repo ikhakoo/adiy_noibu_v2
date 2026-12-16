@@ -24,6 +24,13 @@
   <script src="{{ 'faq-filter.js' | asset_url }}" defer="defer"></script>
 {%- endif -%}
 {%- render 'section-style', section: section -%}
+{%- if section.settings.heading_size_mobile == 'small' -%}
+  {%- style -%}
+    @media screen and (max-width: 749px) {
+      #shopify-section-{{ section.id }} .faq-acc__heading { font-size: 28px; line-height: 33.6px; }
+    }
+  {%- endstyle -%}
+{%- endif -%}
 
 {%- liquid
   assign ss = section.settings
@@ -342,6 +349,7 @@
     { "type": "product", "id": "price_wood_product", "label": "Product for [wood_from]", "info": "Its lowest price replaces [wood_from] in FAQ answers (e.g. state cost answers). Leave blank on pages whose answers have no price token." },
     { "type": "product", "id": "price_composite_product", "label": "Product for [composite_from]", "info": "Its lowest price replaces [composite_from] in FAQ answers." },
     { "type": "checkbox", "id": "emit_json_ld", "label": "Output FAQPage structured data", "info": "Only one FAQ section per page should output it.", "default": true },
+    { "type": "select", "id": "heading_size_mobile", "label": "Heading size (phone)", "info": "Theme: the layout's own phone size (30 px for most layouts). Small: 28 / 33.6 px, as on the a-diy.com State and City pages.", "options": [ { "value": "theme", "label": "Theme" }, { "value": "small", "label": "Small (28 px)" } ], "default": "theme" },
     { "type": "select", "id": "heading_tag", "label": "Heading tag", "info": "Section heading level.", "default": "h2",
       "options": [ { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }, { "value": "h4", "label": "H4" }, { "value": "p", "label": "Paragraph" } ] },
     { "type": "select", "id": "question_tag", "label": "Question tag", "info": "Wrapper of each question (H3 under an H2 heading).", "default": "h3",

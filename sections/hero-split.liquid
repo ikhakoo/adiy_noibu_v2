@@ -119,7 +119,7 @@
 {%- endcapture -%}
 
 <section
-  class="hero-split hero-split--{{ style }} scheme-{{ scheme }}{% if section.settings.boxed %} hero-split--boxed{% endif %}{% if has_media and section.settings.media_position_mobile == 'after_heading' %} hero-split--m-media-heading{% endif %}{% unless has_media %} hero-split--no-media{% endunless %}"
+  class="hero-split hero-split--{{ style }} scheme-{{ scheme }}{% if section.settings.boxed %} hero-split--boxed{% endif %}{% if has_media and section.settings.media_position_mobile == 'after_heading' %} hero-split--m-media-heading{% endif %}{% unless has_media %} hero-split--no-media{% endunless %}{% if style == 'directory' and section.settings.directory_proportions == 'live' %} hero-split--dir-live{% endif %}"
   {% if section.settings.anchor_id != blank %}
     id="{{ section.settings.anchor_id | handle }}"
   {% endif %}
@@ -467,6 +467,15 @@
       "default": "state"
     },
     {
+      "type": "select",
+      "id": "directory_proportions",
+      "visible_if": "{{ section.settings.style == 'directory' }}",
+      "label": "Directory proportions (desktop)",
+      "info": "Wireframe: wide copy column, 68px heading, photo 42%. a-diy.com: 1296px frame, 496px copy column, 51px heading, 17px text and a 740 × 600 photo.",
+      "options": [ { "value": "wireframe", "label": "Wireframe" }, { "value": "live", "label": "a-diy.com" } ],
+      "default": "wireframe"
+    },
+    {
       "type": "checkbox",
       "id": "boxed",
       "label": "Boxed surface",
@@ -485,6 +494,7 @@
       ],
       "default": "last"
     },
+    { "type": "select", "id": "body_text_mobile", "label": "Body text size (phone)", "info": "Body paragraphs and list items on phones. Theme: 18 px. Compact: 16 px, as on the a-diy.com State and City pages (line heights and smaller notes stay).", "options": [ { "value": "theme", "label": "Theme (18 px)" }, { "value": "compact", "label": "Compact (16 px)" } ], "default": "theme" },
     {
       "type": "range",
       "id": "padding_top",

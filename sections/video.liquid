@@ -14,6 +14,13 @@
 {%- endunless -%}
 {% render 'section-css', file: 'section-video.css', section: section %}
 {% render 'section-style', section: section %}
+{%- if section.settings.frame_height > 0 -%}
+  {%- style -%}
+    @media screen and (min-width: 750px) {
+      #shopify-section-{{ section.id }} .video-block__frame { aspect-ratio: auto; height: {{ section.settings.frame_height }}px; }
+    }
+  {%- endstyle -%}
+{%- endif -%}
 
 {%- liquid
   assign s = section.settings
@@ -255,8 +262,19 @@
       "type": "checkbox",
       "id": "wide_frame",
       "label": "Wide video frame",
-      "info": "Desktop: the video runs 20px from the screen edges (Deck kits, 1400px at a 1440px screen) instead of the page width (product pages, 1300px).",
+      "info": "Desktop: the video frame is up to 1400px wide (20px from the edges of a 1440px screen) and runs edge to edge on narrower screens, as on a-diy.com Deck kits; off = page width (product pages, 1300px).",
       "default": false
+    },
+    {
+      "type": "range",
+      "id": "frame_height",
+      "min": 0,
+      "max": 800,
+      "step": 8,
+      "unit": "px",
+      "label": "Video frame height (desktop)",
+      "info": "Screens 750px and wider: fixed frame height, the video fills it (a-diy.com Deck kits: 600 at every width). 0 = keep the frame's proportions. Phones keep the 390 × 220 shape.",
+      "default": 0
     },
     {
       "type": "header",

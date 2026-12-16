@@ -2,7 +2,8 @@
   adiy-carousel.js — one job: horizontal sliders.
   <adiy-carousel>  scroll-snap track with arrow buttons, optional custom scroll thumb and mouse drag (I-35, I-46).
     Markup: [data-track] scroller; [data-prev]/[data-next] buttons; optional [data-thumb-bar] > [data-thumb];
-    attribute data-drag enables mouse drag with snap to the nearest card.
+    attribute data-drag enables mouse drag with snap to the nearest card; with data-free as well the row stays
+    where the drag ends (no snapping, product-cards snap_mobile off).
     Used by: video-carousel (arrows), product-cards (phone scroll + thumb). Later: comparison-table.
   <adiy-rotator>   one-active-item rotator with autoplay (logo bar, I-43).
     Markup: [data-item] buttons, [data-quote] text node, [data-rail] translated when not all items fit;
@@ -135,16 +136,21 @@
           dragging = false;
           this.track.classList.remove('is-dragging');
           if (!moved) return;
+          const swallow = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+          };
+          if (this.hasAttribute('data-free')) {
+            this.track.addEventListener('click', swallow, { capture: true, once: true });
+            setTimeout(() => this.track.removeEventListener('click', swallow, { capture: true }), 80);
+            return;
+          }
           const delta = event.clientX - startX;
           const card = this.cardWidth();
           const position = startLeft / card;
           let index = Math.round(this.track.scrollLeft / card);
           if (Math.abs(delta) > 40) index = delta < 0 ? Math.ceil(position + 0.01) : Math.floor(position - 0.01);
           this.track.scrollTo({ left: Math.max(0, index) * card, behavior: this.behavior() });
-          const swallow = (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-          };
           this.track.addEventListener('click', swallow, { capture: true, once: true });
           setTimeout(() => this.track.removeEventListener('click', swallow, { capture: true }), 80);
         };

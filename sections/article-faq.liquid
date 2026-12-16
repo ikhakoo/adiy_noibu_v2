@@ -10,6 +10,9 @@
 {%- assign faqs = article.metafields.custom.faqs.value -%}
 {%- if faqs != blank and faqs.size > 0 -%}
   {% render 'section-style', section: section %}
+  {%- style -%}
+    #shopify-section-{{ section.id }} { --faq-max: {{ section.settings.text_max_width | default: 760 }}px; }
+  {%- endstyle -%}
 
   {%- liquid
     assign heading_tag = section.settings.heading_tag | default: 'h2'
@@ -84,6 +87,17 @@
     {
       "type": "header",
       "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "text_max_width",
+      "min": 600,
+      "max": 1400,
+      "step": 10,
+      "unit": "px",
+      "label": "Column width (desktop)",
+      "info": "Largest width of the FAQ; keep it equal to the post's Text column width so both line up (760).",
+      "default": 760
     },
     {
       "type": "range",

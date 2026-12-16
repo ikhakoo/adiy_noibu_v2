@@ -58,15 +58,34 @@
 .adiy-rte form input[type='submit']:focus-visible { outline: 2px solid var(--focus-color, var(--c-brand)); outline-offset: 2px; }
 
 /* ---------- main-article ---------- */
+/* Layout (a-diy.com): hero up to --art-hero-max wide, centred, edge to edge below that; text column starts
+   20px in at 1440 (1400px container, as on a-diy.com) and is capped at --art-text-max for line length
+   (settings hero_max_width / text_max_width). Gutters: 20 desktop, 90 tablet (750-989, a-diy.com), 15 phone. */
 .adiy-article {
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: var(--pad-top, 0px) 70px var(--pad-bottom, 0px);
+  --art-gutter: 20px;
+  padding: var(--pad-top, 0px) 0 var(--pad-bottom, 0px);
 }
-.adiy-article__breadcrumbs { margin: 24px 20px 20px; }
+.adiy-article__breadcrumbs,
+.adiy-article__header,
+.adiy-article__share,
+.adiy-article__content,
+.adiy-article__back,
+.adiy-article__comments {
+  max-width: var(--art-text-max, 760px);
+  margin-left: max(var(--art-gutter), calc((100% - 1400px) / 2));
+  margin-right: var(--art-gutter);
+}
+/* breadcrumbs and title keep the full 1400 container, as on a-diy.com; only the reading text is capped */
+.adiy-article__breadcrumbs,
+.adiy-article__header { max-width: 1400px; }
+@media screen and (min-width: 750px) and (max-width: 989px) {
+  .adiy-article { --art-gutter: 90px; }
+}
+.adiy-article__breadcrumbs { margin-top: 24px; margin-bottom: 20px; }
 /* Hero keeps the photo's own proportions (wireframe: padding-bottom from the image ratio, e.g. 1.5 or 1:1) */
 .adiy-article__hero {
-  margin: 0 20px;
+  max-width: var(--art-hero-max, 1300px);
+  margin: 0 auto;
   overflow: hidden;
   background: var(--c-line);
 }
@@ -75,7 +94,7 @@
   width: 100%;
   height: auto;
 }
-.adiy-article__header { margin: 50px 20px 20px; line-height: 14.4px; } /* Article c64: the date line box is 14.4 (12.8 phone) */
+.adiy-article__header { margin-top: 50px; margin-bottom: 20px; line-height: 14.4px; } /* Article c64: the date line box is 14.4 (12.8 phone) */
 .adiy-article__title {
   margin: 0 0 10px;
   font-size: 56px;
@@ -91,7 +110,7 @@
   letter-spacing: 1.3px;
   text-transform: uppercase;
 }
-.adiy-article__share { margin: 30px 20px 0; }
+.adiy-article__share { margin-top: 30px; margin-bottom: 0; }
 .adiy-share { position: relative; }
 .adiy-share__button {
   display: inline-flex;
@@ -109,9 +128,10 @@
 .adiy-share__button:hover { text-decoration: underline; }
 .adiy-share__button:focus-visible { outline: 2px solid var(--focus-color, var(--c-brand)); outline-offset: 2px; }
 .adiy-share__status { margin-left: 12px; font-size: 14px; color: var(--scheme-text); overflow-wrap: anywhere; user-select: all; }
-.adiy-article__content { margin: 15px 20px 30px; }
+.adiy-article__content { margin-top: 15px; margin-bottom: 30px; }
 .adiy-article__back {
-  margin: 50px 20px 32px;
+  margin-top: 50px;
+  margin-bottom: 32px;
   text-align: center;
 }
 .adiy-article__back a {
@@ -126,7 +146,7 @@
 .adiy-article__back-icon { display: inline-flex; transform: rotate(180deg); }
 
 /* Dawn comment form (only when the blog has comments enabled) */
-.adiy-article__comments { margin: 40px 20px; padding: 40px 0 0; border-top: 1px solid var(--scheme-line); }
+.adiy-article__comments { margin-top: 40px; margin-bottom: 40px; padding: 40px 0 0; border-top: 1px solid var(--scheme-line); }
 .adiy-article__comments h2 { font-size: 28px; line-height: 36.4px; font-weight: 600; color: var(--scheme-text); }
 .adiy-article__comments input,
 .adiy-article__comments textarea {
@@ -143,10 +163,15 @@
 .adiy-article__comments .adiy-form-error { color: var(--c-error); }
 
 /* ---------- article-faq ---------- */
+/* lines up with the post text column of main-article (setting text_max_width; gutters 20 / 90 tablet / 15 phone) */
 .adiy-article-faq {
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: var(--pad-top, 0) 90px var(--pad-bottom, 40px);
+  max-width: var(--faq-max, 760px);
+  margin-left: max(var(--art-gutter, 20px), calc((100% - 1400px) / 2));
+  margin-right: var(--art-gutter, 20px);
+  padding: var(--pad-top, 0) 0 var(--pad-bottom, 40px);
+}
+@media screen and (min-width: 750px) and (max-width: 989px) {
+  .adiy-article-faq { --art-gutter: 90px; }
 }
 .adiy-article-faq__heading {
   margin: 0 0 24px;
@@ -188,18 +213,14 @@
   .adiy-page--policy .adiy-page__inner { padding: 0 28px; }
   .adiy-page__title { margin: 0 0 30px; font-size: 34px; line-height: 44.2px; }
 
-  .adiy-article { padding: var(--pad-top, 0px) 13px var(--pad-bottom, 0px); }
+  /* phones (a-diy.com): hero edge to edge, text 15px in */
+  .adiy-article { --art-gutter: 15px; }
   /* top 28: the 80px phone header overlays the first 22px of main, so 16 left the crumbs touching the bar */
-  .adiy-article__breadcrumbs { margin: 28px 15px 12px; }
-  .adiy-article__hero { margin: 0; }
-  .adiy-article__header { margin: 44px 0 20px; padding: 0 15px; line-height: 12.8px; }
+  .adiy-article__breadcrumbs { margin-top: 28px; margin-bottom: 12px; }
+  .adiy-article__header { margin-top: 44px; line-height: 12.8px; }
   .adiy-article__title { font-size: 34px; line-height: 44.2px; }
-  .adiy-article__share { margin: 30px 0 0; padding: 0 15px; }
-  .adiy-article__content { margin: 15px 0 30px; padding: 0 15px; }
-  .adiy-article__back { margin: 50px 0 32px; }
-  .adiy-article__comments { margin: 40px 15px; }
 
-  .adiy-article-faq { padding: var(--pad-top, 0px) 28px var(--pad-bottom, 30px); }
+  .adiy-article-faq { --art-gutter: 15px; padding: var(--pad-top, 0px) 0 var(--pad-bottom, 30px); }
   .adiy-article-faq__heading { font-size: 28px; line-height: 36.4px; }
   .adiy-article-faq__q { font-size: 18px; line-height: 23.4px; }
 }
