@@ -22,6 +22,7 @@
   - columns_desktop 1-6, columns_mobile 1-2, or mobile_scroll (horizontal swipe row, 288px cards)
   - media_ratio auto | landscape (16:9) | wide (516x288) | portrait (2:3) | square | classic (406x284)
   - layout stacked (heading above the grid) | aside (heading, intro and grid left, aside_image photo right; RV best c193-c213)
+    | moments / tailored (stacked + a-diy.com product page parity: multicolumn--live-moments / --live-tailored)
   Blocks (block headings are title / title_tag; the section heading is heading / heading_tag):
           card (media image / video / icon / number, eyebrow, title, rating, text, list, tags, chip (chip_position media =
           badge on the photo, live city "Smart Choice"), note, button,
@@ -135,7 +136,7 @@
   {%- endif -%}
 {%- else -%}
 <div
-  class="section multicolumn scheme-{{ scheme }} multicolumn--{{ s.card_style }} multicolumn--{{ s.container }} multicolumn--m{{ cols_m }} multicolumn--{{ s.type_scale | default: 'default' }}{% if s.boxed %} multicolumn--boxed{% endif %}{% if s.card_border %} multicolumn--bordered{% endif %}{% if s.side_image %} multicolumn--side-image{% endif %}{% if s.layout == 'aside' %} multicolumn--aside{% endif %}{% if s.mobile_scroll %} multicolumn--scroll{% endif %}{% if s.card_style == 'split-panels' and s.panels_contained %} multicolumn--contained{% endif %}{% if s.heading_size == 'landing' %} multicolumn--heading-landing{% endif %}{% if s.phone_icon_grid and s.media_ratio == 'circle' %} multicolumn--phone-icons{% endif %}"
+  class="section multicolumn scheme-{{ scheme }} multicolumn--{{ s.card_style }} multicolumn--{{ s.container }} multicolumn--m{{ cols_m }} multicolumn--{{ s.type_scale | default: 'default' }}{% if s.boxed %} multicolumn--boxed{% endif %}{% if s.card_border %} multicolumn--bordered{% endif %}{% if s.side_image %} multicolumn--side-image{% endif %}{% if s.layout == 'aside' %} multicolumn--aside{% endif %}{% if s.mobile_scroll %} multicolumn--scroll{% endif %}{% if s.card_style == 'split-panels' and s.panels_contained %} multicolumn--contained{% endif %}{% if s.heading_size == 'landing' %} multicolumn--heading-landing{% endif %}{% if s.phone_icon_grid and s.media_ratio == 'circle' %} multicolumn--phone-icons{% endif %}{% if s.layout == 'moments' or s.layout == 'tailored' %} multicolumn--live-{{ s.layout }}{% endif %}"
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handle }}"
   {% endif %}
@@ -1030,10 +1031,18 @@
         {
           "value": "aside",
           "label": "Text and cards beside a photo"
+        },
+        {
+          "value": "moments",
+          "label": "Heading above, product page outdoor moments"
+        },
+        {
+          "value": "tailored",
+          "label": "Heading above, product page tailored cards"
         }
       ],
       "default": "stacked",
-      "info": "Beside a photo = heading, intro and a 2-column card grid on the left, a tall photo on the right; on phones the photo goes under the cards (RV 'Best deck for an RV'). Use White cards, 2 columns, left alignment and Width: Wide."
+      "info": "Beside a photo = heading, intro and a 2-column card grid on the left, a tall photo on the right; on phones the photo goes under the cards (RV 'Best deck for an RV'). Use White cards, 2 columns, left alignment, Width: Wide. Product page options match a-diy.com: outdoor moments = 2 per row at 750-1240px, swipe row kept in the page margins with cards centred on phones; tailored = 1 per row below 990px, image flush on top, text 85% wide."
     },
     {
       "type": "image_picker",

@@ -24,7 +24,10 @@
 -%}
 
 <div
-  class="section video-block{% if s.wide_frame %} video-block--wide{% endif %} scheme-{{ s.color_scheme | default: 'brand' }}"
+  class="section video-block{% if s.wide_frame %} video-block--wide{% endif %}{% if s.frame_height > 0 %} video-block--fixed{% endif %}{% if s.phone_gutter %} video-block--phone-gutter{% endif %} scheme-{{ s.color_scheme | default: 'brand' }}"
+  {% if s.frame_height > 0 %}
+    style="--video-frame-h: {{ s.frame_height }}px;"
+  {% endif %}
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handle }}"
   {% endif %}
@@ -256,6 +259,24 @@
       "id": "wide_frame",
       "label": "Wide video frame",
       "info": "Desktop: the video runs 20px from the screen edges (Deck kits, 1400px at a 1440px screen) instead of the page width (product pages, 1300px).",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "frame_height",
+      "label": "Video frame height (tablet and desktop)",
+      "info": "0 keeps the 1300 × 600 shape at every width. Any other value fixes the frame height from 750px up, as on a-diy.com product pages (600px at every width).",
+      "min": 0,
+      "max": 800,
+      "step": 10,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "checkbox",
+      "id": "phone_gutter",
+      "label": "Keep page margins on phones",
+      "info": "Phones: the video sits inside the 15px page margins in a 16:9 frame (a-diy.com product pages) instead of running edge to edge.",
       "default": false
     },
     {
