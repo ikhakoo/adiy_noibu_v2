@@ -2,12 +2,13 @@
 
 What to do in Shopify Admin before and when the new theme goes live. Nothing here is done by uploading the theme.
 Do every test on the preview (unpublished) theme first. Background: [README](../README.md).
+Store content written on 2026-12-15/16 (videos, media links, hero photos and alt text, SEO descriptions, copy fixes, deleted TEST articles) and how to undo it: [`CONTENT-CHECKLIST.md`](CONTENT-CHECKLIST.md), "Store content already written".
 The timed launch-day plan (exact mutations, order, rollback) is [`LAUNCH-RUNBOOK.md`](LAUNCH-RUNBOOK.md); the store content still missing is [`CONTENT-CHECKLIST.md`](CONTENT-CHECKLIST.md). Where these three files give a status, the runbook (most recent live check, 2026-12-15) wins.
 
 ## 1. Before the theme upload
 
 - [x] **Create the IMPORT definitions** (README §5): the 5 new metaobject types (`content_card`, `review`, `customer_video`, `faq_category`, `deck_size_extra`), the new `city_seo_state` fields, and the new product / page / collection (`custom.deck_size_extra`) metafield definitions (`deck_size_page` is at the 40-field maximum and is not changed). Templates bind some of them as dynamic sources. Run order and files: `wireframe/import/README.md`. **Done:** the 2026-12-15 store check found the entries (12 `faq_category`, 112 `review`, 15 `customer_video`, 37 `content_card`, 26 `deck_size_extra`, 50 `city_seo_state`). Their missing photos and videos are in the content checklist.
-- [ ] **Delete the 214 leftover files on the preview theme** (Dawn sections, snippets, assets and locales that are no longer in the repo; list: `wireframe/qa/reports/preview-leftover-files.txt`). They do not render, but they are still in the theme and would go live with it. Delete them at T-1 when the preview is reconciled with the repo (runbook B7): a full `shopify theme push` from a clean checkout **without** `--nodelete` removes every remote file that is not in the repo, or delete them in Online Store > Themes > Edit code. Not with the MCP `theme_commit` (runbook B3).
+- [ ] **Remove the 211 leftover Dawn files on the preview theme** (Dawn sections, snippets, assets and locales that are no longer in the repo; list: `wireframe/qa/reports/preview-leftover-files.txt`). They do not render, but they are still in the theme and would go live with it. Remove them at T-1 when the preview is reconciled with the repo (runbook B7), in one of two ways: a full `shopify theme push` from a clean checkout **without** `--nodelete` (it removes every remote file that is not in the repo), or `shopify theme push --unpublished` to a fresh unpublished theme that is then the one published. Not with the MCP `theme_commit` (runbook B3).
 
 - [ ] **Delete the 2 QA debug files on the preview theme**: `sections/qa-debug.liquid` and `templates/collection.qa-debug.json` (preview only, not in the repo; runbook B9). Discard, never commit, the stale pending edits in the Shopify MCP theme workspace, and never `theme_publish` via the MCP (runbook B3).
 
@@ -17,18 +18,18 @@ The timed launch-day plan (exact mutations, order, rollback) is [`LAUNCH-RUNBOOK
 - [x] **Logo for the Organization JSON-LD.** The header logo (`logo` = `Site_Logo.png`, set by build/media) is the fallback for Theme settings > SEO and structured data > Organization logo (`seo_org_logo`, left empty on purpose). Check on the preview after the B2 push that Organization and BlogPosting JSON-LD carry it (runbook B5).
 - [ ] **Header menus exist with the typed handles.** The header's right and phone menus are text settings holding a menu handle (README §2.6): Online Store > Navigation must have `a-diy-header-left`, `a-diy-header-right` and `a-diy-header-mobile`. A missing handle shows no links (right menu: the left menu is split instead).
 - [ ] **Affirm key.** Theme settings > Cart and delivery > Affirm public API key (`affirm_public_key`) uses the live site's public key by default. Keep Affirm's own cart-drawer app embed off (owner decision).
-- [ ] **Free shipping stays off.** Theme settings > Promotion and announcement > `free_shipping_threshold` blank (standard shipping $199; the free-shipping offer above $4,000 ends at the end of this month). SEO and structured data: `seo_ship_rate` 199, `seo_ship_excluded_regions` AK. If the theme goes live before the offer ends, Merchant Center may flag $199 (markup) vs $0 (checkout) until it ends (runbook B10).
-- [ ] **Promotion switch stays off.** Theme settings > Promotion and announcement > `promo_enabled` = off (the default). Turn it on only for a real sale with a matching discount code (README §6.9).
+- [ ] **Free shipping stays off.** Theme settings > Promotion and announcement > `free_shipping_threshold` blank (standard shipping $199; free shipping is an offer setting, off by default). SEO and structured data: `seo_ship_rate` 199, `seo_ship_excluded_regions` `AK,HI` (runbook B10).
+- [ ] **Promotion switch stays off.** Theme settings > Promotion and announcement > `promo_enabled` = off (the default). Turn it on only for a real sale with a matching discount code (README §6.9; runbook B11).
 
 ## 3. SEO descriptions
 
 `snippets/layout-head` uses the Admin "Search engine listing" description first, then the item's own text, then `custom.meta_description` (pages), then the shop description. Pages without their own description therefore all show the home page text ("Welcome to A-DIY – Our DIY Deck Kits are affordable…", live check 2026-12-15). Details: content checklist §21.
 
-- [ ] Home: Online Store > Preferences > Home page meta description. Cart, search and 404 (which have no SEO field of their own) use the same text.
+- [ ] Home: Online Store > Preferences > Home page meta description. Cart, search and 404 (which have no SEO field of their own) use the same text. The Admin API cannot write it: do it by hand.
 - [x] `deck-kits` collection: Products > Collections > Deck kits > Search engine listing. **Filled** ("Shop Professional Grade DIY Deck Kits…").
-- [ ] Blog: Online Store > Blog posts > Manage blogs > News > Search engine listing (empty).
-- [ ] Section-built pages with an empty page body: fill the Search engine listing description (or the page metafield `custom.meta_description`). Still empty: Partners, Deck vs Patio.
-- [ ] Out-of-date claims in existing descriptions (floating deck kits, mobile homes, why customers, about us): content checklist §21.5.
+- [x] Blog: Online Store > Blog posts > Manage blogs > News > Search engine listing. **Written** 2026-12-15.
+- [x] Section-built pages with an empty page body: Partners, Deck vs Patio, tracking, dc-ty-page, deposit terms and data-sharing descriptions **written** 2026-12-15.
+- [ ] Out-of-date claims in existing descriptions: "pre-cut", "patent-pending", "free shipping" and "$20/sqft" were removed from 10 descriptions on 2026-12-16; the rest is in content checklist §21.5.
 
 ## 4. Template assignments
 
@@ -49,7 +50,7 @@ Also check: the `deck-kit` collection (suffix `deck-kit-mac-version`) and one un
 
 The files below have unclear names. Each one is also used **by name** in the live (old) theme, so renaming it breaks the old theme, which is the rollback target. **When:** at T+1 hour, after the go/no-go, not before publishing. **How:** [`LAUNCH-RUNBOOK.md`](LAUNCH-RUNBOOK.md) §2 is the procedure (one `fileUpdate` for 14 images, the theme JSON edit and push in the same minute, the 3 videos renamed in Admin, rollback mutation). In short:
 
-1. Make sure the new theme is published and the go/no-go passed.
+1. Make sure the new theme is published and the go/no-go passed (15 images in all: 14 now, the unused Affirm financing logo after 7 days).
 2. Rename the images (`fileUpdate { id, filename }`) and, in the same minute, push the theme JSON with the new names to **every** reference (re-run the search below).
 3. Rename the 3 videos in Admin (Content > Files); the API cannot rename videos.
 4. Check the pages that use each file. Skip any file that a page, article or email uses by CDN URL.
@@ -97,7 +98,7 @@ The 10 feature icons (`fi_*.png` and `magnific_just-need-same-icons-…png`) wer
 
 ### 5b. Every file reference in the new theme (update all of them)
 
-Theme settings store a file by **name** (`shopify://shop_images/<name>` for images, `shopify://files/videos/<name>` for videos). When a file is renamed, every reference must get the new name in the same push, or that setting shows no image. No Liquid, CSS or JS file references a store file by name; the references are in templates, section groups and `config/settings_data.json`. Since build/media filled the empty media settings there are **167 files and 304 references** (2026-12-15), so the old per-file table was dropped: generate the list right before launch, because other branches still edit templates:
+Theme settings store a file by **name** (`shopify://shop_images/<name>` for images, `shopify://files/videos/<name>` for videos). When a file is renamed, every reference must get the new name in the same push, or that setting shows no image. No Liquid, CSS or JS file references a store file by name; the references are in templates, section groups and `config/settings_data.json`. There are **169 files and 364 references** (recounted at a50af09 with the command below), so the old per-file table was dropped: generate the list right before launch, because other branches still edit templates:
 
 ```bash
 grep -rnoE 'shopify://(shop_images|files/videos)/[^"]+' templates sections/*.json config/settings_data.json
@@ -107,17 +108,18 @@ Today the launch-batch files are referenced in `templates/product.json`, `produc
 
 ## 6. Order tracker worker (security, outside the theme)
 
-- [ ] **The worker owner must fix this before launch.** The A-DIY Hub (`order-hub`, /pages/tracking) now asks for the **order number only** (owner decision: no order email is asked for, sent or checked anywhere, not even in the browser). `https://adiy-order-tracker.a-diy.workers.dev/track?order=N` currently returns the customer's name, email, phone, items and PDFs for **any** order number, so anyone can step through order numbers and read other customers' details.
+- [ ] **The worker owner must fix this before launch: return shipping status only.** The A-DIY Hub (`order-hub`, /pages/tracking) now asks for the **order number only** (owner decision: no order email is asked for, sent or checked anywhere, not even in the browser). `https://adiy-order-tracker.a-diy.workers.dev/track?order=N` currently returns the customer's name, email, phone, items and PDFs for **any** order number, so anyone can step through order numbers and read other customers' details.
 - Needed on the worker: for an order-number-only lookup, return **shipping status only** (order status, dates, items and resource links), never personal details (name, email, phone, address); or require a server-side secret such as Shopify's order status token. Also rate-limit, restrict CORS to a-diy.com, and accept POST.
 - After the worker accepts POST, set the `order-hub` setting **Lookup request** (`request_method`) to POST, so the order number leaves the URL query string.
 
 ## 6b. Alaska (owner follow-up, store data)
 
-- [ ] A-DIY does not ship to or offer anything in Alaska (owner decision). The theme shows Alaska as "not served" with no link anywhere (state directory tile and search index, popular-state chips, nearby-state chips, ItemList JSON-LD). No template expects an Alaska page.
+- [ ] **Still to do:** keep the Alaska page unpublished (or delete it) and add the redirect below. A-DIY does not ship to or offer anything in Alaska (owner decision). The theme shows Alaska as "not served" with no link anywhere (state directory tile and search index, popular-state chips, nearby-state chips, ItemList JSON-LD). No template expects an Alaska page.
 - The page `deck-builders-alaska` (/pages/deck-builders-alaska) still exists in the store but is **unpublished** (2026-12-15 check), and Alaska is not in the `popular-states` menu or any `state_seo.nearby_states` list. Left: an optional URL redirect (Online Store > Navigation > URL redirects, /pages/deck-builders-alaska → /pages/deck-builders-near-me) so old links do not 404. Owner's call; the theme does not touch store data. The list of states not served is Theme settings > Cart and delivery > `states_not_served` (default "Alaska").
 
 ## 7. Test checkouts on the preview theme
 
+- [ ] One **standard** checkout on a main kit (`product`).
 - [ ] One **Pay in 4** checkout on a split-payments product (`product.split-payments`, selling plans from the adiy-payment-plans app).
 - [ ] One **reserve** checkout: the $250 deposit product (`product.250-products`, product listed in `reserve_products`). Check the delivery month and the deck price shown.
 - [ ] One **split** payment checkout with another plan (the site copy mentions 4, 6 or 8 payments).
