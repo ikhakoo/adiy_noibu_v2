@@ -1,0 +1,65 @@
+{% comment %}
+  json-ld-hours: turns an hours setting into a JSON array of schema.org OpeningHoursSpecification (no <script> tag).
+  Used by: snippets/json-ld-organization (contactPoint.hoursAvailable, setting seo_support_hours) and
+  snippets/json-ld-local-business (openingHoursSpecification, setting seo_local_hours).
+  Depends on: nothing.
+
+  Accepts:
+  - text {string} one rule per line: two-letter day codes, comma separated, a space, then HH:MM-HH:MM.
+    Example: "Mo,Tu,We,Th,Fr 09:00-17:00" (one line per different time range). Codes: Mo Tu We Th Fr Sa Su.
+  Lines that do not parse (no time range, no known day) are skipped; nothing is output when no line parses, so callers
+  should capture the output and test it for blank.
+
+  Usage: {% capture hours_json %}{% render 'json-ld-hours', text: settings.seo_support_hours %}{% endcapture %}
+{% endcomment %}
+{%- liquid
+  assign day_codes = 'mo,tu,we,th,fr,sa,su' | split: ','
+  assign day_names = 'Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday' | split: ','
+  assign rules = text | strip | newline_to_br | split: '<br />'
+  assign hours_json = ''
+  for rule in rules
+    assign rule_parts = rule | strip | split: ' '
+    if rule_parts.size < 2
+      continue
+    endif
+    assign time_range = rule_parts | last | split: '-'
+    if time_range.size != 2
+      continue
+    endif
+    assign opens = time_range[0] | strip
+    assign closes = time_range[1] | strip
+    unless opens contains ':' and closes contains ':'
+      continue
+    endunless
+    assign days = ''
+    assign codes = rule_parts | first | downcase | split: ','
+    for code in codes
+      assign code = code | strip
+      for known in day_codes
+        if known == code
+          if days != blank
+            assign days = days | append: ','
+          endif
+          assign days = days | append: day_names[forloop.index0]
+        endif
+      endfor
+    endfor
+    if days == blank
+      continue
+    endif
+    capture spec
+      echo '{"@type":"OpeningHoursSpecification","dayOfWeek":'
+      echo days | split: ',' | json
+      echo ',"opens":'
+      echo opens | json
+      echo ',"closes":'
+      echo closes | json
+      echo '}'
+    endcapture
+    if hours_json != blank
+      assign hours_json = hours_json | append: ','
+    endif
+    assign hours_json = hours_json | append: spec
+  endfor
+-%}
+{%- if hours_json != blank -%}[{{ hours_json }}]{%- endif -%}

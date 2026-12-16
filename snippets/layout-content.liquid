@@ -1,11 +1,14 @@
 {% comment %}
-  layout-content: prints the rendered template (content_for_layout) with at most ONE FAQPage and ONE ItemList
-  JSON-LD block. FAQPage comes only from snippets/json-ld-faq (`data-adiy-faqpage`), ItemList only from
-  snippets/json-ld-itemlist (`data-adiy-itemlist`). Sections cannot see each other, so this layout-level pass is
-  the guard: the first block of each kind is kept, later ones become inert `type="text/plain"` scripts
-  (ignored by search engines).
+  layout-content: prints the rendered template (content_for_layout) with at most ONE FAQPage, ONE ItemList, ONE
+  BreadcrumbList and ONE VideoObject list JSON-LD block. FAQPage comes only from snippets/json-ld-faq (`data-adiy-faqpage`),
+  ItemList only from snippets/json-ld-itemlist (`data-adiy-itemlist`), BreadcrumbList only from snippets/json-ld-breadcrumbs
+  (`data-adiy-breadcrumbs`), VideoObject only from snippets/json-ld-video (`data-adiy-videos`). Sections cannot see each
+  other, so this layout-level pass is the guard: the first block of each kind is kept, later ones become inert
+  `type="text/plain"` scripts (ignored by search engines).
+  Breadcrumb fallback (theme setting seo_breadcrumbs_auto, on by default): on collection, page and blog pages whose
+  sections output no BreadcrumbList, it appends Home > title from snippets/json-ld-breadcrumbs (live has a trail there).
   Used by: layout/theme.liquid, layout/theme.landing.liquid.
-  Depends on: snippets/json-ld-faq, snippets/json-ld-itemlist (marker attributes).
+  Depends on: snippets/json-ld-faq, json-ld-itemlist, json-ld-breadcrumbs, json-ld-video (marker attributes).
 
   Usage (the layout prints the literal {{ content_for_layout }}, which Shopify checks for on upload):
     {%- capture adiy_content -%}{{ content_for_layout }}{%- endcapture -%}
@@ -13,7 +16,7 @@
 {% endcomment %}
 {%- liquid
   assign out = html
-  assign markers = 'faqpage,itemlist' | split: ','
+  assign markers = 'faqpage,itemlist,breadcrumbs,videos' | split: ','
   for marker in markers
     assign ld_open = '<script type="application/ld+json" data-adiy-' | append: marker | append: '>'
     assign parts = out | split: ld_open
@@ -24,4 +27,13 @@
     endif
   endfor
   echo out
+
+  if settings.seo_breadcrumbs_auto
+    unless out contains '<script type="application/ld+json" data-adiy-breadcrumbs>'
+      case request.page_type
+        when 'collection', 'page', 'blog'
+          render 'json-ld-breadcrumbs'
+      endcase
+    endunless
+  endif
 -%}
