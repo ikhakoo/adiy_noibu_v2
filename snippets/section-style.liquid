@@ -7,6 +7,9 @@
   - padding_top, padding_bottom {range px} desktop padding (default: token --pad-s, 36px)
   - padding_top_mobile, padding_bottom_mobile {range px} optional; otherwise mobile = 75% of desktop (wireframe ratio 36/27)
   - padding_mobile_auto {checkbox} optional; when true the two phone values are ignored and mobile = 75% of desktop
+  - fluid_scale {checkbox} optional; when true the desktop padding scales with the screen width like a-diy.com's
+    1920px-frame pages (Financing): clamp(phone value, desktop / 1920 x 100vw, desktop value). The section's own
+    CSS sizes its `.is-fluid` type and media.
   - color_scheme {select} white | surface | brand-soft | brand | ink: NOT printed here. The scheme variables live in
     assets/adiy-tokens.css as classes; the section root carries `scheme-{{ section.settings.color_scheme }}`
     (see README "Section conventions"), so nested elements can switch scheme too.
@@ -42,8 +45,13 @@
 {%- if has_top or has_bottom -%}
   {%- style -%}
     #shopify-section-{{ section.id }} {
-      {%- if has_top %} --pad-top: {{ s.padding_top }}px;{% endif -%}
-      {%- if has_bottom %} --pad-bottom: {{ s.padding_bottom }}px;{% endif %}
+      {%- if s.fluid_scale == true -%}
+        {%- if has_top %} --pad-top: clamp({{ s.padding_top | at_most: top_mobile }}px, {{ s.padding_top | divided_by: 19.2 | round: 3 }}vw, {{ s.padding_top }}px);{% endif -%}
+        {%- if has_bottom %} --pad-bottom: clamp({{ s.padding_bottom | at_most: bottom_mobile }}px, {{ s.padding_bottom | divided_by: 19.2 | round: 3 }}vw, {{ s.padding_bottom }}px);{% endif %}
+      {%- else -%}
+        {%- if has_top %} --pad-top: {{ s.padding_top }}px;{% endif -%}
+        {%- if has_bottom %} --pad-bottom: {{ s.padding_bottom }}px;{% endif %}
+      {%- endif %}
     }
     @media screen and (max-width: 749px) {
       #shopify-section-{{ section.id }} {

@@ -65,7 +65,7 @@
   endif
 -%}
 
-<div class="steps steps--{{ layout }} steps--{{ ss.align | default: 'center' }} steps--{{ ss.type_scale | default: 'default' }}{% if ss.boxed %} steps--boxed{% endif %} scheme-{{ ss.color_scheme }}" style="--steps-cols: {{ ss.columns }}" {% if ss.anchor_id != blank %}id="{{ ss.anchor_id | handle }}"{% endif %}>
+<div class="steps steps--{{ layout }} steps--{{ ss.align | default: 'center' }} steps--{{ ss.type_scale | default: 'default' }}{% if ss.boxed %} steps--boxed{% endif %}{% if ss.fluid_scale %} is-fluid{% endif %} scheme-{{ ss.color_scheme }}" style="--steps-cols: {{ ss.columns }}" {% if ss.anchor_id != blank %}id="{{ ss.anchor_id | handle }}"{% endif %}>
   <div class="steps__inner">
     {%- capture eyebrow -%}{%- render 'deck-tokens', text: ss.eyebrow, ds: ds, dm: dm -%}{%- endcapture -%}
     {%- capture heading -%}{%- render 'deck-tokens', text: ss.heading, ds: ds, dm: dm -%}{%- endcapture -%}
@@ -208,6 +208,7 @@
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 112 },
     { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "info": "Phone px.", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 72 },
     { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (phone)", "info": "Phone px.", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 72 },
+    { "type": "checkbox", "id": "fluid_scale", "label": "Scale with screen width", "default": false, "info": "Padding (from phone value up to the desktop value at 1920 px) and Heading and intro text, 3 cards per row below 1200 px, 40 px side margin follow the screen width, as on a-diy.com/pages/financing. Off keeps the fixed desktop sizes." },
     { "type": "header", "content": "Style" },
     { "type": "select", "id": "button_size", "label": "Button size", "options": [ { "value": "default", "label": "Standard, 47 px" }, { "value": "caps", "label": "Caps, 53 px" }, { "value": "caps_spaced", "label": "Caps, extra letter spacing, 51 px" }, { "value": "caps_square", "label": "Caps, square corners, 53 px" }, { "value": "caps_square_s", "label": "Caps, square corners, small, 48 px" }, { "value": "pill_l", "label": "Pill, large, 54 px" }, { "value": "pill_l_caps", "label": "Pill, large caps, 56 px" }, { "value": "pill_xl", "label": "Pill, extra large, 58 px" }, { "value": "pill_m", "label": "Pill, medium, 53 px" }, { "value": "text_l", "label": "Standard, large text, 47 px" }, { "value": "text_s", "label": "Standard, small text, 47 px" }, { "value": "wide", "label": "Wide, 54 px" } ], "default": "default", "info": "Button size; colour is per button; text links and card buttons keep their size. Caps: State, City (spaced: State comparison). Square caps: material, size (small: cross-links). Pill large: Financing, RV (caps: RV steps). Pill XL / medium: Deck vs Patio. Large / small text: Why A-DIY / About. Wide: Contact." },
     { "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Section background from the palette.", "default": "white",

@@ -134,8 +134,13 @@
     </div>
   {%- endif -%}
 {%- else -%}
+{%- if s.heading_gap > 0 -%}
+  {%- style -%}
+    #shopify-section-{{ section.id }} .multicolumn__heading { margin-bottom: {{ s.heading_gap }}px; }
+  {%- endstyle -%}
+{%- endif -%}
 <div
-  class="section multicolumn scheme-{{ scheme }} multicolumn--{{ s.card_style }} multicolumn--{{ s.container }} multicolumn--m{{ cols_m }} multicolumn--{{ s.type_scale | default: 'default' }}{% if s.boxed %} multicolumn--boxed{% endif %}{% if s.card_border %} multicolumn--bordered{% endif %}{% if s.side_image %} multicolumn--side-image{% endif %}{% if s.layout == 'aside' %} multicolumn--aside{% endif %}{% if s.mobile_scroll %} multicolumn--scroll{% endif %}{% if s.card_style == 'split-panels' and s.panels_contained %} multicolumn--contained{% endif %}{% if s.heading_size == 'landing' %} multicolumn--heading-landing{% endif %}{% if s.phone_icon_grid and s.media_ratio == 'circle' %} multicolumn--phone-icons{% endif %}"
+  class="section multicolumn scheme-{{ scheme }} multicolumn--{{ s.card_style }} multicolumn--{{ s.container }} multicolumn--m{{ cols_m }} multicolumn--{{ s.type_scale | default: 'default' }}{% if s.boxed %} multicolumn--boxed{% endif %}{% if s.card_border %} multicolumn--bordered{% endif %}{% if s.side_image %} multicolumn--side-image{% endif %}{% if s.layout == 'aside' %} multicolumn--aside{% endif %}{% if s.mobile_scroll %} multicolumn--scroll{% endif %}{% if s.card_style == 'split-panels' and s.panels_contained %} multicolumn--contained{% endif %}{% if s.heading_size == 'landing' %} multicolumn--heading-landing{% endif %}{% if s.phone_icon_grid and s.media_ratio == 'circle' %} multicolumn--phone-icons{% endif %}{% if s.fluid_scale %} is-fluid{% endif %}"
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handle }}"
   {% endif %}
@@ -987,13 +992,14 @@
           "value": "xl",
           "label": "Brand titles (26 px)"
         },
+
         {
           "value": "review",
           "label": "Reviews (14 px quotes)"
         }
       ],
       "default": "default",
-      "info": "Compact: smaller headings and text (partner, landing pages). Medium: 24 px titles, 16 px text (Still deciding?). Large: 28 px titles, 18 px text (deck-type, State, Consultation). Brand titles: 26 px green titles, 17 px text, 20 px intro (Financing ways). Reviews: 14 px grey quote, 13 px bold name, 11 px eyebrow (How to build stories)."
+      "info": "Compact: smaller headings and text (partner, landing pages). Medium: 24 px titles, 16 px text (Still deciding?). Large: 28 px titles, 18 px text (deck-type, State, Consultation). Brand titles: 26 px green titles, 17 px text, 20 px intro. (Financing ways). Reviews: 14 px grey quote, 13 px bold name, 11 px eyebrow (How to build stories)."
     },
     {
       "type": "checkbox",
@@ -1051,6 +1057,17 @@
     },
     {
       "type": "range",
+      "id": "heading_gap",
+      "label": "Space under the heading",
+      "info": "Space between the section heading and the cards, desktop and phone. 0 = the card style's default (30 px for most). Consultation uses 70 px, as on a-diy.com.",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
       "id": "padding_top",
       "label": "Top padding (desktop)",
       "min": 0,
@@ -1093,6 +1110,7 @@
       "default": 28,
       "info": "Space below the section on phones."
     },
+    { "type": "checkbox", "id": "fluid_scale", "label": "Scale with screen width", "default": false, "info": "Padding (from the phone value up to the desktop value at 1920 px), heading and intro text follow the screen width, with 2 cards per row from 750 to 1199 px, as on a-diy.com/pages/financing. Off keeps the fixed desktop sizes." },
     {
       "type": "header",
       "content": "Style"
