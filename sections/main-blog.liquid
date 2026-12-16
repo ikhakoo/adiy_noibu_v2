@@ -73,9 +73,31 @@
             {%- endif -%}
             <div class="adiy-blog-card__body">
               <{{ card_heading_tag }} class="adiy-blog-card__title">
-                {%- comment -%} Card title shortened as drawn (Blog: truncate 50 = 47 characters + "..."); the link keeps the full title for screen readers {%- endcomment -%}
+                {%- comment -%} Card title shortened as drawn (Blog: truncate 50 = at most 47 characters + "..."), cut after the last whole word (and before an unclosed "("), so the visible words stay a prefix of the link's full-title name (WCAG 2.5.3) {%- endcomment -%}
                 {%- if section.settings.title_chars > 0 and article.title.size > section.settings.title_chars -%}
-                  <a href="{{ article.url }}" class="adiy-blog-card__link" aria-label="{{ article.title | escape }}">{{ article.title | truncate: section.settings.title_chars | escape }}</a>
+                  {%- liquid
+                    assign title_cut = section.settings.title_chars | minus: 2
+                    assign title_short = article.title | slice: 0, title_cut
+                    assign title_end = title_short | slice: -1, 1
+                    if title_end != ' '
+                      assign title_last = title_short | split: ' ' | last
+                      assign title_keep = title_short.size | minus: title_last.size
+                      if title_keep > 0
+                        assign title_short = title_short | slice: 0, title_keep
+                      endif
+                    endif
+                    if title_short contains '('
+                      assign title_tail = title_short | split: '(' | last
+                      unless title_tail contains ')'
+                        assign title_keep = title_short.size | minus: title_tail.size | minus: 1
+                        if title_keep > 0
+                          assign title_short = title_short | slice: 0, title_keep
+                        endif
+                      endunless
+                    endif
+                    assign title_short = title_short | rstrip
+                  -%}
+                  <a href="{{ article.url }}" class="adiy-blog-card__link" aria-label="{{ article.title | escape }}">{{ title_short | escape }}...</a>
                 {%- else -%}
                   <a href="{{ article.url }}" class="adiy-blog-card__link">{{ article.title | escape }}</a>
                 {%- endif -%}
@@ -199,7 +221,7 @@
       "max": 100,
       "step": 5,
       "label": "Post title length (characters)",
-      "info": "Longer titles are cut and end in \"...\" on the cards. 0 shows the whole title. The article page always shows the whole title.",
+      "info": "Longer titles are cut after the last whole word and end in \"...\" on the cards. 0 shows the whole title. The article page always shows the whole title.",
       "default": 0
     },
     {
