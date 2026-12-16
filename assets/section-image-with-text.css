@@ -690,10 +690,20 @@ p.iwt__icon-label, h3.iwt__icon-label, h4.iwt__icon-label { margin-top: 0; }
   :is(.iwt--split, .iwt--card):not(.iwt--compact-banner) .iwt__buttons { flex-wrap: wrap; align-self: stretch; }
   :is(.iwt--split, .iwt--card):not(.iwt--compact-banner) .iwt__buttons .iwt__btn:is(:not(.btn--sized), .btn--size-std_s) { width: auto; flex: 1 1 200px; max-width: 264px; }
 }
-/* compact banner at 750-767: the text column (353px) was 5px narrower than its nowrap CTA */
+/* compact banner on tablets (a-diy.com sdp-crosslink): 990-1439 the card keeps 40px page gutters; 750-989 it stacks
+   like the phone card (16:7 photo over the copy, button below it at its own width) inside 24px gutters */
+@media screen and (min-width: 990px) and (max-width: 1439px) {
+  .iwt--compact-banner .iwt__wrap { padding-inline: 40px; }
+}
 @media screen and (min-width: 750px) and (max-width: 989px) {
+  .iwt--compact-banner .iwt__wrap { padding-inline: 24px; }
   .iwt--compact-banner .iwt__grid,
-  .iwt--compact-banner.iwt--media-right .iwt__grid { grid-template-columns: 295px minmax(0, 1fr); }
+  .iwt--compact-banner.iwt--media-left .iwt__grid,
+  .iwt--compact-banner.iwt--media-right .iwt__grid { display: flex; flex-direction: column; }
+  .iwt--compact-banner .iwt__media { aspect-ratio: 16 / 7; min-height: 0; }
+  .iwt--compact-banner .iwt__content,
+  .iwt--compact-banner.iwt--align-center .iwt__content { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; }
+  .iwt--compact-banner .iwt__copy { flex: none; align-self: stretch; }
   .iwt--compact-banner .iwt__buttons .iwt__btn { max-width: 100%; white-space: normal; text-align: center; }
 }
 
@@ -906,4 +916,37 @@ p.iwt__icon-label, h3.iwt__icon-label, h4.iwt__icon-label { margin-top: 0; }
   .iwt--tablet-stack .iwt__buttons,
   .iwt--tablet-stack.iwt--align-left .iwt__buttons { flex-direction: column; align-items: center; }
   .iwt.iwt--tablet-stack.iwt--buttons-half .iwt__buttons .iwt__btn.iwt__btn.iwt__btn { flex: none; padding: 10px; }
+}
+
+/* ---- Tablets (a-diy.com .affirm-sec at 750-989 / 990-1300; 390 and 1440 render unchanged) ---- */
+/* finance band body: live keeps the paragraph at 18/32.4, normal tracking, on every width up to 1300 (4 lines at
+   1024, 9 in the narrow stacked column at 768) */
+@media screen and (min-width: 750px) and (max-width: 1300px) {
+  .iwt--card.iwt--ratio-natural .iwt__text--body,
+  .iwt--card.iwt--ratio-natural .iwt__text--body p { font-size: 18px; line-height: 32.4px; letter-spacing: normal; }
+}
+/* finance band at 750-989: text above the logos in one centred column a third of the card wide (live Dawn
+   grid--3-col-tablet item: 33.33% - 5.33px), 20px apart; eyebrow and heading stay left-aligned, body centred */
+@media screen and (min-width: 750px) and (max-width: 989px) {
+  .iwt--card.iwt--ratio-natural .iwt__grid,
+  .iwt--card.iwt--ratio-natural.iwt--media-left .iwt__grid,
+  .iwt--card.iwt--ratio-natural.iwt--media-right .iwt__grid { flex-direction: column-reverse; justify-content: center; align-items: center; gap: 20px; }
+  .iwt--card.iwt--ratio-natural .iwt__media,
+  .iwt--card.iwt--ratio-natural .iwt__content { flex: none; width: calc(33.333% - 5.333px); max-width: 100%; }
+  .iwt--card.iwt--ratio-natural .iwt__content,
+  .iwt--card.iwt--ratio-natural.iwt--align-center .iwt__content,
+  .iwt--card.iwt--ratio-natural.iwt--align-left .iwt__content { justify-content: center; align-items: center; padding: 0; }
+  .iwt--card.iwt--ratio-natural .iwt__eyebrow,
+  .iwt--card.iwt--ratio-natural .iwt__heading { align-self: stretch; text-align: left; }
+  .iwt--card.iwt--ratio-natural .iwt__text--body { text-align: center; }
+}
+
+/* Split + "Stack on tablets" (State diagrams / engineering, a-diy.com .ss-diagrams / .ss-eng at 750-989):
+   24px gutters, media first at full width (4:3 when it fills its box), text left-aligned under it */
+@media screen and (min-width: 750px) and (max-width: 989px) {
+  .iwt--split.iwt--tablet-stack .iwt__wrap { padding-inline: 24px; }
+  .iwt--split.iwt--tablet-stack:not(.iwt--fit-contain) .iwt__media { height: auto; min-height: 0; aspect-ratio: 4 / 3; }
+  .iwt--split.iwt--tablet-stack .iwt__content,
+  .iwt--split.iwt--tablet-stack.iwt--align-center .iwt__content { align-items: stretch; padding: 0; text-align: left; }
+  .iwt--split.iwt--tablet-stack .iwt__buttons { align-items: flex-start; }
 }
