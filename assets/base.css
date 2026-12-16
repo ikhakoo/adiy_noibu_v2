@@ -3,7 +3,7 @@
   Loaded by snippets/layout-head after assets/adiy-tokens.css. Contents:
   1. Dawn base rules still needed by the kept Dawn modules (cart, product form, search, facets, cards, fields).
      Colours come from the Dawn scheme triplets printed by snippets/head-styles (palette values only).
-     Removed: Dawn "hover elements" lift/3d effects (setting dropped) and the reveal stagger.
+     Removed: Dawn "hover elements" lift/3d effects (setting dropped). Reveal on scroll: see "Animations" below.
   2. A-DIY layer (end of file): document base, typography, containers, sections, focus ring, reduced motion,
      and the shared components used by core snippets (button, icon, stars, breadcrumbs, section-heading,
      placeholders). Only var(--…) from assets/adiy-tokens.css — no colour literals.
@@ -1627,25 +1627,85 @@ input[type='checkbox'] {
 
 @media (prefers-reduced-motion: no-preference) {
   /*
-    A-DIY reveal (interactions I-67, StyleFade): only sections whose top is below the viewport when
-    assets/animations.js sets up are hidden (--offscreen); they fade in and rise 20px over 600ms
-    cubic-bezier(0,0,.3,1) once (--revealed). Sections visible at load never animate, so there is no
-    flash of hidden content above the fold. No stagger.
+    Reveal on scroll (Theme settings > Layout > Animations). <html data-reveal> is printed by the layouts when the
+    setting is on (never in the theme editor). Timing: --dur-reveal 600ms, --ease-reveal cubic-bezier(0,0,.3,1),
+    --reveal-distance 20px (adiy-tokens.css), the same as a-diy.com (Dawn slideIn / fadeIn).
+
+    data-reveal="live" (default, "Like a-diy.com"): measured on a-diy.com, only these move; every other section is
+    still. They animate on page load when on screen (CSS alone: no hidden content without JS, no layout shift:
+    transform + opacity only); assets/animations.js pauses the ones below the fold (.reveal--offscreen) and replays
+    them when they scroll in, then marks them .reveal--done (animation dropped, so no transform is left behind).
+      banner (image-banner): text block slides in, image fades in;
+      image with text: the card / each row slides in (Dawn image-with-text, multirow);
+      rich text: heading, text, buttons slide in one after another (--reveal-stagger, Dawn data-cascade);
+      product page: summary slides in, gallery fades in (Dawn main-product);
+      blog post: image and title fade in, share, body and back link slide in (Dawn main-article);
+      kept Dawn sections that print .scroll-trigger.animate--slide-in / --fade-in (collection, search, list pages).
   */
-  .scroll-trigger.scroll-trigger--offscreen.animate--fade-in,
-  .scroll-trigger.scroll-trigger--offscreen.animate--slide-in {
+  html[data-reveal='live'] #MainContent :is(
+      .section-image-banner .image-banner__inner,
+      .section-image-with-text .iwt:not(.iwt--rows) > .iwt__wrap,
+      .section-image-with-text .iwt__row,
+      .section--rich-text .rich-text__content > *,
+      .section-main-product .pdp__info,
+      .section-main-article :is(.adiy-article__share, .adiy-article__content, .adiy-article__back),
+      .scroll-trigger.animate--slide-in
+    ) {
+    animation: slideIn var(--dur-reveal) var(--ease-reveal) both;
+    animation-delay: calc(var(--reveal-order, 0) * var(--reveal-stagger, 75ms));
+  }
+
+  html[data-reveal='live'] #MainContent :is(
+      .section-image-banner :is(.image-banner__media, .image-banner__slides),
+      .section-main-product .pdp__media,
+      .section-main-article :is(.adiy-article__hero, .adiy-article__header),
+      .scroll-trigger.animate--fade-in
+    ) {
+    animation: fadeIn var(--dur-reveal) var(--ease-reveal) both;
+  }
+
+  html[data-reveal='live'] #MainContent .section--rich-text .rich-text__content > :nth-child(1) { --reveal-order: 1; }
+  html[data-reveal='live'] #MainContent .section--rich-text .rich-text__content > :nth-child(2) { --reveal-order: 2; }
+  html[data-reveal='live'] #MainContent .section--rich-text .rich-text__content > :nth-child(3) { --reveal-order: 3; }
+  html[data-reveal='live'] #MainContent .section--rich-text .rich-text__content > :nth-child(4) { --reveal-order: 4; }
+  html[data-reveal='live'] #MainContent .section--rich-text .rich-text__content > :nth-child(n + 5) { --reveal-order: 5; }
+
+  /* below the fold until it scrolls in (assets/animations.js); kept at opacity .01 like Dawn so it still takes space */
+  html[data-reveal='live'] #MainContent .reveal--offscreen {
+    opacity: 0.01;
+    animation: none !important;
+  }
+
+  /* done, cancelled by a re-render (product-info.js, facets.js), or inside a phone slider (Dawn: sliders never animate) */
+  html[data-reveal] #MainContent :is(.reveal--done, .scroll-trigger--cancel) {
+    animation: none !important;
+  }
+
+  @media screen and (max-width: 989px) {
+    html[data-reveal='live'] #MainContent .slider.slider--mobile .scroll-trigger {
+      animation: none !important;
+    }
+  }
+
+  /*
+    data-reveal="sections" ("Every section"): assets/animations.js tags each section of <main> as a whole. Only
+    sections whose top is below the viewport at load are hidden (--offscreen); they rise once (--revealed).
+    Sections on screen at load never animate.
+  */
+  html[data-reveal='sections'] .scroll-trigger.scroll-trigger--offscreen.animate--fade-in,
+  html[data-reveal='sections'] .scroll-trigger.scroll-trigger--offscreen.animate--slide-in {
     opacity: 0.01;
   }
 
-  .scroll-trigger.scroll-trigger--offscreen.animate--slide-in {
+  html[data-reveal='sections'] .scroll-trigger.scroll-trigger--offscreen.animate--slide-in {
     transform: translateY(var(--reveal-distance, 2rem));
   }
 
-  .scroll-trigger.scroll-trigger--revealed.animate--fade-in {
+  html[data-reveal='sections'] .scroll-trigger.scroll-trigger--revealed.animate--fade-in {
     animation: var(--animation-fade-in);
   }
 
-  .scroll-trigger.scroll-trigger--revealed.animate--slide-in {
+  html[data-reveal='sections'] .scroll-trigger.scroll-trigger--revealed.animate--slide-in {
     animation: var(--animation-slide-in);
   }
 
