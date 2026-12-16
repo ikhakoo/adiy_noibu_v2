@@ -40,6 +40,18 @@
   color: var(--scheme-text, var(--c-text));
 }
 .rich-text__heading--display { font-size: 56px; line-height: 72.8px; font-weight: 700; }
+.rich-text__heading--regular { font-weight: 400; }
+/* Heading width "Full width, centred" (deck-type titles, a-diy.com 56/400 centred, 1400 wide at 1440): the column opens to
+   the band width for the heading only; other blocks keep the Text width. Boxed band: 50 px into its side margins = the
+   20 px page gutter (phones: the box edge already is). */
+.rich-text__content:has(> .rich-text__heading--band) { max-width: none; }
+.rich-text__content:has(> .rich-text__heading--band) > :not(.rich-text__heading--band) { max-width: 780px; }
+.rich-text--w900 .rich-text__content:has(> .rich-text__heading--band) > :not(.rich-text__heading--band) { max-width: 900px; }
+.rich-text--w1152 .rich-text__content:has(> .rich-text__heading--band) > :not(.rich-text__heading--band) { max-width: 1152px; }
+.rich-text__heading--band { align-self: stretch; text-align: center; }
+@media screen and (min-width: 750px) {
+  .rich-text--boxed .rich-text__heading--band { margin-inline: -50px; }
+}
 .rich-text__content > * + * { margin-top: 20px; }
 .rich-text__content > .rich-text__buttons { margin-top: 40px; }
 /* a buttons-only band (Why A-DIY 'Chat With Design Consultant'): no top margin, the section padding alone (a-diy.com 20/20) */
@@ -67,6 +79,8 @@
 .rich-text__quote {
   margin: 0;
   padding: 0;
+  border: 0; /* base.css blockquote: no left rule or italics (a-diy.com State quote is upright 600) */
+  font-style: normal;
 }
 .rich-text__quote p {
   margin: 0;
@@ -78,6 +92,8 @@
 }
 .rich-text__quote p::before { content: '\201C'; }
 .rich-text__quote p::after { content: '\201D'; }
+.rich-text__quote--own-marks p::before,
+.rich-text__quote--own-marks p::after { content: none; }
 .rich-text__quote cite {
   display: block;
   margin-top: 20px;

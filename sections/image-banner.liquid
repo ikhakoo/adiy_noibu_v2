@@ -25,6 +25,7 @@
     --ib-height-m: {{ section.settings.height_mobile }}px;
     --ib-stack-h: {{ section.settings.stack_media_height_mobile | default: 320 }}px;
     --ib-overlay: {{ section.settings.overlay_opacity | divided_by: 100.0 }};
+    --ib-veil-m: {{ section.settings.overlay_opacity_mobile | default: 0 | divided_by: 100.0 }};
     --ib-h1: {{ section.settings.heading_size }}px;
     --ib-h1-m: {{ section.settings.heading_size_mobile }}px;
     {%- if section.settings.content_width > 0 %}
@@ -73,7 +74,7 @@
 -%}
 
 <div
-  class="image-banner image-banner--{{ s.layout }} image-banner--align-{{ s.text_align }} image-banner--v-{{ s.content_position }} scheme-{{ s.color_scheme }}{% if s.overlap_header %} image-banner--overlap{% elsif s.overlap_header_mobile %} image-banner--overlap-mobile{% endif %}{% if s.content_position_mobile != blank and s.content_position_mobile != 'inherit' %} image-banner--m-v-{{ s.content_position_mobile }}{% endif %}{% if has_phone_slides %} image-banner--has-slides{% endif %}{% if s.text_tone == 'dark' %} image-banner--dark-text{% endif %}{% if s.center_mobile %} image-banner--center-mobile{% endif %}{% if s.heading_underline %} image-banner--underline{% endif %}{% if s.stack_mobile %} image-banner--stack-mobile{% endif %}{% if s.type_style == 'editorial' %} image-banner--editorial{% endif %}{% if s.height_mode == 'ratio' %} image-banner--ratio{% endif %}{% if s.type_style == 'stepped' %} image-banner--text-steps{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
+  class="image-banner image-banner--{{ s.layout }} image-banner--align-{{ s.text_align }} image-banner--v-{{ s.content_position }} scheme-{{ s.color_scheme }}{% if s.overlap_header %} image-banner--overlap{% elsif s.overlap_header_mobile %} image-banner--overlap-mobile{% endif %}{% if s.content_position_mobile != blank and s.content_position_mobile != 'inherit' %} image-banner--m-v-{{ s.content_position_mobile }}{% endif %}{% if has_phone_slides %} image-banner--has-slides{% endif %}{% if s.text_tone == 'dark' %} image-banner--dark-text{% endif %}{% if s.center_mobile %} image-banner--center-mobile{% endif %}{% if s.heading_underline %} image-banner--underline{% endif %}{% if s.stack_mobile %} image-banner--stack-mobile{% endif %}{% if s.overlay_mobile == 'veil' %} image-banner--m-veil{% endif %}{% if s.type_style == 'editorial' %} image-banner--editorial{% endif %}{% if s.height_mode == 'ratio' %} image-banner--ratio{% endif %}{% if s.type_style == 'stepped' %} image-banner--text-steps{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handleize }}"
   {% endif %}
@@ -183,7 +184,10 @@
     {%- endif -%}
 
     {%- if s.overlay != 'none' -%}
-      <span class="image-banner__overlay image-banner__overlay--{{ s.overlay }}" aria-hidden="true"></span>
+      <span class="image-banner__overlay image-banner__overlay--{{ s.overlay }}{% if s.overlay_mobile == 'veil' %} image-banner__overlay--desktop-only{% endif %}" aria-hidden="true"></span>
+    {%- endif -%}
+    {%- if s.overlay_mobile == 'veil' -%}
+      <span class="image-banner__overlay image-banner__overlay--m-veil" aria-hidden="true"></span>
     {%- endif -%}
 
     <div class="image-banner__inner page-width">
@@ -374,6 +378,12 @@
       "default": "solid"
     },
     { "type": "range", "id": "overlay_opacity", "visible_if": "{{ section.settings.overlay != 'none' }}", "label": "Overlay opacity", "info": "Strength of the overlay (Home uses 0).", "min": 0, "max": 90, "step": 5, "unit": "%", "default": 0 },
+    {
+      "type": "select", "id": "overlay_mobile", "label": "Overlay (phone)", "info": "Phones only. Background-colour veil: a layer of the colour scheme's background over the photo, and body text in the scheme's text colour instead of Secondary, so dark text stays readable on a light photo (Thank-you page). Ignored when Text above the photo is on.",
+      "options": [ { "value": "inherit", "label": "Same as desktop" }, { "value": "veil", "label": "Background-colour veil" } ],
+      "default": "inherit"
+    },
+    { "type": "range", "id": "overlay_opacity_mobile", "visible_if": "{{ section.settings.overlay_mobile == 'veil' }}", "label": "Veil opacity (phone)", "info": "Strength of the phone veil (Thank-you 40).", "min": 0, "max": 90, "step": 5, "unit": "%", "default": 40 },
     {
       "type": "select", "id": "text_tone", "label": "Text colour", "info": "Light text for photos, dark text for light images.",
       "options": [ { "value": "light", "label": "White" }, { "value": "dark", "label": "Text colour" } ],
