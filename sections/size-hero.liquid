@@ -294,21 +294,29 @@
 </div>
 
 {%- if product != blank and ss.emit_json_ld -%}
-  {%- comment -%} Only this size's variant(s), at the price shown on the page (deck price), named after the H1 {%- endcomment -%}
+  {%- comment -%}
+    Only this size's variant(s), at the price shown on the page (deck price). Named as on the live theme: the size
+    entry's name ("12x12 Composite Deck Kit", ASCII x and the "Kit" keyword), else the H1.
+  {%- endcomment -%}
   {%- capture ld_name -%}{%- render 'deck-tokens', text: heading_src, ds: ds, dm: dm -%}{%- endcapture -%}
+  {%- assign ld_name = ds.name.value | default: ld_name -%}
   {% render 'json-ld-product', product: product, url: collection.url, variants: variants, variant: variant, use_deck_price: true, name: ld_name %}
 {%- endif -%}
 
 {%- comment -%}
-  BreadcrumbList for the size page: Home > [material collection] > [this size collection]. The material crumb comes
-  from the size page's deck_material (its `collection` field); without it the trail is Home > [size].
+  BreadcrumbList for the size page, as on the live theme: Home > Deck Kits by Size (collection deck-kits-by-size) >
+  [this size collection]. Without that collection the parent is the material collection (the size page's
+  deck_material `collection` field); without either the trail is Home > [size].
 {%- endcomment -%}
 {%- if collection != blank and ss.emit_json_ld -%}
   {%- liquid
     assign crumbs = collection.title | append: '::'
-    assign material_collection = dm.collection.value
-    if material_collection != blank and material_collection.url != collection.url
-      assign crumbs = material_collection.title | append: '::' | append: material_collection.url | append: '||' | append: crumbs
+    assign crumb_parent = collections['deck-kits-by-size']
+    if crumb_parent.url == blank
+      assign crumb_parent = dm.collection.value
+    endif
+    if crumb_parent != blank and crumb_parent.url != blank and crumb_parent.url != collection.url
+      assign crumbs = crumb_parent.title | append: '::' | append: crumb_parent.url | append: '||' | append: crumbs
     endif
   -%}
   {% render 'json-ld-breadcrumbs', items: crumbs %}
@@ -353,7 +361,7 @@
     { "type": "header", "content": "SEO" },
     { "type": "select", "id": "heading_tag", "label": "Heading tag", "info": "This is the size page's H1.", "default": "h1",
       "options": [ { "value": "h1", "label": "H1" }, { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }, { "value": "h4", "label": "H4" }, { "value": "p", "label": "Paragraph" } ] },
-    { "type": "checkbox", "id": "emit_json_ld", "label": "Output Product structured data", "info": "Product + Offer from the linked product, plus BreadcrumbList (Home > material collection > this size).", "default": true }
+    { "type": "checkbox", "id": "emit_json_ld", "label": "Output Product structured data", "info": "Product + Offer from the linked product, plus BreadcrumbList (Home > Deck Kits by Size > this size).", "default": true }
   ],
   "blocks": [
     {
