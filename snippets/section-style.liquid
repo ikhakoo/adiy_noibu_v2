@@ -12,6 +12,9 @@
     sections listed in the rule below drop to 16px (their line heights stay). Smaller text (14-15px notes) keeps its size.
     Sections offering it: hero-split, image-banner, multicolumn (raised, image-top), image-with-text, location-permits,
     location-climate, location-cities, deck-elevation, cta-banner.
+  - fluid_scale {checkbox} optional; when true the desktop padding scales with the screen width like a-diy.com's
+    1920px-frame landing pages (RV, Deck vs Patio): clamp(phone value, desktop / 1920 x 100vw, desktop value), and
+    assets/section-fluid.css is loaded for the section's own `.is-fluid` type and media sizes.
   - color_scheme {select} white | surface | brand-soft | brand | ink: NOT printed here. The scheme variables live in
     assets/adiy-tokens.css as classes; the section root carries `scheme-{{ section.settings.color_scheme }}`
     (see README "Section conventions"), so nested elements can switch scheme too.
@@ -59,8 +62,13 @@
 {%- if has_top or has_bottom -%}
   {%- style -%}
     #shopify-section-{{ section.id }} {
-      {%- if has_top %} --pad-top: {{ s.padding_top }}px;{% endif -%}
-      {%- if has_bottom %} --pad-bottom: {{ s.padding_bottom }}px;{% endif %}
+      {%- if s.fluid_scale == true -%}
+        {%- if has_top %} --pad-top: clamp({{ s.padding_top | at_most: top_mobile }}px, {{ s.padding_top | divided_by: 19.2 | round: 3 }}vw, {{ s.padding_top }}px);{% endif -%}
+        {%- if has_bottom %} --pad-bottom: clamp({{ s.padding_bottom | at_most: bottom_mobile }}px, {{ s.padding_bottom | divided_by: 19.2 | round: 3 }}vw, {{ s.padding_bottom }}px);{% endif %}
+      {%- else -%}
+        {%- if has_top %} --pad-top: {{ s.padding_top }}px;{% endif -%}
+        {%- if has_bottom %} --pad-bottom: {{ s.padding_bottom }}px;{% endif %}
+      {%- endif %}
     }
     @media screen and (max-width: 749px) {
       #shopify-section-{{ section.id }} {
@@ -69,4 +77,7 @@
       }
     }
   {%- endstyle -%}
+{%- endif -%}
+{%- if s.fluid_scale == true -%}
+  {%- render 'section-css', file: 'section-fluid.css', section: section -%}
 {%- endif -%}

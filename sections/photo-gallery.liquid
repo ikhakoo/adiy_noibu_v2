@@ -1,7 +1,8 @@
 {% comment %}
   photo-gallery: "A-DIY, in real life" customer photo mosaic with lightbox.
   Layouts: mosaic (groups of 7, first `initial_groups` shown, LOAD MORE / SHOW LESS one group at a time, I-38),
-  static (all groups shown, no buttons), strip (one row of square tiles, scrolls on phones). Every photo opens the
+  static (all groups shown, no buttons), strip (one row of square tiles, scrolls on phones; `strip_edge` makes it
+  full-bleed with fixed-height photos and no gaps, 2 per row on phones). Every photo opens the
   lightbox (I-39, GalBox) with arrows, counter and Esc.
   Photos come from `photo` blocks (image + optional alt override), 7 per group; group feature tile alternates left/right.
   Tiles and groups count photos, not blocks: a block without an image is skipped on the storefront (in the editor it
@@ -36,7 +37,10 @@
 -%}
 {%- if tile_total > 0 -%}
 <div
-  class="photo-gallery photo-gallery--{{ s.layout }}{% if s.tablet_grid %} photo-gallery--tablet-grid{% endif %}{% if s.min_row_180 %} photo-gallery--min-row{% endif %} scheme-{{ s.color_scheme }}"
+  class="photo-gallery photo-gallery--{{ s.layout }}{% if s.tablet_grid %} photo-gallery--tablet-grid{% endif %}{% if s.min_row_180 %} photo-gallery--min-row{% endif %} scheme-{{ s.color_scheme }}{% if section.settings.fluid_scale %} is-fluid{% endif %}{% if s.layout == 'strip' and s.strip_edge %} photo-gallery--strip-edge{% endif %}"
+  {% if s.layout == 'strip' and s.strip_edge %}
+    style="--pg-strip-h: {{ s.strip_height }}px; --pg-strip-h-m: {{ s.strip_height_mobile }}px;"
+  {% endif %}
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handleize }}"
   {% endif %}
@@ -165,9 +169,13 @@
     },
     { "type": "checkbox", "id": "tablet_grid", "visible_if": "{{ section.settings.layout != 'strip' }}", "label": "Phone grid up to 768px", "info": "Tablets up to 768px wide use the phone mosaic (large photo across, then two columns), like a-diy.com's Home gallery.", "default": false },
     { "type": "checkbox", "id": "min_row_180", "visible_if": "{{ section.settings.layout != 'strip' }}", "label": "Rows at least 180px tall", "info": "Desktop mosaic rows never get shorter than 180px; on narrow desktops the small photos turn slightly portrait (a-diy.com Home).", "default": false },
+    { "type": "checkbox", "id": "strip_edge", "visible_if": "{{ section.settings.layout == 'strip' }}", "label": "Edge-to-edge strip", "info": "Strip only. On: the photos fill the full screen width with no gaps and a fixed height (phones: 2 per row), like the photo rows on the a-diy.com landing pages. Off: square tiles inside the page margins.", "default": false },
+    { "type": "range", "id": "strip_height", "visible_if": "{{ section.settings.layout == 'strip' and section.settings.strip_edge }}", "label": "Edge-to-edge photo height (desktop)", "info": "Height of each photo on screens 750px and wider.", "min": 160, "max": 480, "step": 10, "unit": "px", "default": 280 },
+    { "type": "range", "id": "strip_height_mobile", "visible_if": "{{ section.settings.layout == 'strip' and section.settings.strip_edge }}", "label": "Edge-to-edge photo height (phone)", "info": "Height of each photo on phones (2 photos per row).", "min": 100, "max": 300, "step": 10, "unit": "px", "default": 180 },
     { "type": "range", "id": "initial_groups", "visible_if": "{{ section.settings.layout == 'mosaic_more' }}", "label": "Groups shown at load", "info": "Groups of 7 photos visible before LOAD MORE (mosaic only).", "min": 1, "max": 6, "step": 1, "default": 2 },
     { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "info": "Space above the section on screens 750px and wider.", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 36 },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "info": "Space below the section on screens 750px and wider.", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 36 },
+    { "type": "checkbox", "id": "fluid_scale", "label": "Scale with screen width", "info": "On screens 750 to 1919px wide, spacing, headings, text and photo heights shrink in step with the screen width (down to the phone sizes), like the 1920px-wide a-diy.com landing pages (RV decks, Deck vs Patio). Off: fixed desktop sizes.", "default": false },
     { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "info": "Space above the section on phones.", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 36 },
     { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (phone)", "info": "Space below the section on phones.", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 36 },
     { "type": "header", "content": "Style" },
