@@ -125,6 +125,8 @@
     noindex: search, password, the consultation thank-you page (template suffix dc-ty-page), and any page,
     product, collection or article whose Shopify SEO metafield seo.hidden = 1 (Admin: Search engine listing >
     hide, or the metafield itself).
+    Shopify already prints <meta name="robots" content="noindex,nofollow"> in content_for_header when seo.hidden = 1,
+    so the theme prints its own noindex only when the metafield is not set (one robots tag per page).
   endcomment
   assign seo_hidden = false
   case request.page_type
@@ -145,15 +147,18 @@
         assign seo_hidden = true
       endif
   endcase
-  if template.name == 'search' or template.name == 'password' or template.suffix == 'dc-ty-page'
-    assign seo_hidden = true
+  assign seo_noindex_tag = false
+  if seo_hidden == false
+    if template.name == 'search' or template.name == 'password' or template.suffix == 'dc-ty-page'
+      assign seo_noindex_tag = true
+    endif
   endif
 -%}
 <title>{{ seo_title | escape }}</title>
 {%- if seo_description != blank %}
   <meta name="description" content="{{ seo_description | strip_html | strip_newlines | escape }}">
 {%- endif %}
-{%- if seo_hidden %}
+{%- if seo_noindex_tag %}
   <meta name="robots" content="noindex">
 {%- endif %}
 
