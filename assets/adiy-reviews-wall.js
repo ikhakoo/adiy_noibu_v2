@@ -1,7 +1,10 @@
 /*
   adiy-reviews-wall.js — one job: the reviews wall layout and its Read More clamp (I-40, I-41).
   Custom element <adiy-reviews-wall data-layout="masonry|grid" data-collapse="1000" data-mode="link|expand|none">.
-  Markup: [data-wall] holding [data-card] children; [data-toggle] expand button (expand mode);
+  Markup: [data-wall] holding [data-card] children; [data-toggle] expand button (expand mode); optional hidden
+  [data-rest] container after the wall (reviews beyond the maximum: plain text for search engines, never measured).
+  Its <template data-rest-card> cards are built only as needed: on a collapsed wall, just enough to fill the columns up
+  to the fold (fillFold, so the wall looks as if every review were a card); in expand mode, the rest on the first expand;
   [data-readmore] buttons inside text cards (hidden until the text really overflows 4 lines).
   Masonry: cards are moved into N column wrappers (N from the CSS custom property --rw-cols, 4 desktop / 1 phone),
   each card into the currently shortest column, keeping source order across rows. Without JS the CSS column fallback shows.
@@ -114,6 +117,7 @@
         heights[target] += sizes[i] || 1;
       });
       this.wall.replaceChildren(fragment);
+      if (this.collapse && !this.expanded) this.fillFold(cols, heights, bottoms, tops, ROW_GAP);
       this.columns = count;
       if (focused && focused !== document.activeElement) focused.focus({ preventScroll: true });
       return { height: Math.max(...bottoms), tops };
@@ -129,10 +133,10 @@
       let overflows;
       let hidden;
       if (geometry) {
-        overflows = Math.round(geometry.height) > this.collapse + 40;
+        overflows = Math.round(geometry.height) > this.collapse + 40 || !!this.querySelector('[data-rest]');
         hidden = geometry.tops.map((cardTop) => overflows && cardTop > this.collapse - 150);
       } else {
-        overflows = this.wall.scrollHeight > this.collapse + 40;
+        overflows = this.wall.scrollHeight > this.collapse + 40 || !!this.querySelector('[data-rest]');
         const top = this.wall.getBoundingClientRect().top;
         hidden = this.cards.map((card) => overflows && card.getBoundingClientRect().top - top > this.collapse - 150);
       }
@@ -143,8 +147,77 @@
       this.classList.toggle('is-collapsed', overflows);
     }
 
+    // Collapsed wall: keep adding the next hidden review's card (from its <template>), with the same shortest-column
+    // rule, until every column reaches the fold, so the area above the fade looks as if every review were a card.
+    // Cards below the fold are never built. Updates heights/bottoms/tops in place.
+    fillFold(cols, heights, bottoms, tops, gap) {
+      const count = cols.length;
+      while (Math.min(...bottoms) < this.collapse) {
+        const tpl = this.querySelector('[data-rest] template[data-rest-card]');
+        const node = tpl && tpl.content.firstElementChild;
+        if (!node) break;
+        const card = document.importNode(node, true);
+        const item = tpl.closest('[data-rest-item]');
+        if (item) item.remove();
+        else tpl.remove();
+        let target = 0;
+        for (let c = 1; c < count; c += 1) if (heights[c] < heights[target] - 1) target = c;
+        cols[target].appendChild(card);
+        // Read More visibility first (as syncReadMore() does for the other cards before masonry measures them)
+        const btn = card.querySelector('[data-readmore]');
+        const text = card.querySelector('.review-card__text');
+        if (btn) btn.hidden = !text || text.scrollHeight <= text.clientHeight + 2;
+        const size = card.getBoundingClientRect().height;
+        if (cols[target].childElementCount > 1) bottoms[target] += gap;
+        tops.push(bottoms[target]);
+        bottoms[target] += size;
+        heights[target] += size || 1;
+        this.heights.set(card, size);
+        this.cards.push(card);
+        this.cardObserver.observe(card);
+      }
+      if (!this.querySelector('[data-rest] [data-rest-item]')) {
+        const rest = this.querySelector('[data-rest]');
+        if (rest) rest.remove();
+      }
+    }
+
+    // Reviews after the maximum cards come as hidden plain text (.reviews-wall__rest, skipped by masonry and collapse);
+    // in expand mode each also carries its full card in a <template>. Those cards are built only on the first expand.
+    buildRest() {
+      const rest = this.querySelector('[data-rest]');
+      if (!rest) return false;
+      const added = [];
+      // into a column (when masonry has run) so the rebuild measures each card at its column width
+      const host = this.wall.querySelector('.reviews-wall__col') || this.wall;
+      rest.querySelectorAll('template[data-rest-card]').forEach((tpl) => {
+        Array.from(tpl.content.children).forEach((node) => {
+          const card = document.importNode(node, true);
+          host.appendChild(card);
+          if (card.matches('[data-card]')) added.push(card);
+        });
+      });
+      if (!added.length) return false;
+      rest.remove();
+      added.forEach((card) => {
+        this.cards.push(card);
+        this.cardObserver.observe(card);
+      });
+      return true;
+    }
+
     toggleExpand() {
       this.expanded = !this.expanded;
+      if (this.expanded && !this.restBuilt) {
+        this.restBuilt = true;
+        if (this.buildRest()) {
+          this.toggleBtn.setAttribute('aria-expanded', 'true');
+          const openLabel = this.toggleBtn.dataset.lessLabel;
+          if (openLabel) this.toggleBtn.textContent = openLabel;
+          this.requestLayout(true);
+          return;
+        }
+      }
       this.toggleBtn.setAttribute('aria-expanded', String(this.expanded));
       const label = this.expanded ? this.toggleBtn.dataset.lessLabel : this.toggleBtn.dataset.moreLabel;
       if (label) this.toggleBtn.textContent = label;

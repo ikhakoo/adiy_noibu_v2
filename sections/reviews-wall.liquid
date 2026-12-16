@@ -6,8 +6,11 @@
   (comma-separated handles looked up with metaobjects.review[h], via snippets/metaobject-picks: Shopify leaves a picker value
   written into template JSON by hand blank); when neither gives entries and "Use all reviews" is on, every review entry
   (metaobjects.review.values) is used. Filters: featured only, current product only.
-  "Keep all reviews in the page HTML" (render_rest, default on): a collapsed masonry wall also renders every other
-  review after the maximum cards, below the fold (SEO parity with the live wall, which server-rendered every review).
+  "Keep all reviews in the page HTML" (render_rest, default on): a collapsed masonry wall also outputs every other
+  review after the maximum cards (SEO parity with the live wall, which server-rendered every review), as plain text in a
+  `hidden` .reviews-wall__rest container, not as cards (a11y-perf-7 R1: 112 cards doubled the DOM and the masonry cost).
+  The first 8 (expand mode: all) also carry their card in a <template>; adiy-reviews-wall.js builds only the few that
+  show above the fade (then on expand, the rest).
   Summary: section values first, then the global Reviews settings (rating_value, rating_count, rating_distribution).
   Templates: index, product, product.250-products, product.split-payments, page.reviews (heading h1, heading_size page = 56 px bold), page.free-design-consultation, page.why-a-diy,
   collection.deck-material-hub, collection.deck-material, collection.deck-size-master, page.modular-rv-deck, page.deck-vs-patio.
@@ -65,10 +68,9 @@
   assign shown = 0
   comment
     Keep every review in the page HTML (search engines index the collapsed text; the live theme server-rendered
-    its whole wall): after the first card_limit cards, the wall also renders every other review entry that passes
-    the filter, in metaobject order. Only on a collapsed masonry wall (button link / expand), where those cards sit
-    below the fold behind the fade and the See More button, are made inert by adiy-reviews-wall.js, and their
-    images and videos load lazily (preload none), so the visible wall does not change.
+    its whole wall): after the first card_limit cards, every other review entry that passes the filter is output, in
+    metaobject order, as plain text in a hidden container after the wall (no cards, images or masonry work; expand
+    mode adds <template> cards built on expand). Only on a collapsed masonry wall (button link / expand).
   endcomment
   assign render_rest = false
   if s.render_rest and s.layout == 'masonry' and s.button_mode != 'none'
@@ -123,7 +125,20 @@
           section_id: section.id
         -%}
       {%- endfor -%}
-      {%- if render_rest and shown >= card_limit -%}
+      {%- if shown == 0 and request.design_mode -%}
+        <span class="placeholder-text">{{ 'adiy.general.to_be_supplied' | t }}</span>
+      {%- endif -%}
+    </div>
+    {%- if render_rest and shown >= card_limit -%}
+      {%- comment -%}
+        Every other review, for search engines: plain text in one `hidden` container (display none: no style, layout or
+        image cost, and adiy-reviews-wall.js never measures it). The first 8 also carry their full card in a <template>
+        (inert, not in the DOM): the script adds only as many as fill the collapsed wall's shortest columns up to the fold,
+        so the visible wall matches a wall of every card. Expand mode carries a template for every review; the script
+        builds the rest when the shopper expands the wall.
+      {%- endcomment -%}
+      {%- assign rest_count = 0 -%}
+      <div class="reviews-wall__rest" hidden data-rest>
         {%- for review in metaobjects.review.values -%}
           {%- assign review_key = '|' | append: review.system.handle | append: '|' -%}
           {%- if shown_handles contains review_key -%}{%- continue -%}{%- endif -%}
@@ -131,24 +146,39 @@
           {%- if s.filter == 'product' and product != blank and review.product.value.id != product.id -%}{%- continue -%}{%- endif -%}
           {%- assign shown = shown | plus: 1 -%}
           {%- assign rest_index = shown | plus: 1000 -%}
-          {%- render 'review-card',
-            review: review,
-            logos: s,
-            read_more_label: s.read_more_label,
-            read_less_label: s.read_less_label,
-            play_label: s.play_label,
-            mute_label: s.mute_label,
-            screenshot_alt: s.screenshot_alt,
-            photo_alt: s.photo_alt,
-            index: rest_index,
-            section_id: section.id
-          -%}
+          {%- assign rest_author = review.author.value -%}
+          {%- assign rest_title = review.title.value | default: review.size_label.value -%}
+          {%- assign rest_body = review.body.value -%}
+          {%- capture rest_text -%}
+            {{- rest_author -}}
+            {%- if rest_author != blank and rest_title != blank -%}: {% endif -%}
+            {{- rest_title -}}
+            {%- if rest_body != blank and rest_author != blank or rest_body != blank and rest_title != blank -%}. {% endif -%}
+            {{- rest_body -}}
+          {%- endcapture -%}
+          <p data-rest-item>
+            {{- rest_text | newline_to_br | replace: '<br />', ' ' | strip_newlines | escape -}}
+            {%- assign rest_count = rest_count | plus: 1 -%}
+            {%- if s.button_mode == 'expand' or rest_count <= 8 -%}
+              <template data-rest-card>
+                {%- render 'review-card',
+                  review: review,
+                  logos: s,
+                  read_more_label: s.read_more_label,
+                  read_less_label: s.read_less_label,
+                  play_label: s.play_label,
+                  mute_label: s.mute_label,
+                  screenshot_alt: s.screenshot_alt,
+                  photo_alt: s.photo_alt,
+                  index: rest_index,
+                  section_id: section.id
+                -%}
+              </template>
+            {%- endif -%}
+          </p>
         {%- endfor -%}
-      {%- endif -%}
-      {%- if shown == 0 and request.design_mode -%}
-        <span class="placeholder-text">{{ 'adiy.general.to_be_supplied' | t }}</span>
-      {%- endif -%}
-    </div>
+      </div>
+    {%- endif -%}
 
     {%- if s.button_mode == 'link' and s.button_label != blank -%}
       <div class="reviews-wall__actions">
@@ -191,7 +221,7 @@
       "default": "all"
     },
     { "type": "range", "id": "card_limit", "label": "Maximum cards", "info": "Grid layout shows at most 6. 12 fills the collapsed wall; use more only on the full reviews page (each card adds HTML, images and video to the page). 249 shows every review (the wall reads up to 250).", "min": 3, "max": 249, "step": 3, "default": 12 },
-    { "type": "checkbox", "id": "render_rest", "label": "Keep all reviews in the page HTML", "info": "Masonry wall with a See More / expand button: after the maximum cards, every other review (same filter) is also rendered below the fold, hidden behind the fade, so search engines index the review text as on the old theme. Off = only the maximum cards.", "default": true },
+    { "type": "checkbox", "id": "render_rest", "label": "Keep all reviews in the page HTML", "info": "Masonry wall with a See More / expand button: after the maximum cards, every other review (same filter) is also output as hidden plain text, so search engines index the review text as on the old theme (expand mode builds their cards when the wall is opened). Off = only the maximum cards.", "default": true },
     { "type": "header", "content": "Summary" },
     { "type": "checkbox", "id": "show_summary", "label": "Show rating summary", "info": "Average, stars, review count and the distribution bars (Bar blocks or the global Reviews settings).", "default": true },
     { "type": "text", "id": "rating_value", "visible_if": "{{ section.settings.show_summary }}", "label": "Average rating", "info": "Leave empty to use Theme settings > Reviews. Verify before launch." },
