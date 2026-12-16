@@ -374,7 +374,7 @@ Typed in settings or metaobject text, replaced when the page renders.
 | `[phone]` | `phone_display` | announcement-bar, footer, cta-banner, multicolumn |
 | `[year]` | current year | footer legal line |
 | `[state]`, `[abbr]`, `[city]`, `[city_state]`, `[wood_from]`, `[composite_from]` | place from `location-context` | `token-replace` (location sections, hero-split, image-banner, cta-banner) |
-| `[size]`, `[width]`, `[length]`, `[area]`, `[build]`, `[material]`, `[material_lower]`, `[material_name_lower]`, `[deposit]`, `[twin_price]` | `deck_size_page` + material entry, `reserve_deposit` | `deck-tokens` (deck page sections, `json-ld-faq`) |
+| `[size]`, `[width]`, `[length]`, `[area]`, `[build]`, `[material]`, `[material_lower]`, `[material_name]`, `[material_name_lower]`, `[deposit]`, `[twin_price]` | `deck_size_page` + material entry (`[material]` = the material's `deck_size_extra.short_name`, else its name), `reserve_deposit` | `deck-tokens` (deck page sections, `json-ld-faq`) |
 | `[price]`, `[code]`, `[sale]`, `[monthly]`, `[monthly_regular]`, `[months]` | variant price data | `size-hero` |
 
 ---
@@ -399,7 +399,7 @@ Sources: the theme code, `wireframe/import/live-schema-check.md`, `wireframe/imp
 | `faq_category` | IMPORTED (12: `faq-tab-about`, `-general`, `-assembly`, `-permit`, `-finance`, `-shipping`, `-warranty`, and 5 `directory-faq-*`) | `title`, `anchor`, `items` (→ `state_seo_faq`) | faq-tabs, faq-accordion (grouped) |
 | `review` | IMPORTED (112; media on 53: 32 photos, 21 videos, written 2026-12-15) | `author`, `title`, `body`, `rating`, `source`, `type` (text/photo/video/screenshot), `photos`, `video`, `poster`, `product`, `size_label`, `featured`, `date` | reviews-wall, review-card, rich-text / multicolumn quotes |
 | `customer_video` | IMPORTED (15; video file on all 15 and a poster on video-02 since the 2026-12-15 media write) | `video`, `poster`, `title`, `caption`, `upload_date` | video-carousel |
-| `deck_size_extra` | IMPORTED (26, one per `deck_size_page` entry, **same handle**) | `deck_size` (→ `deck_size_page`), `eyebrow`, `card_image`, `fit_heading`, `timeline_intro`; material entries (`wood-material`, `composite-material`): `crate_items`, `layers`, `timeline` (→ `content_card`), `layers_image`, `warranty_stat`, `warranty_stat_label` | snippet `deck-extra` → size-hero, size-card, steps, deck-layers, kit-inclusions, stat-band; multicolumn (`fit_heading` dynamic source) |
+| `deck_size_extra` | IMPORTED (26, one per `deck_size_page` entry, **same handle**) | `deck_size` (→ `deck_size_page`), `eyebrow`, `card_image`, `fit_heading`, `timeline_intro`; material entries (`wood-material`, `composite-material`): `crate_items`, `layers`, `timeline` (→ `content_card`), `layers_image`, `warranty_stat`, `warranty_stat_label`, `short_name` ("Pressure-Treated" / "Composite", the `[material]` token; since 2026-12-16) | snippet `deck-extra` → size-hero, size-card, steps, deck-layers, kit-inclusions, stat-band; multicolumn (`fit_heading` dynamic source) |
 | `content_card` | IMPORTED (37; image on 13: `product-included-01…04` and the 9 crate cards) | `eyebrow`, `title`, `value`, `text`, `image`, `icon`, `link`, `hotspot_x`, `hotspot_y` (deck-layers dot, % from left / top; Shopify keys need 2+ characters) | deck-layers, steps, kit-inclusions, multicolumn |
 
 Publishable types (`state_seo_faq`, `state_seo_city`): a new entry must be set to **Active**, or it stays a draft and does not show.

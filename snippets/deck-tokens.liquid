@@ -4,7 +4,8 @@
   ([twin_price]), kit-inclusions; snippet json-ld-faq (templates collection.deck-sizes, collection.deck-material,
   collection.deck-size-master).
   Depends on: metaobjects deck_size_page (ds) and the material entry (dm, from snippet material-context: deck_material
-  or the live deck_size_page wood-material / composite-material); settings.reserve_deposit.
+  or the live deck_size_page wood-material / composite-material); snippet deck-extra (dm's deck_size_extra entry,
+  for short_name); settings.reserve_deposit.
 
   Tokens (all optional; a token with no data is replaced by an empty string):
     [size]      "12×12"            ds.width × ds.length
@@ -12,9 +13,13 @@
     [length]    "12"               ds.length
     [area]      "144"              ds.area_sqft, else width × length
     [build]     "8–16 hrs"         ds.build_stat, else ds.build_value (live)
-    [material]  "Pressure-Treated" dm.short_name, else dm.name (a live material entry's name "Pressure-Treated Wood
-                                   Deck Kits" is shortened to "Pressure-Treated Wood" by dropping " Deck Kit(s)")
+    [material]  "Pressure-Treated" dm.short_name, else the material's deck_size_extra.short_name (snippet deck-extra,
+                                   ds: dm; deck_size_page is at the 40-field max), else dm.name (a live material
+                                   entry's name "Pressure-Treated Wood Deck Kits" is shortened to "Pressure-Treated
+                                   Wood" by dropping " Deck Kit(s)")
     [material_lower] "pressure-treated"
+    [material_name] "Pressure-Treated Wood" / "Composite"    dm.name without " Deck Kit(s)" (full material name;
+                                   the material page H1, which the live site prints with the full name)
     [material_name_lower] "pressure-treated wood" / "composite"   dm.name, lower case (full material name)
     [deposit]   "$250"             settings.reserve_deposit (USD number)
     [twin_price] "$5,700"          regular price of ds.twin's first variant (custom.deck_price, else variant price);
@@ -42,9 +47,20 @@
     if dm.system.type == 'deck_size_page'
       assign mat_name = mat_name | remove: ' Deck Kits' | remove: ' Deck Kit' | strip
     endif
-    assign mat = dm.short_name.value | default: mat_name
+    assign mat_short = dm.short_name.value
+    if mat_short == blank and dm != blank
+      capture dt_dx_ref
+        render 'deck-extra', ds: dm
+      endcapture
+      assign dt_dx_ref = dt_dx_ref | strip | split: '/'
+      if dt_dx_ref.size == 2
+        assign mat_short = metaobjects[dt_dx_ref[0]][dt_dx_ref[1]].short_name.value
+      endif
+    endif
+    assign mat = mat_short | default: mat_name
     assign mat_lower = mat | downcase
-    assign mat_name_lower = mat_name | default: mat | downcase
+    assign mat_full = mat_name | default: mat
+    assign mat_name_lower = mat_full | downcase
     assign build = ds.build_stat.value | default: ds.build_value.value
     assign deposit = ''
     if settings.reserve_deposit != blank
@@ -70,7 +86,7 @@
         assign twin_price = tp | money_without_trailing_zeros
       endif
     endif
-    assign out = out | replace: '[twin_price]', twin_price | replace: '[deposit]', deposit | replace: '[size]', size | replace: '[width]', w | replace: '[length]', l | replace: '[area]', area | replace: '[build]', build | replace: '[material_name_lower]', mat_name_lower | replace: '[material_lower]', mat_lower | replace: '[material]', mat
+    assign out = out | replace: '[twin_price]', twin_price | replace: '[deposit]', deposit | replace: '[size]', size | replace: '[width]', w | replace: '[length]', l | replace: '[area]', area | replace: '[build]', build | replace: '[material_name_lower]', mat_name_lower | replace: '[material_name]', mat_full | replace: '[material_lower]', mat_lower | replace: '[material]', mat
   endif
   echo out
 -%}
