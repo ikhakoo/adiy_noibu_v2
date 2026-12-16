@@ -1,11 +1,12 @@
 {% comment %}
   json-ld-article: BlogPosting structured data for an article page.
   Used by: sections/main-article (render once per article page).
-  Depends on: settings.seo_org_name, settings.seo_org_logo / settings.logo (publisher logo), json-ld-organization @id.
+  Depends on: settings.seo_org_name, seo_author_url, settings.seo_org_logo / settings.logo (publisher logo), json-ld-organization @id.
 
   Accepts:
   - article {article} required
-  The author is the Organization (decision in 00 §6); visible author names stay in the article body.
+  Author: a Person named article.author (the article's author in Shopify admin), with url = settings.seo_author_url when
+  set, matching live; the Organization when the article has no author. Publisher is always the Organization.
 
   Usage: {% render 'json-ld-article', article: article %}
 {% endcomment %}
@@ -14,6 +15,8 @@
     assign org_logo = settings.seo_org_logo | default: settings.logo
     assign article_image = article.image | default: settings.seo_share_image
     assign article_url = request.origin | append: article.url
+    # Author: the article's own author (Shopify staff name) as a Person, as on live ("Ihab El-Waly"); Organization if none
+    assign article_author = article.author | strip
     assign article_description = article.excerpt_or_content | replace: '<', ' <' | strip_html | replace: '&amp;', '&' | replace: '&nbsp;', ' ' | replace: '&quot;', '"' | replace: '&#39;', "'" | strip_newlines | split: ' ' | join: ' ' | truncate: 300
   -%}
   <script type="application/ld+json">
@@ -29,7 +32,11 @@
       {%- endif %}
       "datePublished": {{ article.published_at | date: '%Y-%m-%dT%H:%M:%S%:z' | json }},
       "dateModified": {{ article.updated_at | default: article.published_at | date: '%Y-%m-%dT%H:%M:%S%:z' | json }},
+      {%- if article_author != blank %}
+      "author": { "@type": "Person", "name": {{ article_author | json }}{% if settings.seo_author_url != blank %}, "url": {{ settings.seo_author_url | json }}{% endif %} },
+      {%- else %}
       "author": { "@type": "Organization", "@id": {{ request.origin | append: '/#organization' | json }}, "name": {{ settings.seo_org_name | default: shop.name | json }} },
+      {%- endif %}
       "publisher": {
         "@type": "Organization",
         "@id": {{ request.origin | append: '/#organization' | json }},

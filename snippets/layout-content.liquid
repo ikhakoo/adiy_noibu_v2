@@ -7,6 +7,8 @@
   `type="text/plain"` scripts (ignored by search engines).
   Breadcrumb fallback (theme setting seo_breadcrumbs_auto, on by default): on collection, page and blog pages whose
   sections output no BreadcrumbList, it appends Home > title from snippets/json-ld-breadcrumbs (live has a trail there).
+  ItemList fallback (setting seo_collection_itemlist_auto, on by default): collection pages whose sections output no
+  ItemList get one from collection.products (json-ld-itemlist wraps it in CollectionPage).
   Used by: layout/theme.liquid, layout/theme.landing.liquid.
   Depends on: snippets/json-ld-faq, json-ld-itemlist, json-ld-breadcrumbs, json-ld-video (marker attributes).
 
@@ -27,6 +29,13 @@
     endif
   endfor
   echo out
+
+  # Collection pages with no ItemList from their sections get the collection's products (CollectionPage + ItemList).
+  if request.page_type == 'collection' and settings.seo_collection_itemlist_auto
+    unless out contains '<script type="application/ld+json" data-adiy-itemlist>'
+      render 'json-ld-itemlist', products: collection.products, name: collection.title
+    endunless
+  endif
 
   if settings.seo_breadcrumbs_auto
     unless out contains '<script type="application/ld+json" data-adiy-breadcrumbs>'

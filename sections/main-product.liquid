@@ -23,7 +23,7 @@
   - Snippets: product-media-gallery, product-media-modal, loading-spinner (Dawn); pdp-material-switch,
     pdp-variant-picker, delivery-estimate, deck-sale, promo-line,
     payment-options, reserve-form, payment-plans, help-card (this build); responsive-image, icon,
-    stars, section-style, json-ld-product, json-ld-breadcrumbs (foundation).
+    stars, section-style, json-ld-product (ProductGroup when ld_product_group), json-ld-breadcrumbs (foundation).
   Data: variant price, custom.discount_value, custom.deck_price, custom.variant_image, smart.size_series;
   product custom.product_title, custom.product_sub_title, custom.material_sibling, custom.product_details,
   custom.image_gallery_top_badges, reviews.rating / reviews.rating_count; selling plans (adiy-payment-plans app).
@@ -497,9 +497,9 @@
 
 {%- liquid
   if mode == 'reserve'
-    render 'json-ld-product', product: product, use_deck_price: true, skip_policies: true
+    render 'json-ld-product', product: product, use_deck_price: true, skip_policies: true, group: section.settings.ld_product_group
   else
-    render 'json-ld-product', product: product
+    render 'json-ld-product', product: product, group: section.settings.ld_product_group
   endif
   assign crumb_title = product.metafields.custom.product_title.value | default: product.title | remove: '|' | remove: '::'
   assign crumb_link = section.settings.breadcrumb_link | default: '/collections/deck-kits'
@@ -732,6 +732,13 @@
       "id": "breadcrumb_link",
       "label": "Breadcrumb parent link",
       "info": "Link of the middle breadcrumb item. Empty uses /collections/deck-kits."
+    },
+    {
+      "type": "checkbox",
+      "id": "ld_product_group",
+      "label": "Variant structured data (ProductGroup)",
+      "info": "On: products with more than one variant output a ProductGroup with one Product + Offer per variant (size and colour from the option names), as on the live site. Off: one Product with an Offer per variant.",
+      "default": true
     },
     {
       "type": "text",

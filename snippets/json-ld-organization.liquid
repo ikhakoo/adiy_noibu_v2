@@ -4,7 +4,8 @@
   Depends on: settings seo_org_name, seo_legal_name, seo_org_logo / logo, social_*_link, seo_same_as,
   phone_tel, email, contact_address, seo_support_hours (contactPoint.hoursAvailable through snippets/json-ld-hours);
   shop.description (description). TinySEO's JSON-LD must be off (decision 8.9).
-  The live TinySEO WholesaleStore block (home) is replaced by snippets/json-ld-local-business, off until the owner sets it up.
+  The live TinySEO WholesaleStore block (home) is replaced by snippets/json-ld-local-business, rendered at the end of this
+  snippet on the home page only, off until the owner sets it up.
 {% endcomment %}
 {%- liquid
   assign org_name = settings.seo_org_name | default: shop.name
@@ -88,3 +89,7 @@
     {%- endif %}
   }
 </script>
+{%- comment -%} Home only: optional LocalBusiness (off until Theme settings › Local business is set up). {%- endcomment -%}
+{%- if request.page_type == 'index' -%}
+  {%- render 'json-ld-local-business' -%}
+{%- endif -%}

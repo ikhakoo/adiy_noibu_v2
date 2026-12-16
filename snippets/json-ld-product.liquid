@@ -18,6 +18,9 @@
   - variant {variant} single-variant fallback for `variants`; else every product variant
   - name {string} Product name override (size pages: the H1); default product.title
   - url {string} page URL override (size pages); default the product URL
+  - group {boolean} product pages: with more than one variant, output a ProductGroup (productGroupID, variesBy,
+    hasVariant: one Product per variant with its own Offer and size/color values) instead of one Product with an
+    Offer per variant, as live does (Google product-variant markup). aggregateRating stays on the group (this product's own).
   - skip_policies {boolean} reserve template: no shippingDetails / hasMerchantReturnPolicy (the $250 deposit has
     its own terms and delivery profile)
 
@@ -107,53 +110,9 @@
       {%- endif -%}
     {%- endif -%}
   {%- endcapture -%}
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Product",
-      "@id": {{ product_url | append: '#product' | json }},
-      "name": {{ ld_name | strip_html | json }},
-      "url": {{ product_url | json }},
-      {%- if product_description != blank %}
-      "description": {{ product_description | json }},
-      {%- endif %}
-      {%- liquid
-        # Up to 6 media with a preview image, joined (a skipped last media left a trailing comma, review L-4).
-        assign ld_images = ''
-        assign ld_image_count = 0
-        for media in product.media
-          if media.preview_image and ld_image_count < 6
-            assign ld_image = media.preview_image | image_url: width: 1200 | prepend: 'https:' | json
-            assign ld_images = ld_images | append: ld_image | append: '|~|'
-            assign ld_image_count = ld_image_count | plus: 1
-          endif
-        endfor
-        if ld_image_count == 0 and product_image != blank
-          assign ld_images = product_image | image_url: width: 1200 | prepend: 'https:' | json
-        endif
-        assign ld_images = ld_images | split: '|~|' | join: ','
-      -%}
-      {%- if product_image != blank and ld_images != blank %}
-      "image": [{{ ld_images }}],
-      {%- endif %}
-      "brand": { "@type": "Brand", "name": {{ brand_name | json }} },
-      {%- if first_variant.sku != blank %}
-      "sku": {{ first_variant.sku | json }},
-      {%- endif %}
-      {%- if first_variant.barcode != blank %}
-      "gtin": {{ first_variant.barcode | json }},
-      {%- endif %}
-      {%- if rating_mf.rating != blank and rating_count > 0 %}
-      "aggregateRating": {
-        "@type": "AggregateRating",
-        "ratingValue": {{ rating_mf.rating | json }},
-        "bestRating": {{ rating_mf.scale_max | default: 5 | json }},
-        "worstRating": {{ rating_mf.scale_min | default: 1 | json }},
-        "ratingCount": {{ rating_count }}
-      },
-      {%- endif %}
-      "offers": [
-        {%- for ov in offer_variants -%}
+  {%- comment -%} One Offer per variant, captured once; Product mode lists them, ProductGroup mode gives each variant its own. {%- endcomment -%}
+  {%- capture offers_joined -%}
+    {%- for ov in offer_variants -%}
           {%- capture rec -%}{% render 'deck-sale', variant: ov, use_deck_price: use_deck_price %}{%- endcapture -%}
           {%- liquid
             assign rec = rec | strip | split: ','
@@ -178,9 +137,124 @@
             {{ offer_policies }}
             "availability": "https://schema.org/{% if ov.available %}InStock{% else %}OutOfStock{% endif %}",
             "seller": { "@id": {{ request.origin | append: '/#organization' | json }} }
+          }
+{%- unless forloop.last -%}|~~|{%- endunless -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- liquid
+    assign offer_list = offers_joined | split: '|~~|'
+    # ProductGroup (Google product variants): only with group and more than one variant. variesBy / the variant
+    # properties come from option names containing size, color/colour, material or pattern; other options are left out.
+    assign as_group = false
+    if group and offer_variants.size > 1
+      assign as_group = true
+    endif
+    assign varies_by = ''
+    assign option_props = ''
+    for opt in product.options_with_values
+      assign opt_name = opt.name | downcase
+      assign prop = ''
+      if opt_name contains 'size'
+        assign prop = 'size'
+      elsif opt_name contains 'color' or opt_name contains 'colour'
+        assign prop = 'color'
+      elsif opt_name contains 'material'
+        assign prop = 'material'
+      elsif opt_name contains 'pattern'
+        assign prop = 'pattern'
+      endif
+      if prop != blank
+        assign varies_by = varies_by | append: 'https://schema.org/' | append: prop | append: ','
+      else
+        assign prop = '-'
+      endif
+      assign option_props = option_props | append: prop | append: ','
+    endfor
+    assign varies_by = varies_by | split: ','
+    assign option_props = option_props | split: ','
+  -%}
+  {%- liquid
+        # Up to 6 media with a preview image, joined (a skipped last media left a trailing comma, review L-4).
+        assign ld_images = ''
+        assign ld_image_count = 0
+        for media in product.media
+          if media.preview_image and ld_image_count < 6
+            assign ld_image = media.preview_image | image_url: width: 1200 | prepend: 'https:' | json
+            assign ld_images = ld_images | append: ld_image | append: '|~|'
+            assign ld_image_count = ld_image_count | plus: 1
+          endif
+        endfor
+        if ld_image_count == 0 and product_image != blank
+          assign ld_images = product_image | image_url: width: 1200 | prepend: 'https:' | json
+        endif
+        assign ld_images = ld_images | split: '|~|' | join: ','
+  -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": {% if as_group %}"ProductGroup"{% else %}"Product"{% endif %},
+      "@id": {{ product_url | append: '#product' | json }},
+      "name": {{ ld_name | strip_html | json }},
+      "url": {{ product_url | json }},
+      {%- if product_description != blank %}
+      "description": {{ product_description | json }},
+      {%- endif %}
+      {%- if product_image != blank and ld_images != blank %}
+      "image": [{{ ld_images }}],
+      {%- endif %}
+      "brand": { "@type": "Brand", "name": {{ brand_name | json }} },
+      {%- if rating_mf.rating != blank and rating_count > 0 %}
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": {{ rating_mf.rating | json }},
+        "bestRating": {{ rating_mf.scale_max | default: 5 | json }},
+        "worstRating": {{ rating_mf.scale_min | default: 1 | json }},
+        "ratingCount": {{ rating_count }}
+      },
+      {%- endif %}
+      {%- if as_group %}
+      "productGroupID": {{ product.id | append: '' | json }},
+      {%- if varies_by.size > 0 %}
+      "variesBy": {{ varies_by | json }},
+      {%- endif %}
+      "hasVariant": [
+        {%- for ov in offer_variants -%}
+          {%- assign v_index = forloop.index0 -%}
+          {%- assign v_image = ov.featured_media.preview_image | default: ov.image | default: product_image -%}
+          {
+            "@type": "Product",
+            "@id": {{ product_url | split: '?' | first | append: '?variant=' | append: ov.id | append: '#product' | json }},
+            "name": {{ ld_name | strip_html | append: ' – ' | append: ov.title | json }},
+            "inProductGroupWithID": {{ product.id | append: '' | json }},
+            "brand": { "@type": "Brand", "name": {{ brand_name | json }} },
+            {%- if ov.sku != blank %}
+            "sku": {{ ov.sku | json }},
+            {%- endif %}
+            {%- if ov.barcode != blank %}
+            "gtin": {{ ov.barcode | json }},
+            {%- endif %}
+            {%- if v_image != blank %}
+            "image": {{ v_image | image_url: width: 1200 | prepend: 'https:' | json }},
+            {%- endif %}
+            {%- for opt_value in ov.options -%}
+              {%- assign prop = option_props[forloop.index0] -%}
+              {%- if prop != blank and prop != '-' %}
+            {{ prop | json }}: {{ opt_value | json }},
+              {%- endif -%}
+            {%- endfor %}
+            "offers": {{ offer_list[v_index] }}
           }{% unless forloop.last %},{% endunless %}
         {%- endfor -%}
       ]
+      {%- else %}
+      {%- if first_variant.sku != blank %}
+      "sku": {{ first_variant.sku | json }},
+      {%- endif %}
+      {%- if first_variant.barcode != blank %}
+      "gtin": {{ first_variant.barcode | json }},
+      {%- endif %}
+      "offers": [{{ offer_list | join: ',' }}]
+      {%- endif %}
     }
   </script>
 {%- endif -%}
