@@ -14,6 +14,7 @@
   Breadcrumb block: source "location" renders snippets/location-crumbs (city/state trail) through breadcrumbs.
   content_inset: left margin of the text on desktop (About 52 = wireframe 72 + 50); eyebrow block style caps | plain (About).
   type_style editorial: Deck vs Patio hero (DeckVsPatio c60-c68), desktop type and a 40 px page edge; text in brand-soft.
+  type_style stepped + height_mode ratio (Home, a-diy.com 1:1): height follows the photo (55.9% / 185.6% of the width), text and button step down 750-1100 px.
   heading_underline: About hero, 120 x 5 rule; heading 30 px (phone 20) above the text, text letter-spacing normal.
 {% endcomment %}
 {% render 'section-css', file: 'section-image-banner.css', section: section %}
@@ -32,7 +33,25 @@
     {%- if section.settings.content_inset > 0 %}
     --ib-inset: {{ section.settings.content_inset }}px;
     {%- endif %}
+    {%- if section.settings.height_mode == 'ratio' %}
+    --ib-ratio: {{ section.settings.ratio_desktop }}%;
+    --ib-ratio-m: {{ section.settings.ratio_mobile }}%;
+    {%- endif %}
+    {%- if section.settings.text_gap > 0 %}
+    --ib-text-gap: {{ section.settings.text_gap }}px;
+    {%- endif %}
+    {%- if section.settings.text_gap_mobile > 0 %}
+    --ib-text-gap-m: {{ section.settings.text_gap_mobile }}px;
+    {%- endif %}
+    {%- if section.settings.buttons_gap != 30 %}
+    --ib-buttons-gap: {{ section.settings.buttons_gap }}px;
+    {%- endif %}
   }
+  {%- if section.settings.overlap_mobile != 116 and section.settings.overlap_mobile != nil %}
+  @media screen and (max-width: 749px) {
+    #shopify-section-{{ section.id }} { --header-overlap-mobile: {{ section.settings.overlap_mobile }}px; }
+  }
+  {%- endif %}
 {%- endstyle -%}
 
 {%- liquid
@@ -54,7 +73,7 @@
 -%}
 
 <div
-  class="image-banner image-banner--{{ s.layout }} image-banner--align-{{ s.text_align }} image-banner--v-{{ s.content_position }} scheme-{{ s.color_scheme }}{% if s.overlap_header %} image-banner--overlap{% elsif s.overlap_header_mobile %} image-banner--overlap-mobile{% endif %}{% if s.content_position_mobile != blank and s.content_position_mobile != 'inherit' %} image-banner--m-v-{{ s.content_position_mobile }}{% endif %}{% if has_phone_slides %} image-banner--has-slides{% endif %}{% if s.text_tone == 'dark' %} image-banner--dark-text{% endif %}{% if s.center_mobile %} image-banner--center-mobile{% endif %}{% if s.heading_underline %} image-banner--underline{% endif %}{% if s.stack_mobile %} image-banner--stack-mobile{% endif %}{% if s.type_style == 'editorial' %} image-banner--editorial{% endif %}"
+  class="image-banner image-banner--{{ s.layout }} image-banner--align-{{ s.text_align }} image-banner--v-{{ s.content_position }} scheme-{{ s.color_scheme }}{% if s.overlap_header %} image-banner--overlap{% elsif s.overlap_header_mobile %} image-banner--overlap-mobile{% endif %}{% if s.content_position_mobile != blank and s.content_position_mobile != 'inherit' %} image-banner--m-v-{{ s.content_position_mobile }}{% endif %}{% if has_phone_slides %} image-banner--has-slides{% endif %}{% if s.text_tone == 'dark' %} image-banner--dark-text{% endif %}{% if s.center_mobile %} image-banner--center-mobile{% endif %}{% if s.heading_underline %} image-banner--underline{% endif %}{% if s.stack_mobile %} image-banner--stack-mobile{% endif %}{% if s.type_style == 'editorial' %} image-banner--editorial{% endif %}{% if s.height_mode == 'ratio' %} image-banner--ratio{% endif %}{% if s.type_style == 'stepped' %} image-banner--text-steps{% endif %}"
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handleize }}"
   {% endif %}
@@ -305,6 +324,14 @@
     { "type": "checkbox", "id": "overlap_header_mobile", "visible_if": "{{ section.settings.overlap_header == false }}", "label": "Slide under the header on phones only", "info": "Used when the option above is off: the hero sits below the header on desktop and slides under it on phones (Why A-DIY, Consultation).", "default": false },
     { "type": "range", "id": "height_desktop", "label": "Height (desktop)", "info": "Minimum hero height on screens 750px and wider.", "min": 400, "max": 900, "step": 5, "unit": "px", "default": 805 },
     { "type": "range", "id": "height_mobile", "label": "Height (phone)", "info": "Minimum hero height on phones.", "min": 400, "max": 800, "step": 4, "unit": "px", "default": 724 },
+    {
+      "type": "select", "id": "height_mode", "label": "Height", "info": "Fixed: the two heights below are minimums. Follow the photo shape: the hero is as tall as the width times the percentages below, like a-diy.com's Home hero (it still grows to fit the text).",
+      "options": [ { "value": "fixed", "label": "Fixed minimum height" }, { "value": "ratio", "label": "Follow the photo shape" } ],
+      "default": "fixed"
+    },
+    { "type": "range", "id": "ratio_desktop", "visible_if": "{{ section.settings.height_mode == 'ratio' }}", "label": "Height as % of width (desktop)", "info": "Screens 750px and wider. Use the desktop photo's height ÷ width (Home: 55.9 = 805 px tall at 1440).", "min": 50, "max": 60, "step": 0.1, "unit": "%", "default": 55.9 },
+    { "type": "range", "id": "ratio_mobile", "visible_if": "{{ section.settings.height_mode == 'ratio' }}", "label": "Height as % of width (phone)", "info": "Phones. Use the phone photo's height ÷ width (Home: 185.6 = 724 px tall at 390).", "min": 170, "max": 190, "step": 0.2, "unit": "%", "default": 185.6 },
+    { "type": "range", "id": "overlap_mobile", "visible_if": "{{ section.settings.overlap_header }}", "label": "Header overlap (phone)", "info": "How far the hero slides up under the header on phones. 116 = the phone header height; Home uses 150 like a-diy.com (the top 34 px of the photo sits above the screen).", "min": 0, "max": 200, "step": 2, "unit": "px", "default": 116 },
     { "type": "checkbox", "id": "stack_mobile", "label": "Text above the photo on phones", "info": "Phones: the text sits on the section colour above the photo (or phone slides) instead of over it (Thank-you page). Height (phone) is then ignored.", "default": false },
     { "type": "range", "id": "stack_media_height_mobile", "visible_if": "{{ section.settings.stack_mobile or section.settings.layout == 'card' }}", "label": "Photo height when stacked (phone)", "info": "Height of the photo strip on phones: under the text when Text above the photo is on, above the text in the Card layout (City pages, 240).", "min": 200, "max": 600, "step": 10, "unit": "px", "default": 320 },
     {
@@ -326,6 +353,9 @@
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "info": "Space below the text block on screens 750px and wider.", "min": 0, "max": 300, "step": 5, "unit": "px", "default": 90 },
     { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "info": "Space above the text block on phones.", "min": 0, "max": 300, "step": 4, "unit": "px", "default": 200 },
     { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (phone)", "info": "Space below the text block on phones.", "min": 0, "max": 300, "step": 4, "unit": "px", "default": 40 },
+    { "type": "range", "id": "text_gap", "label": "Space above the text (desktop)", "info": "Gap between the heading and the text block on screens 750px and wider (Home 10).", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "text_gap_mobile", "label": "Space above the text (phone)", "info": "Gap between the heading and the text block on phones (Home 15).", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "buttons_gap", "label": "Space above the buttons (desktop)", "info": "Gap between the text and the buttons on screens 750px and wider (phones: 20 px). Home 20.", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 30 },
     { "type": "range", "id": "content_width", "label": "Text block width (desktop)", "info": "Maximum width of the heading and text on screens 750px and wider. 0 = full page width (Why A-DIY 680, Consultation 750).", "min": 0, "max": 1000, "step": 10, "unit": "px", "default": 0 },
     { "type": "range", "id": "content_inset", "label": "Text inset (desktop)", "info": "Extra space between the page edge and left-aligned text on screens 750px and wider (About 52).", "min": 0, "max": 100, "step": 2, "unit": "px", "default": 0 },
     { "type": "checkbox", "id": "center_mobile", "visible_if": "{{ section.settings.text_align == 'left' }}", "label": "Centre text on phones", "info": "Left-aligned heroes (Why A-DIY, Consultation, About) centre their text on phones.", "default": false },
@@ -351,9 +381,9 @@
     { "type": "range", "id": "heading_size_mobile", "label": "Heading size (phone)", "info": "Hero heading font size on phones (site H1: 34px).", "min": 24, "max": 48, "step": 1, "unit": "px", "default": 34 },
     {
       "type": "select", "id": "type_style", "label": "Text style",
-      "options": [ { "value": "standard", "label": "Standard" }, { "value": "editorial", "label": "Editorial (tight heading)" } ],
+      "options": [ { "value": "standard", "label": "Standard" }, { "value": "editorial", "label": "Editorial (tight heading)" }, { "value": "stepped", "label": "Standard, smaller on small screens" } ],
       "default": "standard",
-      "info": "Editorial = Deck vs Patio hero. Desktop: heading line height 1.02 with normal letter spacing, text 22 px / 1.55, 28 px between heading, text and buttons, text block 40 px from the screen edge (pair with Text block width). Text in the light brand tint on every screen."
+      "info": "Editorial = Deck vs Patio hero. Desktop: heading line height 1.02 with normal letter spacing, text 22 px / 1.55, 28 px between heading, text and buttons, text block 40 px from the screen edge (pair with Text block width). Text in the light brand tint on every screen. Standard, smaller on small screens = a-diy.com Home hero: text 14 px and button 15 px from 750 to 1100 px wide, 13 px text and button from 750 to 989 px, button 16 px on phones."
     },
     { "type": "checkbox", "id": "heading_underline", "label": "Heading underline", "info": "Short ink bar under the heading (About hero).", "default": false },
     { "type": "header", "content": "SEO" },
