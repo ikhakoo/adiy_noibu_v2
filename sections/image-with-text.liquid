@@ -12,7 +12,7 @@
   - media_width 47 + head_above: State diagrams (636 / 684 columns, 40 gap, centred).
   - panels: two equal panels (RV steps): media above heading / text / button, and the inset box (with its own photo) beside it.
   - feature: edge-to-edge halves (media width Two fifths = 600 / 840) with editorial type and a translucent inset (DvP ground level).
-  Media: image, Shopify video (muted loop while in view, I-37) or YouTube/Vimeo URL (click to load, Dawn deferred-media).
+  Media: image, Shopify video (muted loop while in view, I-37; setting video_controls keeps the browser controls and the video's own poster, Home / Consultation as on a-diy.com) or YouTube/Vimeo URL (click to load, Dawn deferred-media).
   A video type with no video picked falls back to the other video source, then the image, then an empty media panel.
   Blocks: eyebrow, heading (two lines, second in brand colour), text, icon_item, inset_box, buttons, photo (max 4), row.
   Buttons block: button_link_source (metafield path, e.g. custom.deck_size.twin.collection.url) replaces the typed link
@@ -80,8 +80,10 @@
   {%- case media_kind -%}
     {%- when 'video' -%}
       {%- if s.video != blank -%}
-        {%- render 'video-card', video: s.video, poster: s.image, mode: 'inview', sizes: media_sizes, class: 'iwt__video' -%}
-        {%- render 'video-toggle', label: s.video_pause_label -%}
+        {%- render 'video-card', video: s.video, poster: s.image, mode: 'inview', controls: s.video_controls, sizes: media_sizes, class: 'iwt__video' -%}
+        {%- unless s.video_controls -%}
+          {%- render 'video-toggle', label: s.video_pause_label -%}
+        {%- endunless -%}
       {%- endif -%}
     {%- when 'video_url' -%}
       {%- if s.video_url != blank -%}
@@ -428,10 +430,11 @@
       "options": [ { "value": "image", "label": "Image" }, { "value": "video", "label": "Video (Shopify)" }, { "value": "video_url", "label": "Video link (YouTube/Vimeo)" } ],
       "default": "image"
     },
-    { "type": "image_picker", "id": "image", "visible_if": "{{ section.settings.layout != 'rows' }}", "label": "Image / poster", "info": "Main image, or the poster for a video." },
+    { "type": "image_picker", "id": "image", "visible_if": "{{ section.settings.layout != 'rows' }}", "label": "Image / poster", "info": "Main image, or the poster for a video (not used when Show video controls is on: the video's own first frame is the poster)." },
     { "type": "text", "id": "image_alt", "visible_if": "{{ section.settings.layout != 'rows' }}", "label": "Image alt text", "info": "Overrides the file's alt text." },
     { "type": "url", "id": "media_link", "visible_if": "{{ section.settings.layout != 'rows' and section.settings.media_type == 'image' }}", "label": "Image link", "info": "Optional: makes the image clickable (Deck vs Patio foundation image to deck kits). Buttons stay the accessible link." },
     { "type": "video", "id": "video", "visible_if": "{{ section.settings.layout != 'rows' and section.settings.media_type == 'video' }}", "label": "Video", "info": "Shopify-hosted video; plays muted on loop while in view (paused under reduced motion)." },
+    { "type": "checkbox", "id": "video_controls", "visible_if": "{{ section.settings.layout != 'rows' and section.settings.media_type == 'video' }}", "label": "Show video controls", "info": "Browser controls on the video (play/pause, time, sound, full screen), as on the live a-diy.com Home and Consultation video. The poster is then the video's own first frame (Image / poster is not shown) and the separate pause button is left out.", "default": false },
     { "type": "video_url", "id": "video_url", "visible_if": "{{ section.settings.layout != 'rows' and section.settings.media_type == 'video_url' }}", "label": "Video link", "accept": [ "youtube", "vimeo" ], "info": "YouTube or Vimeo URL, loaded only after a click." },
     { "type": "text", "id": "video_label", "visible_if": "{{ section.settings.layout != 'rows' and section.settings.media_type == 'video_url' }}", "label": "Video name", "info": "Accessible name of the play button / iframe.", "default": "Play video" },
     { "type": "text", "id": "video_pause_label", "label": "Pause button label", "info": "Accessible name of the pause/play button on muted looping videos (section and row videos).", "default": "Pause video" },

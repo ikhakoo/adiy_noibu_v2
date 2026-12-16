@@ -4,6 +4,8 @@
   Templates: collection.deck-material, collection.deck-size-master; page.modular-rv-deck (content build).
   Data: source "material" = the material's deck_size_extra.layers (snippet deck-extra; content_card: title, text,
   value = number label, hotspot_x / hotspot_y = hotspot %), else the planned deck_material.layers, else `layer` blocks.
+  Hotspots: card hotspot_x / hotspot_y, else the "Hotspot positions" setting (x:y per layer, in order); blocks: their own x / y.
+  Desktop: one dashed straight leader per hotspot to its number plus a light spine through the numbers (a-diy.com sdp-five-layers).
   Image: setting, else deck_size_extra.layers_image of the material (then the planned material layers_image).
   Intro: deck_size_page.layers_intro, then the material entry's layers_intro, then the Intro setting (option).
   Depends on: section-css, section-style, responsive-image (core), deck-tokens, material-context, deck-extra;
@@ -50,6 +52,7 @@
   if image == blank and ss.source == 'material'
     assign image = dmx.layers_image.value | default: dm.layers_image.value
   endif
+  assign default_spots = ss.hotspots | remove: ' ' | split: ','
   assign item_tag = 'h3'
   if ss.heading_tag == 'h3' or ss.heading_tag == 'h4'
     assign item_tag = 'p'
@@ -111,9 +114,15 @@
       {%- if cards.size > 0 -%}
         {%- for card in cards -%}
           {%- liquid
-            # content_card hotspot_x / hotspot_y (Shopify keys need 2+ characters; x / y kept as a fallback)
+            # content_card hotspot_x / hotspot_y (Shopify keys need 2+ characters; x / y kept as a fallback), else the
+            # same-numbered pair of the "Hotspot positions" setting (the store's layer cards have no coordinates)
             assign spot_x = card.hotspot_x.value | default: card.x.value
             assign spot_y = card.hotspot_y.value | default: card.y.value
+            if spot_x == blank or spot_y == blank
+              assign pair = default_spots[forloop.index0] | split: ':'
+              assign spot_x = pair[0] | strip
+              assign spot_y = pair[1] | strip
+            endif
           -%}
           {%- if spot_x != blank and spot_y != blank -%}
             <span class="deck-layers__spot" data-spot="{{ forloop.index }}" aria-hidden="true" style="--pos: {{ spot_y }}% auto auto {{ spot_x }}%"><i>{{ forloop.index }}</i></span>
@@ -159,11 +168,12 @@
     { "type": "checkbox", "id": "use_page_intro", "label": "Use the page's layers intro", "info": "The size page's or deck material's layers_intro replaces the intro above when set.", "default": true },
     { "type": "select", "id": "source", "label": "Layers source", "info": "Material: the deck material's layer cards (deck_size_extra.layers, hotspot_x / hotspot_y); else the Layer blocks.", "default": "blocks",
       "options": [ { "value": "material", "label": "Deck material layers" }, { "value": "blocks", "label": "Layer blocks" } ] },
+    { "type": "text", "id": "hotspots", "visible_if": "{{ section.settings.source == 'material' }}", "label": "Hotspot positions", "info": "Used when the material's layer cards have no hotspot_x / hotspot_y: one left:top pair in % per layer, in list order, comma-separated (e.g. 83:16, 86:33, 85:51, 88:61, 86:73, the live a-diy.com pins). Blank: no hotspots or leader lines." },
     { "type": "header", "content": "Media" },
     { "type": "image_picker", "id": "image", "label": "Exploded image", "info": "Diagram of the deck layers, about 550 × 469. Blank: the deck material's deck_size_extra.layers_image." },
     { "type": "text", "id": "image_alt", "label": "Image alt text", "info": "Describe the diagram (e.g. Exploded diagram of an A-DIY deck showing deck boards, frame, joists, beams and footings)." },
     { "type": "header", "content": "Layout" },
-    { "type": "select", "id": "column_gap", "label": "Image to list gap (desktop)", "info": "Space between the image and the layer list on desktop: standard 90 px (material and size pages) or wide 150 px (RV page).", "default": "standard",
+    { "type": "select", "id": "column_gap", "label": "Image to list gap (desktop)", "info": "Space between the image and the layer list on desktop: standard 90 px (material, size and RV pages, as on a-diy.com) or wide 150 px. The image and list are centred as a pair, 1060 px wide at standard.", "default": "standard",
       "options": [ { "value": "standard", "label": "Standard (90 px)" }, { "value": "wide", "label": "Wide (150 px)" } ] },
     { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 112 },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 112 },
