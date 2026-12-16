@@ -2,10 +2,11 @@
   faq-tabs: "Frequently Asked Questions" - one tab per FAQ category, one accordion per tab.
   One answer open at a time, all closed at load (I-48), tab switch fades the panel and closes open answers (I-47).
   Source: `faq_category` metaobject list (title, anchor, items -> state_seo_faq "FAQ item": question, answer);
-  when the list is empty, every faq_category entry is used in admin order.
+  when the list is empty, the `categories_handles` text (comma-separated handles, looked up with metaobjects.faq_category[h]:
+  Shopify leaves a picker value written into template JSON by hand blank), else every faq_category entry in admin order.
   FAQPage JSON-LD (json_ld, on by default) from the answered items only; snippets/layout-content keeps one FAQPage per page.
   Templates: index, page.faq, page.free-design-consultation, product, product.250-products, product.split-payments.
-  Depends on: snippets/section-css, section-style, faq-item, icon, json-ld-faq; assets/section-faq-tabs.css, adiy-tabs.js, adiy-accordion.js.
+  Depends on: snippets/section-css, section-style, metaobject-picks, faq-item, icon, json-ld-faq; assets/section-faq-tabs.css, adiy-tabs.js, adiy-accordion.js.
 {% endcomment %}
 {% render 'section-css', file: 'section-faq-tabs.css', section: section %}
 <script src="{{ 'adiy-tabs.js' | asset_url }}" defer="defer"></script>
@@ -14,17 +15,35 @@
 {%- liquid
   assign s = section.settings
   assign heading_tag = s.heading_tag | default: 'h2'
-  # A metaobject_list setting is a drop on Shopify: `.size` is not reliable on it, so count by looping.
-  assign picked_count = 0
-  if s.categories != blank
+  # Source: the picker if it has entries, else the "Category handles" text (looked up one by one: Shopify leaves a
+  # picker written into template JSON by hand blank), else every category. snippets/metaobject-picks decides.
+  capture picks
+    render 'metaobject-picks', list: s.categories, handles: s.categories_handles
+  endcapture
+  assign picks = picks | strip
+  assign by_handle = false
+  assign cat_count = 0
+  if picks == '@list'
+    # A metaobject_list setting is a drop on Shopify: `.size` is not reliable on it, so count by looping.
     for c in s.categories
-      assign picked_count = picked_count | plus: 1
+      assign cat_count = cat_count | plus: 1
     endfor
-  endif
-  if picked_count > 0
     assign categories = s.categories
-    assign cat_count = picked_count
-  else
+  elsif picks != blank
+    assign found = ''
+    assign pick_handles = picks | split: ','
+    for h in pick_handles
+      if metaobjects.faq_category[h] != blank
+        assign found = found | append: ',' | append: h
+      endif
+    endfor
+    if found != blank
+      assign categories = found | remove_first: ',' | split: ','
+      assign cat_count = categories.size
+      assign by_handle = true
+    endif
+  endif
+  if cat_count == 0
     assign categories = metaobjects.faq_category.values
     assign cat_count = categories.size | default: 0
   endif
@@ -44,7 +63,8 @@
     {%- if cat_count > 0 -%}
       <adiy-tabs class="faq-tabs__tabs">
         <div class="faq-tabs__list" role="tablist"{% if s.heading != blank %} aria-label="{{ s.heading | escape }}"{% endif %}>
-          {%- for cat in categories -%}
+          {%- for cat_item in categories -%}
+            {%- if by_handle -%}{%- assign cat = metaobjects.faq_category[cat_item] -%}{%- else -%}{%- assign cat = cat_item -%}{%- endif -%}
             {%- assign anchor = cat.anchor.value | default: cat.title.value | handleize -%}
             <button
               type="button"
@@ -62,7 +82,8 @@
           {%- endfor -%}
         </div>
 
-        {%- for cat in categories -%}
+        {%- for cat_item in categories -%}
+          {%- if by_handle -%}{%- assign cat = metaobjects.faq_category[cat_item] -%}{%- else -%}{%- assign cat = cat_item -%}{%- endif -%}
           {%- assign anchor = cat.anchor.value | default: cat.title.value | handleize -%}
           {%- assign cat_items = cat.items.value -%}
           <div
@@ -102,7 +123,11 @@
   </div>
 </div>
 {%- if s.json_ld and cat_count > 0 -%}
-  {%- render 'json-ld-faq', categories: categories -%}
+  {%- if by_handle -%}
+    {%- render 'json-ld-faq', category_handles: categories -%}
+  {%- else -%}
+    {%- render 'json-ld-faq', categories: categories -%}
+  {%- endif -%}
 {%- endif -%}
 
 {% schema %}
@@ -117,7 +142,8 @@
     { "type": "header", "content": "Content" },
     { "type": "checkbox", "id": "show_heading", "label": "Show heading", "info": "Off when the page already has its own FAQ heading (FAQ page).", "default": true },
     { "type": "text", "id": "heading", "visible_if": "{{ section.settings.show_heading }}", "label": "Heading", "info": "Section heading; also names the tab list.", "default": "Frequently Asked Questions" },
-    { "type": "metaobject_list", "id": "categories", "metaobject_type": "faq_category", "label": "FAQ categories", "info": "One tab per FAQ category, in this order. Empty = every category." },
+    { "type": "metaobject_list", "id": "categories", "metaobject_type": "faq_category", "label": "FAQ categories", "info": "One tab per FAQ category, in this order. Empty = the handles below, else every category." },
+    { "type": "text", "id": "categories_handles", "label": "Category handles (fallback)", "info": "The picker above wins when used; otherwise these FAQ category handles are shown, in this order (unknown ones are skipped). E.g. \"faq-tab-about, faq-tab-general\"." },
     { "type": "header", "content": "Layout" },
     { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "info": "Space above the section on screens 750px and wider.", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 40 },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "info": "Space below the section on screens 750px and wider.", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 40 },

@@ -5,6 +5,8 @@
 
   Accepts:
   - entries {array} customer_video metaobjects (fields video, poster, title, caption, upload_date), or
+  - entry_handles {array} customer_video handles (strings), each looked up with metaobjects.customer_video[handle]
+      (video-carousel when its "Video handles" fallback is used); wins over entries
   - blocks {array} video-carousel `video` blocks (settings video, poster, title, caption, upload_date); used when entries is blank
   - upload_date {string} optional YYYY-MM-DD fallback for videos whose own upload date is empty (section setting)
 
@@ -21,13 +23,22 @@
 {%- liquid
   assign list = entries
   assign from_blocks = false
-  if list == blank
+  assign from_handles = false
+  if entry_handles != blank
+    assign list = entry_handles
+    assign from_handles = true
+  elsif list == blank
     assign list = blocks
     assign from_blocks = true
   endif
   assign fallback_date = upload_date | strip
   assign video_json = ''
-  for item in list
+  for list_item in list
+    if from_handles
+      assign item = metaobjects.customer_video[list_item]
+    else
+      assign item = list_item
+    endif
     if from_blocks
       assign v = item.settings.video
       assign v_poster = item.settings.poster

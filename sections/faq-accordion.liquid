@@ -11,10 +11,12 @@
   page.modular-rv-deck, page.deck-vs-patio, page.deck-financing, page.partners (split); page.how-to-build-a-deck,
   page.why-customers-choose-adiy (stacked; Stacked style "Centred" = MWhyCustomers c190 / WhyCustomers c219); page.deck-builders-near-me (grouped).
   Grouped layout (Directory): heading + group nav + contact card left; search box + numbered groups right, from the
-  `categories` list (faq_category: title, anchor, items → question/answer). Search and scroll-spy nav come from
+  `categories` list (faq_category: title, anchor, items → question/answer); when it is empty, the `categories_handles` text
+  (comma-separated handles looked up with metaobjects.faq_category[h], via snippets/metaobject-picks: Shopify leaves a
+  picker value written into template JSON by hand blank), else every category. Search and scroll-spy nav come from
   assets/faq-filter.js (<faq-filter>, loaded only for this layout). One FAQPage JSON-LD covers every group.
   Depends on: assets/adiy-accordion.js (home build: <adiy-accordion>, [data-acc-item]/[data-acc-trigger]/[data-acc-panel]),
-  section-css, section-style, button, icon, json-ld-faq (core), deck-tokens, faq-acc-item; assets/section-faq-accordion.css.
+  section-css, section-style, button, icon, json-ld-faq (core), deck-tokens, faq-acc-item, metaobject-picks; assets/section-faq-accordion.css.
   Price tokens: [wood_from] / [composite_from] in metaobject answers become the lowest price of the products picked in
   "Product for [wood_from]" / "Product for [composite_from]" (page.state-seo; same text in the FAQPage JSON-LD).
 {% endcomment %}
@@ -77,16 +79,33 @@
 
   assign layout = ss.layout
   assign groups = null
+  assign groups_by_handle = false
   if layout == 'grouped'
-    assign picked_count = 0
-    if ss.categories != blank
-      for c in ss.categories
-        assign picked_count = picked_count | plus: 1
-      endfor
-    endif
-    if picked_count > 0
+    # Picker if it has entries, else the "Category handles" text (looked up one by one: Shopify leaves a picker
+    # written into template JSON by hand blank), else every category. snippets/metaobject-picks decides.
+    capture picks
+      render 'metaobject-picks', list: ss.categories, handles: ss.categories_handles
+    endcapture
+    assign picks = picks | strip
+    assign have_groups = false
+    if picks == '@list'
       assign groups = ss.categories
-    else
+      assign have_groups = true
+    elsif picks != blank
+      assign found = ''
+      assign pick_handles = picks | split: ','
+      for h in pick_handles
+        if metaobjects.faq_category[h] != blank
+          assign found = found | append: ',' | append: h
+        endif
+      endfor
+      if found != blank
+        assign groups = found | remove_first: ',' | split: ','
+        assign groups_by_handle = true
+        assign have_groups = true
+      endif
+    endif
+    if have_groups == false
       assign groups = metaobjects.faq_category.values
     endif
     # counted, not `!= blank`: the all-entries drop is never blank, even with no entries (review 6 L-5)
@@ -150,7 +169,8 @@
       {%- if layout == 'grouped' and group_count > 0 -%}
         <nav class="faq-acc__nav" aria-label="{{ ss.nav_label | default: heading | strip | escape }}" data-faq-nav>
           <ol class="faq-acc__nav-list" role="list">
-            {%- for g in groups -%}
+            {%- for g_item in groups -%}
+              {%- if groups_by_handle -%}{%- assign g = metaobjects.faq_category[g_item] -%}{%- else -%}{%- assign g = g_item -%}{%- endif -%}
               {%- assign g_anchor = g.title.value | handleize | prepend: 'faq-' -%}
               {%- if g.anchor.value != blank -%}{%- assign g_anchor = g.anchor.value | handleize -%}{%- endif -%}
               <li>
@@ -204,8 +224,13 @@
           <input id="FaqSearch-{{ section.id }}" class="faq-acc__search-input" type="search" autocomplete="off" placeholder="{{ ss.search_placeholder | escape }}" data-faq-filter-input>
         </div>
         <p class="faq-acc__empty" role="status" hidden data-faq-filter-empty>{{ ss.search_empty | escape }}</p>
-        {%- for g in groups -%}
+        {%- for g_item in groups -%}
           {%- liquid
+            if groups_by_handle
+              assign g = metaobjects.faq_category[g_item]
+            else
+              assign g = g_item
+            endif
             assign g_anchor = g.title.value | handleize | prepend: 'faq-'
             if g.anchor.value != blank
               assign g_anchor = g.anchor.value | handleize
@@ -298,7 +323,13 @@
 
 {%- if ss.emit_json_ld -%}
   {%- if layout == 'grouped' -%}
-    {%- if group_count > 0 -%}{% render 'json-ld-faq', categories: groups %}{%- endif -%}
+    {%- if group_count > 0 -%}
+      {%- if groups_by_handle -%}
+        {% render 'json-ld-faq', category_handles: groups %}
+      {%- else -%}
+        {% render 'json-ld-faq', categories: groups %}
+      {%- endif -%}
+    {%- endif -%}
   {%- elsif use_blocks -%}
     {% render 'json-ld-faq', items: item_blocks, ds: ds, dm: dm %}
   {%- else -%}
@@ -331,7 +362,8 @@
       "options": [ { "value": "auto", "label": "Auto (page data)" }, { "value": "list", "label": "List / blocks" } ] },
     { "type": "metaobject_list", "id": "faqs", "metaobject_type": "state_seo_faq", "label": "FAQ items", "info": "Used when the page has no FAQ list." },
     { "type": "header", "content": "Content: grouped layout", "visible_if": "{{ section.settings.layout == 'grouped' }}" },
-    { "type": "metaobject_list", "id": "categories", "metaobject_type": "faq_category", "label": "FAQ categories", "info": "Grouped layout: one numbered group per FAQ category, in this order. Empty = every category." },
+    { "type": "metaobject_list", "id": "categories", "metaobject_type": "faq_category", "label": "FAQ categories", "info": "Grouped layout: one numbered group per FAQ category, in this order. Empty = the handles below, else every category." },
+    { "type": "text", "id": "categories_handles", "visible_if": "{{ section.settings.layout == 'grouped' }}", "label": "Category handles (fallback)", "info": "Grouped layout: the picker above wins when used; otherwise these FAQ category handles are shown, in this order (unknown ones are skipped). E.g. \"directory-faq-delivery-shipping, directory-faq-ordering-payment\"." },
     { "type": "text", "id": "search_placeholder", "visible_if": "{{ section.settings.layout == 'grouped' }}", "label": "Search placeholder", "info": "Grouped layout: placeholder (and screen-reader label) of the question search box.", "default": "Search questions" },
     { "type": "text", "id": "search_empty", "visible_if": "{{ section.settings.layout == 'grouped' }}", "label": "No results message", "info": "Grouped layout: shown when the search matches no question.", "default": "No questions match that search." },
     { "type": "text", "id": "nav_label", "visible_if": "{{ section.settings.layout == 'grouped' }}", "label": "Group nav label (screen readers)", "info": "Grouped layout: accessible name of the group navigation.", "default": "FAQ categories" },

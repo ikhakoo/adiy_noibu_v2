@@ -1,0 +1,56 @@
+{% comment %}
+  metaobject-picks: decides which source a section's metaobject_list picker uses, so the "handles" fallback is the same
+  everywhere. Shopify resolves a metaobject_list setting only when it was saved through the theme editor: values written
+  into template JSON by hand ("faq_category.faq-tab-about" or "gid://shopify/Metaobject/…") render blank (no entries).
+  Each picker therefore has a companion text setting "<id>_handles" (comma-separated handles), which the section looks
+  up one by one with metaobjects.<type>[handle] (that lookup works on Shopify).
+  Used by: faq-tabs (categories), faq-accordion (grouped: categories), reviews-wall (reviews), video-carousel (videos).
+  Depends on: nothing.
+
+  Accepts:
+  - list {metaobject_list} the picker setting (e.g. section.settings.categories)
+  - handles {string} the companion text setting, e.g. "faq-tab-about, faq-tab-general". A "type.handle" value
+      (as written in template JSON) is accepted too: the part before the last dot is dropped.
+  - require {string} optional field name: in the picker list, only entries whose <field>.value is not blank count
+      (video-carousel: 'video', entries without a video file are skipped).
+
+  Output (no whitespace):
+  - "@list" when the picker has at least one (counting) entry: the section uses the picker as before;
+  - else the cleaned handles joined by commas ("faq-tab-about,faq-tab-general"): stripped, empty ones dropped, order
+      kept. The section looks each one up with metaobjects.<type>[handle] and skips the ones that do not exist
+      (Liquid cannot return an array of entries, so the lookup stays in the section with its literal type);
+  - else nothing: the section uses its own "all entries" fallback.
+
+  Usage:
+    {%- capture picks -%}{%- render 'metaobject-picks', list: s.categories, handles: s.categories_handles -%}{%- endcapture -%}
+{% endcomment %}
+{%- liquid
+  assign mp_count = 0
+  if list != blank
+    for mp_entry in list
+      if require != blank
+        if mp_entry[require].value == blank
+          continue
+        endif
+      endif
+      assign mp_count = mp_count | plus: 1
+    endfor
+  endif
+  if mp_count > 0
+    echo '@list'
+  elsif handles != blank
+    assign mp_out = ''
+    assign mp_parts = handles | split: ','
+    for mp_part in mp_parts
+      assign mp_handle = mp_part | strip | split: '.' | last | strip
+      if mp_handle == blank
+        continue
+      endif
+      if mp_out != blank
+        assign mp_out = mp_out | append: ','
+      endif
+      assign mp_out = mp_out | append: mp_handle
+    endfor
+    echo mp_out
+  endif
+-%}
