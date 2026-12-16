@@ -89,6 +89,11 @@
     else
       assign groups = metaobjects.faq_category.values
     endif
+    # counted, not `!= blank`: the all-entries drop is never blank, even with no entries (review 6 L-5)
+    assign group_count = 0
+    for g in groups
+      assign group_count = group_count | plus: 1
+    endfor
   endif
   assign first_open = false
   if layout != 'aside' and ss.first_open
@@ -142,7 +147,7 @@
         <div class="faq-acc__button">{% render 'button', label: ss.button_label, link: ss.button_link, style: ss.button_style %}</div>
       {%- endif -%}
 
-      {%- if layout == 'grouped' and groups != blank -%}
+      {%- if layout == 'grouped' and group_count > 0 -%}
         <nav class="faq-acc__nav" aria-label="{{ ss.nav_label | default: heading | strip | escape }}" data-faq-nav>
           <ol class="faq-acc__nav-list" role="list">
             {%- for g in groups -%}
@@ -293,7 +298,7 @@
 
 {%- if ss.emit_json_ld -%}
   {%- if layout == 'grouped' -%}
-    {% render 'json-ld-faq', categories: groups %}
+    {%- if group_count > 0 -%}{% render 'json-ld-faq', categories: groups %}{%- endif -%}
   {%- elsif use_blocks -%}
     {% render 'json-ld-faq', items: item_blocks, ds: ds, dm: dm %}
   {%- else -%}

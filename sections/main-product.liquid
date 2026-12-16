@@ -413,8 +413,22 @@
                       {%- render 'loading-spinner' -%}
                     </button>
                     {%- if block.settings.show_dynamic_checkout -%}
-                      {%- comment -%} Reserve: dimmed and blocked until a delivery month is picked (live), adiy-purchase.js {%- endcomment -%}
-                      <div class="pdp-buy__dynamic{% if mode == 'reserve' %} is-locked{% endif %}"{% if mode == 'reserve' %} data-reserve-lock{% endif %}>{{ form | payment_button }}</div>
+                      {%- comment -%}
+                        Reserve: dimmed and blocked until a delivery month is picked (live), adiy-purchase.js lockExpress.
+                        The inner box is inert while locked, so no wallet (iframe ones included) can be focused or
+                        clicked; a click or tap falls through to the outer box, whose guard shows the month error.
+                        Inert content is also hidden from screen readers, so a visually hidden note (the reserve
+                        block's month error text, copied in by lockExpress) says why the buttons are missing; it is
+                        emptied once a month is picked.
+                      {%- endcomment -%}
+                      {%- if mode == 'reserve' -%}
+                        <div class="pdp-buy__dynamic is-locked" data-reserve-lock>
+                          <p class="visually-hidden" data-reserve-lock-hint>{{ settings.reserve_error_text | escape }}</p>
+                          <div class="pdp-buy__dynamic-inner" data-reserve-lock-target inert>{{ form | payment_button }}</div>
+                        </div>
+                      {%- else -%}
+                        <div class="pdp-buy__dynamic">{{ form | payment_button }}</div>
+                      {%- endif -%}
                     {%- endif -%}
                   </div>
                 {%- endform -%}

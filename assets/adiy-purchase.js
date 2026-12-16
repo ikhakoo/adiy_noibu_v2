@@ -211,7 +211,7 @@
             this.form.addEventListener('submit', (event) => this.guard(event), true);
           }
           // Buy with Shop Pay / More payment options (block buy_buttons, [data-reserve-lock]): dimmed and blocked until
-          // a month is picked, as on the live site; a click (or Enter) before that shows the month error instead.
+          // a month is picked, as on the live site; a click or tap on the dimmed box shows the month error instead.
           this.express = this.form ? this.form.querySelector('[data-reserve-lock]') : null;
           if (this.express) {
             this.express.addEventListener('click', (event) => this.guard(event), true);
@@ -233,8 +233,17 @@
           if (!this.express) return;
           const locked = !this.querySelector('input[type="radio"]:checked');
           this.express.classList.toggle('is-locked', locked);
-          if (locked) this.express.setAttribute('aria-disabled', 'true');
-          else this.express.removeAttribute('aria-disabled');
+          // inert: wallets drawn in iframes (PayPal) handle Enter inside the frame, out of reach of the click guard,
+          // so while locked they must not be focusable or clickable at all. (No aria-disabled on the wrapper <div>:
+          // screen readers ignore it there; the visually hidden hint below says why the buttons are unavailable.)
+          const target = this.express.querySelector('[data-reserve-lock-target]');
+          if (target) target.inert = locked;
+          const hint = this.express.querySelector('[data-reserve-lock-hint]');
+          if (hint) {
+            const text = this.error ? this.error.textContent.trim() : '';
+            if (locked && text) hint.textContent = text;
+            hint.hidden = !locked;
+          }
         }
 
         build() {
@@ -410,7 +419,8 @@
             estimate.dataset.fixedText = this.typedEta(checked);
             estimate.dataset.offsetMonths = String(Math.max(0, n - 1));
             // Live: with a plan chosen the range is counted in business days from the final payment (plus the year).
-            estimate.toggleAttribute('data-plan-mode', Boolean(checked));
+            // "Pay in full" (value "", 1 installment) is not a plan: it keeps the standard-kit count.
+            estimate.toggleAttribute('data-plan-mode', Boolean(checked && checked.value && n > 1));
           }
           const stock = this.querySelector('[data-delivery-sub="stock"]');
           const plan = this.querySelector('[data-delivery-sub="plan"]');
@@ -507,7 +517,7 @@
             this.bindSwipe();
           }
           // Keyboard (I-17): the gallery (Dawn's <media-gallery>, role=region, labelled "Gallery Viewer") takes focus,
-          // and Left / Right change the image like the arrows. Focus ring: base.css *:focus-visible.
+          // and Left / Right change the image like the arrows. Focus ring: section-product.css (.pdp media-gallery).
           if (!this.gallery.hasAttribute('tabindex')) this.gallery.tabIndex = 0;
           this.gallery.addEventListener('keydown', (event) => this.onKeydown(event));
           this.update();
