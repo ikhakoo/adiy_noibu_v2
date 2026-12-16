@@ -59,7 +59,14 @@
         <a href="{{ empty_link }}" class="mc-btn">{{ s.empty_button_label }}</a>
       {%- endif -%}
       {%- if s.show_login and shop.customer_accounts_enabled and customer == null -%}
-        <p class="mc__login"><span class="mc__login-title">{{ 'sections.cart.login.title' | t }}</span> {{ 'sections.cart.login.paragraph_html' | t: link: routes.account_login_url }}</p>
+        {%- if s.login_layout == 'block' -%}
+          <div class="mc__login mc__login--block">
+            <h2 class="mc__login-heading">{{ 'sections.cart.login.title' | t }}</h2>
+            <p class="mc__login-text">{{ 'sections.cart.login.paragraph_html' | t: link: routes.account_login_url }}</p>
+          </div>
+        {%- else -%}
+          <p class="mc__login"><span class="mc__login-title">{{ 'sections.cart.login.title' | t }}</span> {{ 'sections.cart.login.paragraph_html' | t: link: routes.account_login_url }}</p>
+        {%- endif -%}
       {%- endif -%}
     </div>
 
@@ -346,6 +353,18 @@
       "label": "Show account login line",
       "info": "Adds the “Have an account? Log in to check out faster.” line (customer account login) under the empty cart button, as on live.",
       "default": false
+    },
+    {
+      "type": "select",
+      "id": "login_layout",
+      "label": "Account login layout",
+      "info": "One line: title and link on one 15 px line. Heading block: a “Have an account?” H2 (40 px, 28 on phones) with the log-in line below at 18 px, as on a-diy.com.",
+      "visible_if": "{{ section.settings.show_login }}",
+      "options": [
+        { "value": "line", "label": "One line" },
+        { "value": "block", "label": "Heading block" }
+      ],
+      "default": "line"
     },
     {
       "type": "header",

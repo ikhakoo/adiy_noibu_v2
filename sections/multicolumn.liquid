@@ -472,14 +472,41 @@
               </li>
 
             {%- when 'feature_panel' -%}
+              {%- liquid
+                # Quote blocks with Placement "On the feature panel photo" sit in a brand card over this panel's photo (live city)
+                capture panel_quote
+                  for qb in section.blocks
+                    if qb.type == 'quote' and qb.settings.placement == 'panel'
+                      assign pq_text = qb.settings.quote
+                      if qb.settings.quote_source != blank
+                        capture pq_text
+                          render 'metafield-source', source: qb.settings.quote_source
+                        endcapture
+                      endif
+                      if pq_text != blank
+                        echo '<figure class="mc-panel__quote" ' | append: qb.shopify_attributes | append: '><span class="mc-panel__quote-mark" aria-hidden="true">&ldquo;</span><blockquote class="mc-panel__quote-text">' | append: pq_text | append: '</blockquote>'
+                        if qb.settings.caption != blank
+                          echo '<figcaption class="mc-panel__quote-caption">' | append: qb.settings.caption | append: '</figcaption>'
+                        endif
+                        echo '</figure>'
+                      endif
+                      break
+                    endif
+                  endfor
+                endcapture
+                assign panel_quote = panel_quote | strip
+              -%}
               <li class="mc-panel scheme-{{ b.color_scheme }}" {{ block.shopify_attributes }}>
-                {%- if b.image != blank -%}
-                  <div class="mc-panel__media">
-                    {% render 'responsive-image',
-                      image: b.image,
-                      sizes: '(min-width: 750px) 50vw, 100vw',
-                      class: 'mc-panel__img'
-                    %}
+                {%- if b.image != blank or panel_quote != blank -%}
+                  <div class="mc-panel__media{% if panel_quote != blank %} mc-panel__media--quote{% endif %}">
+                    {%- if b.image != blank -%}
+                      {% render 'responsive-image',
+                        image: b.image,
+                        sizes: '(min-width: 750px) 50vw, 100vw',
+                        class: 'mc-panel__img'
+                      %}
+                    {%- endif -%}
+                    {{- panel_quote -}}
                   </div>
                 {%- endif -%}
                 <div class="mc-panel__body">
@@ -534,6 +561,15 @@
                   capture mc_quote
                     render 'metafield-source', source: b.quote_source
                   endcapture
+                endif
+              -%}
+              {%- liquid
+                # Placement "On the feature panel photo": rendered by the feature panel block instead (when the section has one)
+                if b.placement == 'panel'
+                  assign mc_has_panel = section.blocks | where: 'type', 'feature_panel' | size
+                  if mc_has_panel > 0
+                    assign mc_quote = ''
+                  endif
                 endif
               -%}
               {%- if mc_quote != blank -%}
@@ -1858,6 +1894,21 @@
           "id": "caption",
           "label": "Caption",
           "info": "Name and source, e.g. Sandra · Trustpilot review."
+        },
+        {
+          "type": "header",
+          "content": "Layout"
+        },
+        {
+          "type": "select",
+          "id": "placement",
+          "label": "Placement",
+          "options": [
+            { "value": "row", "label": "Own row" },
+            { "value": "panel", "label": "On the feature panel photo" }
+          ],
+          "default": "row",
+          "info": "Own row: full-width quote. On the feature panel photo: a brand-green card at the bottom of the Feature panel block's photo, as on a-diy.com city pages (needs a Feature panel block in this section)."
         }
       ]
     }
