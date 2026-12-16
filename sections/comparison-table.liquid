@@ -14,6 +14,10 @@
   - visual: two columns face to face with a VS badge; caption_label heads the row labels.
     Phone layout One card (phone_layout, Deck vs Patio): phones only, the same markup restyled as one white card with photo
     column heads (column image), a label band per row (row icon) and check / dot marks; the takeaway becomes a green box.
+  Phone layout Rows stacked (table_phone_layout, Material hub): phones only, each row becomes a label line over its cells
+  side by side, each cell headed by its column name, in one white rounded card (MByMaterial c61-c84).
+  body_color muted: intro and cells in the muted grey (Financing, Deck vs Patio). takeaway_style box: desktop takeaway in a
+  green box with the text left and white buttons right (DeckVsPatio c174-c180).
   Width: content_width page / narrow (landing). Phones (table layout): the table keeps table_min_width_mobile and scrolls
   sideways inside its frame (0 = squeeze it to the screen).
   Used by (exact): collection.deck-material-hub, page.deck-financing, page.deck-vs-patio, page.free-design-consultation,
@@ -51,7 +55,7 @@
 -%}
 
 <div
-  class="section cmp scheme-{{ s.color_scheme | default: 'white' }} cmp--{{ layout }} cmp--{{ s.type_scale | default: 'default' }} cmp--head-{{ s.header_style | default: 'plain' }} cmp--width-{{ s.content_width | default: 'page' }}{% if s.boxed %} cmp--boxed{% endif %}{% if phone_cards %} cmp--phone-cards{% endif %}"
+  class="section cmp scheme-{{ s.color_scheme | default: 'white' }} cmp--{{ layout }} cmp--{{ s.type_scale | default: 'default' }} cmp--head-{{ s.header_style | default: 'plain' }} cmp--width-{{ s.content_width | default: 'page' }}{% if s.boxed %} cmp--boxed{% endif %}{% if phone_cards %} cmp--phone-cards{% endif %}{% if layout == 'table' and s.table_phone_layout == 'stacked' %} cmp--table-stacked{% endif %}{% if s.body_color == 'muted' %} cmp--body-muted{% endif %}{% if s.takeaway_style == 'box' %} cmp--takeaway-box{% endif %}"
   {% if layout == 'table' and s.table_min_width_mobile > 0 %}style="--cmp-min-w-m: {{ s.table_min_width_mobile }}px"{% endif %}
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handle }}"
@@ -145,7 +149,11 @@
                         assign cell = cell | replace: '[price]', col_price
                       endif
                     -%}
-                    <td class="{% if col.settings.highlight %}is-highlight{% endif %}">{{ cell }}</td>
+                    <td class="{% if col.settings.highlight %}is-highlight{% endif %}">
+                      {%- comment -%} Rows stacked (phones): the column name sits over each cell; hidden on desktop {%- endcomment -%}
+                      {%- if s.table_phone_layout == 'stacked' -%}<span class="cmp__cell-col">{{ col.settings.title }}</span>{%- endif -%}
+                      {{- cell -}}
+                    </td>
                   {%- endfor -%}
                 </tr>
               {%- endfor -%}
@@ -304,8 +312,11 @@
         {%- if tk_skip -%}{%- assign tk_skip = false -%}{%- continue -%}{%- endif -%}
         {%- assign t = block.settings -%}
         <div class="cmp__takeaway" {{ block.shopify_attributes }}>
-          {%- if t.eyebrow != blank -%}<p class="eyebrow cmp__takeaway-eyebrow">{{ t.eyebrow }}</p>{%- endif -%}
-          {%- if t.text != blank -%}<div class="cmp__takeaway-text rte">{{ t.text }}</div>{%- endif -%}
+          {%- comment -%} copy wrapper: display contents, a column only in the desktop green box {%- endcomment -%}
+          <div class="cmp__takeaway-copy">
+            {%- if t.eyebrow != blank -%}<p class="eyebrow cmp__takeaway-eyebrow">{{ t.eyebrow }}</p>{%- endif -%}
+            {%- if t.text != blank -%}<div class="cmp__takeaway-text rte">{{ t.text }}</div>{%- endif -%}
+          </div>
           {%- if t.button_label != blank or t.button_label_2 != blank -%}
             <div class="cmp__takeaway-actions">
               {% render 'button', label: t.button_label, link: t.button_link, style: 'primary' %}
@@ -408,6 +419,12 @@
       "info": "Table layout only. Brand = Financing options table; Dark = Why A-DIY; Grey = Why customers choose A-DIY and Partners; Dark + green = State pages. With a filled row, row labels are bold and a highlighted column gets a light green fill."
     },
     { "type": "range", "id": "table_min_width_mobile", "visible_if": "{{ section.settings.layout == 'table' }}", "label": "Table width on phones", "info": "Table layout: on phones the table keeps this width and scrolls sideways inside its frame (Why A-DIY, State 1020 px; Financing 1100 px). 0 = squeeze it to the screen.", "min": 0, "max": 1200, "step": 20, "unit": "px", "default": 0 },
+    {
+      "type": "select", "id": "table_phone_layout", "visible_if": "{{ section.settings.layout == 'table' }}", "label": "Table on phones",
+      "options": [ { "value": "scroll", "label": "Table" }, { "value": "stacked", "label": "Rows stacked" } ],
+      "default": "scroll",
+      "info": "Table layout, phones only; desktop is not affected. Rows stacked = Material hub: one white rounded card, each row's label on its own line over the cells side by side, each cell headed by its column's title; 32 px heading, 24 px side margins. Table width on phones is then ignored."
+    },
     { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 40, "info": "Space above the section on desktop." },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 40, "info": "Space below the section on desktop." },
     { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 20, "info": "Space above the section on phones." },
@@ -418,6 +435,16 @@
       "type": "select", "id": "color_scheme", "label": "Colour scheme",
       "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" } ],
       "default": "white", "info": "Section background."
+    },
+    {
+      "type": "select", "id": "body_color", "label": "Body text colour",
+      "options": [ { "value": "body", "label": "Body text" }, { "value": "muted", "label": "Muted grey" } ],
+      "default": "body", "info": "Colour of the intro and the table or comparison text. Muted grey = Financing and Deck vs Patio."
+    },
+    {
+      "type": "select", "id": "takeaway_style", "label": "Takeaway style (desktop)",
+      "options": [ { "value": "plain", "label": "Plain, centred" }, { "value": "box", "label": "Green box, buttons on the right" } ],
+      "default": "plain", "info": "Desktop only. Green box = Deck vs Patio: brand-green rounded box, eyebrow and text on the left, white buttons on the right. Phones keep their own takeaway (One card layout has its own green box)."
     },
     { "type": "header", "content": "SEO" },
     { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id so links like #compare can jump to this section." }

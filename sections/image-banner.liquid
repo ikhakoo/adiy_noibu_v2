@@ -13,6 +13,7 @@
   Heading block: tokens via token-replace + location-context; fallback_heading, then the page title for an H1.
   Breadcrumb block: source "location" renders snippets/location-crumbs (city/state trail) through breadcrumbs.
   content_inset: left margin of the text on desktop (About 52 = wireframe 72 + 50); eyebrow block style caps | plain (About).
+  type_style editorial: Deck vs Patio hero (DeckVsPatio c60-c68), desktop type and a 40 px page edge; text in brand-soft.
   heading_underline: About hero, 120 x 5 rule; heading 30 px (phone 20) above the text, text letter-spacing normal.
 {% endcomment %}
 {% render 'section-css', file: 'section-image-banner.css', section: section %}
@@ -51,7 +52,7 @@
 -%}
 
 <div
-  class="image-banner image-banner--{{ s.layout }} image-banner--align-{{ s.text_align }} image-banner--v-{{ s.content_position }} scheme-{{ s.color_scheme }}{% if s.overlap_header %} image-banner--overlap{% elsif s.overlap_header_mobile %} image-banner--overlap-mobile{% endif %}{% if s.content_position_mobile != blank and s.content_position_mobile != 'inherit' %} image-banner--m-v-{{ s.content_position_mobile }}{% endif %}{% if has_phone_slides %} image-banner--has-slides{% endif %}{% if s.text_tone == 'dark' %} image-banner--dark-text{% endif %}{% if s.center_mobile %} image-banner--center-mobile{% endif %}{% if s.heading_underline %} image-banner--underline{% endif %}{% if s.stack_mobile %} image-banner--stack-mobile{% endif %}"
+  class="image-banner image-banner--{{ s.layout }} image-banner--align-{{ s.text_align }} image-banner--v-{{ s.content_position }} scheme-{{ s.color_scheme }}{% if s.overlap_header %} image-banner--overlap{% elsif s.overlap_header_mobile %} image-banner--overlap-mobile{% endif %}{% if s.content_position_mobile != blank and s.content_position_mobile != 'inherit' %} image-banner--m-v-{{ s.content_position_mobile }}{% endif %}{% if has_phone_slides %} image-banner--has-slides{% endif %}{% if s.text_tone == 'dark' %} image-banner--dark-text{% endif %}{% if s.center_mobile %} image-banner--center-mobile{% endif %}{% if s.heading_underline %} image-banner--underline{% endif %}{% if s.stack_mobile %} image-banner--stack-mobile{% endif %}{% if s.type_style == 'editorial' %} image-banner--editorial{% endif %}"
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handleize }}"
   {% endif %}
@@ -341,6 +342,12 @@
     },
     { "type": "range", "id": "heading_size", "label": "Heading size (desktop)", "info": "Hero heading font size on screens 750px and wider (site H1: 56px; Deck vs Patio: 84px).", "min": 32, "max": 96, "step": 2, "unit": "px", "default": 56 },
     { "type": "range", "id": "heading_size_mobile", "label": "Heading size (phone)", "info": "Hero heading font size on phones (site H1: 34px).", "min": 24, "max": 48, "step": 1, "unit": "px", "default": 34 },
+    {
+      "type": "select", "id": "type_style", "label": "Text style",
+      "options": [ { "value": "standard", "label": "Standard" }, { "value": "editorial", "label": "Editorial (tight heading)" } ],
+      "default": "standard",
+      "info": "Editorial = Deck vs Patio hero. Desktop: heading line height 1.02 with normal letter spacing, text 22 px / 1.55, 28 px between heading, text and buttons, text block 40 px from the screen edge (pair with Text block width). Text in the light brand tint on every screen."
+    },
     { "type": "checkbox", "id": "heading_underline", "label": "Heading underline", "info": "Short ink bar under the heading (About hero).", "default": false },
     { "type": "header", "content": "SEO" },
     { "type": "checkbox", "id": "emit_breadcrumb_schema", "label": "Output breadcrumb structured data", "info": "Adds BreadcrumbList JSON-LD (Home > this page) for pages without a visible breadcrumb trail (Why A-DIY, Design consultation, FAQ). Turn on in one section per page only.", "default": false }
