@@ -1,55 +1,33 @@
 /*
   section-announcement-bar.css — sections/announcement-bar.liquid (header-group + landing group).
-  Values: specs/css-commerce.md §1 (desktop 1440 normal/home, mobile 390). Colours: palette tokens only.
-  Light bar #ecebeb → --c-surface (+ --c-line border, it sits on the surface page); dark bar #1e1e1e → --c-ink;
-  online dot #52c41a → --c-brand.
+  Values measured on the live theme (a-diy.com, custom-announcement-bar) at 1440/1280/1024/768/390/360.
+  Colours: palette tokens only. Light bar #ecebeb → --c-surface, its #000 text → --c-ink; dark bar #1e1e1e →
+  --c-text (nearest token); online dot #52c41a → --c-brand.
+  Live breakpoints: 1300 (12px text, 70px stars, 20px icons), 1100 (sale message hidden), 989 (10px text, 10px icon
+  gap), 628 (10px gutters, 13px text, 60px stars, icons only).
+  Behaviour (live): static, scrolls away with the page; the sticky header below it takes over (section-header.css).
 */
 .announcement-bar-section {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
+  position: relative;
   z-index: 61;
 }
 
-.announcement-bar-section:has(.adiy-ann--landing) {
-  position: relative;
-}
-
 .adiy-ann {
-  /* same cap as the header bar below it (wireframe .hwr wraps both); var printed by sections/header.liquid */
-  max-width: var(--adiy-header-max, 1440px);
+  /* same cap as the header bar below it; var printed by sections/header.liquid */
+  max-width: var(--adiy-header-max, 1920px);
   margin-inline: auto;
   padding: 10px 30px;
-  transition: opacity 0.2s, visibility 0.2s;
-}
-
-.adiy-scrolled .announcement-bar-section:not(:has(.adiy-ann--landing)) .adiy-ann {
-  opacity: 0;
-  visibility: hidden;
-}
-
-/* The fixed wrapper itself must not catch clicks over the header once the bar is hidden (it sits on top, z 61). */
-.announcement-bar-section:not(:has(.adiy-ann--landing)) {
-  transition: visibility 0.2s;
-}
-
-.adiy-scrolled .announcement-bar-section:not(:has(.adiy-ann--landing)) {
-  visibility: hidden;
-  pointer-events: none;
 }
 
 .adiy-ann__bar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  min-height: 41.4px; /* I-01: 10 + 41.39 + 10 above the 58px header bar = 119px spacer */
+  min-height: 41.4px; /* live: the phone avatar (9px offset + 22px + line box) sets 41.4px; 10 + 41.4 + 10 + 58 = 119.4 */
   padding: 0 20px;
   border-radius: 8px;
   background: var(--c-surface);
-  border: 1px solid var(--c-line);
-  color: var(--c-text);
+  color: var(--c-ink);
   font-size: 14px;
   line-height: 25.2px;
   font-weight: 400;
@@ -59,8 +37,7 @@
 
 .adiy-ann--home .adiy-ann__bar,
 .adiy-ann--landing .adiy-ann__bar {
-  background: var(--c-ink);
-  border-color: var(--c-ink);
+  background: var(--c-text);
   color: var(--c-white);
 }
 
@@ -89,25 +66,34 @@
   cursor: pointer;
 }
 
+/* live: a 100px-wide star image (70px ≤1300, 60px ≤628) */
 .adiy-ann__stars {
   display: inline-flex;
   align-items: center;
-  height: 18px;
+  width: var(--adiy-ann-stars, 100px);
 }
 
-.adiy-ann__stars .stars__svg {
-  width: auto;
-  height: 18px;
+.adiy-ann__stars .stars,
+.adiy-ann__stars .stars__svg,
+.adiy-ann__stars-img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .adiy-ann__message p {
   margin: 0;
 }
 
+/* live: the chat label is a <button> child, so it has the UA's normal letter-spacing */
+.adiy-ann__chat .adiy-ann__label {
+  letter-spacing: normal;
+}
+
 .adiy-ann__chat-icon {
   display: inline-flex;
-  width: 22px;
-  height: 22px;
+  width: var(--adiy-ann-icon, 22px);
+  height: var(--adiy-ann-icon, 22px);
 }
 
 .adiy-ann__chat-icon svg {
@@ -120,21 +106,22 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: var(--adiy-ann-icon, 22px);
+  height: var(--adiy-ann-icon, 22px);
 }
 
 .adiy-ann__avatar-img {
-  width: 22px;
-  height: 22px;
+  width: 100%;
+  height: 100%;
   border-radius: 50px;
   object-fit: cover;
 }
 
+/* live: 11px dot on the avatar's right edge, 5px below it */
 .adiy-ann__online {
   position: absolute;
-  right: -2px;
-  bottom: -2px;
+  right: 0;
+  bottom: -5px;
   width: 11px;
   height: 11px;
   border: 2px solid var(--c-white);
@@ -153,36 +140,50 @@
   outline-color: var(--c-white);
 }
 
-/* Home dark look is desktop only (phone uses the light bar on every page) */
-@media screen and (max-width: 749px) {
+@media screen and (max-width: 1300px) {
   .adiy-ann {
-    padding: 10px;
-  }
-
-  .adiy-ann--home .adiy-ann__bar {
-    background: var(--c-surface);
-    border-color: var(--c-line);
-    color: var(--c-text);
+    --adiy-ann-stars: 70px;
+    --adiy-ann-icon: 20px;
   }
 
   .adiy-ann__bar {
-    flex-wrap: nowrap;
-    min-height: 37.8px; /* I-01 phone: 10 + 37.8 + 10 + 58 = 116px */
-    font-size: 13px;
-    line-height: 23.4px;
+    font-size: 12px;
+    line-height: 21.6px;
   }
+}
 
-  .adiy-ann__stars {
-    height: 11px;
+@media screen and (max-width: 1100px) {
+  .adiy-ann__middle {
+    display: none;
   }
+}
 
-  .adiy-ann__stars .stars__svg {
-    width: auto;
-    height: 11px;
+@media screen and (max-width: 989px) {
+  .adiy-ann__bar {
+    font-size: 10px;
+    line-height: 18px;
   }
 
   .adiy-ann__right {
     gap: 10px;
+  }
+}
+
+/* phones (live breakpoint 628px) */
+@media screen and (max-width: 628px) {
+  .adiy-ann {
+    --adiy-ann-stars: 60px;
+    padding: 10px;
+  }
+
+  .adiy-ann__bar {
+    min-height: 37.8px; /* 10 + 37.8 + 10 + 58 = 115.8 */
+    font-size: 13px;
+    line-height: 23.4px;
+  }
+
+  .adiy-ann__online {
+    bottom: -4px;
   }
 
   /* 24px tap target (WCAG 2.5.8) without moving the bar: the 0.3px negative margins cancel the extra height */
@@ -196,39 +197,12 @@
     display: none;
   }
 
+  /* icons 20px apart by 10px (live); each keeps a 30x44 tap area that does not overlap the other */
   .adiy-ann--icons-mobile .adiy-ann__chat,
   .adiy-ann--icons-mobile .adiy-ann__phone {
     justify-content: center;
-    min-width: 44px;
+    min-width: 30px;
     min-height: 44px;
-    margin: -12px;
-  }
-
-  .adiy-ann--icons-mobile .adiy-ann__phone {
-    margin-left: 0;
-  }
-
-  .adiy-ann__chat-icon,
-  .adiy-ann__avatar,
-  .adiy-ann__avatar-img {
-    width: 20px;
-    height: 20px;
-  }
-}
-
-/* narrow phones (<375px): drop the star icons so the rating text leaves room for the chat and phone icons */
-@media screen and (max-width: 374px) {
-  .adiy-ann__stars {
-    display: none;
-  }
-
-  .adiy-ann__left {
-    min-width: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .adiy-ann {
-    transition: none;
+    margin: -12px -5px;
   }
 }
