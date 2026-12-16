@@ -1,6 +1,6 @@
 # A-DIY new theme: content still needed before launch
 
-**Update 2026-12-16 (docs5, theme `restructure` a50af09).** The store writes of 2026-12-15 and 2026-12-16 are in. The three lists below are the current state; the page-by-page rows further down were updated where a write changed them (marked **Done (docs5)**). Earlier updates: build/media and docs4 (2026-12-15).
+**Update 2026-12-16 (docs6, theme `restructure` fae6b4c).** The store-write table now lists every run in `run-log.jsonl`, including the later 2026-12-16 runs (size-page texts, city permit questions, directory permit FAQ, reserve Deck Prices, video upload dates). **Earlier update (docs5, a50af09).** The store writes of 2026-12-15 and 2026-12-16 are in. The three lists below are the current state; the page-by-page rows further down were updated where a write changed them (marked **Done (docs5)**). Earlier updates: build/media and docs4 (2026-12-15).
 
 ## Client decisions in force
 
@@ -21,35 +21,35 @@
 
 ## Store content already written
 
-All writes were approved by the owner, re-read just before writing, and read back after. Records: `wireframe/import/APPLIED.md`, `MEDIA-APPLIED.md`, `META-APPLIED.md`, `SEO-ALT-APPLIED.md`; every write is a line in `wireframe/import/run-log.jsonl`.
+All writes were approved by the owner, re-read just before writing, and read back after. Every write is one line in `/home/user/wireframe/import/run-log.jsonl` (958 lines, 2026-12-15/16) with the record id, the field and the old value; the records are `wireframe/import/APPLIED.md`, `MEDIA-APPLIED.md`, `META-APPLIED.md`, `SEO-ALT-APPLIED.md`, `CONTENT2-APPLIED.md`. Nothing was written to the live theme. Grouped by run (the `"run"` field):
 
-| What | Run (in `run-log.jsonl`) | Record |
-|---|---|---|
-| **Customer videos 01–15**: a video file on all 15 entries. video-02 is the truck video (`truck video.mp4`, poster `truck_ss.png`), title "Engineered to hold up to 15,000 lbs". The carousels now pick video-01…15 (theme commit d0482b5) | `media-apply`, `video-02-text` | MEDIA-APPLIED.md |
-| **Media links**: 85 empty file fields filled with files already in Content › Files: 15 customer videos (+ the video-02 poster), 13 content card images (`product-included-01…04`, the 9 crate cards), `wood-material` xl_image and kit_image, `composite-material` kit_image, 53 reviews (32 photos, 21 videos) | `media-apply` | MEDIA-APPLIED.md |
-| **Deck-size hero photos**: `hero_image` on all 24 size entries (`sdp-real-wood-lounge-umbrella.jpg`, `sdp-real-wood-airstream.jpg` on wood 16×20, `sdp-real-composite-gray-lounge.jpg` on composite) | `hero-apply` | run-log.jsonl |
-| **Hero alt text**: `hero_image_alt` on the same 24 entries, rewritten to describe the photo | `seo-alt-fixes` | SEO-ALT-APPLIED.md |
-| **SEO descriptions**: 7 empty ones written (tracking, dc-ty-page, deck-vs-patio, partners, deposit terms, data-sharing, blog `news`); 10 rewritten to drop "pre-cut", "patent-pending", "free shipping" and "$20/sqft" (diy-deck-kits, prefabricated, `deck-kit` collection, backyard, patio, platform, mobile homes, floating, the two step products) | `meta-descriptions`, `seo-alt-fixes` | META-APPLIED.md, SEO-ALT-APPLIED.md |
-| **TEST articles deleted**: Test, TEST 1, TEST 2 (all unpublished). The blog has 17 articles, all published | `delete-test-articles` | META-APPLIED.md |
-| **Deck vs Patio photo alt text**: `dvp-cmp-deck.png` "A-DIY composite deck with steps and a pergola", `dvp-cmp-patio.png` "Flagstone patio with outdoor chairs" | `dvp-alt` | run-log.jsonl |
-| **Copy fixes**: 160 text rows (product descriptions, articles, page titles, metaobject text, composite spec and included cards) for the decisions above | `content-fixes-apply` | APPLIED.md |
+| Run | Lines | What changed in the store | Old values / rollback |
+|---|---|---|---|
+| (no run name) import package, 2026-12-15 | 383 | Metaobject definitions `review`, `customer_video`, `faq_category` created; 5 fields added to `city_seo_state`; 7 metafield definitions; entries created: 135 `state_seo_faq`, 112 `review`, 40 `city_seo_state` (+10 existing ones updated), 15 `customer_video`, 12 `faq_category`; 32 page metafields (the 4 `custom.type_*` texts on the 7 deck-type pages, `custom.faqs` on 4 pages). `content_card` failed here (key too short, redone in `part2`), `deck_size_page` was skipped (40-field maximum), article FAQs were not written (need approval) | All new: undo = delete the created entries / definitions by the `gid` in the log. Definition rollback note in the `city_seo_state` line |
+| `part2` | 100 | `content_card` and `deck_size_extra` definitions created (keys `hotspot_x` / `hotspot_y`), 37 `content_card` and 26 `deck_size_extra` entries, 3 metafield definitions, 28 metafield links (26 collection `custom.deck_size_extra`, `spec_cards` and `included` on the wood kit) | All new: delete by `gid` |
+| `fix3` | 3 | `timeline_intro` on `wood-material` / `composite-material` (`deck_size_extra`) | `before` in the log line |
+| `media-apply` | 86 | 85 empty file fields filled with files already in Content › Files: 15 customer videos + the video-02 poster, 13 content card images, `wood-material` xl_image and kit_image, `composite-material` kit_image, 53 reviews (32 photos, 21 videos) | `rollback/media-20261215T222719Z/` (`batch-0…4.json` = reads before each write, `applied-plan.json`) |
+| `video-02-text` | 1 | video-02 title and caption: "Engineered to hold up to 15,000 lbs" (it is the truck video) | `old` in the log line |
+| `content-fixes-apply` | 79 | 160 text rows for the client decisions, in 18 product, 16 article, 4 page, 16 metaobject and 20 metafield updates (incl. the composite spec and included cards) and 4 new content cards. One logged `incident`: 4 product SEO titles blanked and restored at once (APPLIED.md) | `rollback/20261215T222726Z/` (one JSON per field: id, field, full old value) |
+| `hero-apply` | 25 | `hero_image` on all 24 size entries (`deck_size_page`) | `rollback/hero-20261215T223833Z/` (`before.json`, `applied-plan.json`) |
+| `delete-test-articles` | 3 | Deleted the unpublished articles Test, TEST 1, TEST 2 | `rollback/deleted-articles-20261215T224014Z.json` (full articles, to re-create; they get new ids) |
+| `meta-descriptions` | 8 | 7 empty SEO descriptions written: tracking, dc-ty-page, deck-vs-patio, partners, deposit terms, data-sharing, blog `news` | `rollback/meta-20261215T224207Z/` (empty before: delete the `global.description_tag` metafield) |
+| `seo-alt-fixes` | 34 | 10 SEO descriptions rewritten to drop "pre-cut", "patent-pending", "free shipping", "$20/sqft"; `hero_image_alt` on the 24 size entries | `rollback/seo-alt-20261216T101508Z/` (`seo-before.json`, `seo-plan.json`, `alt-before-and-plan.json`) |
+| `dvp-alt` | 2 | Alt text on `dvp-cmp-deck.png` and `dvp-cmp-patio.png` | `old` in the log lines |
+| `content2` | 81 | New field `short_name` on `deck_size_extra` ("Pressure-Treated" / "Composite"); `eyebrow`, `fit_heading`, `timeline_intro` on 22 size entries; `custom.spec_cards` and `custom.included` on the 6 reserve, split and balance products | `rollback/content2-20261216T112238Z/before-and-plan.json` (all were empty before) |
+| `fin-faq-links` | 2 | Financing FAQ answers 05 and 06: the link now goes to the split-payments / $250 reserve product (only the URL changed) | `old_link` in the log lines |
+| `warranty-faq-fix` | 1 | FAQ `faq-site-faq-tabs-18`: composite kits also have the 5-year structural warranty, plus 25 years on the boards | `old` in the log line |
+| `loc2` | 100 | `city_seo.permit_questions` on all 100 city pages (the live 8 questions, word for word) | `rollback/loc2-20261216T114232Z/city_seo.permit_questions.json` (all empty before) |
+| `locfinish` | 2 | New `state_seo_faq` "Do I need a permit to build a deck?" (live directory wording), put in `directory-faq-local-builders-permits` in place of the old item | `rollback/locfinish/faq_category-directory-faq-local-builders-permits.before.json` |
+| `reserve-deck-price` | 33 | **`custom.deck_price` on all 33 reserve ($250) variants raised so each equals the regular price of the same kit and size** (e.g. wood 12×12 $4,399 → $4,899, composite 16×28 $12,499 → $12,799). This is the "Deck Price" on the reserve page and the `Price` property on reserve orders | `rollback/reserve-deck-price/` (`plan.json` old → new per variant; `batch0/1.json`) |
+| `video-upload-date` | 15 | `upload_date` 2026-08-13 on customer videos 01–15 (from the live home page JSON-LD), for VideoObject structured data | all empty before |
 
 ### How to undo a write
 
-1. Find the write in `wireframe/import/run-log.jsonl` (filter on `"run"`). Each line has the record id, the field, and the old value (`before` or `old`).
-2. Get the full old value from the run's rollback folder in `wireframe/import/rollback/`:
-
-| Run | Rollback |
-|---|---|
-| `content-fixes-apply` | `20261215T222726Z/` (one JSON per field: id, field, full old value) |
-| `media-apply` | `media-20261215T222719Z/` (`batch-0…4.json` = reads before each write; `applied-plan.json` = what was written) |
-| `hero-apply` | `hero-20261215T223833Z/` (`before.json`, `applied-plan.json`) |
-| `delete-test-articles` | `deleted-articles-20261215T224014Z.json` (full article data, to re-create them) |
-| `meta-descriptions` | `meta-20261215T224207Z/` |
-| `seo-alt-fixes` | `seo-alt-20261216T101508Z/` (`seo-before.json`, `seo-plan.json`, `alt-before-and-plan.json`) |
-| `video-02-text`, `dvp-alt` | no folder: the old values are in their `run-log.jsonl` lines |
-
-3. Write the old value back with the same mutation the run used. A field that was empty before (all media links, the 24 hero photos, the 7 new SEO descriptions) is undone by clearing it: `metaobjectUpdate` with the field set to `""`, or deleting the `global.description_tag` metafield. Deleted articles are re-created from the JSON file (they get new ids).
+1. Find the write in `run-log.jsonl` (filter on `"run"`). Each line has the record id, the field, and the old value (`before`, `old` or `old_value`).
+2. Get the full old value from the run's rollback folder in `wireframe/import/rollback/` (table above). Runs without a folder keep the old value in the log line.
+3. Write the old value back with the same mutation the run used (`metaobjectUpdate`, `metafieldsSet`, `productVariantsBulkUpdate` / `metafieldsSet` for the reserve prices, `pageUpdate`, `articleUpdate`). A field that was empty before (media links, hero photos, new SEO descriptions, permit questions, upload dates, spec cards) is undone by clearing it: `metaobjectUpdate` with the field set to `""`, or `metafieldsDelete`. Created entries are undone by deleting them; deleted articles are re-created from the JSON file (they get new ids).
+4. Do not undo anything without the owner's OK, and read the value back afterwards.
 
 ## Still to do before launch
 
@@ -127,9 +127,9 @@ Counts from the 2026-12-15 check; the docs5 notes in brackets add the writes mad
 
 ### 1.2 Template switch on launch day — **Blocks launch** (3 items)
 Do this right after publishing, not before: the old theme does not have these templates. Where: Online Store › Pages (or Products › Collections) › open the item › **Theme template** (right side).
-- **7 deck-type pages → `deck-type`:** backyard-decks, diy-deck-kits, floating-deck-kits, deck-kits-for-mobile-homes, portable-patio-deck-kits, prefabricated-diy-deck-kits, outdoor-platform-deck. **Now:** on old templates the new theme does not have. **Why:** until switched, each page shows only its title on a blank page. Their texts (H1, intro, detail) are already filled in, 7 of 7.
+- **7 deck-type pages → `deck-type`:** backyard-decks, diy-deck-kits, floating-deck-kits, deck-kits-for-mobile-homes, portable-patio-deck-kits, prefabricated-diy-deck-kits, outdoor-platform-deck. **Now:** on their old suffixes; since docs6 the theme has identical copies under those names, so the pages look right on publish. **Why still switch:** one template per page, so a later edit reaches all 7 (then the copies can be deleted). Their texts (H1, intro, detail) are already filled in, 7 of 7.
 - **Deck kits collection (the Shop page) → `deck-kits`.** **Now:** default template. **Why:** without it, /collections/deck-kits shows a plain product grid instead of the designed Shop page.
-- **8 policy pages → `policy`:** privacy-policy, refund-policy, terms-of-service, shipping-policy, accessibility-statement, a-diy-warranty, 250-deck-deposite-terms-conditions, data-sharing-opt-out. **Why:** the text still shows without it, but in the plain page style with no breadcrumb or policy layout.
+- **8 policy pages → `policy`:** privacy-policy, refund-policy, terms-of-service, shipping-policy, accessibility-statement, a-diy-warranty, 250-deck-deposite-terms-conditions, data-sharing-opt-out. **Why:** 7 of them already look right on publish through the `informatic-pages` / `page` copies; **`data-sharing-opt-out` has no template and shows in the plain page style** (no breadcrumb or policy layout) until switched.
 - Optional tidy-up, no visible change: clear the template on the `deck-kit` collection (`deck-kit-mac-version`), the test product `a-diy-composite-deck-kit-testing-pdp` (`products-testing`) and the 20 articles (`custom` / `article`). Full step order, mutations and rollback: `docs/LAUNCH-RUNBOOK.md` §1 and §5 (checklist: `docs/LAUNCH.md` §4).
 
 ### 1.3 Order tracker security fix — **Blocks launch**

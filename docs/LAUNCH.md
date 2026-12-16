@@ -2,8 +2,25 @@
 
 What to do in Shopify Admin before and when the new theme goes live. Nothing here is done by uploading the theme.
 Do every test on the preview (unpublished) theme first. Background: [README](../README.md).
-Store content written on 2026-12-15/16 (videos, media links, hero photos and alt text, SEO descriptions, copy fixes, deleted TEST articles) and how to undo it: [`CONTENT-CHECKLIST.md`](CONTENT-CHECKLIST.md), "Store content already written".
+Store content written on 2026-12-15/16 (import package, videos, media links, hero photos and alt text, SEO descriptions, copy fixes, deleted TEST articles, size-page texts, city permit questions, reserve Deck Prices, video upload dates) and how to undo it: [`CONTENT-CHECKLIST.md`](CONTENT-CHECKLIST.md), "Store content already written".
 The timed launch-day plan (exact mutations, order, rollback) is [`LAUNCH-RUNBOOK.md`](LAUNCH-RUNBOOK.md); the store content still missing is [`CONTENT-CHECKLIST.md`](CONTENT-CHECKLIST.md). Where these three files give a status, the runbook (most recent live check, 2026-12-15) wins.
+Updated for theme fae6b4c (docs6, 2026-12-16).
+
+## At a glance
+
+Every item below must be ticked for launch. Details are in the numbered sections.
+
+- [ ] **Publish only with the owner's OK.** Nobody publishes the preview theme, or runs any store mutation below, without the owner's go-ahead on the day (runbook §4).
+- [ ] **Assign templates** right after publishing (§4): `deck-kits` collection → `deck-kits`; the 7 deck-type pages → `deck-type`; the 8 policy pages → `policy`. Alias templates already cover 14 of them on publish, so the two that change what visitors see are `deck-kits` and `data-sharing-opt-out`; do all 16 anyway.
+- [ ] **App embeds** (§2, runbook §3): Gorgias, Klaviyo, Aimerce, Noibu, partner-attribution, referred-banner and TinySEO broken-link on; Affirm cart drawer and the 5 TinySEO JSON-LD embeds off.
+- [ ] **Turn off TinySEO's JSON-LD** in the app too (§2). The theme now prints Organization, WebSite, Product/ProductGroup, CollectionPage, BreadcrumbList, VideoObject, Article and the home page LocalBusiness itself.
+- [ ] **Rename the 15 image files** after publishing (14 at T+1 h, the unused Affirm logo after 7 days) and the 3 videos in Admin (§5). The list is `/home/user/wireframe/import/file-renames.md`.
+- [ ] **Alaska page**: keep `/pages/deck-builders-alaska` unpublished (it is now) and add a redirect if the owner wants one (§6b).
+- [ ] **Fill the "[DATE]" placeholders** on the $250 Order Deposit Terms page (content checklist "Still to do", row 1).
+- [ ] **Test orders** (§7): standard, Pay in 4, split, and a **$250 reserve paid with Shop Pay** whose order shows the **Estimated Delivery Month** property.
+- [ ] **Affirm duplicate line check** (§7): one Affirm "as low as" line per page, and none added in the cart drawer.
+- [ ] **Order tracker** (§6): the tracking service must return **shipping status only**, never name, email, phone or address.
+- [ ] **Store data changed during the build** is listed with its undo steps in [`CONTENT-CHECKLIST.md`](CONTENT-CHECKLIST.md), "Store content already written". Read it before launch so nobody is surprised (for example the reserve Deck Prices, now equal to the regular kit prices).
 
 ## 1. Before the theme upload
 
@@ -14,7 +31,8 @@ The timed launch-day plan (exact mutations, order, rollback) is [`LAUNCH-RUNBOOK
 
 ## 2. Theme settings and apps
 
-- [ ] **Turn off TinySEO's JSON-LD.** The theme prints Organization and WebSite on every page (`snippets/layout-head`) and Product on product and size pages. With TinySEO's JSON-LD on, these types can appear twice.
+- [ ] **Turn off TinySEO's JSON-LD.** The theme prints Organization and WebSite on every page (`snippets/layout-head`), Product (ProductGroup) on product and size pages, CollectionPage + ItemList on collections, BreadcrumbList everywhere, VideoObject with the video carousels, Article on blog posts and state / city pages, and LocalBusiness on the home page (it replaces TinySEO's "store" block). With TinySEO's JSON-LD on, these types can appear twice.
+- [x] **Local business data** (Theme settings › SEO and structured data › Local business): type Local business, address from Contact › Address "53 Knightsbridge Rd Suite 204, Piscataway, NJ 08854" (owner-confirmed; TinySEO had 45B Enterprise Ave, Secaucus), hours Mon–Fri 09:00–17:00, price range "$3,699 - $12,799". Check the home page in the Rich Results Test after publishing. Update the price range if kit prices change.
 - [x] **Logo for the Organization JSON-LD.** The header logo (`logo` = `Site_Logo.png`, set by build/media) is the fallback for Theme settings > SEO and structured data > Organization logo (`seo_org_logo`, left empty on purpose). Check on the preview after the B2 push that Organization and BlogPosting JSON-LD carry it (runbook B5).
 - [ ] **Header menus exist with the typed handles.** The header's right and phone menus are text settings holding a menu handle (README §2.6): Online Store > Navigation must have `a-diy-header-left`, `a-diy-header-right` and `a-diy-header-mobile`. A missing handle shows no links (right menu: the left menu is split instead).
 - [ ] **Affirm key.** Theme settings > Cart and delivery > Affirm public API key (`affirm_public_key`) uses the live site's public key by default. Keep Affirm's own cart-drawer app embed off (owner decision).
@@ -23,9 +41,9 @@ The timed launch-day plan (exact mutations, order, rollback) is [`LAUNCH-RUNBOOK
 
 ## 3. SEO descriptions
 
-`snippets/layout-head` uses the Admin "Search engine listing" description first, then the item's own text, then `custom.meta_description` (pages), then the shop description. Pages without their own description therefore all show the home page text ("Welcome to A-DIY – Our DIY Deck Kits are affordable…", live check 2026-12-15). Details: content checklist §21.
+`snippets/layout-head` uses the Admin "Search engine listing" description first, then the item's own text, then `custom.meta_description` (pages). Since 5a2efc5 there is **no shop-description fallback** (as on the live theme): a page with none of these prints no meta description instead of repeating the home page text. The 24 size and 2 material collections take their title and description from the size entry's `seo_meta` (README §2.7), so edit those there, not in the collection's Search engine listing. Details: content checklist §21.
 
-- [ ] Home: Online Store > Preferences > Home page meta description. Cart, search and 404 (which have no SEO field of their own) use the same text. The Admin API cannot write it: do it by hand.
+- [ ] Home: Online Store > Preferences > Home page meta description. The Admin API cannot write it: do it by hand. (Cart, search and 404 have no description of their own and now print none.)
 - [x] `deck-kits` collection: Products > Collections > Deck kits > Search engine listing. **Filled** ("Shop Professional Grade DIY Deck Kits…").
 - [x] Blog: Online Store > Blog posts > Manage blogs > News > Search engine listing. **Written** 2026-12-15.
 - [x] Section-built pages with an empty page body: Partners, Deck vs Patio, tracking, dc-ty-page, deposit terms and data-sharing descriptions **written** 2026-12-15.
@@ -34,6 +52,8 @@ The timed launch-day plan (exact mutations, order, rollback) is [`LAUNCH-RUNBOOK
 ## 4. Template assignments
 
 No live item uses `deck-type` or `policy` yet (live check 2026-12-15). Pages on a suffix the new theme does not have fall back to `page.json`. Reassign them **right after publishing** (the old theme has none of these templates): runbook §1.2, mutations M1–M3.
+
+**Alias templates (since ca2d379).** The theme also ships copies under the suffixes the live pages use today: `page.backyard-deck`, `page.DIY-Deck-Kits`, `page.floating-deck-kits`, `page.deck-kits-for-mobile-home`, `page.patio-deck-kits`, `page.outdoorplatform`, `page.pre-fabricated` (= `page.deck-type`) and `page.informatic-pages`, `page.page` (= `page.policy`). So the 7 deck-type pages and 7 policy pages look right the moment the theme is published. Two records still show the wrong page until reassigned: the **`deck-kits` collection** (default template = plain product grid) and **`data-sharing-opt-out`** (no suffix = plain page). Still run all of M1–M3 so the pages use one template each; after that the aliases can be deleted.
 
 | Item | Admin | Set template to |
 |---|---|---|
@@ -98,13 +118,13 @@ The 10 feature icons (`fi_*.png` and `magnific_just-need-same-icons-…png`) wer
 
 ### 5b. Every file reference in the new theme (update all of them)
 
-Theme settings store a file by **name** (`shopify://shop_images/<name>` for images, `shopify://files/videos/<name>` for videos). When a file is renamed, every reference must get the new name in the same push, or that setting shows no image. No Liquid, CSS or JS file references a store file by name; the references are in templates, section groups and `config/settings_data.json`. There are **169 files and 364 references** (recounted at a50af09 with the command below), so the old per-file table was dropped: generate the list right before launch, because other branches still edit templates:
+Theme settings store a file by **name** (`shopify://shop_images/<name>` for images, `shopify://files/videos/<name>` for videos). When a file is renamed, every reference must get the new name in the same push, or that setting shows no image. No Liquid, CSS or JS file references a store file by name; the references are in templates, section groups and `config/settings_data.json`. There are **205 files and 473 references** (recounted at fae6b4c with the command below; the new galleries added most of them), so the old per-file table was dropped: generate the list right before launch, because other branches still edit templates:
 
 ```bash
 grep -rnoE 'shopify://(shop_images|files/videos)/[^"]+' templates sections/*.json config/settings_data.json
 ```
 
-Today the launch-batch files are referenced in `templates/product.json`, `product.250-products.json`, `product.split-payments.json`, `page.tracking.json`, `collection.deck-material.json` and `collection.deck-size-master.json` (runbook §2.1, §2.4). The `fi_*` icons are in `collection.deck-kits.json`, `page.city-seo.json` and `page.state-seo.json`; `magnific_just-need-same-icons-…png` also in `sections/header-group.json`, `index.json`, `page.faq.json`, `page.dc-ty-page.json` and `page.deck-vs-patio.json`. For each renamed file, replace `shopify://shop_images/<old name>` with `shopify://shop_images/<new name>` in every file the search lists, push, then check the pages.
+Today the launch-batch files are referenced in `templates/product.json`, `product.250-products.json`, `product.split-payments.json`, `page.tracking.json`, `collection.deck-material.json`, `collection.deck-size-master.json` and, since docs6, `sections/header-group.json` (`image_51.png`, the announcement bar phone avatar) (runbook §2.1, §2.4). The `fi_*` icons are in `collection.deck-kits.json`, `page.city-seo.json` and `page.state-seo.json`; `magnific_just-need-same-icons-…png` also in `sections/header-group.json`, `index.json`, `page.faq.json`, `page.dc-ty-page.json` and `page.deck-vs-patio.json`. For each renamed file, replace `shopify://shop_images/<old name>` with `shopify://shop_images/<new name>` in every file the search lists, push, then check the pages.
 
 ## 6. Order tracker worker (security, outside the theme)
 
@@ -121,7 +141,10 @@ Today the launch-batch files are referenced in `templates/product.json`, `produc
 
 - [ ] One **standard** checkout on a main kit (`product`).
 - [ ] One **Pay in 4** checkout on a split-payments product (`product.split-payments`, selling plans from the adiy-payment-plans app).
-- [ ] One **reserve** checkout: the $250 deposit product (`product.250-products`, product listed in `reserve_products`). Check the delivery month and the deck price shown.
+- [ ] One **reserve** checkout: the $250 deposit product (`product.250-products`, product listed in `reserve_products`). Pick a delivery month (the picker offers the current month through 11 months ahead) and check the Deck Price shown (= the regular kit price for that size since 2026-12-16).
+- [ ] One **reserve paid with Shop Pay** (the "Buy with Shop Pay" button on the reserve page, not the cart). Shop Pay stays dimmed until a month is picked. Open the order in Admin › Orders: the line must show **Estimated Delivery Month** (e.g. `2027-03`) and **Price**. Shop Pay builds its cart from the product form, so this checks that the hidden month field reached the order (3adc987). Do the same from the sticky phone bar on a phone.
 - [ ] One **split** payment checkout with another plan (the site copy mentions 4, 6 or 8 payments).
 - [ ] Check the cart drawer for each: lines, reserve line, delivery estimate, no sale text while the promotion is off.
 - [ ] Affirm's "as low as" message shows on a product page, a size page and `/pages/financing` (needs `affirm.js` to load).
+- [ ] **Affirm duplicate line check.** Each of those pages shows **one** Affirm line, and the cart drawer shows no extra Affirm line (Affirm's own cart-drawer app embed stays off). Two lines mean the Affirm app embed or a TinySEO / app block was turned back on: turn it off in Theme editor › App embeds.
+- [ ] Product page **Financing › Learn More** opens the "BUILD NOW, PAY LATER" pop-up, and **CLOSE** closes it.
