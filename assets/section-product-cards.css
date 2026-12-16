@@ -70,7 +70,6 @@
   flex-direction: row;
   gap: 15px;
   overflow-x: auto;
-  scroll-snap-type: x mandatory;
   scrollbar-width: none;
   margin-inline: calc(-1 * var(--page-gutter, 15px));
   padding-inline: var(--page-gutter, 15px);
@@ -78,6 +77,9 @@
 }
 
 .product-cards--scroll .product-cards__track::-webkit-scrollbar { display: none; }
+
+/* snap_mobile setting: cards snap to the left edge after a swipe (off by default, as on a-diy.com) */
+.product-cards--snap .product-cards__track { scroll-snap-type: x mandatory; }
 
 /* mouse drag (adiy-carousel data-drag, I-46): free scroll while dragging, snap again on release */
 .product-cards--scroll .product-cards__track.is-dragging {
@@ -547,6 +549,11 @@
 .product-cards--detailed .pc-feature__title { font-size: 15px; line-height: 19.5px; }
 .product-cards--detailed .pc-feature__text { font-size: 14px; line-height: 19.6px; color: var(--c-text); }
 .product-cards--detailed.product-cards--scroll .pc-card { flex: 0 0 94%; }
+/* detailed_mobile_fit compact (a-diy.com phones: 310px card at 390, 155px button) */
+@media screen and (max-width: 749px) {
+  .product-cards--fit-compact.product-cards--scroll .pc-card { flex-basis: 86%; }
+  .product-cards--fit-compact .pc-card__btn { min-width: 0; padding-inline: 30px; }
+}
 @media (min-width: 750px) {
   .product-cards--detailed .pc-card__body { padding: 30px 0; }
   .product-cards--detailed .pc-card__media { height: auto; }
@@ -636,8 +643,7 @@
 }
 
 /* ---- a-diy.com Home options (settings; defaults keep the look above) ---- */
-/* snap off: free swipe (a-diy.com snaps only the phone hero slider) */
-.product-cards--no-snap.product-cards--scroll .product-cards__track { scroll-snap-type: none; }
+/* snapping: see the snap_mobile rule near the top (off by default; a-diy.com snaps only the phone hero slider) */
 /* scroll_width percent: 94% cards on phones; tablets up to 850px scroll with 85% cards and the scroll bar */
 .product-cards--scroll-pct .product-cards__bar { margin-top: 25px; }
 @media screen and (max-width: 749px) {

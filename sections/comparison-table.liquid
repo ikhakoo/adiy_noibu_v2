@@ -70,7 +70,7 @@
 -%}
 
 <div
-  class="section cmp scheme-{{ s.color_scheme | default: 'white' }} cmp--{{ layout }} cmp--{{ s.type_scale | default: 'default' }} cmp--head-{{ s.header_style | default: 'plain' }} cmp--width-{{ s.content_width | default: 'page' }}{% if s.boxed %} cmp--boxed{% endif %}{% if phone_cards %} cmp--phone-cards{% endif %}{% if layout == 'table' and s.table_phone_layout == 'stacked' %} cmp--table-stacked{% endif %}{% if s.body_color == 'muted' %} cmp--body-muted{% endif %}{% if s.takeaway_style == 'box' %} cmp--takeaway-box{% endif %}{% if layout == 'columns' and s.live_cards %} cmp--live-cards{% endif %}"
+  class="section cmp scheme-{{ s.color_scheme | default: 'white' }} cmp--{{ layout }} cmp--{{ s.type_scale | default: 'default' }} cmp--head-{{ s.header_style | default: 'plain' }} cmp--width-{{ s.content_width | default: 'page' }}{% if s.boxed %} cmp--boxed{% endif %}{% if phone_cards %} cmp--phone-cards{% endif %}{% if layout == 'table' and s.table_phone_layout == 'stacked' %} cmp--table-stacked{% endif %}{% if s.body_color == 'muted' %} cmp--body-muted{% endif %}{% if s.takeaway_style == 'box' %} cmp--takeaway-box{% endif %}{% if layout == 'columns' and s.live_cards %} cmp--live-cards{% endif %}{% if s.snap_mobile %} cmp--snap{% endif %}"
   {% if layout == 'table' and s.table_min_width_mobile > 0 %}style="--cmp-min-w-m: {{ s.table_min_width_mobile }}px"{% endif %}
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handle }}"
@@ -253,6 +253,7 @@
             class="cmp__grid"
             style="--cmp-cols: {{ column_count | at_least: 1 }};"
             data-scroll-track
+            {% unless s.snap_mobile %}data-scroll-free{% endunless %}
             tabindex="0"
             role="region"
             aria-label="{{ s.heading | strip_html | default: 'Comparison' | escape }}"
@@ -421,6 +422,7 @@
       "default": "same",
       "info": "Two columns face to face, phones only; desktop is not affected. One card = Deck vs Patio: light grey background, the column heads on their photos, each row as a full-width label band with its icon over the two cells (check mark under the highlighted column), the takeaway in a green box with full-width buttons. Set each column's Photo and each row's Icon."
     },
+    { "type": "checkbox", "id": "snap_mobile", "visible_if": "{{ section.settings.layout != 'table' }}", "label": "Snap columns when swiping (phone)", "info": "Column cards and VS layouts on phones (and up to 991px with the product page card layout): on = a swipe or mouse drag stops with a column lined up at the left edge (product pages); off (as on a-diy.com location pages) = the row scrolls freely.", "default": false },
     {
       "type": "select", "id": "type_scale", "label": "Text size",
       "options": [

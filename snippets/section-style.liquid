@@ -7,6 +7,11 @@
   - padding_top, padding_bottom {range px} desktop padding (default: token --pad-s, 36px)
   - padding_top_mobile, padding_bottom_mobile {range px} optional; otherwise mobile = 75% of desktop (wireframe ratio 36/27)
   - padding_mobile_auto {checkbox} optional; when true the two phone values are ignored and mobile = 75% of desktop
+  - body_text_mobile {select} optional; 'compact' = phones get 16px body text inside the section, as on the a-diy.com
+    State / City pages: the section inherits 16 / 28.8 (live body), and the 18px body-text classes of the location
+    sections listed in the rule below drop to 16px (their line heights stay). Smaller text (14-15px notes) keeps its size.
+    Sections offering it: hero-split, image-banner, multicolumn (raised, image-top), image-with-text, location-permits,
+    location-climate, location-cities, deck-elevation, cta-banner.
   - color_scheme {select} white | surface | brand-soft | brand | ink: NOT printed here. The scheme variables live in
     assets/adiy-tokens.css as classes; the section root carries `scheme-{{ section.settings.color_scheme }}`
     (see README "Section conventions"), so nested elements can switch scheme too.
@@ -39,6 +44,18 @@
     assign bottom_mobile = s.padding_bottom | times: 0.75 | round
   endif
 -%}
+{%- if s.body_text_mobile == 'compact' -%}
+  {%- style -%}
+    @media screen and (max-width: 749px) {
+      #shopify-section-{{ section.id }} { font-size: 16px; line-height: 28.8px; }
+      #shopify-section-{{ section.id }} :is(.hero-split__text, .image-banner__text, .section-heading__sub, .section-heading__sub p,
+        .multicolumn--raised .mc-card__text, .multicolumn--raised .mc-card__text p, .multicolumn--image-top .mc-card__text,
+        .multicolumn--image-top .mc-card__text p, .lp__lead, .lp__lead p, .lp__body, .lp__body p, .lp-note, .lp-ccard__text,
+        .lp-ccard__text p, .lp-jcard__text, .lcl__text, .lc__text, .lc__foot, .de__text, .de-card__text, .iwt__text--body,
+        .iwt__text--body p, .iwt__text--body li, .adiy-cta__text p, .adiy-cta__item-text) { font-size: 16px; }
+    }
+  {%- endstyle -%}
+{%- endif -%}
 {%- if has_top or has_bottom -%}
   {%- style -%}
     #shopify-section-{{ section.id }} {

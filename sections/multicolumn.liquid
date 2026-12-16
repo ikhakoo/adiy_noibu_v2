@@ -10,7 +10,7 @@
   metafield-source (quote_text_source, card list_source / button_source, quote block quote_source).
 
   Layout:
-  - card_style (17 values) plain | white | tint | dark | image-top | numbered | list-row | split-panels | text | choice | contact
+  - card_style (18 values) plain | plain-bordered (plain cards with a thin border; was the card_border checkbox) | white | tint | dark | image-top | numbered | list-row | split-panels | text | choice | contact
     | outline | photo | raised (State three_ways: shadowed white cards, 32px icon, Tone Highlight scales a card 1.03)
     | checklist | kit | joined (Why customers crate c145: white cells in one rounded box, 1px line dividers)
     (split-panels + panels_contained = rounded panels inside the page width; contact = icon beside the title)
@@ -126,6 +126,11 @@
   if s.card_style == 'split-panels'
     assign group_features = true
   endif
+  # "plain-bordered" (was the card_border checkbox) = plain cards with a thin border
+  assign mc_style = s.card_style
+  if mc_style == 'plain-bordered'
+    assign mc_style = 'plain'
+  endif
 -%}
 
 {%- unless mc_has_content -%}
@@ -136,7 +141,7 @@
   {%- endif -%}
 {%- else -%}
 <div
-  class="section multicolumn scheme-{{ scheme }} multicolumn--{{ s.card_style }} multicolumn--{{ s.container }} multicolumn--m{{ cols_m }} multicolumn--{{ s.type_scale | default: 'default' }}{% if s.boxed %} multicolumn--boxed{% endif %}{% if s.card_border %} multicolumn--bordered{% endif %}{% if s.side_image %} multicolumn--side-image{% endif %}{% if s.layout == 'aside' %} multicolumn--aside{% endif %}{% if s.mobile_scroll %} multicolumn--scroll{% endif %}{% if s.card_style == 'split-panels' and s.panels_contained %} multicolumn--contained{% endif %}{% if s.heading_size == 'landing' %} multicolumn--heading-landing{% endif %}{% if s.phone_icon_grid and s.media_ratio == 'circle' %} multicolumn--phone-icons{% endif %}{% if s.layout == 'moments' or s.layout == 'tailored' %} multicolumn--live-{{ s.layout }}{% endif %}"
+  class="section multicolumn scheme-{{ scheme }} multicolumn--{{ mc_style }} multicolumn--{{ s.container }} multicolumn--m{{ cols_m }} multicolumn--{{ s.type_scale | default: 'default' }}{% if s.boxed %} multicolumn--boxed{% endif %}{% if s.card_style == 'plain-bordered' %} multicolumn--bordered{% endif %}{% if s.side_image %} multicolumn--side-image{% endif %}{% if s.layout == 'aside' %} multicolumn--aside{% endif %}{% if s.mobile_scroll %} multicolumn--scroll{% endif %}{% if s.card_style == 'split-panels' and s.panels_contained %} multicolumn--contained{% endif %}{% if s.heading_size == 'landing' %} multicolumn--heading-landing{% endif %}{% if s.phone_icon_grid and s.media_ratio == 'circle' %} multicolumn--phone-icons{% endif %}{% if s.layout == 'moments' or s.layout == 'tailored' %} multicolumn--live-{{ s.layout }}{% endif %}"
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handle }}"
   {% endif %}
@@ -759,6 +764,10 @@
           "label": "Plain (no card background)"
         },
         {
+          "value": "plain-bordered",
+          "label": "Plain with a thin border"
+        },
+        {
           "value": "white",
           "label": "White card"
         },
@@ -1005,14 +1014,6 @@
     },
     {
       "type": "checkbox",
-      "id": "card_border",
-      "visible_if": "{{ section.settings.card_style == 'plain' }}",
-      "label": "Card border",
-      "default": false,
-      "info": "Adds a thin border around plain cards."
-    },
-    {
-      "type": "checkbox",
       "id": "panels_contained",
       "visible_if": "{{ section.settings.card_style == 'split-panels' }}",
       "label": "Contained panels",
@@ -1058,6 +1059,7 @@
       "default": false,
       "info": "Desktop cards show the image on the left and the text on the right (one card per row works best)."
     },
+    { "type": "select", "id": "body_text_mobile", "label": "Body text size (phone)", "info": "Body paragraphs and list items on phones. Theme: 18 px. Compact: 16 px, as on the a-diy.com State and City pages (line heights and smaller notes stay).", "options": [ { "value": "theme", "label": "Theme (18 px)" }, { "value": "compact", "label": "Compact (16 px)" } ], "default": "theme" },
     {
       "type": "range",
       "id": "padding_top",
