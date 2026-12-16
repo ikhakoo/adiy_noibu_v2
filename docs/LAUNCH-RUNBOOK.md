@@ -1,6 +1,6 @@
 # Launch-day runbook: switching a-diy.com to the A-DIY theme
 
-Prepared 2026-12-15; updated for `restructure` at eefe448 (docs4) and at a50af09 (docs5, 2026-12-16: steps at a glance, B7 two ways to remove the leftover Dawn files, B10 Hawaii, B11 promotion switch, §2 counts, §6.5 decisions). This is a plan only: **nothing in it has been run.** Every mutation, theme push and publish below is written out to be run on launch day by the person doing the launch.
+Prepared 2026-12-15; updated for `restructure` at eefe448 (docs4), at a50af09 (docs5, 2026-12-16: steps at a glance, B7 two ways to remove the leftover Dawn files, B10 Hawaii, B11 promotion switch, §2 counts, §6.5 decisions) and at fae6b4c (docs6, 2026-12-16: alias templates, Shop Pay reserve test, LocalBusiness, §2 rename counts incl. header-group). This is a plan only: **nothing in it has been run.** Every mutation, theme push and publish below is written out to be run on launch day by the person doing the launch.
 
 | | |
 |---|---|
@@ -13,11 +13,11 @@ Prepared 2026-12-15; updated for `restructure` at eefe448 (docs4) and at a50af09
 
 Each step is covered below. In order:
 
-1. **Template reassignments**: 7 deck-type pages → `deck-type`, Shop collection `deck-kits` → `deck-kits`, 8 policy pages → `policy`, at T+1 min (§1.2, mutations M1–M3).
+1. **Template reassignments**: 7 deck-type pages → `deck-type`, Shop collection `deck-kits` → `deck-kits`, 8 policy pages → `policy`, at T+1 min (§1.2, mutations M1–M3). The alias templates cover 14 of these on publish; `deck-kits` (M2) and `data-sharing-opt-out` (M3 `optout`) are the two visitors would notice.
 2. **App embeds**: check on the preview at T-1 and on the live theme at T+5 that Gorgias, Klaviyo, Aimerce, Noibu, partner-attribution, referred-banner and TinySEO broken-link are on (§3, B4).
-3. **TinySEO structured data off**: the 5 TinySEO JSON-LD embeds are off in the new theme; also turn JSON-LD off in the TinySEO app at T-1, and re-check at T+5 (B6, §3).
+3. **TinySEO structured data off**: the 5 TinySEO JSON-LD embeds are off in the new theme; also turn JSON-LD off in the TinySEO app at T-1, and re-check at T+5 (B6, §3). The theme's own LocalBusiness (home page, 53 Knightsbridge Rd, Piscataway) replaces TinySEO's store block.
 4. **Promotion switch off**: `promo_enabled` off and `free_shipping_threshold` blank at launch (B10, B11).
-5. **Test checkouts**: standard, $250 reserve and split payments, on the preview at T-1 and live at T+5 (§4 T-1 step 7, T+5 checks).
+5. **Test checkouts**: standard, $250 reserve (one paid with Shop Pay: the order must carry the `Estimated Delivery Month` property) and split payments, on the preview at T-1 and live at T+5 (§4 T-1 step 7, T+5 checks). Also check that Affirm shows one line only.
 6. **File renames**: 15 images and 3 videos, after publishing. 14 images with one `fileUpdate` at T+1 h once the go/no-go passes, with the theme references updated and pushed in the same minute; the 15th (unused by the new theme) after 7 days; the 3 videos renamed in Admin (§2).
 7. **Rollback**: re-publish the old theme, revert the suffixes, revert the file names if §2 ran (§5). Store content writes have their own rollback files (`docs/CONTENT-CHECKLIST.md`, "How to undo a write").
 8. **Leftover Dawn files**: remove the 211 leftover Dawn files on the preview theme before it is published, with a full CLI push or by moving to a fresh unpublished theme (B7).
@@ -192,7 +192,7 @@ a02 (the published "transform-your-backyard…") is on `article`; a05–a20 are 
 
 All 18 nodes exist, have `fileStatus: READY` and still have their old names. A `files` search for every proposed new name returned **0 hits**, so there are no name collisions.
 
-References in `restructure` and in the preview: the checksums of `product.json`, `product.250-products.json`, `product.split-payments.json` and `page.tracking.json` match the repo exactly. There are **no** references in `sections/*.json` (header and footer groups), in `config/settings_data.json`, or as CDN `/files/<name>` URLs anywhere in the theme. `product.products-testing.json` and `sections/header-group.json`, which used some of these names on the live theme, are not in the new theme or don't use them.
+References in `restructure` and in the preview: the checksums of `product.json`, `product.250-products.json`, `product.split-payments.json` and `page.tracking.json` match the repo exactly (2026-12-15). **Update (docs6, fae6b4c):** `sections/header-group.json` now also uses `image_51.png` (announcement bar phone block `avatar`, added by the header parity commit 1cbc727); there are none in `config/settings_data.json` and no CDN `/files/<name>` URLs anywhere in the theme. `product.products-testing.json` and `sections/header-group.json`, which used some of these names on the live theme, are not in the new theme or don't use them.
 
 | # | GID | Current name → new name | New-theme references in `restructure` (setting path) |
 |---|---|---|---|
@@ -207,7 +207,7 @@ References in `restructure` and in the preview: the checksums of `product.json`,
 | 9 | MediaImage/55333636046870 | `Untitled_design_32.png-1.png` → `logo-klarna.png` | product.json only: `financing.settings.row_2_logo` |
 | 10 | MediaImage/55333636112406 | `Untitled_design_32.png-2.png` → `logo-affirm.png` | product.json only: `financing.settings.row_1_logo` |
 | 11 | MediaImage/55333704499222 | `Untitled_design_32_png_f393bc2c-1b8e-45f6-9e17-3bc9f47c23e7.png` → `logo-affirm-financing.png` | **none.** Commit 53bfe3b removed its last 2 uses from product.json |
-| 12 | MediaImage/56036407869462 | `image_51.png` → `support-specialist-headset.png` | same 3: `sections.main.blocks.help_card.settings.avatar` |
+| 12 | MediaImage/56036407869462 | `image_51.png` → `support-specialist-headset.png` | same 3: `sections.main.blocks.help_card.settings.avatar`; **+ sections/header-group.json: announcement-bar `phone` block `avatar`** (since 1cbc727) |
 | 13 | MediaImage/56034743517206 | `magnific_remove-the-deck-underneat_rgwzURBxtc.png` → `elevated-wood-deck-railing-stairs.png` | same 3: `sections.tailored.blocks.deck_height.settings.image`; **+ collection.deck-material, collection.deck-size-master: `sections.tailored.blocks.card_1.settings.image`** (added by build/media) |
 | 14 | MediaImage/56034743549974 | `magnific_remove-the-front-tree-and_dtvjtN9XSL.png` → `composite-deck-wooded-slope.png` | same 3: `tailored.blocks.uneven_ground.settings.image`; **+ collection.deck-material, collection.deck-size-master: `sections.tailored.blocks.card_2.settings.image`** (added by build/media) |
 | 15 | MediaImage/55333402116118 | `responsive_image_png.png` → `deck-kit-lumber-notched-joints.png` | same 3: `sections.product_details.settings.image` |
@@ -215,7 +215,7 @@ References in `restructure` and in the preview: the checksums of `product.json`,
 | V2 | Video/55298237169686 | `202606280055.mp4` → `made-for-gathering.mp4` (**Admin only**) | same 3: `card_2.settings.video` |
 | V3 | Video/55298237235222 | `IMG_2698 2.MOV` → `room-to-reset.mov` (**Admin only**) | same 3: `card_3.settings.video` |
 
-Recounted at a50af09 (docs5): **47 setting values in 6 files**: **38 image values** (page.tracking 1, product.json 13, product.250-products 10, product.split-payments 10, collection.deck-material 2, collection.deck-size-master 2) and **9 video values** (3 in each product template). #13 and #14 are in the two collection templates since build/media (the Tailored cards, as on the live size/material pages). The index.json real-life gallery uses the `_1.jpg` siblings (`magnific_remove-the-deck-underneat_rgwzURBxtc_1.jpg`, `magnific_remove-the-front-tree-and_dtvjtN9XSL_1.jpg`), which are separate files and are **not** renamed.
+Recounted at fae6b4c (docs6): **48 setting values in 7 files**: **39 image values** (page.tracking 1, product.json 13, product.250-products 10, product.split-payments 10, collection.deck-material 2, collection.deck-size-master 2, sections/header-group 1) and **9 video values** (3 in each product template). #13 and #14 are in the two collection templates since build/media (the Tailored cards, as on the live size/material pages). The index.json real-life gallery uses the `_1.jpg` siblings (`magnific_remove-the-deck-underneat_rgwzURBxtc_1.jpg`, `magnific_remove-the-front-tree-and_dtvjtN9XSL_1.jpg`), which are separate files and are **not** renamed.
 
 **Recommendation for #11:** the new theme doesn't use it, so renaming it gains nothing for the launch. The old theme still uses it in about 5 templates, so renaming it would break those templates if you roll back. Leave it out of the batch, or rename it at T+1 week. The mutation below therefore has **14 images**; #11 is listed separately.
 
@@ -265,7 +265,7 @@ Run this from a clean checkout of `restructure`, after the mutation in 2.3 retur
 
 ```bash
 cd /home/user/adiy_noibu_v2
-FILES="templates/product.json templates/product.250-products.json templates/product.split-payments.json templates/page.tracking.json templates/collection.deck-material.json templates/collection.deck-size-master.json"
+FILES="templates/product.json templates/product.250-products.json templates/product.split-payments.json templates/page.tracking.json templates/collection.deck-material.json templates/collection.deck-size-master.json sections/header-group.json"
 while IFS='|' read -r OLD NEW; do
   OLD="$OLD" NEW="$NEW" perl -pi -e 's/\Qshopify:\/\/shop_images\/$ENV{OLD}"\E/shopify:\/\/shop_images\/$ENV{NEW}"/g' $FILES
 done <<'MAP'
@@ -284,7 +284,7 @@ magnific_remove-the-deck-underneat_rgwzURBxtc.png|elevated-wood-deck-railing-sta
 magnific_remove-the-front-tree-and_dtvjtN9XSL.png|composite-deck-wooded-slope.png
 responsive_image_png.png|deck-kit-lumber-notched-joints.png
 MAP
-# Verify: expect 0 old names left; 38 renamed image refs (1 + 13 + 10 + 10 + 2 + 2). grep -c counts all shop_images refs, not only renamed ones
+# Verify: expect 0 old names left; 39 renamed image refs (1 + 13 + 10 + 10 + 2 + 2 + 1). grep -c counts all shop_images refs, not only renamed ones
 grep -c 'shopify://shop_images/' $FILES
 for f in $FILES; do sed '/^\/\*/,/\*\//d' "$f" | jq empty || echo "BAD JSON $f"; done
 git diff --stat
@@ -292,7 +292,7 @@ git diff --stat
 
 Matching includes the closing `"`, so `Group_1597879819.png` can't match inside `Group_1597879819_1.png`. `\Q…\E` makes the dots, `-` and `_` literal.
 
-Expected `git diff --stat` (checked on a copy at a50af09): 38 lines changed: page.tracking 1, product.json 13, product.250-products 10, product.split-payments 10, collection.deck-material 2, collection.deck-size-master 2.
+Expected `git diff --stat` (counted at fae6b4c): 39 lines changed: page.tracking 1, product.json 13, product.250-products 10, product.split-payments 10, collection.deck-material 2, collection.deck-size-master 2, sections/header-group 1. Re-run the count at T-1: other branches may add references.
 
 **Videos (V1–V3):**
 
@@ -315,7 +315,8 @@ Push to the live new theme. It is MAIN after T-0, so the push needs `--allow-liv
 shopify theme push --store a-diy.myshopify.com --theme 324555735062 --allow-live --nodelete \
   --only templates/product.json --only templates/product.250-products.json \
   --only templates/product.split-payments.json --only templates/page.tracking.json \
-  --only templates/collection.deck-material.json --only templates/collection.deck-size-master.json
+  --only templates/collection.deck-material.json --only templates/collection.deck-size-master.json \
+  --only sections/header-group.json
 git commit -am "Launch: point theme image settings at renamed files" && git push origin restructure
 ```
 
@@ -324,6 +325,7 @@ Check afterwards:
 - `/products/a-diy-composite-deck-kit` shows the 4 included icons, 2 swatches, 3 financing logos, the help avatar, the specs image and the 2 tailored images.
 - `/products/250-a-diy-composite-deck-kit` and `/products/a-diy-composite-deck-kit-split-payments` show the same.
 - `/pages/tracking` shows the hub logo.
+- The announcement bar on any page shows the support avatar next to the phone.
 - A material page (`/collections/<material>?view=deck-material`) and a size page (`?view=deck-size-master`) show the 2 Tailored card images.
 
 ---
@@ -376,7 +378,8 @@ Re-check after publish: some SEO apps re-enable their embeds on the `themes/publ
 6. **Verify the embeds on the preview (B4).** Use `https://a-diy.com/?preview_theme_id=324555735062` and view the source. Look for `GorgiasChat`, `klaviyo.js`, `collect-core.js` with `data-noibu-source="theme-app-embed"`, the Aimerce script and `partner-attribution.js`. Confirm there is **no** TinySEO `application/ld+json`.
 7. **Test checkouts on the preview: standard, $250 reserve, split payments.** Use the `preview_theme_id` link. Use Shopify Payments test mode or Bogus Gateway, or a real card with an immediate refund. The add-to-cart, drawer and `/cart` steps of all three already passed on the preview (`qa/reports/cart-flow-live.md`, 2026-12-15); checkout itself was not opened there.
    - **Pay in 4**: `/products/a-diy-composite-deck-kit-split-payments` (template `split-payments`). Pick the "Pay in 4" selling plan. The cart drawer shows the selling plan name, and checkout shows the plan and deferred amounts.
-   - **$250 reserve**: `/products/250-a-diy-composite-deck-kit` (template `250-products`). Pick a delivery month. The cart drawer shows the reserve line, month and deck price. Checkout total = $250 (`reserve_deposit` 250).
+   - **$250 reserve**: `/products/250-a-diy-composite-deck-kit` (template `250-products`). Pick a delivery month (current month through 11 months ahead). The cart drawer shows the reserve line, month and deck price (= the regular kit price since the 2026-12-16 `reserve-deck-price` run). Checkout total = $250 (`reserve_deposit` 250).
+   - **$250 reserve with Shop Pay**: same page, pick a month, then **Buy with Shop Pay** (dimmed until a month is picked). In the test order, the line item must show `Estimated Delivery Month` (YYYY-MM) and `Price`. Repeat once from the phone slide-up bar.
    - **Split payments**: `/products/pressure-treated-kiln-dried-wood-deck-kit-split-payments` with a non-default plan (6 or 8 payments). The plan reaches checkout.
    - **Standard**: `/products/a-diy-composite-deck-kit`. Add to cart, pay with Shop Pay, and check that the Shop Pay Installments banner shows.
    - **Affirm**: on the PDP, the "as low as" message renders from `affirm.js` and the prequal modal opens. Also check the size page `/collections/12x12-composite-deck-kit` and `/pages/financing`.
@@ -410,8 +413,8 @@ Re-check after publish: some SEO apps re-enable their embeds on the `themes/publ
 - [ ] **Header**: desktop left and right menus and the phone drawer menu show their links (B8).
 - [ ] **Templates**: the 7 deck-type pages show H1 from `custom.type_h1`, an intro, and a detail section. `/collections/deck-kits` is the custom Shop page, not a Dawn grid. The 8 policy pages use the policy layout with breadcrumbs.
 - [ ] **Promotion**: no sale price, promo line or "WINTER" text on the PDP, size page or cart drawer (B11).
-- [ ] **Checkout (live, real)**: standard, Pay in 4, $250 reserve and split payments, as at T-1. Get each to the checkout payment step, then either complete one low-value order and refund it, or stop at payment. Selling plan and reserve line items must reach checkout.
-- [ ] **Affirm**: the "as low as" message is on the PDP, the size page and the financing page. There is no second Affirm line in the cart drawer (that embed is off).
+- [ ] **Checkout (live, real)**: standard, Pay in 4, $250 reserve (cart and Shop Pay) and split payments, as at T-1. Get each to the checkout payment step, then either complete one low-value order and refund it, or stop at payment. Selling plan and reserve line items must reach checkout; a completed reserve order shows `Estimated Delivery Month` in Admin › Orders.
+- [ ] **Affirm**: the "as low as" message is on the PDP, the size page and the financing page, **once** on each. There is no second Affirm line in the cart drawer (that embed is off).
 - [ ] **Klaviyo**:
   - The consultation form `VFGEp4` renders on `/pages/design-consultation` and `/pages/free-design-consultation`. Submit a test entry: it redirects to `/pages/dc-ty-page` and the profile appears in Klaviyo.
   - The footer form `YqJLxx` renders.
@@ -430,7 +433,7 @@ Re-check after publish: some SEO apps re-enable their embeds on the `themes/publ
   - The Aimerce script is present.
   - Ahrefs `analytics.js` with data-key `FzcT246Tz+uAN8SEhnAcCQ` is present.
 - [ ] **Referral**: `/?ref=<test partner code>` shows the "You were referred by …" banner.
-- [ ] **JSON-LD**: exactly one each of Organization, WebSite and Product on the PDP. No TinySEO blocks (B6). Run Rich Results Test on `/`, one PDP and `/pages/faq`.
+- [ ] **JSON-LD**: exactly one each of Organization, WebSite and Product / ProductGroup on the PDP; one LocalBusiness on `/` (address 53 Knightsbridge Rd, Piscataway). No TinySEO blocks (B6). Run Rich Results Test on `/`, one PDP and `/pages/faq`.
 - [ ] **robots.txt**: `https://a-diy.com/robots.txt` has the default `*` group plus the named AI-crawler groups (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, PerplexityBot, Google-Extended, Applebot-Extended, CCBot), each with the same disallows. The `Sitemap:` line is present.
 - [ ] **Sitemap**: `/sitemap.xml` still lists 6 child sitemaps and about 229 URLs. Spot-check that 10 random URLs return 200.
 
@@ -532,6 +535,7 @@ mutation RollbackRenameImages {
    - A PDP shows its icons, swatches and videos.
    - One test checkout works.
    - Noibu error rate is back to baseline.
+   - Store data written during the build (metaobjects, metafields, SEO descriptions, the reserve `custom.deck_price` values) is **not** undone by a theme rollback, and does not need to be: it only filled empty fields, fixed copy or added new entries. The reserve `custom.deck_price` values apply to whichever theme reads them. Undo a write only if the owner asks, with `docs/CONTENT-CHECKLIST.md`, "How to undo a write".
 5. **Record it**: write down what failed in the Noibu release notes and in `qa/reports/`. Fix the problem on 324555735062, which stays as an unpublished theme, and schedule a new launch.
 
 ---
