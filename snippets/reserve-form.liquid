@@ -1,6 +1,9 @@
 {% comment %}
   reserve-form — $250 reservation buy box: Deck Price card, Due Today card, delivery-month picker,
-  agreement line. Submits with the product form through `form=` attributes.
+  agreement line. The month radios are only the picker: the line-item properties are real hidden inputs INSIDE the
+  product form (sections/main-product block buy_buttons, reserve mode), so Shopify's dynamic checkout (Shop Pay),
+  which builds its cart from that form, always carries them; adiy-purchase.js copies the picked month into
+  [data-reserve-month-field].
   Used by: sections/main-product.liquid (block reserve_form, purchase_mode "reserve",
   template product.250-products).
   Dependencies: assets/adiy-purchase.js (<adiy-reserve-form>: builds the month radios by the live rule from
@@ -40,7 +43,7 @@
   data-months-ahead="{{ settings.reserve_months_ahead | default: 12 }}"
   data-current-month="{{ settings.reserve_current_month }}"
   data-min-days="{{ settings.reserve_min_days }}"
-  data-input-name="properties[Estimated Delivery Month]"
+  data-input-name="ReserveMonth-{{ id }}"
 >
   <div class="reserve__panel">
     <div class="reserve__card reserve__card--deck" id="ReserveDeck-{{ id }}" data-adiy-refresh{% if deck_price == 0 %} hidden{% endif %}>
@@ -51,7 +54,6 @@
         </div>
         <span class="reserve__value">{{ offered | money_without_trailing_zeros }}</span>
       </div>
-      <input type="hidden" name="properties[Price]" value="{{ offered | money_without_trailing_zeros }}" form="{{ form_id }}"{% if deck_price == 0 %} disabled{% endif %}>
     </div>
 
     <div class="reserve__card">
@@ -69,7 +71,6 @@
       </fieldset>
       <p class="reserve__error" id="ReserveError-{{ id }}" role="alert" hidden>{{ opts.error_text | default: settings.reserve_error_text }}</p>
     </div>
-    <input type="hidden" name="properties[_Order Type]" value="Deposit" form="{{ form_id }}">
   </div>
 
   {%- if agreement != blank -%}

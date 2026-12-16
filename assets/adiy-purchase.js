@@ -197,9 +197,11 @@
           this.error = this.querySelector('[role="alert"]');
           this.form = document.getElementById(this.dataset.formId);
           if (this.calendar && !this.calendar.childElementCount) this.build();
+          this.syncMonth();
           this.addEventListener('change', (event) => {
             if (event.target.matches('input[type="radio"]')) {
               this.setError(false);
+              this.syncMonth();
               this.lockExpress();
             }
           });
@@ -215,6 +217,16 @@
             this.express.addEventListener('click', (event) => this.guard(event), true);
             this.lockExpress();
           }
+        }
+
+        /* The picked month goes into the hidden input inside the product form (block buy_buttons), the one the
+           main button, the sticky bar and Shop Pay all submit; empty = disabled, so it is never sent blank. */
+        syncMonth() {
+          const field = this.form && this.form.querySelector('[data-reserve-month-field]');
+          if (!field) return;
+          const chosen = this.querySelector('input[type="radio"]:checked');
+          field.value = chosen ? chosen.value : '';
+          field.disabled = !chosen;
         }
 
         lockExpress() {
@@ -237,7 +249,6 @@
           const count = Math.max(1, ahead - startOffset);
           const first = new Date(today.getFullYear(), today.getMonth() + startOffset, 1);
           const name = this.dataset.inputName;
-          const formId = this.dataset.formId;
           const years = new Map();
           for (let i = 0; i < count; i += 1) {
             const d = new Date(first.getFullYear(), first.getMonth() + i, 1);
@@ -263,7 +274,6 @@
               input.type = 'radio';
               input.name = name;
               input.value = `${year}-${String(month + 1).padStart(2, '0')}`;
-              if (formId) input.setAttribute('form', formId);
               if (!grid.childElementCount && !fragment.childElementCount) input.required = true;
               input.setAttribute('aria-label', `${MONTHS_SHORT[month]} ${year}`);
               const text = document.createElement('span');
@@ -281,7 +291,9 @@
         guard(event) {
           if (!this.isConnected) return;
           const chosen = this.querySelector('input[type="radio"]:checked');
-          if (chosen) return;
+          this.syncMonth();
+          const field = this.form && this.form.querySelector('[data-reserve-month-field]');
+          if (chosen && (!field || field.value)) return;
           event.preventDefault();
           event.stopImmediatePropagation();
           this.setError(true);

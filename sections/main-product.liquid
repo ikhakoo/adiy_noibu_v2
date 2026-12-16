@@ -367,6 +367,29 @@
                     class="product-variant-id"
                     {% unless variant.available %}disabled{% endunless %}
                   >
+                  {%- if mode == 'reserve' -%}
+                    {%- comment -%}
+                      Reserve line-item properties (same keys as live), inside the form so Add to cart, the sticky card,
+                      the phone bar and Shop Pay all send them. The month stays disabled (not sent) until the picker
+                      fills it (adiy-purchase.js <adiy-reserve-form>); Price follows the variant (data-adiy-refresh).
+                    {%- endcomment -%}
+                    {%- liquid
+                      capture reserve_rec
+                        render 'deck-sale', variant: variant, use_deck_price: true, deck_only: true
+                      endcapture
+                      assign reserve_rec = reserve_rec | strip | split: ','
+                      assign reserve_deck = reserve_rec[0] | plus: 0
+                      assign reserve_offered = reserve_rec[1] | plus: 0
+                      if reserve_offered == 0
+                        assign reserve_offered = reserve_deck
+                      endif
+                    -%}
+                    <input type="hidden" name="properties[Estimated Delivery Month]" value="" data-reserve-month-field disabled>
+                    <div id="ReserveProps-{{ section.id }}" data-adiy-refresh hidden>
+                      <input type="hidden" name="properties[Price]" value="{{ reserve_offered | money_without_trailing_zeros }}"{% if reserve_deck == 0 %} disabled{% endif %}>
+                    </div>
+                    <input type="hidden" name="properties[_Order Type]" value="Deposit">
+                  {%- endif -%}
                   <div class="product-form__buttons">
                     <button
                       id="ProductSubmitButton-{{ section.id }}"
