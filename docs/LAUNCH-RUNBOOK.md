@@ -1,13 +1,26 @@
 # Launch-day runbook: switching a-diy.com to the A-DIY theme
 
-Prepared 2026-12-15; updated for `restructure` at eefe448 (docs4: B1, B3, B9, B10, §1.2 suffix table, §6.5 owner decisions). This is a plan only: **nothing in it has been run.** Every mutation, theme push and publish below is written out to be run on launch day by the person doing the launch.
+Prepared 2026-12-15; updated for `restructure` at eefe448 (docs4) and at a50af09 (docs5, 2026-12-16: steps at a glance, B7 two ways to remove the leftover Dawn files, B10 Hawaii, B11 promotion switch, §2 counts, §6.5 decisions). This is a plan only: **nothing in it has been run.** Every mutation, theme push and publish below is written out to be run on launch day by the person doing the launch.
 
 | | |
 |---|---|
-| New theme | `gid://shopify/OnlineStoreTheme/324555735062`, "A-DIY Restructure – preview [DO NOT PUBLISH]", role UNPUBLISHED. Source: repo `/home/user/adiy_noibu_v2`, branch `restructure` (checked at `a706e9b`; later merges added build/media, build/accept and visual-diff 3, so re-check at T-1) |
+| New theme | `gid://shopify/OnlineStoreTheme/324555735062`, "A-DIY Restructure – preview [DO NOT PUBLISH]", role UNPUBLISHED. Source: repo `/home/user/adiy_noibu_v2`, branch `restructure` (live checks at `a706e9b`; the branch is now at a50af09, so re-check at T-1) |
 | Current live theme (rollback target) | `gid://shopify/OnlineStoreTheme/236198330390`, "adiy_noibu_v2/main", role MAIN |
 | Store | a-diy.com (`0456/9638/5046` CDN path) |
 | Related notes | `adiy_noibu_v2/docs/LAUNCH.md` (checklist), `adiy_noibu_v2/docs/CONTENT-CHECKLIST.md` (store content), `qa/reports/launch-templates.md`, `qa/reports/apps-compat.md`, `qa/reports/seo-audit.md`, `import/file-renames.md` |
+
+## Launch steps at a glance
+
+Each step is covered below. In order:
+
+1. **Template reassignments**: 7 deck-type pages → `deck-type`, Shop collection `deck-kits` → `deck-kits`, 8 policy pages → `policy`, at T+1 min (§1.2, mutations M1–M3).
+2. **App embeds**: check on the preview at T-1 and on the live theme at T+5 that Gorgias, Klaviyo, Aimerce, Noibu, partner-attribution, referred-banner and TinySEO broken-link are on (§3, B4).
+3. **TinySEO structured data off**: the 5 TinySEO JSON-LD embeds are off in the new theme; also turn JSON-LD off in the TinySEO app at T-1, and re-check at T+5 (B6, §3).
+4. **Promotion switch off**: `promo_enabled` off and `free_shipping_threshold` blank at launch (B10, B11).
+5. **Test checkouts**: standard, $250 reserve and split payments, on the preview at T-1 and live at T+5 (§4 T-1 step 7, T+5 checks).
+6. **File renames**: 15 images and 3 videos, after publishing. 14 images with one `fileUpdate` at T+1 h once the go/no-go passes, with the theme references updated and pushed in the same minute; the 15th (unused by the new theme) after 7 days; the 3 videos renamed in Admin (§2).
+7. **Rollback**: re-publish the old theme, revert the suffixes, revert the file names if §2 ran (§5). Store content writes have their own rollback files (`docs/CONTENT-CHECKLIST.md`, "How to undo a write").
+8. **Leftover Dawn files**: remove the 211 leftover Dawn files on the preview theme before it is published, with a full CLI push or by moving to a fresh unpublished theme (B7).
 
 ## How this was checked (read-only, 2026-12-15)
 
@@ -30,9 +43,10 @@ Clear each of these before T-0. Each one is explained further down.
 | B4 | **App embeds sit under `presets["A-DIY"].blocks` with `"current": "A-DIY"`, not under `current.blocks`.** Shopify should apply the preset, but this is not proven on this store. | Verify at T-1 | Open the preview with `?preview_theme_id=324555735062` and view the source. Gorgias, Klaviyo, Noibu (`data-noibu-source="theme-app-embed"`), Aimerce and adiy-payment-plans must all be present. If one is missing, turn it on in Theme editor › App embeds on the preview **before** publishing. |
 | B5 | **Organization logo.** The preview `settings_data.json` had no `logo` or `seo_org_logo` on 2026-12-15. build/media has since set the header logo `Site_Logo.png` in the repo (`seo_org_logo` stays empty on purpose, so the header logo is used); it reaches the preview with the B2 push. | Resolved in the repo; verify on the preview after B2 | At T-1, check that Organization JSON-LD on the preview has a `logo`. |
 | B6 | **TinySEO JSON-LD.** It is on in the live theme (5 embeds) and off in the new preset. The in-app JSON-LD setting must also be turned off, or every page shows Product, Organization and WebSite twice. | Open (owner) | Do it at T-1. Re-check at T+5 min. |
-| B7 | **214 leftover files on the preview theme.** Dawn sections, snippets, assets and locale files that the repo deleted are still on `324555735062` (list: `qa/reports/preview-leftover-files.txt`); the MCP could not delete them ("Theme deletion is blocked"). | Open | Delete at T-1, during the B2 reconcile: a full `shopify theme push --theme 324555735062` from a clean `restructure` checkout **without** `--nodelete` removes every remote file not in the repo (check the CLI's deletion list first), or delete them in Edit code. Then the file count on the preview must equal `git ls-files` for the theme folders. |
+| B7 | **211 leftover Dawn files on the preview theme.** Dawn sections, snippets, assets and locale files that the repo deleted are still on `324555735062` (count from `qa/reports/shopify-preview-2.md`; the list `qa/reports/preview-leftover-files.txt` has 214 lines, including `templates/page.contact.json`). The MCP could not delete them ("Theme deletion is blocked"). Since then the repo also dropped `assets/component-localization-form.css` and `assets/localization-form.js` (52979b0). | Open | Remove them at T-1, during the B2 reconcile, in one of two ways. **(a) Full CLI push:** `shopify theme push --theme 324555735062` from a clean `restructure` checkout **without** `--nodelete` removes every remote file that is not in the repo (read the CLI's deletion list before you confirm). **(b) Fresh unpublished theme:** `shopify theme push --unpublished` from the same checkout creates a new theme with only the repo files; publish that one instead, and redo B4 (app embeds), B5 and the B9 check on it. Either way, the theme's file count must then equal `git ls-files` for the theme folders. Never with the MCP `theme_commit` (B3). |
 | B9 | **Preview-only QA debug files.** `sections/qa-debug.liquid` and `templates/collection.qa-debug.json` were put on the preview theme for live QA. They are not in the repo. | Open | Delete both from `324555735062` at T-1 (Edit code, or the full push in B7, which removes files not in the repo). Then `?view=qa-debug` on a collection renders the normal collection template, and no `qa-debug` file is listed in the preview's `theme.files`. |
-| B10 | **Free-shipping offer vs $199 shipping markup.** Standard shipping is $199; free shipping above $4,000 is an offer that ends at the end of this month. The theme ships with `free_shipping_threshold` **blank** (no free-shipping text anywhere) and `seo_ship_rate` = 199 in Product JSON-LD (`seo_ship_excluded_regions` = AK). | Decide at T-1 | Keep the threshold blank at launch. If the theme goes live **before** the offer ends, checkout charges $0 on qualifying orders while the markup says $199: Merchant Center may flag a shipping mismatch until the offer ends (owner: accepted). Do not set the threshold just for those days unless the owner asks; if set, clear it the day the offer ends (README §6.9). |
+| B10 | **Free-shipping offer vs $199 shipping markup.** Standard shipping is $199; free shipping is an offer setting, off by default. The theme ships with `free_shipping_threshold` **blank** (no free-shipping text anywhere) and `seo_ship_rate` = 199 in Product JSON-LD (`seo_ship_excluded_regions` = `AK,HI` in settings_data since 43afc77; schema default `AK`). | Decide at T-1 | Keep the threshold blank at launch. If the theme goes live **before** the offer ends, checkout charges $0 on qualifying orders while the markup says $199: Merchant Center may flag a shipping mismatch until the offer ends (owner: accepted). Do not set the threshold just for those days unless the owner asks; if set, clear it the day the offer ends (README §6.9). |
+| B11 | **Promotion switch off.** `promo_enabled` (Theme settings › Promotion and announcement) is off in settings_data and by default. While it is off, no sale price, promo line, copy-code button or announcement sale message shows. | Verify at T-1 | On the preview: Theme settings › Promotion and announcement › **Promotion on** is unticked. A PDP, a size page and the open cart drawer show no "WINTER", "$500 OFF" or "free shipping" text (as in `qa/reports/cart-flow-live.md`). Turn it on only for a real sale with a matching discount code (README §6.9). |
 | B8 | **Header menus are typed by handle.** `menu_right` and `menu_mobile` in `sections/header-group.json` are text settings with the handles `a-diy-header-right` and `a-diy-header-mobile` (Shopify allows one menu picker per section). | Verify at T-1 | Online Store › Navigation must have menus with exactly these handles (and `a-diy-header-left`). On the preview, the desktop right menu and the phone drawer show their links. |
 
 Items that were blockers in earlier notes and are now **resolved** (re-checked today):
@@ -67,9 +81,9 @@ All suffixes are the same as in `launch-templates.md`. Nothing has been reassign
 | Products on `""` or null, plus `250-products` ×2 and `split-payments` ×3 | 16 | exists | none |
 | Product `a-diy-composite-deck-kit-testing-pdp` (`products-testing`) | 1 | **missing in new theme**, falls back to product.json | optional → default |
 | Blog `news` (null) | 1 | blog.json | none |
-| Articles: 16 on `custom`, 4 on `article` | 20 | neither exists on either theme; all render article.json now | optional → default (no visual change) |
+| Articles: 16 on `custom`, 1 on `article` (the 3 TEST articles on `article` were deleted on 2026-12-15) | 17 | neither exists on either theme; all render article.json now | optional → default (no visual change) |
 
-**Required: 16 records** (15 pages, 1 collection). **Optional tidy-up: 22 records** (1 collection, 1 product, 20 articles). Every required record's new template already exists.
+**Required: 16 records** (15 pages, 1 collection). **Optional tidy-up: 19 records** (1 collection, 1 product, 17 articles). Every required record's new template already exists.
 
 ### 1.2 Required mutations (run at T-0 + 1 min, right after publish)
 
@@ -146,10 +160,7 @@ mutation LaunchOptionalSuffixClears {
 
 ```graphql
 mutation LaunchArticleSuffixClears {
-  a01: articleUpdate(id: "gid://shopify/Article/568846942230", article: {templateSuffix: ""}) { article { handle templateSuffix } userErrors { field message } }
   a02: articleUpdate(id: "gid://shopify/Article/568931123222", article: {templateSuffix: ""}) { article { handle templateSuffix } userErrors { field message } }
-  a03: articleUpdate(id: "gid://shopify/Article/568993710102", article: {templateSuffix: ""}) { article { handle templateSuffix } userErrors { field message } }
-  a04: articleUpdate(id: "gid://shopify/Article/568993742870", article: {templateSuffix: ""}) { article { handle templateSuffix } userErrors { field message } }
   a05: articleUpdate(id: "gid://shopify/Article/569513279510", article: {templateSuffix: ""}) { article { handle templateSuffix } userErrors { field message } }
   a06: articleUpdate(id: "gid://shopify/Article/569574653974", article: {templateSuffix: ""}) { article { handle templateSuffix } userErrors { field message } }
   a07: articleUpdate(id: "gid://shopify/Article/569575079958", article: {templateSuffix: ""}) { article { handle templateSuffix } userErrors { field message } }
@@ -169,11 +180,11 @@ mutation LaunchArticleSuffixClears {
 }
 ```
 
-Articles a01–a04 are on `article`. a01, a03 and a04 are unpublished; a02 is the published "transform-your-backyard…". a05–a20 are on `custom`. Before running these, confirm that `""` is accepted as "default". If a userError says otherwise, use `null`.
+a02 (the published "transform-your-backyard…") is on `article`; a05–a20 are on `custom`. a01, a03 and a04 were the TEST articles, deleted on 2026-12-15 (`wireframe/import/META-APPLIED.md`), so their lines are gone. Before running these, confirm that `""` is accepted as "default". If a userError says otherwise, use `null`.
 
 ---
 
-## 2. File renames (15 images; 3 videos done in Admin)
+## 2. File renames after publishing (15 images; 3 videos done in Admin)
 
 ### 2.1 Verified state
 
@@ -202,9 +213,7 @@ References in `restructure` and in the preview: the checksums of `product.json`,
 | V2 | Video/55298237169686 | `202606280055.mp4` → `made-for-gathering.mp4` (**Admin only**) | same 3: `card_2.settings.video` |
 | V3 | Video/55298237235222 | `IMG_2698 2.MOV` → `room-to-reset.mov` (**Admin only**) | same 3: `card_3.settings.video` |
 
-That is 41 setting values in 4 files: page.tracking 1, product.json 16, 250-products 12, split-payments 12. Of these, 32 are image values and 9 are video values.
-
-**build/media addition (2026-12-15):** #13 and #14 are also set in `templates/collection.deck-material.json` and `templates/collection.deck-size-master.json` (2 values each, the Tailored cards, as on the live size/material pages). That makes 45 setting values in 6 files (36 image values). The index.json real-life gallery uses the `_1.jpg` siblings (`magnific_remove-the-deck-underneat_rgwzURBxtc_1.jpg`, `magnific_remove-the-front-tree-and_dtvjtN9XSL_1.jpg`), which are separate files and are **not** renamed.
+Recounted at a50af09 (docs5): **47 setting values in 6 files**: **38 image values** (page.tracking 1, product.json 13, product.250-products 10, product.split-payments 10, collection.deck-material 2, collection.deck-size-master 2) and **9 video values** (3 in each product template). #13 and #14 are in the two collection templates since build/media (the Tailored cards, as on the live size/material pages). The index.json real-life gallery uses the `_1.jpg` siblings (`magnific_remove-the-deck-underneat_rgwzURBxtc_1.jpg`, `magnific_remove-the-front-tree-and_dtvjtN9XSL_1.jpg`), which are separate files and are **not** renamed.
 
 **Recommendation for #11:** the new theme doesn't use it, so renaming it gains nothing for the launch. The old theme still uses it in about 5 templates, so renaming it would break those templates if you roll back. Leave it out of the batch, or rename it at T+1 week. The mutation below therefore has **14 images**; #11 is listed separately.
 
@@ -212,7 +221,7 @@ That is 41 setting values in 4 files: page.tracking 1, product.json 16, 250-prod
 
 ### 2.2 When to rename
 
-Rename at **T+1 h, after the go/no-go**, not at T-0:
+Rename **after publishing**: at **T+1 h, once the go/no-go passes**, not before publishing and not at T-0:
 
 - Renaming breaks the old live theme's references (the 4 product templates, the size and material collections, header-group, page.tracking), which is the rollback target. If you rename at T+1 h, a rollback inside the first hour needs no file revert.
 - Renaming takes effect immediately. The file keeps its GID but gets a new name and CDN URL. The theme JSON stores the **name**, so the rename and the theme-ref push must happen in the same minute (2.3 and 2.4). For the seconds between the two steps, the product pages show missing icons, swatches and the avatar. Pick a low-traffic minute.
@@ -273,7 +282,7 @@ magnific_remove-the-deck-underneat_rgwzURBxtc.png|elevated-wood-deck-railing-sta
 magnific_remove-the-front-tree-and_dtvjtN9XSL.png|composite-deck-wooded-slope.png
 responsive_image_png.png|deck-kit-lumber-notched-joints.png
 MAP
-# Verify: expect 0 old names left; 36 renamed image refs (1 + 13 + 9 + 9 + 2 + 2). grep -c counts all shop_images refs, not only renamed ones
+# Verify: expect 0 old names left; 38 renamed image refs (1 + 13 + 10 + 10 + 2 + 2). grep -c counts all shop_images refs, not only renamed ones
 grep -c 'shopify://shop_images/' $FILES
 for f in $FILES; do sed '/^\/\*/,/\*\//d' "$f" | jq empty || echo "BAD JSON $f"; done
 git diff --stat
@@ -281,7 +290,7 @@ git diff --stat
 
 Matching includes the closing `"`, so `Group_1597879819.png` can't match inside `Group_1597879819_1.png`. `\Q…\E` makes the dots, `-` and `_` literal.
 
-Expected `git diff --stat`: page.tracking 1 line, product.json 13 lines, product.250-products 10 lines, product.split-payments 10 lines, collection.deck-material 2 lines, collection.deck-size-master 2 lines.
+Expected `git diff --stat` (checked on a copy at a50af09): 38 lines changed: page.tracking 1, product.json 13, product.250-products 10, product.split-payments 10, collection.deck-material 2, collection.deck-size-master 2.
 
 **Videos (V1–V3):**
 
@@ -355,15 +364,15 @@ Re-check after publish: some SEO apps re-enable their embeds on the `themes/publ
    ```bash
    shopify theme pull --theme 324555735062 --path /tmp/preview-pull
    ```
-   Decide which side is right, push the result **without `--nodelete`** so the 214 leftover files go too (B7), and check that the `theme.files` list and checksums match `git ls-files | xargs md5sum`. Freeze `restructure`: no further pushes without the launch owner.
-3. **Clean the preview theme.** Delete the QA debug files (B9) and the 214 leftovers (B7); make sure no MCP pending edits are committed (B3).
-4. **Shipping settings (B10).** On the preview: `free_shipping_threshold` blank, `seo_ship_rate` 199, `seo_ship_excluded_regions` AK, `states_not_served` Alaska. Check one PDP's JSON-LD shows `shippingRate` 199 and a `doesNotShip` entry for AK.
+   Decide which side is right, push the result **without `--nodelete`** so the 211 leftover Dawn files go too, or push to a fresh unpublished theme (B7), and check that the `theme.files` list and checksums match `git ls-files | xargs md5sum`. Freeze `restructure`: no further pushes without the launch owner.
+3. **Clean the preview theme.** Delete the QA debug files (B9) and the 211 leftover Dawn files (B7); make sure no MCP pending edits are committed (B3).
+4. **Shipping and promotion settings (B10, B11).** On the preview: `promo_enabled` off, `free_shipping_threshold` blank, `seo_ship_rate` 199, `seo_ship_excluded_regions` `AK,HI`, `states_not_served` Alaska. Check one PDP's JSON-LD shows `shippingRate` 199 and a `doesNotShip` entry for AK and HI, and that no sale price or promo line shows.
 5. **Back up.**
    - Run `shopify theme pull --theme 236198330390 --path backups/live-2026-12-XX` (the rollback target).
    - Run the suffix inventory query in 6.4 and save its output as the rollback source of truth.
    - Export Files › the 18 file names.
 6. **Verify the embeds on the preview (B4).** Use `https://a-diy.com/?preview_theme_id=324555735062` and view the source. Look for `GorgiasChat`, `klaviyo.js`, `collect-core.js` with `data-noibu-source="theme-app-embed"`, the Aimerce script and `partner-attribution.js`. Confirm there is **no** TinySEO `application/ld+json`.
-7. **Test checkouts on the preview.** Use the `preview_theme_id` link. Use Shopify Payments test mode or Bogus Gateway, or a real card with an immediate refund.
+7. **Test checkouts on the preview: standard, $250 reserve, split payments.** Use the `preview_theme_id` link. Use Shopify Payments test mode or Bogus Gateway, or a real card with an immediate refund. The add-to-cart, drawer and `/cart` steps of all three already passed on the preview (`qa/reports/cart-flow-live.md`, 2026-12-15); checkout itself was not opened there.
    - **Pay in 4**: `/products/a-diy-composite-deck-kit-split-payments` (template `split-payments`). Pick the "Pay in 4" selling plan. The cart drawer shows the selling plan name, and checkout shows the plan and deferred amounts.
    - **$250 reserve**: `/products/250-a-diy-composite-deck-kit` (template `250-products`). Pick a delivery month. The cart drawer shows the reserve line, month and deck price. Checkout total = $250 (`reserve_deposit` 250).
    - **Split payments**: `/products/pressure-treated-kiln-dried-wood-deck-kit-split-payments` with a non-default plan (6 or 8 payments). The plan reaches checkout.
@@ -398,7 +407,8 @@ Re-check after publish: some SEO apps re-enable their embeds on the `themes/publ
 - [ ] **Theme**: `themes(roles:[MAIN])` returns 324555735062. `<body>` shows the new theme's classes and assets.
 - [ ] **Header**: desktop left and right menus and the phone drawer menu show their links (B8).
 - [ ] **Templates**: the 7 deck-type pages show H1 from `custom.type_h1`, an intro, and a detail section. `/collections/deck-kits` is the custom Shop page, not a Dawn grid. The 8 policy pages use the policy layout with breadcrumbs.
-- [ ] **Checkout (live, real)**: Pay in 4, $250 reserve and split payments, as at T-1. Get each to the checkout payment step, then either complete one low-value order and refund it, or stop at payment. Selling plan and reserve line items must reach checkout.
+- [ ] **Promotion**: no sale price, promo line or "WINTER" text on the PDP, size page or cart drawer (B11).
+- [ ] **Checkout (live, real)**: standard, Pay in 4, $250 reserve and split payments, as at T-1. Get each to the checkout payment step, then either complete one low-value order and refund it, or stop at payment. Selling plan and reserve line items must reach checkout.
 - [ ] **Affirm**: the "as low as" message is on the PDP, the size page and the financing page. There is no second Affirm line in the cart drawer (that embed is off).
 - [ ] **Klaviyo**:
   - The consultation form `VFGEp4` renders on `/pages/design-consultation` and `/pages/free-design-consultation`. Submit a test entry: it redirects to `/pages/dc-ty-page` and the profile appears in Klaviyo.
@@ -408,7 +418,7 @@ Re-check after publish: some SEO apps re-enable their embeds on the `themes/publ
   - `/products/a-diy-composite-deck-kit#chat` opens chat on load.
   - The Gorgias bubble doesn't overlap the theme pill.
 - [ ] **Tracking**: `/pages/tracking` asks for the order number only. A real order number returns shipping status only; a guessed number returns no name, email, phone or address (B1).
-- [ ] **Shipping copy**: no "free shipping" text on the PDP, size page or cart drawer (threshold blank, B10). The reserve and split pages show "25-Year Structural Warranty · 30-Day Money Back".
+- [ ] **Shipping copy**: no "free shipping" text on the PDP, size page or cart drawer (threshold blank, B10). The reserve and split pages show "5-Year Structural Warranty · 30-Day Money Back".
 - [ ] **Noibu**:
   - The page source has `<meta name="noibu-shopify-page" data-template=…>` and `collect-core.js` (`theme-app-embed`).
   - Noibu live sessions show traffic on the new template names.
@@ -483,7 +493,7 @@ mutation RollbackSuffixes {
 - If the 1.3 tidy-ups ran, also restore:
   - `deck-kit` → `deck-kit-mac-version`
   - the testing PDP → `products-testing`
-  - articles a01–a04 → `article`
+  - article a02 → `article`
   - articles a05–a20 → `custom`
 
 3. **Revert the file names**, only if section 2 ran. The old theme references the old names:
@@ -528,11 +538,12 @@ mutation RollbackRenameImages {
 
 ### 6.1 Counts
 
-- Template reassignments: **16 required** (7 deck-type, 8 policy, 1 collection) and **22 optional** (1 collection, 1 product, 20 articles). **0** target templates are missing.
+- Leftover Dawn files on the preview theme: **211** (B7).
+- Template reassignments: **16 required** (7 deck-type, 8 policy, 1 collection) and **19 optional** (1 collection, 1 product, 17 articles). **0** target templates are missing.
 - File renames:
-  - **14 images** recommended for launch day; the 15th, #11, is not used by the new theme, so defer it.
+  - **15 images**: 14 at T+1 h after publishing; the 15th, #11, is not used by the new theme, so it waits 7 days.
   - **3 videos** renamed in Admin.
-  - **41 setting values** in **4 theme files** updated: 32 image values and 9 video values.
+  - **47 setting values** in **6 theme files** updated: 38 image values and 9 video values.
 - App embeds: **0 toggles expected**, subject to the B4 check. 6 embeds go from on to off on purpose (Affirm cart drawer and 5 TinySEO JSON-LD). 7 must be verified on.
 
 ### 6.2 IDs
@@ -572,12 +583,12 @@ query SuffixInventory {
 
 There are 188 pages, so page 2 needs `after: <endCursor>`.
 
-### 6.5 Open owner decisions
+### 6.5 Owner decisions
 
-| Decision | Where it shows | Options |
-|---|---|---|
-| **Warranty wording.** The reserve and split pages show the approved card "25-Year Structural Warranty · 30-Day Money Back" (`main-product` block `assurance_card`, `templates/product.250-products.json` and `product.split-payments.json`). The same pages, the Warranty tab, the PDP FAQ ("Wood kits carry a 5-year structural warranty"), the home trust strip and the warranty policy say **5-year structural + 25-year composite**. | reserve, split, product, home, `/pages/a-diy-warranty` | (a) 25 years is the composite boards only: change the card to say so (block setting `warranty_text`); or (b) 25-year structural is the new policy: change the 5-year texts site-wide and the warranty policy. Either way, card and policy must match. |
-| **Write the media proposals.** `wireframe/import/media-proposals.md` maps files to customer videos, content cards and reviews. Nothing has been written. | every "Every Deck Has a Story" slider, review walls, kit cards | Approve the write (then select the videos in each carousel), or upload and pick by hand (content checklist 2.2, 3.3, 5.5, 18.x). |
-| **Deck vs Patio extra row.** The wireframe board has a comparison row "Doing it yourself" / "With an A-DIY kit, the only tool you need is a drill" / "Heavy digging, hauling and compacting" that is not in the copy deck or the template. | `/pages/deck-vs-patio` comparison | Add it (theme editor, one block) or leave it out. |
+Settled (no action):
+- **Warranty:** 5-year structural, plus 25 years on composite boards. The reserve and split card now reads "5-Year Structural Warranty · 30-Day Money Back" (f92155b); store text was aligned by `content-fixes-apply`.
+- **Media proposals:** written to the store (`wireframe/import/MEDIA-APPLIED.md`); every video carousel picks video-01…15 (d0482b5).
+- **Deck vs Patio "Doing it yourself" row:** added (f92155b).
+- Joists 2 x 8; "Kiln Dried"; "patented"; shipping $199 with free shipping as an offer setting, off by default; store-wide rating 4.8 / 30,215 on the page, product JSON-LD from the product's own reviews only; support@a-diy.com; promotion switch off at launch; Forest Wood kept and "Amazon Gray"; Alaska not served; tracking by order number only; Affirm "as low as"; chat icon-only on phones; size-page payment plan / reserve links go to the existing `<handle>-split-payments` and `250-<handle>` products.
 
-Settled (no action): shipping $199 (free-shipping offer ends this month), store-wide rating on product pages, "patented", size-page payment plan / reserve links go to the existing `<handle>-split-payments` and `250-<handle>` products, support email support@a-diy.com.
+Still open: the content items in `docs/CONTENT-CHECKLIST.md` ("Still to do before launch").
