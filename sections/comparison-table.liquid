@@ -52,8 +52,13 @@
   assign column_count = columns.size
   # Phone layout "One card" (visual layout only, MDeckVsPatio c88-c149): desktop markup unchanged, phones restyle it
   assign phone_cards = false
+  assign desk_table = false
   if layout == 'visual' and s.phone_layout == 'cards'
     assign phone_cards = true
+  elsif layout == 'visual' and s.phone_layout == 'table'
+    # One card on phones + the a-diy.com photo table (label | deck | patio columns) from 750px up
+    assign phone_cards = true
+    assign desk_table = true
   endif
 
   assign price_variant = ''
@@ -70,7 +75,7 @@
 -%}
 
 <div
-  class="section cmp scheme-{{ s.color_scheme | default: 'white' }} cmp--{{ layout }} cmp--{{ s.type_scale | default: 'default' }} cmp--head-{{ s.header_style | default: 'plain' }} cmp--width-{{ s.content_width | default: 'page' }}{% if s.boxed %} cmp--boxed{% endif %}{% if phone_cards %} cmp--phone-cards{% endif %}{% if layout == 'table' and s.table_phone_layout == 'stacked' %} cmp--table-stacked{% endif %}{% if s.body_color == 'muted' %} cmp--body-muted{% endif %}{% if s.takeaway_style == 'box' %} cmp--takeaway-box{% endif %}{% if layout == 'columns' and s.live_cards %} cmp--live-cards{% endif %}{% if s.snap_mobile %} cmp--snap{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
+  class="section cmp scheme-{{ s.color_scheme | default: 'white' }} cmp--{{ layout }} cmp--{{ s.type_scale | default: 'default' }} cmp--head-{{ s.header_style | default: 'plain' }} cmp--width-{{ s.content_width | default: 'page' }}{% if s.boxed %} cmp--boxed{% endif %}{% if phone_cards %} cmp--phone-cards{% endif %}{% if desk_table %} cmp--desk-table{% endif %}{% if layout == 'table' and s.table_phone_layout == 'stacked' %} cmp--table-stacked{% endif %}{% if s.body_color == 'muted' %} cmp--body-muted{% endif %}{% if s.takeaway_style == 'box' %} cmp--takeaway-box{% endif %}{% if layout == 'columns' and s.live_cards %} cmp--live-cards{% endif %}{% if s.snap_mobile %} cmp--snap{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
   {% if layout == 'table' and s.table_min_width_mobile > 0 %}style="--cmp-min-w-m: {{ s.table_min_width_mobile }}px"{% endif %}
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handle }}"
@@ -418,9 +423,9 @@
     },
     {
       "type": "select", "id": "phone_layout", "visible_if": "{{ section.settings.layout == 'visual' }}", "label": "Phone layout",
-      "options": [ { "value": "same", "label": "Same as desktop" }, { "value": "cards", "label": "One card, rows stacked" } ],
+      "options": [ { "value": "same", "label": "Same as desktop" }, { "value": "cards", "label": "One card, rows stacked" }, { "value": "table", "label": "One card, photo table on desktop" } ],
       "default": "same",
-      "info": "Two columns face to face, phones only; desktop is not affected. One card = Deck vs Patio: light grey background, the column heads on their photos, each row as a full-width label band with its icon over the two cells (check mark under the highlighted column), the takeaway in a green box with full-width buttons. Set each column's Photo and each row's Icon."
+      "info": "Phones only unless noted. Two columns: face to face. One card: grey card, column heads on their photos, each row a label band with its icon over two cells, the takeaway in a green box. Set each column's Photo and each row's Icon. One card, photo table on desktop: the same phone card, and from 750px a white three-column card under the column photos (a-diy.com Deck vs Patio)."
     },
     { "type": "checkbox", "id": "snap_mobile", "visible_if": "{{ section.settings.layout != 'table' }}", "label": "Snap columns when swiping (phone)", "info": "Column cards and VS layouts on phones (and up to 991px with the product page card layout): on = a swipe or mouse drag stops with a column lined up at the left edge (product pages); off (as on a-diy.com location pages) = the row scrolls freely.", "default": false },
     {
@@ -450,10 +455,11 @@
         { "value": "brand", "label": "Brand green row" },
         { "value": "ink", "label": "Dark row, rounded white table" },
         { "value": "tint", "label": "Grey row, highlighted column in green" },
-        { "value": "ink_brand", "label": "Dark row, highlighted column in green" }
+        { "value": "ink_brand", "label": "Dark row, highlighted column in green" },
+        { "value": "columns", "label": "Tinted columns, bordered card" }
       ],
       "default": "plain",
-      "info": "Table layout only. Brand = Financing options table; Dark = Why A-DIY; Grey = Why customers choose A-DIY and Partners; Dark + green = State pages. With a filled row, row labels are bold and a highlighted column gets a light green fill."
+      "info": "Table layout only. Brand = Financing options table; Dark = Why A-DIY; Grey = Why customers choose A-DIY and Partners; Dark + green = State pages; Tinted columns = Material hub (white bordered card, first data column light grey, second light green, bold row labels, as on a-diy.com). With a filled row, row labels are bold and a highlighted column gets a light green fill."
     },
     { "type": "range", "id": "table_min_width_mobile", "visible_if": "{{ section.settings.layout == 'table' }}", "label": "Table width on phones", "info": "Table layout: on phones the table keeps this width and scrolls sideways inside its frame (Why A-DIY, State 1020 px; Financing 1100 px). 0 = squeeze it to the screen.", "min": 0, "max": 1200, "step": 20, "unit": "px", "default": 0 },
     {
@@ -510,7 +516,7 @@
         { "type": "checkbox", "id": "show_logo", "label": "Show logo", "default": false, "info": "Shows the store logo instead of the title (white footer logo on a highlighted column)." },
         { "type": "image_picker", "id": "logo", "label": "Custom logo", "info": "Overrides the store logo for this column." },
         { "type": "text", "id": "logo_label", "visible_if": "{{ block.settings.show_logo }}", "label": "Logo label", "info": "Optional name read by screen readers after the logo, e.g. A-DIY SYSTEM (live State pages). Not shown on screen, as on live. Leave blank for the logo alone." },
-        { "type": "image_picker", "id": "image", "visible_if": "{{ section.settings.layout == 'visual' and section.settings.phone_layout == 'cards' }}", "label": "Photo (phones)", "info": "Phone layout One card: photo behind the column head (200 px tall, darkened at the bottom so the white text reads). Empty = grey box. Not shown on desktop." },
+        { "type": "image_picker", "id": "image", "visible_if": "{{ section.settings.layout == 'visual' and section.settings.phone_layout != 'same' }}", "label": "Photo", "info": "Phone layout One card: photo behind the column head (200 px tall on phones, darkened at the bottom so the white text reads). Empty = grey box. Shown on desktop only with One card, photo table on desktop." },
         { "type": "header", "content": "Style" },
         { "type": "checkbox", "id": "highlight", "label": "Highlight column", "default": false, "info": "Green column for the recommended option (A-DIY)." },
         { "type": "checkbox", "id": "computed_price", "visible_if": "{{ section.settings.layout == 'table' }}", "label": "Computed price", "default": false, "info": "Table layout: cells show the Price product's price minus each row's discount %." },
@@ -529,7 +535,7 @@
         { "type": "text", "id": "cell_4", "label": "Cell 4", "info": "Value for the 4th data column." },
         { "type": "text", "id": "cell_5", "label": "Cell 5", "info": "Value for the 5th data column." },
         {
-          "type": "select", "id": "icon", "visible_if": "{{ section.settings.layout == 'visual' and section.settings.phone_layout == 'cards' }}", "label": "Icon (phones)",
+          "type": "select", "id": "icon", "visible_if": "{{ section.settings.layout == 'visual' and section.settings.phone_layout != 'same' }}", "label": "Icon", "info": "Phone layout One card: icon tile beside the row label (also on desktop with the photo table).",
           "options": [
             { "value": "none", "label": "None" },
             { "value": "terrain", "label": "Yard / slope" },
@@ -547,8 +553,7 @@
             { "value": "calendar", "label": "Calendar" },
             { "value": "shield", "label": "Shield" }
           ],
-          "default": "none",
-          "info": "Phone layout One card: icon in front of the row label. Not shown on desktop."
+          "default": "none"
         },
         { "type": "number", "id": "discount_percent", "visible_if": "{{ section.settings.layout == 'table' }}", "label": "Discount %", "info": "Table layout with a Computed price column: discount for this row." }
       ]

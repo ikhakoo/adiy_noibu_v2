@@ -37,7 +37,7 @@
 -%}
 {%- if tile_total > 0 -%}
 <div
-  class="photo-gallery photo-gallery--{{ s.layout }}{% if s.tablet_grid %} photo-gallery--tablet-grid{% endif %}{% if s.min_row_180 %} photo-gallery--min-row{% endif %} scheme-{{ s.color_scheme }}{% if section.settings.fluid_scale %} is-fluid{% endif %}{% if s.layout == 'strip' and s.strip_edge %} photo-gallery--strip-edge{% endif %}"
+  class="photo-gallery photo-gallery--{{ s.layout }}{% if s.layout != 'strip' and s.grid_style == 'landing' %} photo-gallery--landing{% endif %}{% if s.tablet_grid %} photo-gallery--tablet-grid{% endif %}{% if s.min_row_180 %} photo-gallery--min-row{% endif %} scheme-{{ s.color_scheme }}{% if section.settings.fluid_scale %} is-fluid{% endif %}{% if s.layout == 'strip' and s.strip_edge %} photo-gallery--strip-edge{% endif %}"
   {% if s.layout == 'strip' and s.strip_edge %}
     style="--pg-strip-h: {{ s.strip_height }}px; --pg-strip-h-m: {{ s.strip_height_mobile }}px;"
   {% endif %}
@@ -166,6 +166,11 @@
       "type": "select", "id": "layout", "label": "Layout", "info": "Mosaic with load more, static mosaic (everything shown) or one strip.",
       "options": [ { "value": "mosaic_more", "label": "Mosaic + load more" }, { "value": "mosaic", "label": "Static mosaic" }, { "value": "strip", "label": "Strip" } ],
       "default": "mosaic_more"
+    },
+    {
+      "type": "select", "id": "grid_style", "visible_if": "{{ section.settings.layout != 'strip' }}", "label": "Mosaic style", "info": "Theme: left heading, square tiles with rounded corners. Landing: centred brand heading, one tall photo and six photos in a wide 1360 x 502 grid with 8px gaps and square corners; phones show the first photo at 4:3, then square photos two across (a-diy.com RV decks).",
+      "options": [ { "value": "theme", "label": "Theme" }, { "value": "landing", "label": "Landing" } ],
+      "default": "theme"
     },
     { "type": "checkbox", "id": "tablet_grid", "visible_if": "{{ section.settings.layout != 'strip' }}", "label": "Phone grid up to 768px", "info": "Tablets up to 768px wide use the phone mosaic (large photo across, then two columns), like a-diy.com's Home gallery.", "default": false },
     { "type": "checkbox", "id": "min_row_180", "visible_if": "{{ section.settings.layout != 'strip' }}", "label": "Rows at least 180px tall", "info": "Desktop mosaic rows never get shorter than 180px; on narrow desktops the small photos turn slightly portrait (a-diy.com Home).", "default": false },
