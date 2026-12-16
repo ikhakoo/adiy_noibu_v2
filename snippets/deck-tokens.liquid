@@ -22,13 +22,20 @@
                                    the material page H1, which the live site prints with the full name)
     [material_name_lower] "pressure-treated wood" / "composite"   dm.name, lower case (full material name)
     [deposit]   "$250"             settings.reserve_deposit (USD number)
-    [twin_price] "$5,700"          regular price of ds.twin's first variant (custom.deck_price, else variant price);
-                                   live deck_size_page.xl_text uses it
+    [twin_price] "$5,700"          regular price of the twin's first variant (custom.deck_price, else variant price);
+                                   twin = ds.twin, else dm.twin (material pages); live deck_size_page.xl_text uses it
+    Tokens used by the live deck_faq entries (store data):
+    [size_x]    "12×12"            same as [size]
+    [w] [l]     "12"               same as [width] / [length]
+    [price]     "$4,899"           regular price of ds's first variant (custom.deck_price, else variant price); on a
+                                   material page (no ds) the material entry's first variant, e.g. "$3,699" (6×12 wood)
+    [size_option] "12 x 12"        the first option value of that variant (the product's Size option), else [size]
+    [material_word] "wood" / "composite"   ds.material (live key wood / composite), else dm.material ("Shop the 12×12 wood deck")
 
   Usage:
     {% render 'deck-tokens', text: section.settings.heading, ds: ds, dm: dm %}
     Capture it to reuse the result: {% capture h %}{% render 'deck-tokens', … %}{% endcapture %}
-  Plain text in, plain text out; escape at the call site when the setting is not HTML.
+  Text in, text out: HTML in the text (deck_faq answers) passes through; escape at the call site when the setting is not HTML.
 {% endcomment %}
 {%- liquid
   assign out = text
@@ -66,9 +73,39 @@
     if settings.reserve_deposit != blank
       assign deposit = settings.reserve_deposit | times: 100 | money_without_trailing_zeros
     endif
+    comment
+      Price source: the size entry, else (material pages) the material entry when it is a deck_size_page.
+    endcomment
+    assign pe = ds
+    if pe.variants.value == blank and pe.twin.value == blank
+      assign pe = dm
+    endif
+    assign price = ''
+    assign size_option = size
+    if out contains '[price]' or out contains '[size_option]'
+      assign pv = pe.variants.value | first
+      if pv == blank
+        assign pv = pe.product.value.selected_or_first_available_variant
+      endif
+      if pv != blank
+        assign pp = pv.price
+        assign pdp = pv.metafields.custom.deck_price.value
+        if pdp != blank
+          if pdp.amount != blank
+            assign pp = pdp.amount | times: 100 | round
+          else
+            assign pp = pdp | times: 100 | round
+          endif
+        endif
+        assign price = pp | money_without_trailing_zeros
+        if pv.option1 != blank and ds != blank
+          assign size_option = pv.option1
+        endif
+      endif
+    endif
     assign twin_price = ''
     if out contains '[twin_price]'
-      assign tw = ds.twin.value
+      assign tw = pe.twin.value
       assign tv = tw.variants.value | first
       if tv == blank
         assign tv = tw.product.value.selected_or_first_available_variant
@@ -86,7 +123,9 @@
         assign twin_price = tp | money_without_trailing_zeros
       endif
     endif
-    assign out = out | replace: '[twin_price]', twin_price | replace: '[deposit]', deposit | replace: '[size]', size | replace: '[width]', w | replace: '[length]', l | replace: '[area]', area | replace: '[build]', build | replace: '[material_name_lower]', mat_name_lower | replace: '[material_name]', mat_full | replace: '[material_lower]', mat_lower | replace: '[material]', mat
+    assign mat_word = ds.material.value | default: dm.material.value | downcase
+    assign out = out | replace: '[material_word]', mat_word
+    assign out = out | replace: '[twin_price]', twin_price | replace: '[price]', price | replace: '[size_option]', size_option | replace: '[size_x]', size | replace: '[w]', w | replace: '[l]', l | replace: '[deposit]', deposit | replace: '[size]', size | replace: '[width]', w | replace: '[length]', l | replace: '[area]', area | replace: '[build]', build | replace: '[material_name_lower]', mat_name_lower | replace: '[material_name]', mat_full | replace: '[material_lower]', mat_lower | replace: '[material]', mat
   endif
   echo out
 -%}

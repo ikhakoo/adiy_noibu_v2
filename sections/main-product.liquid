@@ -104,8 +104,17 @@
         {%- endif -%}
       {%- endfor -%}
 
+      {%- liquid
+        comment
+          Lifestyle photo grid under the gallery (wireframe ProductWood / MProductWood k-gallery-image-item, live
+          custom-product-gallery-grid): up to 5 photos from custom.product_gallery_images. When it shows, it takes the
+          place of the thumbnail strip, as in the wireframe and on live; no photos = no grid, thumbnails stay.
+        endcomment
+        assign photo_grid = product.metafields.custom.product_gallery_images.value
+        assign photo_grid_n = photo_grid.size | default: 0
+      -%}
       {%- if product.media.size > 0 -%}
-        <div class="pdp-gallery">
+        <div class="pdp-gallery{% if photo_grid_n > 0 %} pdp-gallery--photo-grid{% endif %}">
           {% render 'product-media-gallery', variant_images: variant_images, image_sizes: '(min-width: 1400px) 780px, (min-width: 990px) calc(60vw - 60px), (min-width: 750px) calc(30vw - 40px), calc(100vw - 30px)' %}
           {%- if product.media.size > 1 -%}
             <adiy-gallery-nav class="pdp-gallery__nav" data-gallery="MediaGallery-{{ section.id }}">
@@ -118,7 +127,18 @@
             </adiy-gallery-nav>
           {%- endif -%}
         </div>
-      {%- elsif request.design_mode -%}
+      {%- endif -%}
+      {%- if photo_grid_n > 0 -%}
+        <ul class="pdp-photo-grid list-unstyled" role="list">
+          {%- for photo in photo_grid limit: 5 -%}
+            {%- assign photo_img = photo.preview_image | default: photo -%}
+            <li class="pdp-photo-grid__item">
+              {%- render 'responsive-image', image: photo_img, alt: photo.alt, widths: '160,320,480', sizes: '(min-width: 990px) 152px, calc((100vw - 54px) / 5)', class: 'pdp-photo-grid__img' -%}
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+      {%- if product.media.size == 0 and request.design_mode -%}
         <div class="pdp-placeholder">{{ 'adiy.editor.product_photos' | t }}</div>
       {%- endif -%}
     </div>
@@ -1045,7 +1065,7 @@
           "type": "url",
           "id": "row_1_link",
           "label": "Lender 1 link",
-          "info": "Learn More link of row 1."
+          "info": "Learn More link of row 1. Blank goes to /pages/financing."
         },
         {
           "type": "text",
@@ -1064,7 +1084,7 @@
           "type": "url",
           "id": "row_2_link",
           "label": "Lender 2 link",
-          "info": "Learn More link of row 2."
+          "info": "Learn More link of row 2. Blank goes to /pages/financing."
         },
         {
           "type": "text",
@@ -1083,7 +1103,7 @@
           "type": "url",
           "id": "row_3_link",
           "label": "Lender 3 link",
-          "info": "Learn More link of row 3."
+          "info": "Learn More link of row 3. Blank goes to /pages/financing."
         },
         {
           "type": "text",

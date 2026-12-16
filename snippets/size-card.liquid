@@ -4,7 +4,7 @@
   collection.deck-size-master).
   Depends on: metaobject deck_size_page (fields width, length, area_sqft, build_value, hero_image,
   variants, product, collection, material), its deck_size_extra.card_image (snippet deck-extra), snippet material-context, variant metafields custom.deck_price / custom.discount_value,
-  snippet deck-sale, global settings promo_code, snippets responsive-image (core) and icon (core).
+  snippet deck-sale, global settings promo_code, snippets responsive-image (core), icon (core) and deck-tokens (tile name).
 
   Params:
     ds            deck_size_page metaobject (required)
@@ -90,6 +90,17 @@
     capture area_text
       echo s.area_pattern | default: '[area] sq ft' | replace: '[area]', area
     endcapture
+    # Accessible tile name 12 × 12 Pressure-Treated Deck, as live: the material words are visually hidden (the
+    # wireframe tile shows only the size). [material] = the short material name (deck-tokens).
+    assign tile_dm = dm
+    if tile_dm.system.type == blank and ds.material.value != blank
+      assign tile_dm_handle = ds.material.value | downcase | append: '-material'
+      assign tile_dm = metaobjects.deck_size_page[tile_dm_handle]
+    endif
+    capture tile_material
+      render 'deck-tokens', text: '[material] Deck', ds: ds, dm: tile_dm
+    endcapture
+    assign tile_material = tile_material | strip
   -%}
   {%- capture footprint -%}
     <svg class="size-tile__plan" viewBox="0 0 90 54" aria-hidden="true" focusable="false">
@@ -106,7 +117,7 @@
     <div class="size-tile is-current" aria-current="page">
       {{ footprint }}
       <span class="size-tile__text">
-        <span class="size-tile__size">{{ size_label_spaced }}</span>
+        <span class="size-tile__size">{{ size_label_spaced }}{% if tile_material != 'Deck' and tile_material != blank %}<span class="visually-hidden"> {{ tile_material | escape }}</span>{% endif %}</span>
         <span class="size-tile__area">{{ area_text }}</span>
       </span>
       <span class="size-tile__tag">{{ s.current_label | escape }}</span>
@@ -115,7 +126,7 @@
     <a class="size-tile" href="{{ url }}">
       {{ footprint }}
       <span class="size-tile__text">
-        <span class="size-tile__size">{{ size_label_spaced }}</span>
+        <span class="size-tile__size">{{ size_label_spaced }}{% if tile_material != 'Deck' and tile_material != blank %}<span class="visually-hidden"> {{ tile_material | escape }}</span>{% endif %}</span>
         <span class="size-tile__area">{{ area_text }}</span>
       </span>
       <span class="size-tile__arrow" aria-hidden="true">{% render 'icon', name: 'arrow', size: 14 %}</span>
@@ -192,7 +203,15 @@
         {%- if ds.build_value.value != blank -%}
           <li>
             <svg class="size-card__spec-time" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>
-            {{ s.build_pattern | default: 'Builds in [build]' | replace: '[build]', ds.build_value.value | escape }}
+            {%- comment -%} A build value of "1 weekend" / "1 day" reads "a weekend" / "a day" (live). {%- endcomment -%}
+            {%- liquid
+              assign build_text = ds.build_value.value | strip
+              assign build_head = build_text | slice: 0, 2
+              if build_head == '1 '
+                assign build_text = build_text | replace_first: '1 ', 'a '
+              endif
+            %}
+            {{ s.build_pattern | default: 'Builds in [build]' | replace: '[build]', build_text | escape }}
           </li>
         {%- endif -%}
       </ul>

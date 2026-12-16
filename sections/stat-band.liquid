@@ -38,6 +38,11 @@
   <div class="stat-band__inner">
     {%- capture eyebrow -%}{%- render 'deck-tokens', text: ss.eyebrow, ds: ds, dm: dm -%}{%- endcapture -%}
     {%- capture heading -%}{%- render 'deck-tokens', text: ss.heading, ds: ds, dm: dm -%}{%- endcapture -%}
+    {%- if ss.heading_hidden and heading != blank -%}
+      {%- comment -%} Screen-reader heading only (live size pages: "12×12 pressure-treated deck at a glance"). {%- endcomment -%}
+      <{{ ss.heading_tag }} class="visually-hidden">{{ heading | escape }}</{{ ss.heading_tag }}>
+      {%- assign heading = '' -%}
+    {%- endif -%}
     {%- if eyebrow != blank or heading != blank -%}
       <div class="stat-band__head">
         {%- if eyebrow != blank -%}<p class="stat-band__eyebrow">{{ eyebrow | escape }}</p>{%- endif -%}
@@ -103,7 +108,8 @@
   "settings": [
     { "type": "header", "content": "Content" },
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "info": "Optional small line above the heading." },
-    { "type": "text", "id": "heading", "label": "Heading", "info": "Optional heading above the stats." },
+    { "type": "text", "id": "heading", "label": "Heading", "info": "Optional heading above the stats. Tokens: [size], [material], [material_lower]." },
+    { "type": "checkbox", "id": "heading_hidden", "label": "Hide the heading visually", "info": "Keeps the heading for screen readers and search engines only (size pages: \"12×12 pressure-treated deck at a glance\").", "default": false },
     { "type": "header", "content": "Layout" },
     { "type": "select", "id": "layout", "label": "Layout", "info": "Band: left-aligned with dividers (size pages). Centred: centred stats (directory, landing). Grid card: left heading over a bordered card of stat cells (How to build a deck). Centred with dividers: brand-green numbers in cells split by thin lines (Why customers choose A-DIY).", "default": "band",
       "options": [ { "value": "band", "label": "Band" }, { "value": "centred", "label": "Centred" }, { "value": "grid-card", "label": "Grid card" }, { "value": "dividers", "label": "Centred with dividers" } ] },
