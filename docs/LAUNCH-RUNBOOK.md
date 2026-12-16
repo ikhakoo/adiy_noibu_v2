@@ -87,6 +87,8 @@ All suffixes are the same as in `launch-templates.md`. Nothing has been reassign
 
 ### 1.2 Required mutations (run at T-0 + 1 min, right after publish)
 
+> **Update (build/parityc):** the theme now ships alias templates for every live suffix: `page.floating-deck-kits`, `page.deck-kits-for-mobile-home`, `page.backyard-deck`, `page.DIY-Deck-Kits`, `page.patio-deck-kits`, `page.pre-fabricated`, `page.outdoorplatform` (copies of `page.deck-type`), and `page.informatic-pages`, `page.page` (copies of `page.policy`). So the 7 deck-type pages and 7 of the 8 policy pages render correctly the moment the theme is published, and M1 and most of M3 become optional tidy-ups. **Still required: `data-sharing-opt-out`** (suffix null, so it falls back to `page.json`): set it to `policy` with the `optout` line of M3. If M1/M3 are run, keep each alias identical to its source template until then.
+
 The 16 records, with their suffix today (also the rollback values in §5):
 
 | Record | Handle | Suffix now (old theme) | New suffix |
