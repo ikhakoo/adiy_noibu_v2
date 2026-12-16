@@ -29,11 +29,12 @@
   border: 1px solid var(--c-line);
   border-radius: 8px;
   background: var(--c-surface);
-  color: var(--c-muted);
+  color: var(--c-body); /* live #444 */
   font-family: inherit;
   font-size: 14px;
   line-height: normal; /* wireframe 15px/normal: 41px active / 37px idle on desktop, 44px on phones */
   font-weight: 500;
+  letter-spacing: normal; /* live: buttons keep the browser's normal spacing (About = 85px wide at 14px) */
   cursor: pointer;
   transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
@@ -55,7 +56,7 @@
 }
 
 .faq-tabs__panel[hidden] { display: none; }
-.faq-tabs__panel.is-entering { animation: adiy-faq-in 0.35s ease both; }
+.faq-tabs__panel.is-entering { animation: adiy-faq-in 0.3s ease both; } /* live fadeIn .3s */
 
 @keyframes adiy-faq-in {
   from { opacity: 0; }
@@ -78,8 +79,9 @@
   color: var(--c-text);
   font-family: inherit;
   font-size: 18px;
-  line-height: 1.4;
+  line-height: normal; /* live: 60px rows on desktop (18px padding + one line), 82px for two lines on phones */
   font-weight: 500;
+  letter-spacing: normal;
   text-align: left;
   cursor: pointer;
 }
@@ -103,14 +105,14 @@
 .faq-item__body {
   overflow: hidden;
   max-height: var(--acc-h, none); /* --acc-h set by adiy-accordion.js while animating */
-  transition: max-height 0.3s ease;
+  transition: max-height 0.3s cubic-bezier(0, 1, 0, 1); /* live: the answer snaps open/closed (90% in ~60ms) */
 }
 
 .faq-item__answer {
   padding-bottom: 18px;
   font-size: 18px;
   line-height: 28.8px;
-  color: var(--c-muted);
+  color: var(--c-body); /* live #555 */
 }
 
 .faq-item__answer p { margin: 18px 0; }
@@ -125,5 +127,10 @@
 
 @media screen and (min-width: 750px) {
   .faq-tabs__heading { margin-top: 33.2px; font-size: 40px; line-height: 52px; }
-  .faq-tabs__tab { min-height: 0; padding: 8px 38px; font-size: 15px; }
+  .faq-tabs__tab { min-height: 0; }
+}
+
+/* live: the wide 38px-padded 15px tabs only above 1100px; 750-1100 keeps the 14px / 20px tabs on one row */
+@media screen and (min-width: 1101px) {
+  .faq-tabs__tab { padding: 8px 38px; font-size: 15px; }
 }

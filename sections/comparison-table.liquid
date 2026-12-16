@@ -70,7 +70,7 @@
 -%}
 
 <div
-  class="section cmp scheme-{{ s.color_scheme | default: 'white' }} cmp--{{ layout }} cmp--{{ s.type_scale | default: 'default' }} cmp--head-{{ s.header_style | default: 'plain' }} cmp--width-{{ s.content_width | default: 'page' }}{% if s.boxed %} cmp--boxed{% endif %}{% if phone_cards %} cmp--phone-cards{% endif %}{% if layout == 'table' and s.table_phone_layout == 'stacked' %} cmp--table-stacked{% endif %}{% if s.body_color == 'muted' %} cmp--body-muted{% endif %}{% if s.takeaway_style == 'box' %} cmp--takeaway-box{% endif %}"
+  class="section cmp scheme-{{ s.color_scheme | default: 'white' }} cmp--{{ layout }} cmp--{{ s.type_scale | default: 'default' }} cmp--head-{{ s.header_style | default: 'plain' }} cmp--width-{{ s.content_width | default: 'page' }}{% if s.boxed %} cmp--boxed{% endif %}{% if phone_cards %} cmp--phone-cards{% endif %}{% if layout == 'table' and s.table_phone_layout == 'stacked' %} cmp--table-stacked{% endif %}{% if s.body_color == 'muted' %} cmp--body-muted{% endif %}{% if s.takeaway_style == 'box' %} cmp--takeaway-box{% endif %}{% if layout == 'columns' and s.live_cards %} cmp--live-cards{% endif %}"
   {% if layout == 'table' and s.table_min_width_mobile > 0 %}style="--cmp-min-w-m: {{ s.table_min_width_mobile }}px"{% endif %}
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handle }}"
@@ -408,6 +408,12 @@
       ],
       "default": "columns",
       "info": "Column cards = product pages. Table: the first column only heads the row labels. Cells: cell = 1st data column, cell 2 = 2nd …"
+    },
+    {
+      "type": "checkbox", "id": "live_cards", "visible_if": "{{ section.settings.layout == 'columns' }}",
+      "label": "Product page card layout (a-diy.com)",
+      "info": "Column cards as on a-diy.com product pages: 24px logo row, no rule under the last row, 28px above the button, and below 992px the cards scroll sideways at 82% width with the scroll bar under them.",
+      "default": false
     },
     {
       "type": "select", "id": "phone_layout", "visible_if": "{{ section.settings.layout == 'visual' }}", "label": "Phone layout",
