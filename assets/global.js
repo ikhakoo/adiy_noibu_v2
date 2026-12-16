@@ -136,18 +136,31 @@ function trapFocus(container, elementToFocus = container) {
 
   // A-DIY: with prefers-reduced-motion, base.css shortens every transition to 0.01ms instead of removing it, so a
   // container that was just opened (visibility: hidden -> visible) is still hidden for this frame and focus() is
-  // ignored: Esc and the Tab trap then never see focus inside it. Retry once the 0.01ms transition has ended
-  // (two frames), unless focus has moved somewhere else in the meantime.
+  // ignored: Esc and the Tab trap then never see focus inside it. Retry on each animation frame, up to 10, once the
+  // target is visible, until focus lands, unless focus has moved somewhere else in the meantime (review P-1).
   if (document.activeElement !== elementToFocus) {
     const previous = document.activeElement;
     const token = (trapFocusHandlers.retry = {});
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        if (trapFocusHandlers.retry !== token) return; // another trapFocus / removeTrapFocus came after this one
+    let frames = 0;
+    const retry = () => {
+      if (trapFocusHandlers.retry !== token) return; // another trapFocus / removeTrapFocus came after this one
+      const active = document.activeElement;
+      if (active === elementToFocus || (active !== previous && active !== document.body)) {
         trapFocusHandlers.retry = null;
-        if (document.activeElement === previous || document.activeElement === document.body) focusTarget();
-      })
-    );
+        return;
+      }
+      if (getComputedStyle(elementToFocus).visibility === 'visible') {
+        focusTarget();
+        if (document.activeElement === elementToFocus) {
+          trapFocusHandlers.retry = null;
+          return;
+        }
+      }
+      frames += 1;
+      if (frames < 10) requestAnimationFrame(retry);
+      else trapFocusHandlers.retry = null;
+    };
+    requestAnimationFrame(retry);
   }
 }
 
@@ -651,7 +664,16 @@ class ModalDialog extends HTMLElement {
   connectedCallback() {
     if (this.moved) return;
     this.moved = true;
-    this.dataset.section = this.closest('.shopify-section').id.replace('shopify-section-', '');
+    this.sectionElement = this.closest('.shopify-section');
+    this.dataset.section = this.sectionElement.id.replace('shopify-section-', '');
+    // A-DIY: a theme-editor re-render of the section adds a fresh modal while the old one, already moved to
+    // <body>, stays behind with the same id. Drop the stale copy so openers and product-info find this one
+    // (review P-2).
+    if (this.id) {
+      document.querySelectorAll(`#${CSS.escape(this.id)}`).forEach((old) => {
+        if (old !== this && old.parentElement === document.body && old instanceof ModalDialog) old.remove();
+      });
+    }
     document.body.appendChild(this);
   }
 
@@ -674,6 +696,15 @@ class ModalDialog extends HTMLElement {
   }
 }
 customElements.define('modal-dialog', ModalDialog);
+
+// A-DIY: theme editor only. A modal moved to <body> outlives its section; remove it with the section (review P-2).
+document.addEventListener('shopify:section:unload', (event) => {
+  [...document.body.children].forEach((modal) => {
+    if (!(modal instanceof ModalDialog) || modal.sectionElement !== event.target) return;
+    if (modal.hasAttribute('open')) modal.hide();
+    modal.remove();
+  });
+});
 
 class BulkModal extends HTMLElement {
   constructor() {
