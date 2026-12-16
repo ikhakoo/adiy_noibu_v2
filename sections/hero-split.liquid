@@ -29,9 +29,7 @@
   assign cards_in_content = false
   if media == 'image'
     # No image on the storefront: no empty grey slab; price/quote cards move under the copy (review M-4)
-    # image_asset: a photo shipped in the theme's assets (Financing: fin-hero-wood-deck.webp, the file a-diy.com shows; not in Files)
-    assign hs_asset = section.settings.image_asset | strip
-    if section.settings.image != blank or hs_asset != blank or request.design_mode or style == 'partners'
+    if section.settings.image != blank or request.design_mode or style == 'partners'
       assign has_media = true
     else
       assign cards_in_content = true
@@ -371,17 +369,6 @@
         <div class="hero-split__media hero-split__media--{{ media }}">
           {%- if media == 'image' -%}
             <div class="hero-split__figure">
-              {%- if section.settings.image == blank and hs_asset != blank -%}
-                <img
-                  src="{{ hs_asset | asset_url }}"
-                  alt="{{ section.settings.image_alt | escape }}"
-                  class="hero-split__img"
-                  width="{{ section.settings.image_asset_width | default: 684 }}"
-                  height="{{ section.settings.image_asset_height | default: 600 }}"
-                  loading="eager"
-                  fetchpriority="high"
-                >
-              {%- else -%}
               {%- render 'responsive-image',
                 image: section.settings.image,
                 widths: '375,550,750,1100,1500',
@@ -390,7 +377,6 @@
                 class: 'hero-split__img',
                 alt: hs_image_alt
               -%}
-              {%- endif -%}
 
               {{- media_cards -}}
             </div>
@@ -467,28 +453,7 @@
       "id": "image_alt",
       "visible_if": "{{ section.settings.media == 'image' }}",
       "label": "Image alt text (fallback)",
-      "info": "Used only when the image file has no alt text in Files (or for the theme photo below). Can be connected to a page metafield (e.g. state_seo.hero_image_alt)."
-    },
-    {
-      "type": "text",
-      "id": "image_asset",
-      "visible_if": "{{ section.settings.media == 'image' }}",
-      "label": "Theme photo (when no image is picked)",
-      "info": "File name of a photo in the theme's assets folder, used only while Image is empty (Financing: fin-hero-wood-deck.webp, the photo a-diy.com shows). Alt text comes from Image alt text."
-    },
-    {
-      "type": "number",
-      "id": "image_asset_width",
-      "visible_if": "{{ section.settings.media == 'image' and section.settings.image_asset != blank }}",
-      "label": "Theme photo width (px)",
-      "info": "The theme photo's real width, so the browser reserves its space. Blank uses 684."
-    },
-    {
-      "type": "number",
-      "id": "image_asset_height",
-      "visible_if": "{{ section.settings.media == 'image' and section.settings.image_asset != blank }}",
-      "label": "Theme photo height (px)",
-      "info": "The theme photo's real height. Blank uses 600."
+      "info": "Used only when the image file has no alt text in Files. Can be connected to a page metafield (e.g. state_seo.hero_image_alt)."
     },
     {
       "type": "text",
