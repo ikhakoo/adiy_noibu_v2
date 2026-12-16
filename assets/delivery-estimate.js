@@ -5,7 +5,7 @@
  * Two counts, both copied from the live theme (a-diy.com main-product estimated_delivery + cart drawer):
  * - default: business days turned into calendar days (+2 per whole 5 days), then a Saturday / Sunday end is moved to
  *   Monday. Format "December 24–28" · "December 30 – January 4" (no year), e.g. 16 Dec 2026 + 10/14 → Dec 30 – Jan 4.
- * - payment plan (data-plan-mode, set by adiy-purchase.js while a selling plan is chosen): from the final payment
+ * - payment plan (data-plan-mode, set by adiy-purchase.js while a plan of 2+ payments is chosen, not "Pay in full"): from the final payment
  *   (today + N−1 months, day clamped) count Mon–Fri business days; ", 2027" is added when the end is in another year.
  * Options: data-offset-months="N" (plan mode: months to the final payment); data-fixed-text replaces the range.
  * All three are observed, so assets/adiy-purchase.js (<adiy-delivery-estimate>) only sets them on a plan change.
@@ -68,6 +68,8 @@ if (!customElements.get('delivery-estimate')) {
       const start = DeliveryEstimate.addCalendarDays(today, min);
       const end = DeliveryEstimate.addCalendarDays(today, max);
       const month = (d) => d.toLocaleDateString(locale, { month: 'long' });
+      // min = max: one date ("December 30"), not "December 30–30"
+      if (start.getTime() === end.getTime()) return `${month(start)} ${start.getDate()}`;
       if (month(start) === month(end)) return `${month(start)} ${start.getDate()}–${end.getDate()}`;
       return `${month(start)} ${start.getDate()} – ${month(end)} ${end.getDate()}`;
     }

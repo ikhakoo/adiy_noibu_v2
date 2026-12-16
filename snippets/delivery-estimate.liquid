@@ -44,7 +44,12 @@
 
   assign start_month = start_s | date: '%B'
   assign end_month = end_s | date: '%B'
-  if start_month == end_month
+  # min = max (both settings allow it): one date, "December 30", not "December 30–30"
+  assign start_ymd = start_s | date: '%Y%m%d'
+  assign end_ymd = end_s | date: '%Y%m%d'
+  if start_ymd == end_ymd
+    assign range = start_s | date: '%B %-d'
+  elsif start_month == end_month
     assign range = start_s | date: '%B %-d' | append: '–'
     assign range_end = end_s | date: '%-d'
     assign range = range | append: range_end

@@ -81,6 +81,17 @@
   position: relative;
 }
 
+/* <media-gallery> is a Tab stop (adiy-purchase.js, arrow keys change the image): a block box so the focus ring wraps
+   the gallery instead of an empty inline box (a11y-perf-7 R3, WCAG 2.4.7) */
+.pdp media-gallery {
+  display: block;
+}
+
+.pdp media-gallery:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 4px;
+}
+
 .pdp .product__media-list .product__media-item .product__media,
 .pdp .product__media-list .product__media-item .media {
   padding-top: 51.282% !important; /* 780 × 400 frame; Dawn writes the photo ratio inline */
@@ -1273,10 +1284,6 @@ legend.pdp-step__head {
   stroke: var(--c-white);
 }
 
-.pdp-buy__dynamic {
-  opacity: 0.5;
-}
-
 .pdp-buy__dynamic .shopify-payment-button__more-options {
   margin: 16px 0 10px;
   font-size: 12px;
@@ -1640,6 +1647,12 @@ legend.pdp-step__head {
   html.has-pdp-bar {
     scroll-padding-bottom: calc(var(--pdp-bar-h, 158px) + 16px);
   }
+
+  /* room at the end of the page while the bar is up, so the footer's last row (payment icons, policy links) can
+     still be scrolled clear of it */
+  html.has-pdp-bar body {
+    padding-bottom: var(--pdp-bar-h, 158px);
+  }
 }
 
 .pdp-bar__prices {
@@ -1827,11 +1840,12 @@ legend.pdp-step__head {
   }
 }
 
-/* Reserve: Buy with Shop Pay / More payment options stay dimmed and unclickable until a delivery month is picked (live
-   opacity 0.5, pointer-events none; adiy-purchase.js <adiy-reserve-form> lockExpress) */
+/* Reserve: Buy with Shop Pay / More payment options stay dimmed and unusable until a delivery month is picked (live
+   opacity 0.5). The inner box is inert while locked (adiy-purchase.js <adiy-reserve-form> lockExpress), so a click
+   or tap lands on the outer box, whose capture guard shows the month error and moves to the picker. */
 .pdp-buy__dynamic.is-locked {
   opacity: 0.5;
-  pointer-events: none;
+  cursor: not-allowed;
 }
 
 /* Add to cart: 470px at desktop (spec §29a), Dawn's section-main-product.css caps it at 44rem */

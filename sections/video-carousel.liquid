@@ -4,7 +4,9 @@
   use_all (default off): with no list and no blocks, show every Customer video entry (metaobjects.customer_video.values,
   store order, first 50). The templates set it, so the cards still render if the picked references do not resolve.
   Each card: poster, play/pause, mute, progress (snippets/video-card, mode player); one video plays at a time.
-  Entries with no video file are skipped and not counted: a picked list with none falls back to use_all, then to blocks.
+  Entries with no video file are skipped and not counted. A picked list whose entries all lack a video file never falls
+  back to use_all (a curated list is not swapped for every video): it uses the Video blocks, else the section renders
+  nothing outside the editor (review 6 L-6).
   show_captions shows each title + caption under the card; hidden_captions (show_captions off) outputs them visually hidden
   (live location pages). hide_when_empty (default off): renders nothing outside the editor while there are no videos (page.deck-vs-patio).
   Accessibility: region_label names the carousel landmark (empty = no landmark); arrow, play and mute labels are settings.
@@ -25,8 +27,10 @@
   # Count entries that have a video file: entries without one are skipped below, so a list of only
   # such entries must count as empty (picked list first, then use_all), or hide_when_empty never hides.
   assign video_count = 0
+  assign picked_count = 0
   if s.videos != blank
     for entry in s.videos
+      assign picked_count = picked_count | plus: 1
       if entry.video.value != blank
         assign video_count = video_count | plus: 1
       endif
@@ -35,7 +39,7 @@
       assign source_list = s.videos
     endif
   endif
-  if video_count == 0 and s.use_all and video_blocks.size == 0 and metaobjects.customer_video.values_count > 0
+  if picked_count == 0 and s.use_all and video_blocks.size == 0 and metaobjects.customer_video.values_count > 0
     for entry in metaobjects.customer_video.values
       if entry.video.value != blank
         assign video_count = video_count | plus: 1
@@ -50,8 +54,10 @@
     assign has_list = true
   endif
   assign hide_section = false
-  if s.hide_when_empty and has_list == false and video_blocks.size == 0 and request.design_mode != true
-    assign hide_section = true
+  if has_list == false and video_blocks.size == 0 and request.design_mode != true
+    if s.hide_when_empty or picked_count > 0
+      assign hide_section = true
+    endif
   endif
 -%}
 {%- unless hide_section -%}
