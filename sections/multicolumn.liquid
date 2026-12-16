@@ -23,6 +23,7 @@
   - media_ratio auto | landscape (16:9) | wide (516x288) | portrait (2:3) | square | classic (406x284)
   - layout stacked (heading above the grid) | aside (heading, intro and grid left, aside_image photo right; RV best c193-c213)
     | moments / tailored (stacked + a-diy.com product page parity: multicolumn--live-moments / --live-tailored)
+    | side-image (stacked, desktop cards image left / text right: multicolumn--side-image; was the side_image checkbox)
   Blocks (block headings are title / title_tag; the section heading is heading / heading_tag):
           card (media image / video / icon / number, eyebrow, title, rating, text, list, tags, chip (chip_position media =
           badge on the photo, live city "Smart Choice"), note, button,
@@ -143,8 +144,13 @@
     </div>
   {%- endif -%}
 {%- else -%}
+{%- if s.heading_gap > 0 -%}
+  {%- style -%}
+    #shopify-section-{{ section.id }} .multicolumn__heading { margin-bottom: {{ s.heading_gap }}px; }
+  {%- endstyle -%}
+{%- endif -%}
 <div
-  class="section multicolumn scheme-{{ scheme }} multicolumn--{{ mc_style }} multicolumn--{{ s.container }} multicolumn--m{{ cols_m }} multicolumn--{{ s.type_scale | default: 'default' }}{% if s.boxed %} multicolumn--boxed{% endif %}{% if s.card_style == 'plain-bordered' %} multicolumn--bordered{% endif %}{% if s.side_image %} multicolumn--side-image{% endif %}{% if s.layout == 'aside' %} multicolumn--aside{% endif %}{% if s.mobile_scroll %} multicolumn--scroll{% endif %}{% if s.card_style == 'split-panels-contained' %} multicolumn--contained{% endif %}{% if s.heading_size == 'landing' %} multicolumn--heading-landing{% endif %}{% if s.phone_icon_grid and s.media_ratio == 'circle' %} multicolumn--phone-icons{% endif %}{% if s.layout == 'moments' or s.layout == 'tailored' %} multicolumn--live-{{ s.layout }}{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
+  class="section multicolumn scheme-{{ scheme }} multicolumn--{{ mc_style }} multicolumn--{{ s.container }} multicolumn--m{{ cols_m }} multicolumn--{{ s.type_scale | default: 'default' }}{% if s.boxed %} multicolumn--boxed{% endif %}{% if s.card_style == 'plain-bordered' %} multicolumn--bordered{% endif %}{% if s.layout == 'side-image' %} multicolumn--side-image{% endif %}{% if s.layout == 'aside' %} multicolumn--aside{% endif %}{% if s.mobile_scroll %} multicolumn--scroll{% endif %}{% if s.card_style == 'split-panels-contained' %} multicolumn--contained{% endif %}{% if s.heading_size == 'landing' %} multicolumn--heading-landing{% endif %}{% if s.phone_icon_grid and s.media_ratio == 'circle' %} multicolumn--phone-icons{% endif %}{% if s.layout == 'moments' or s.layout == 'tailored' %} multicolumn--live-{{ s.layout }}{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handle }}"
   {% endif %}
@@ -1039,10 +1045,14 @@
         {
           "value": "tailored",
           "label": "Heading above, product page tailored cards"
+        },
+        {
+          "value": "side-image",
+          "label": "Heading above, image beside text in each card"
         }
       ],
       "default": "stacked",
-      "info": "Beside a photo = heading, intro and a 2-column card grid on the left, a tall photo on the right; on phones the photo goes under the cards (RV 'Best deck for an RV'). Use White cards, 2 columns, left alignment, Width: Wide. Product page options match a-diy.com: outdoor moments = 2 per row at 750-1240px, swipe row kept in the page margins with cards centred on phones; tailored = 1 per row below 990px, image flush on top, text 85% wide."
+      "info": "Beside a photo: heading, intro and 2-column cards left, tall photo right, under the cards on phones (RV Best deck; White cards, left, Width Wide). Outdoor moments: 2 per row at 750-1240px, centred swipe cards on phones. Tailored: 1 per row below 990px, image flush on top, text 85% wide (product pages). Image beside text: desktop cards show the image left, text right (1 card per row works best)."
     },
     {
       "type": "image_picker",
@@ -1051,14 +1061,18 @@
       "label": "Photo beside the text",
       "info": "Tall photo (about 9:10). Until one is picked the column shows a grey panel."
     },
-    {
-      "type": "checkbox",
-      "id": "side_image",
-      "label": "Image beside text",
-      "default": false,
-      "info": "Desktop cards show the image on the left and the text on the right (one card per row works best)."
-    },
     { "type": "select", "id": "body_text_mobile", "label": "Body text size (phone)", "info": "Body paragraphs and list items on phones. Theme: 18 px. Compact: 16 px, as on the a-diy.com State and City pages (line heights and smaller notes stay).", "options": [ { "value": "theme", "label": "Theme (18 px)" }, { "value": "compact", "label": "Compact (16 px)" } ], "default": "theme" },
+    {
+      "type": "range",
+      "id": "heading_gap",
+      "label": "Space under the heading",
+      "info": "Space between the section heading and the cards, desktop and phone. 0 = the card style's default (30 px for most). Consultation uses 70 px, as on a-diy.com.",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
     {
       "type": "range",
       "id": "padding_top",
@@ -1081,7 +1095,7 @@
       "default": 36,
       "info": "Space below the section on desktop."
     },
-    { "type": "checkbox", "id": "fluid_scale", "label": "Scale with screen width", "info": "On screens 750 to 1919px wide, spacing, headings, text and photo heights shrink in step with the screen width (down to the phone sizes), like the 1920px-wide a-diy.com landing pages (RV decks, Deck vs Patio). Off: fixed desktop sizes.", "default": false },
+    { "type": "checkbox", "id": "fluid_scale", "label": "Scale with screen width", "info": "On screens 750 to 1919px wide, spacing, headings, text and photo heights shrink in step with the screen width (down to the phone sizes), like the 1920px-wide a-diy.com pages (RV decks, Deck vs Patio, Financing). Off: fixed desktop sizes.", "default": false },
     {
       "type": "range",
       "id": "padding_top_mobile",
