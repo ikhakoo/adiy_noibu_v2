@@ -112,6 +112,7 @@
 }
 /* Timeline: titles break onto two short lines (MaterialPage c733 width 125 at 22px, MMaterialPage c738 97 at 17px) */
 .steps--timeline .steps__title { max-width: 6.5em; margin-inline: auto; }
+.steps--timeline .steps__desc { max-width: 296px; margin-inline: auto; } /* live sdp-step__text max-width 296 */
 .steps__desc,
 .steps__desc p {
   margin: 0;
@@ -193,9 +194,9 @@
    side by side 40px apart, the list spread over the image height (space-between, min 20); numbers 58/46.4 700
    ls -2 --c-line, 15px from the copy; copy padded 2px, title 18/23.4 600, text 13/19.5, 3.5px apart.
    Phone: 350 frame, heading 28/33.6 25px above the image, 25px gaps, numbers 42/33.6, title 16/20.8 */
-.steps--image-list .steps__inner { gap: 40px; width: min(1260px, 100% - 180px); }
+.steps--image-list .steps__inner { gap: 40px; width: min(1260px, 100% - 40px); } /* live page-width 1300, pad 20 */
 .steps--image-list .steps__head { max-width: none; }
-.steps--image-list .steps__heading { letter-spacing: normal; }
+.steps--image-list .steps__heading { letter-spacing: 0.6px; }
 .steps--image-list .steps__body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -209,6 +210,11 @@
    column instead and keep it at the top of the row. 1180 and up already fit (480px square). */
 @media screen and (min-width: 750px) and (max-width: 1179px) {
   .steps--image-list .steps__media { width: 100%; align-self: start; }
+}
+/* live steps-section below 990px: image and list 25px apart, numbers 46/36.8 (768: image 352 square, section 753) */
+@media screen and (min-width: 750px) and (max-width: 989px) {
+  .steps--image-list .steps__body { gap: 25px; }
+  .steps--image-list .steps__marker { font-size: 46px; line-height: 36.8px; }
 }
 .steps--image-list .steps__list { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; flex: 1 1 auto; }
 .steps--two-lists .steps__list { grid-template-columns: minmax(0, 1fr); gap: 24px; }
@@ -238,7 +244,7 @@
   background: none;
   border-radius: 0;
 }
-.steps--image-list .steps__title { font-size: 18px; line-height: 23.4px; font-weight: 600; }
+.steps--image-list .steps__title { font-size: 18px; line-height: 23.4px; font-weight: 600; letter-spacing: 0.6px; }
 .steps--image-list .steps__desc,
 .steps--image-list .steps__desc p { font-size: 13px; line-height: 19.5px; }
 
@@ -271,20 +277,21 @@
   align-self: center;
   overflow: hidden;
   border-radius: 24px;
-  aspect-ratio: 632 / 613;
+  aspect-ratio: 672 / 652; /* live dvp-kit__media */
   background: var(--c-surface);
 }
 .steps--image-split .steps__media img { width: 100%; height: 100%; object-fit: cover; }
 .steps--image-split .steps__eyebrow { font-size: 14px; line-height: 18.2px; font-weight: 600; letter-spacing: 1.96px; }
 .steps--image-split .steps__heading { font-size: 56px; line-height: 61.6px; font-weight: var(--fw-bold); letter-spacing: normal; color: var(--c-brand); }
 .steps--image-split .steps__text,
-.steps--image-split .steps__text p { font-size: 20px; line-height: 31px; letter-spacing: normal; color: var(--scheme-text, var(--c-text)); }
+.steps--image-split .steps__text p { font-size: 20px; line-height: 31px; letter-spacing: 0.6px; color: var(--scheme-text, var(--c-text)); }
 .steps--image-split .steps__list { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-.steps--image-split .steps__item { flex-direction: row; align-items: stretch; gap: 20px; text-align: left; }
+.steps--image-split .steps__item { flex-direction: row; align-items: flex-start; gap: 20px; text-align: left; }
+/* live dvp-step__num: a 48px circle at the top of the step (not stretched into a pill) */
 .steps--image-split .steps__marker {
+  flex: 0 0 48px;
   width: 48px;
-  height: auto;
-  min-height: 48px;
+  height: 48px;
   font-size: 18px;
   font-weight: 600;
   border-radius: 999px;
@@ -292,7 +299,12 @@
 .steps--image-split .steps__copy { align-items: flex-start; gap: 4px; }
 .steps--image-split .steps__title { font-size: 22px; line-height: 28.6px; font-weight: 600; letter-spacing: normal; color: var(--c-brand); }
 .steps--image-split .steps__desc,
-.steps--image-split .steps__desc p { font-size: 17px; line-height: 26.35px; letter-spacing: normal; color: var(--scheme-text, var(--c-text)); }
+.steps--image-split .steps__desc p { font-size: 17px; line-height: 26.35px; letter-spacing: 0.6px; color: var(--scheme-text, var(--c-text)); }
+
+/* live dvp-kit 750-989px: one column, the photo under the steps, 40px apart (row gap clamp(40px, 5vw, 96px)) */
+@media screen and (min-width: 750px) and (max-width: 989px) {
+  .steps--image-split .steps__media { order: 1; margin-top: 12px; }
+}
 
 /* Two lists */
 .steps--two-lists .steps__body {
@@ -452,7 +464,21 @@
 .steps__phase--brand { background: var(--c-brand); color: var(--c-white); }
 .steps--cards-row.steps--left .steps__title { font-size: 18px; line-height: 23.4px; font-weight: 600; letter-spacing: normal; }
 .steps--cards-row.steps--left .steps__desc,
-.steps--cards-row.steps--left .steps__desc p { font-size: 15px; line-height: 23.25px; letter-spacing: normal; color: var(--c-body); }
+.steps--cards-row.steps--left .steps__desc p { font-size: 15px; line-height: 23.25px; letter-spacing: 0.6px; color: var(--c-body); }
+/* live ss-video (State/City): play disc clamp(64-88px); caption clamp(20-48px) from the corner, "WATCH" 13/23.4 600
+   ls 2.21, 8px above the 28/34.16 title (phones too) */
+.steps--left .steps__play { width: clamp(64px, 4.5vw, 88px); height: clamp(64px, 4.5vw, 88px); }
+.steps--left .steps__video-caption { gap: 8px; padding: 64px clamp(20px, 2.5vw, 48px) clamp(20px, 2.5vw, 48px); }
+.steps--left .steps__video-kicker { font-size: 13px; line-height: 23.4px; letter-spacing: 2.21px; }
+.steps--left .steps__video-title { font-size: 28px; line-height: 34.16px; }
+/* live .ss at 750-989px: 24px gutters, section padding 48 (clamp(48px, 4.2vw, 72px)), video 16:9 */
+@media screen and (min-width: 750px) and (max-width: 989px) {
+  .steps--left { padding-block: 48px; }
+  .steps--left .steps__inner { width: calc(100% - 48px); }
+}
+@media screen and (max-width: 989px) {
+  .steps--left .steps__video { aspect-ratio: 16 / 9; }
+}
 @media screen and (max-width: 749px) {
   .steps--left .steps__inner { width: calc(100% - 40px); }
   .steps--left .steps__heading { font-size: 28px; line-height: 32.2px; }
