@@ -127,7 +127,7 @@
   font-size: 24px;
   line-height: 31.2px;
   font-weight: 500;
-  letter-spacing: 0.6px;
+  letter-spacing: 0.3px; /* live sdp-faq__card-title */
   color: var(--c-white);
 }
 .faq-acc__card-text {
@@ -156,6 +156,7 @@
   color: var(--c-white);
   text-decoration: none;
 }
+.faq-acc__card-links > li { display: flex; } /* the row is the link's height (live 12px between the two links) */
 .faq-acc__card-links a:hover { text-decoration: underline; }
 .faq-acc__card-links a:focus-visible { outline: 2px solid var(--c-white); outline-offset: 2px; }
 .faq-acc--aside .faq-acc__list { gap: 12px; }
@@ -174,6 +175,7 @@
   font-size: 19px;
   line-height: 24.7px;
   font-weight: 500;
+  letter-spacing: 0.3px; /* live sdp-faq__q */
 }
 .faq-acc--aside .faq-acc__sign {
   color: var(--c-text);
@@ -185,15 +187,16 @@
 
 /* ---------- Centred (State / City) ---------- */
 .faq-acc--centred .faq-acc__inner { width: min(1100px, 100% - 40px); }
-.faq-acc--centred .faq-acc__head { align-items: center; text-align: center; margin-bottom: 32px; gap: 16px; }
-.faq-acc--centred .faq-acc__heading { font-size: 40px; line-height: 48px; }
+.faq-acc--centred .faq-acc__head { align-items: center; text-align: center; margin-bottom: 16px; gap: 16px; }
+.faq-acc--centred .faq-acc__heading { font-size: 40px; line-height: 48px; letter-spacing: normal; }
 .faq-acc--centred .faq-acc__item { border-bottom: 1px solid var(--scheme-line, var(--c-line)); }
 .faq-acc--centred .faq-acc__trigger {
   gap: 24px;
-  padding: 20px 0;
+  padding: 20px 40px 20px 0;
   font-size: 18px;
   line-height: 27px;
   font-weight: 600;
+  letter-spacing: normal;
 }
 .faq-acc--centred .faq-acc__sign {
   flex-basis: 26px;
@@ -206,6 +209,10 @@
 .faq-acc--centred .faq-acc__answer { padding: 0 40px 22px 0; }
 .faq-acc--centred .faq-acc__answer,
 .faq-acc--centred .faq-acc__answer p { line-height: 26.4px; }
+/* a-diy.com State/City FAQ: 24px side gutters from 750 to 989px */
+@media screen and (min-width: 750px) and (max-width: 989px) {
+  .faq-acc--centred .faq-acc__inner { width: calc(100% - 48px); }
+}
 
 /* ---------- Split (RV, DvP, Financing, Partners) ---------- */
 .faq-acc--split .faq-acc__inner {
@@ -230,6 +237,23 @@
 .faq-acc--split .faq-acc__panel { margin-top: -14px; }
 .faq-acc--split .faq-acc__answer { padding: 0 40px 24px 0; }
 .faq-acc__button { align-self: flex-start; }
+/* live rv-faq / dvp-faq / financing FAQ: heading and questions at the font's normal letter spacing */
+.faq-acc--split .faq-acc__heading,
+.faq-acc--split .faq-acc__trigger { letter-spacing: normal; }
+.faq-acc--split:not(.faq-acc--editorial) .faq-acc__trigger { gap: 24px; } /* live rv-faq__q gap 24 */
+/* live rv-faq__aside (RV, Scaled frame Landing): 18px between heading, text and button; text 17/25.5 (phone 16/24),
+   phone questions 17/22.1. Financing (Scaled frame Wide): 20px */
+.faq-acc--default.faq-acc--split.is-fluid:not(.faq-acc--fluid-wide) .faq-acc__head { gap: 18px; }
+.faq-acc--default.faq-acc--split.is-fluid:not(.faq-acc--fluid-wide) .faq-acc__text,
+.faq-acc--default.faq-acc--split.is-fluid:not(.faq-acc--fluid-wide) .faq-acc__text p { font-size: 17px; line-height: 1.5; }
+.faq-acc--split.faq-acc--fluid-wide .faq-acc__head { gap: 20px; }
+@media screen and (max-width: 749px) {
+  .faq-acc--split.is-fluid .faq-acc__inner { width: calc(100% - 40px); }
+  .faq-acc--split.is-fluid .faq-acc__answer { padding-right: 0; }
+  .faq-acc--default.faq-acc--split.is-fluid:not(.faq-acc--fluid-wide) .faq-acc__text,
+  .faq-acc--default.faq-acc--split.is-fluid:not(.faq-acc--fluid-wide) .faq-acc__text p { font-size: 16px; }
+  .faq-acc--default.faq-acc--split.is-fluid:not(.faq-acc--fluid-wide) .faq-acc__trigger { line-height: 22.1px; }
+}
 
 /* Chevron toggle (centred, or icon_style chevron) */
 .faq-acc__sign svg { transition: transform 0.3s ease; } /* I-49: .3s */
@@ -280,6 +304,8 @@
   .faq-acc--centred .faq-acc__inner { width: calc(100% - 40px); }
   .faq-acc--centred .faq-acc__heading { font-size: 30px; line-height: 36px; }
   .faq-acc--centred .faq-acc__answer { padding-bottom: 18px; }
+  .faq-acc--centred .faq-acc__trigger,
+  .faq-acc--centred .faq-acc__answer { padding-right: 0; }
   .faq-acc--split .faq-acc__heading { font-size: 32px; line-height: 35.84px; }
   .faq-acc--split .faq-acc__trigger { font-size: 17px; line-height: 22.95px; }
 }
@@ -376,18 +402,49 @@ faq-filter.faq-acc__filter { display: block; }
 .faq-acc__group-title { margin: 0; font-size: 24px; line-height: 31.2px; font-weight: 500; }
 /* Directory c172 / c202: H2 44/51.92 ls -0.88; group titles 26/32 600 (phones below) */
 .faq-acc--grouped .faq-acc__heading { font-size: 44px; line-height: 51.92px; letter-spacing: -0.88px; }
-.faq-acc--grouped .faq-acc__group-title { font-size: 26px; line-height: 32px; font-weight: 600; }
+.faq-acc--grouped .faq-acc__group-title { font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: normal; }
 .faq-acc__group-count { font-size: 13px; color: var(--c-muted); }
 .faq-acc--grouped .faq-acc__list { gap: 12px; }
 .faq-acc--grouped .faq-acc__item { background: var(--c-brand-soft); border-radius: 16px; } /* Directory: radius 16 (I-52) */
 .faq-acc--grouped .faq-acc__trigger { padding: 22px 24px; font-size: 18px; line-height: 23.4px; font-weight: 500; }
 .faq-acc--grouped .faq-acc__sign { flex-basis: 36px; width: 36px; height: 36px; color: var(--c-white); background: var(--c-brand); border-radius: 50%; } /* Directory: 36px toggle (I-52) */
 .faq-acc--grouped .is-open .faq-acc__sign i + i { transform: rotate(0deg); }
-.faq-acc--grouped .faq-acc__answer { padding: 0 24px 20px; }
+/* a-diy.com deck-directory.css .dd-faq geometry (FIX 2.13 / LOC:31-32): 28px between the side-column parts, eyebrow
+   14/600 ls 1.2, intro 18/28; group nav pad 10 radius 20, links 14/14/14/18 16/20 radius 12, numbers and counts 13/600,
+   pill counts 3/10; help card pad 28 radius 20 gap 12, title 22/28 600; search 56 tall, 22 side padding, radius 14, no
+   frame; 44px between groups, 40px radius-10 badges, counts 15px, 18px under a group head; questions 22/24/22/28 with
+   20/28 600, answers 17/27 pulled up 10px, 26px below. */
+.faq-acc--grouped .faq-acc__head { gap: 28px; }
+.faq-acc--grouped .faq-acc__eyebrow { font-size: 14px; line-height: 18.2px; font-weight: 600; letter-spacing: 1.2px; }
+.faq-acc--grouped .faq-acc__text,
+.faq-acc--grouped .faq-acc__text p { line-height: 28px; }
+.faq-acc--grouped .faq-acc__nav { padding: 10px; border-radius: 20px; }
+.faq-acc--grouped .faq-acc__nav-link { padding: 14px 14px 14px 18px; font-size: 16px; line-height: 20px; border-radius: 12px; }
+.faq-acc--grouped .faq-acc__nav-num { font-size: 13px; line-height: 16.25px; font-weight: 600; }
+.faq-acc--grouped .faq-acc__nav-count { min-width: 0; padding: 3px 10px; font-size: 13px; line-height: 16.25px; font-weight: 600; border-radius: 999px; }
+.faq-acc--grouped .faq-acc__card { gap: 12px; padding: 28px; border-radius: 20px; }
+.faq-acc--grouped .faq-acc__card-heading { font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: normal; }
+.faq-acc--grouped .faq-acc__card-text { line-height: 23px; }
+.faq-acc--grouped .faq-acc__groups { gap: 44px; }
+.faq-acc--grouped .faq-acc__search { height: 56px; padding: 0 22px; border-color: transparent; border-radius: 14px; }
+.faq-acc--grouped .faq-acc__search-input { height: 100%; padding: 0; font-size: 16px; }
+.faq-acc--grouped .faq-acc__group-head { flex-wrap: wrap; gap: 6px 14px; margin-bottom: 18px; }
+.faq-acc--grouped .faq-acc__group-num { width: 40px; height: 40px; font-size: 14px; border-radius: 10px; }
+.faq-acc--grouped .faq-acc__group-count { font-size: 15px; line-height: 22.5px; }
+.faq-acc--grouped .faq-acc__item { border: 1px solid transparent; }
+.faq-acc--grouped .faq-acc__trigger { gap: 20px; padding: 22px 24px 22px 28px; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: normal; }
+.faq-acc--grouped .faq-acc__answer { margin-top: -10px; padding: 0 24px 26px 28px; }
+.faq-acc--grouped .faq-acc__answer,
+.faq-acc--grouped .faq-acc__answer p { font-size: 17px; line-height: 27px; }
 @media screen and (max-width: 749px) {
-  .faq-acc--grouped .faq-acc__inner { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .faq-acc--grouped .faq-acc__inner { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .faq-acc--grouped .faq-acc__head { position: static; }
-  .faq-acc--grouped .faq-acc__trigger { padding: 18px 16px 18px 18px; font-size: 17px; line-height: 22.1px; }
+  .faq-acc--grouped .faq-acc__trigger { gap: 14px; padding: 18px 16px 18px 18px; font-size: 17px; line-height: 24px; }
+  .faq-acc--grouped .faq-acc__groups { gap: 32px; }
+  .faq-acc--grouped .faq-acc__nav-list { flex-direction: row; flex-wrap: wrap; }
+  .faq-acc--grouped .faq-acc__nav-link { padding: 10px 12px 10px 14px; font-size: 15px; }
+  .faq-acc--grouped .faq-acc__answer,
+  .faq-acc--grouped .faq-acc__answer p { font-size: 16px; line-height: 25px; }
   /* a-diy.com .dd-faq on phones: 20px gutters, answers 18/16px inside, no help card (as on tablets) */
   .faq-acc--grouped .faq-acc__inner { width: calc(100% - 40px); }
   .faq-acc--grouped .faq-acc__answer { padding: 0 16px 20px 18px; }
@@ -500,7 +557,7 @@ faq-filter.faq-acc__filter { display: block; }
   .faq-acc--grouped .faq-acc__head { position: static; }
   .faq-acc--grouped .faq-acc__nav { padding: 10px; border-radius: 20px; }
   .faq-acc--grouped .faq-acc__nav-list { flex-direction: row; flex-wrap: wrap; }
-  .faq-acc--grouped .faq-acc__nav-link { padding: 10px 12px 10px 14px; }
+  .faq-acc--grouped .faq-acc__nav-link { padding: 10px 12px 10px 14px; font-size: 15px; }
   .faq-acc--grouped .faq-acc__card { display: none; }
   .faq-acc--grouped .faq-acc__heading { font-size: 30px; line-height: 35.4px; letter-spacing: -0.6px; }
   .faq-acc--grouped .faq-acc__group-title { font-size: 22px; line-height: 28px; }
