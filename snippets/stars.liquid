@@ -12,6 +12,9 @@
   - class {string} extra classes
   - boxed {boolean} Trustpilot-style row: five brand-green squares with a white star in each (the product page rating,
     as on the live site); the unrated part shows line-grey squares. Drawn inline (only one per page), not from the sprite.
+  - shape {string} 'summary': the live reviews-summary row (a-diy.com "verified reviews wall" header): five 48-unit
+    stars 4 units apart (viewBox 260 x 48, so size 22.15 = 120 px wide). Colours come from the caller's CSS
+    (--stars-on / --stars-off). Drawn inline (one per reviews wall), not from the sprite.
 
   Output is one element with role="img" and the accessible name "Rated X out of 5".
 
@@ -24,6 +27,15 @@
     assign rating_pct = rating_num | times: 20 | round: 1
     assign star_size = size | default: 16
     assign rating_label = rating_num | round: 1
+    if shape == 'summary'
+      # summary row: the fill follows the star shapes (48-unit stars, 4-unit gaps in a 260-unit row), so 4.8 fills
+      # four stars and 80 % of the fifth (a plain percentage of the row would hide the gap and look like 5 stars)
+      assign full_stars = rating_num | floor
+      assign star_frac = rating_num | minus: full_stars
+      assign rating_pct = full_stars | times: 52 | plus: 0.0
+      assign frac_units = star_frac | times: 48
+      assign rating_pct = rating_pct | plus: frac_units | divided_by: 2.6 | round: 2 | at_most: 100
+    endif
   -%}
   <span
     class="stars{% if boxed %} stars--boxed{% endif %} {{ class }}"
@@ -36,6 +48,12 @@
         <svg class="stars__svg" width="{{ star_size | times: 128 | divided_by: 24.0 | round: 1 }}" height="{{ star_size }}" viewBox="0 0 128 24" aria-hidden="true" focusable="false">
           {%- for i in (0..4) -%}
             <rect class="stars__box" x="{{ i | times: 26 }}" width="24" height="24"/><path class="stars__glyph" transform="translate({{ i | times: 26 }} 0)" d="M12 4.5l2.3 4.8 5.2.6-3.9 3.6 1 5.2L12 16.1l-4.6 2.6 1-5.2-3.9-3.6 5.2-.6z"/>
+          {%- endfor -%}
+        </svg>
+      {%- elsif shape == 'summary' -%}
+        <svg class="stars__svg" width="{{ star_size | times: 260 | divided_by: 48.0 | round: 1 }}" height="{{ star_size }}" viewBox="0 0 260 48" fill="currentColor" aria-hidden="true" focusable="false">
+          {%- for i in (0..4) -%}
+            <path transform="translate({{ i | times: 52 }} 0)" d="M24 0l7.41 15.01L48 17.42 36 29.11l2.83 16.53L24 37.84 9.17 45.64 12 29.11 0 17.42l16.59-2.41z"/>
           {%- endfor -%}
         </svg>
       {%- else -%}

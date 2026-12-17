@@ -1,4 +1,5 @@
-/* reviews-wall + review-card + review-summary. Spec: specs/css-commerce.md §15a, interactions I-40/I-41. Palette tokens only. */
+/* reviews-wall + review-card + review-summary. Spec: specs/css-commerce.md §15a, interactions I-40/I-41. Palette tokens only,
+   except the review-summary values copied from the live site (see .review-summary). */
 .reviews-wall {
   padding-top: var(--pad-top);
   padding-bottom: var(--pad-bottom);
@@ -28,32 +29,63 @@
   color: var(--c-text);
 }
 
-/* summary */
+/* summary: colours, sizes and spacing measured on the live a-diy.com reviews header (17 Dec 2026; owner rule: the
+   live site wins, including its colours, so these values are not palette tokens and are allowlisted in palette-check) */
 .review-summary {
+  --rs-ink: #111111;          /* live .h2-big-score */
+  --rs-meta: #333333;         /* live .h2-meta-text */
+  --rs-muted: #666666;        /* live .h2-breakdown-row */
+  --rs-divider: #e2e2e2;      /* live score column border */
+  --rs-track: #ececec;        /* live .h2-bar-bg */
+  --rs-star-off: #cccccc;     /* live unfilled part of the last star */
+  --rs-bar-5: #00b67a;        /* live .fill-5 */
+  --rs-bar-4: #73cf11;        /* live .fill-4 */
+  --rs-bar-3: #ffce00;        /* live .fill-3 */
+  --rs-bar-2: #ff8622;        /* live .fill-2 */
+  --rs-bar-1: #ff5023;        /* live .fill-1 */
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: 20px;
   max-width: 800px;
   margin: 0 auto 20px;
 }
 
-.review-summary__score { text-align: center; }
+.review-summary__score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 170px;
+  text-align: center;
+}
 
 .review-summary__value {
   margin: 0 0 12px;
   font-size: 64px;
   line-height: 57.6px;
   font-weight: 700;
-  color: var(--c-text);
+  color: var(--rs-ink);
 }
 
+/* live: black stars, the unrated part light grey. Live's inline SVG sits on the text baseline, so its line box is a
+   little taller than the line height: 30.9 px on phones, 32.5 px from 750 px (measured). */
+.review-summary__stars {
+  --stars-on: var(--c-ink);
+  --stars-off: var(--rs-star-off);
+  font-size: 16px;
+  line-height: 30.9px;
+}
+
+.review-summary__stars .stars { vertical-align: top; }
+
 .review-summary__count {
-  margin: 6px 0 0;
-  font-size: 18px;
-  line-height: 32.4px;
+  margin: 0;
+  font-size: 16px;
+  line-height: 28.8px;
   font-weight: 500;
-  color: var(--c-text);
+  white-space: nowrap;
+  color: var(--rs-meta);
 }
 
 .review-summary__bars {
@@ -68,13 +100,15 @@
 
 .review-summary__row {
   display: grid;
-  grid-template-columns: 45px 1fr 40px;
+  grid-template-columns: 45px 1fr 32px;
   align-items: center;
   gap: 12px;
   font-size: 12px;
   line-height: 21.6px;
-  color: var(--c-muted);
+  color: var(--rs-muted);
 }
+
+.review-summary__pct { text-align: left; }
 
 .review-summary__label { text-align: right; white-space: nowrap; }
 
@@ -82,7 +116,7 @@
   position: relative;
   height: 10px;
   border-radius: 5px;
-  background: var(--c-line);
+  background: var(--rs-track);
   overflow: hidden;
 }
 
@@ -91,8 +125,13 @@
   inset: 0 auto 0 0;
   width: var(--pct, 0%);
   border-radius: inherit;
-  background: var(--c-brand);
+  background: var(--rs-bar-5);
 }
+
+.review-summary__row--4 .review-summary__fill { background: var(--rs-bar-4); }
+.review-summary__row--3 .review-summary__fill { background: var(--rs-bar-3); }
+.review-summary__row--2 .review-summary__fill { background: var(--rs-bar-2); }
+.review-summary__row--1 .review-summary__fill { background: var(--rs-bar-1); }
 
 /* wall */
 .reviews-wall__wall {
@@ -241,17 +280,18 @@
   .review-summary {
     flex-direction: row;
     align-items: center;
+    justify-content: space-between;
     gap: 24px;
     margin: 60px auto;
   }
 
   .review-summary__score {
-    flex: 0 0 204px;
+    flex: 0 0 auto;
     padding-right: 28px;
-    border-right: 1px solid var(--c-line);
+    border-right: 1px solid var(--rs-divider);
   }
 
-  .review-summary__count { font-size: 16px; line-height: 28.8px; white-space: nowrap; } /* c424 nw */
+  .review-summary__stars { font-size: 18px; line-height: 32.5px; }
   .review-summary__bars { flex: 1 1 auto; }
 
   .reviews-wall__inner { --rw-cols: 4; }
