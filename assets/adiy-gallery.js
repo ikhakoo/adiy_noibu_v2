@@ -1,6 +1,6 @@
 /*
   adiy-gallery.js — one job: photo gallery groups (load more / show less, I-38) and the lightbox (I-39).
-  Custom element <adiy-gallery data-initial="2">.
+  Custom element <adiy-gallery data-initial="2" data-step="1"> (data-step = groups shown per LOAD MORE click).
   Markup: [data-group] blocks of photos (groups after data-initial start hidden), [data-more] / [data-less] buttons,
   [data-status] live region, photo buttons [data-index] with data-src / data-alt, and one <dialog data-lightbox>
   holding [data-lb-img], [data-lb-prev], [data-lb-next], [data-lb-close], [data-lb-count].
@@ -16,6 +16,7 @@
     connectedCallback() {
       this.groups = Array.from(this.querySelectorAll('[data-group]'));
       this.initial = parseInt(this.dataset.initial, 10) || this.groups.length;
+      this.step = Math.max(1, parseInt(this.dataset.step, 10) || 1);
       this.more = this.querySelector('[data-more]');
       this.less = this.querySelector('[data-less]');
       this.status = this.querySelector('[data-status]');
@@ -47,11 +48,14 @@
     }
 
     showMore() {
-      const next = this.groups.find((group) => group.hidden);
-      if (!next) return;
-      next.hidden = false;
-      next.classList.add('is-new');
-      const count = next.querySelectorAll('[data-index]').length;
+      const batch = this.groups.filter((group) => group.hidden).slice(0, this.step);
+      if (!batch.length) return;
+      batch.forEach((group) => {
+        group.hidden = false;
+        group.classList.add('is-new');
+      });
+      const next = batch[0];
+      const count = batch.reduce((sum, group) => sum + group.querySelectorAll('img').length, 0);
       if (this.status) {
         const template = this.status.dataset.statusTemplate || '[count] more photos loaded';
         this.status.textContent = template.replace('[count]', String(count));
