@@ -19,10 +19,10 @@ collection-component {
   --alpha-button-border: 1;
   --alpha-link: 0.85;
   --alpha-badge-border: 0.1;
-  /* A-DIY focus ring (tokens): 2px solid brand, offset 2px; white on ink/brand schemes. */
+  /* A-DIY focus ring (tokens, live Dawn): outline 2px text at 50%, offset 3px, white halo + soft glow. */
   --focused-base-outline: var(--focus-ring);
   --focused-base-outline-offset: var(--focus-offset);
-  --focused-base-box-shadow: none;
+  --focused-base-box-shadow: var(--focus-shadow);
 }
 
 .product-card-wrapper .card {
@@ -186,8 +186,8 @@ h5,
   font-family: var(--ff-heading);
   font-style: var(--font-heading-style);
   font-weight: var(--fw-heading);
-  letter-spacing: 0;
-  color: var(--scheme-text, var(--c-text));
+  letter-spacing: var(--ls-heading);
+  color: var(--scheme-heading, var(--scheme-text, var(--c-text)));
   word-break: break-word;
   margin-block: 0;
 }
@@ -1925,10 +1925,10 @@ summary::-webkit-details-marker {
   margin: 0;
   font-size: var(--fs-eyebrow);
   line-height: var(--lh-eyebrow);
-  font-weight: var(--fw-eyebrow);
-  letter-spacing: var(--ls-eyebrow);
+  font-weight: var(--scheme-eyebrow-fw, var(--fw-eyebrow));
+  letter-spacing: var(--scheme-eyebrow-ls, var(--ls-eyebrow));
   text-transform: uppercase;
-  color: var(--scheme-muted, var(--c-muted));
+  color: var(--scheme-eyebrow, var(--scheme-muted, var(--c-muted)));
 }
 
 .text-small {
@@ -2001,10 +2001,17 @@ summary::-webkit-details-marker {
   margin-top: var(--stack-l);
 }
 
-/* ---------- Focus ring (2px brand, offset 2px; white on ink/brand via scheme classes) ---------- */
+/* ---------- Focus ring (live Dawn: 2px text at 50%, offset 3px, white halo + soft glow; white at 50% on the dark
+   schemes). Buttons: no outline, double ring (halo, colour, glow) as Dawn's .button. ---------- */
 :focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-offset);
+  box-shadow: var(--focus-shadow);
+}
+
+.btn:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-shadow-btn);
 }
 
 .skip-to-content-link:focus {
@@ -2090,7 +2097,12 @@ summary::-webkit-details-marker {
 }
 
 /* ---------- Button (snippets/button; wireframe StyleButtons; interactions I-68) ---------- */
-/* Size presets: the shared --btn-* variables are swapped per context, every .btn style keeps its colours. */
+/* Live a-diy.com buttons have no border (border 0; --btn-bw in the tokens). The 1px border stays where live shows
+   one (secondary, outline, load more) and where the padding was measured including it (size presets, card, landing
+   layout), so those boxes keep their size. */
+
+/* Expert ("Talk to an Expert", live B5): 171x53, 14px 28px, 14/25.2 500, #1b4d3e. Also a button style (button_style
+   "expert"); the consultant CTA adds it as a class next to btn--primary. */
 .btn--expert {
   --btn-min-h: 0px;
   --btn-pad: var(--btn-expert-pad);
@@ -2100,8 +2112,14 @@ summary::-webkit-details-marker {
   --btn-ls: var(--btn-expert-ls);
 }
 
+/* Landing layout: live landing pages use their own type, so headings keep 0 tracking there (LND owns the overrides) */
+.landing {
+  --ls-heading: 0px;
+}
+
 /* Landing layout (layout/theme.landing.liquid body.landing): 53px buttons, 5px corners; .btn--sm = 45px */
 .landing .btn {
+  --btn-bw: 1px;
   --r-btn: var(--r-btn-landing);
   --btn-min-h: 0px;
   --btn-pad: var(--btn-landing-pad);
@@ -2125,7 +2143,7 @@ summary::-webkit-details-marker {
   gap: var(--sp-2);
   min-height: var(--btn-min-h);
   padding: var(--btn-pad);
-  border: 1px solid transparent;
+  border: var(--btn-bw) solid transparent;
   border-radius: var(--r-btn);
   font-family: var(--ff-body);
   font-size: var(--btn-fs);
@@ -2150,12 +2168,15 @@ summary::-webkit-details-marker {
   color: var(--scheme-btn-text);
 }
 
+/* live: 1px #194636 border that keeps its colour on hover */
 .btn--secondary {
+  --btn-bw: 1px;
   background-color: var(--scheme-btn2-bg);
   border-color: var(--scheme-btn2-border);
   color: var(--scheme-btn2-text);
 }
 
+/* live hero "Build Yours" (B3): no border, a 1px white ring drawn outside the box (::after), 157 px wide */
 .btn--light {
   --btn-fs: 18px;
   --btn-lh: 21.6px;
@@ -2165,22 +2186,54 @@ summary::-webkit-details-marker {
   color: var(--c-ink);
 }
 
+.btn--light::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 1px var(--c-white);
+  pointer-events: none;
+}
+
 .btn--outline {
+  --btn-bw: 1px;
   background-color: transparent;
   border-color: var(--scheme-outline);
   color: var(--scheme-outline);
 }
 
+/* New button styles (button_style ink | green-ui | expert; FIX-PLAN button contract) */
+.btn--ink {
+  background-color: var(--c-ink);
+  border-color: var(--c-ink);
+  color: var(--c-white);
+}
+
+.btn--green-ui {
+  background-color: var(--c-green-ui);
+  border-color: var(--c-green-ui);
+  color: var(--c-white);
+}
+
+.btn--expert {
+  background-color: var(--c-green-btn);
+  border-color: var(--c-green-btn);
+  color: var(--c-white);
+}
+
+/* Card CTA (live comparison card "Shop Now", B7): #1b4d3e, radius 6, 10px 25px with no border. Sections set their own
+   --btn-pad here measured with a 1px border, so the card keeps --btn-bw 1px (same box). */
 .btn--card {
+  --btn-bw: 1px;
   --r-btn: var(--r-sm);
   --btn-min-h: 0px;
-  --btn-pad: 9px 24px; /* wireframe 10px 25px with no border; .btn has 1px */
+  --btn-pad: 9px 24px; /* live 10px 25px with no border; the card keeps a 1px border in the button colour */
   --btn-fs: var(--fs-small);
   --btn-lh: var(--lh-small);
   --btn-ls: var(--ls-body);
   gap: 5px;
-  background-color: var(--c-brand);
-  border-color: var(--c-brand);
+  background-color: var(--c-green-btn);
+  border-color: var(--c-green-btn);
   color: var(--c-white);
   white-space: nowrap;
 }
@@ -2199,6 +2252,7 @@ summary::-webkit-details-marker {
 }
 
 .btn--loadmore {
+  --btn-bw: 1px;
   min-height: 0;
   padding: 12px 32px;
   background-color: var(--c-brand-soft);
@@ -2210,19 +2264,20 @@ summary::-webkit-details-marker {
   white-space: nowrap;
 }
 
+/* Reviews "See More" / "More Reviews" (live B9): 12px 36px, no border, #1e4d3b, shadow .15; hover #143528 + lift */
 .btn--seemore {
   min-height: 0;
-  padding: 11px 35px; /* wireframe 12px 36px with no border = 51px; .btn has 1px */
+  padding: 12px 36px;
   border-radius: var(--r-sm);
-  background-color: var(--c-brand);
-  border-color: var(--c-brand);
+  background-color: var(--c-green-more);
+  border-color: var(--c-green-more);
   color: var(--c-white);
   font-size: 15px;
   line-height: 27px;
   font-weight: var(--fw-semibold);
   letter-spacing: var(--ls-body);
   white-space: nowrap;
-  box-shadow: var(--sh-raise);
+  box-shadow: var(--sh-seemore);
   transition-duration: var(--dur-fast);
 }
 
@@ -2266,6 +2321,7 @@ summary::-webkit-details-marker {
    (padding includes the 1px .btn border wherever the wireframe button has one). Specificity .btn.btn--sized[class]
    beats the layout paddings sections put on their buttons (e.g. .iwt__buttons .iwt__btn). */
 .btn.btn--sized[class] {
+  --btn-bw: 1px;
   min-height: var(--btn-min-h);
   padding: var(--btn-pad);
   border-radius: var(--btn-r, var(--r-btn));
@@ -2322,35 +2378,46 @@ summary::-webkit-details-marker {
   .btn.btn--size-caps_square { white-space: nowrap; }
 }
 
-/* Hover: brand -> ink (+ glow and 2px lift when Theme settings > Buttons > Glow is on). Pointer devices only. */
+/* Hover (live a-diy.com): background -> ink, white label, + the #2b4f42 glow and a 2px lift when Theme settings >
+   Buttons > Glow is on. Borders keep their colour. "See More" darkens to #143528 instead; .btn--hold keeps its colours
+   and only lifts and glows (live "Configure Composite Kit"). Pointer devices only. */
 @media (hover: hover) {
   .btn--primary:hover,
   .btn--secondary:hover,
   .btn--light:hover,
   .btn--card:hover,
   .btn--pill:hover,
-  .btn--atc:hover {
+  .btn--atc:hover,
+  .btn--ink:hover,
+  .btn--green-ui:hover,
+  .btn--expert:hover {
     background-color: var(--scheme-btn-hover-bg);
     color: var(--scheme-btn-hover-text);
   }
 
-  .btn--primary:hover,
-  .btn--atc:hover {
-    border-color: var(--scheme-btn-border);
-  }
-
-  .btn--secondary:hover,
   .btn--light:hover,
   .btn--card:hover,
-  .btn--pill:hover {
+  .btn--pill:hover,
+  .btn--ink:hover,
+  .btn--green-ui:hover,
+  .btn--expert:hover {
     border-color: var(--scheme-btn-hover-bg);
+  }
+
+  .btn--hold.btn:hover {
+    background-color: var(--scheme-btn-bg);
+    border-color: var(--scheme-btn-border);
+    color: var(--scheme-btn-hover-text);
   }
 
   .btn-glow .btn--primary:hover,
   .btn-glow .btn--secondary:hover,
   .btn-glow .btn--light:hover,
   .btn-glow .btn--card:hover,
-  .btn-glow .btn--atc:hover {
+  .btn-glow .btn--atc:hover,
+  .btn-glow .btn--ink:hover,
+  .btn-glow .btn--green-ui:hover,
+  .btn-glow .btn--expert:hover {
     box-shadow: var(--sh-glow);
     transform: var(--lift);
   }
@@ -2362,13 +2429,12 @@ summary::-webkit-details-marker {
 
   .btn--loadmore:hover {
     background-color: var(--c-ink);
-    border-color: var(--c-ink);
     color: var(--c-white);
   }
 
   .btn--seemore:hover {
-    background-color: var(--c-ink);
-    border-color: var(--c-ink);
+    background-color: var(--c-green-more-hover);
+    border-color: var(--c-green-more-hover);
     transform: var(--lift);
   }
 }
@@ -2432,8 +2498,22 @@ summary::-webkit-details-marker {
   font-weight: var(--fw-h2-display-s);
 }
 
-.section-heading.section-heading--tone-brand .section-heading__title {
-  color: var(--c-brand);
+/* Heading colour (section-heading `tone`, FIX-PLAN 4.6): the title reads --scheme-heading, which a scheme (warm,
+   dark-warm) or a tone class sets; default the scheme text colour. Three classes beat the sections' own title colours. */
+.section-heading--tone-brand { --scheme-heading: var(--c-brand); }
+.section-heading--tone-ink { --scheme-heading: var(--c-ink); }
+.section-heading--tone-heading-soft { --scheme-heading: var(--c-heading-soft); }
+.section-heading--tone-heading-warm { --scheme-heading: var(--c-heading-warm); }
+.section-heading--tone-heading-deep { --scheme-heading: var(--c-heading-deep); }
+.section-heading--tone-heading-brown { --scheme-heading: var(--c-heading-brown); }
+.section-heading--tone-heading-rv { --scheme-heading: var(--c-heading-rv); }
+.section-heading--tone-grey-111 { --scheme-heading: var(--c-grey-111); }
+.section-heading--tone-grey-222 { --scheme-heading: var(--c-grey-222); }
+.section-heading--tone-grey-333 { --scheme-heading: var(--c-grey-333); }
+.section-heading--tone-tan { --scheme-heading: var(--c-tan); }
+
+.section-heading.section-heading--toned .section-heading__title {
+  color: var(--scheme-heading);
 }
 
 /* ---------- Stars (snippets/stars; brand green, Trustpilot-like) ---------- */

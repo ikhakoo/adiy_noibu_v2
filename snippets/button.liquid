@@ -8,19 +8,22 @@
   - label {string} visible text (required; nothing renders when blank)
   - link {string} URL; blank renders a <button>
   - style {string} primary (default) | secondary | light | outline | textlink | pill | loadmore
-                   (also card | seemore | atc: compact card CTA, "See More", Add to cart)
-  - class {string} extra classes
+                   | ink (solid black, white label) | green-ui (#3a6958) | expert (#1b4d3e, 14px 28px, "Talk to an Expert")
+                   (also card | seemore | atc: compact card CTA, "See More", Add to cart). A section's button_style
+                   select may offer ink / green-ui / expert (FIX-PLAN button contract); its default keeps today's style.
+  - class {string} extra classes; 'btn--hold' keeps the button colours on hover (lift and glow only)
   - attrs {string} raw extra attributes, e.g. 'id="x" aria-controls="y"'
   - type {string} button type when link is blank, default 'button'
   - icon {string} icon name rendered after the label (e.g. 'arrow')
   - new_tab {boolean} open the link in a new tab (adds the "opens in a new window" hint)
   - button_size {string} size preset (base.css .btn--size-*): caps | caps_spaced | caps_square | caps_square_s | pill_l | pill_l_caps |
                   pill_xl | pill_m | pill_s | text_l | text_s | wide. Blank = the calling section's "Button size" setting
-                  (button_size), applied to primary / secondary / light / outline / pill only; text links, card,
-                  load-more, see-more and Add to cart keep their own size. No setting = standard 47 px button.
+                  (button_size), applied to primary / secondary / light / outline / pill / ink / green-ui only; text
+                  links, card, expert, load-more, see-more and Add to cart keep their own size. No setting = standard
+                  47 px button.
 
-  States: hover (pointer devices) brand -> ink with glow and 2px lift; pressed scale(.98) brightness(.88);
-  focus-visible 2px ring; disabled / aria-disabled greyed.
+  States (live a-diy.com): hover (pointer devices) background -> ink with the #2b4f42 glow and a 2px lift ("See More"
+  -> #143528); pressed scale(.98) brightness(.88); focus-visible double ring; disabled / aria-disabled greyed.
 
   Usage: {% render 'button', label: section.settings.button_label, link: section.settings.button_link, style: 'secondary' %}
 {% endcomment %}
@@ -30,7 +33,7 @@
     assign btn_size = button_size
     if btn_size == blank
       case btn_style
-        when 'primary', 'secondary', 'light', 'outline', 'pill'
+        when 'primary', 'secondary', 'light', 'outline', 'pill', 'ink', 'green-ui'
           assign btn_size = section.settings.button_size
       endcase
     endif
