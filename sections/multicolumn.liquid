@@ -150,8 +150,13 @@
     #shopify-section-{{ section.id }} .multicolumn__heading { margin-bottom: {{ s.heading_gap }}px; }
   {%- endstyle -%}
 {%- endif -%}
+{%- if s.heading_size_mobile > 0 -%}
+  {%- style -%}
+    #shopify-section-{{ section.id }} { --mc-h-m: {{ s.heading_size_mobile }}px; }
+  {%- endstyle -%}
+{%- endif -%}
 <div
-  class="section multicolumn scheme-{{ scheme }} multicolumn--{{ mc_style }} multicolumn--{{ s.container }} multicolumn--m{{ cols_m }} multicolumn--{{ s.type_scale | default: 'default' }}{% if s.boxed %} multicolumn--boxed{% endif %}{% if s.card_style == 'plain-bordered' %} multicolumn--bordered{% endif %}{% if s.layout == 'side-image' %} multicolumn--side-image{% endif %}{% if s.layout == 'aside' %} multicolumn--aside{% endif %}{% if s.mobile_scroll %} multicolumn--scroll{% endif %}{% if s.card_style == 'split-panels-contained' %} multicolumn--contained{% endif %}{% if s.heading_size == 'landing' %} multicolumn--heading-landing{% endif %}{% if s.phone_icon_grid and s.media_ratio == 'circle' %} multicolumn--phone-icons{% endif %}{% if s.layout == 'moments' or s.layout == 'tailored' %} multicolumn--live-{{ s.layout }}{% endif %}{% if s.columns_tablet == '1' or s.columns_tablet == '2' %} multicolumn--t{{ s.columns_tablet }}{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
+  class="section multicolumn scheme-{{ scheme }} multicolumn--{{ mc_style }} multicolumn--{{ s.container }} multicolumn--m{{ cols_m }} multicolumn--{{ s.type_scale | default: 'default' }}{% if s.boxed %} multicolumn--boxed{% endif %}{% if s.card_style == 'plain-bordered' %} multicolumn--bordered{% endif %}{% if s.layout == 'side-image' %} multicolumn--side-image{% endif %}{% if s.layout == 'aside' %} multicolumn--aside{% endif %}{% if s.mobile_scroll %} multicolumn--scroll{% endif %}{% if s.card_style == 'split-panels-contained' %} multicolumn--contained{% endif %}{% if s.heading_size == 'landing' %} multicolumn--heading-landing{% endif %}{% if s.phone_icon_grid and s.media_ratio == 'circle' %} multicolumn--phone-icons{% endif %}{% if s.layout == 'moments' or s.layout == 'tailored' %} multicolumn--live-{{ s.layout }}{% endif %}{% if s.columns_tablet == '1' or s.columns_tablet == '2' %} multicolumn--t{{ s.columns_tablet }}{% elsif s.columns_tablet == '2-span-last' %} multicolumn--t2 multicolumn--t2-span-last{% endif %}{% if s.heading_size_mobile > 0 %} multicolumn--h-mobile{% endif %}{% if s.tablet_stack %} multicolumn--tablet-stack{% endif %}{% if s.heading_rule %} multicolumn--heading-rule{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handle }}"
   {% endif %}
@@ -363,7 +368,9 @@
                           {%- assign line_text = line | strip -%}
                           {%- if line_text != blank -%}
                             <li>
-                              {%- if b.list_icon != 'none' -%}
+                              {%- if b.list_icon == 'circle-check' -%}
+                                <svg class="mc-card__list-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-4.3-7.7"/><path d="m8.5 11.5 3 3L21 5"/></svg>
+                              {%- elsif b.list_icon != 'none' -%}
                                 {% render 'icon', name: b.list_icon, size: 16, class: 'mc-card__list-icon' %}
                               {%- endif -%}
                               <span>{{ line_text }}</span>
@@ -529,14 +536,15 @@
                   {%- endif -%}
                   {%- if b.text != blank -%}
                     {%- liquid
-                      assign panel_lines = blank
+                      assign panel_list = false
                       if b.show_numbers
+                        assign panel_list = true
                         # One item per line or paragraph: newlines, <br> and </p> all end an item.
                         assign panel_src = b.text | newline_to_br | replace: '<br />', '[[n]]' | replace: '<br/>', '[[n]]' | replace: '<br>', '[[n]]' | replace: '</p>', '[[n]]'
                         assign panel_lines = panel_src | strip_html | split: '[[n]]'
                       endif
                     -%}
-                    {%- if panel_lines != blank -%}
+                    {%- if panel_list -%}
                       <ol class="mc-panel__list" role="list">
                         {%- assign panel_n = 0 -%}
                         {%- for line in panel_lines -%}
@@ -709,6 +717,8 @@
     { "type": "select", "id": "heading_size", "label": "Heading size", "info": "Standard 40 px. Display sizes are for editorial pages: Deck vs Patio uses 56 px, RV decks 52 px (32 px on phones). Landing = 42 px (27 px on phones) with a small green eyebrow, as on How to build.",
       "options": [ { "value": "standard", "label": "Standard (40 px)" }, { "value": "display", "label": "Display (56 px)" }, { "value": "display_s", "label": "Display small (52 px)" }, { "value": "landing", "label": "Landing (42 px, small green eyebrow)" } ],
       "default": "standard" },
+    { "type": "checkbox", "id": "heading_rule", "label": "Short rule under the heading", "info": "A 130px (72px on phones) dark rule along the bottom of the heading, centred with it, as on the a-diy.com Consultation \"Plan your deck\" heading.", "default": false },
+    { "type": "range", "id": "heading_size_mobile", "label": "Heading size on tablets and phones", "info": "Section heading size below 990px wide (line height 1.2). 0 keeps the Heading size's own tablet / phone size. a-diy.com size pages: 32.", "min": 0, "max": 48, "step": 2, "unit": "px", "default": 0 },
     { "type": "select", "id": "heading_color", "label": "Heading colour", "info": "Brand = green heading (editorial pages). On green or black backgrounds keep Text: the scheme sets white.",
       "options": [ { "value": "text", "label": "Text" }, { "value": "brand", "label": "Brand green" } ],
       "default": "text" },
@@ -934,11 +944,13 @@
       "options": [
         { "value": "desktop", "label": "Same as desktop" },
         { "value": "1", "label": "1" },
-        { "value": "2", "label": "2" }
+        { "value": "2", "label": "2" },
+        { "value": "2-span-last", "label": "2, last card full width" }
       ],
       "default": "desktop",
-      "info": "Cards per row from 750 to 989px wide. 1 stacks the cards like a-diy.com's size pages (What can you fit, Tailored to your space)."
+      "info": "Cards per row from 750 to 989px wide. 1 stacks the cards like a-diy.com's size pages (What can you fit, Tailored to your space). 2, last card full width = two cards, then the last one across the row (State contractor checklists)."
     },
+    { "type": "checkbox", "id": "tablet_stack", "label": "Stack feature panels on tablets", "info": "From 750 to 1199px wide a Feature panel shows its photo full width with the text under it, as on a-diy.com City pages (3 ways, What's included). Off = photo and text side by side.", "default": false },
     {
       "type": "checkbox",
       "id": "mobile_scroll",
@@ -1043,10 +1055,14 @@
         {
           "value": "landing",
           "label": "Landing (1052px content)"
+        },
+        {
+          "value": "sizepage",
+          "label": "Deck size page (1282px content)"
         }
       ],
       "default": "narrow",
-      "info": "Maximum width of the grid. Text and cards beside a photo needs Wide. Landing = 1052px with 24px sides, as the other How to build / Why customers sections."
+      "info": "Maximum width of the grid. Text and cards beside a photo needs Wide. Landing = 1052px with 24px sides, as the other How to build / Why customers sections. Deck size page = a-diy.com size-page sections: 1282px content, 24px sides below 990px, heading block 880px wide with 16px gaps."
     },
     {
       "type": "select",
@@ -1319,12 +1335,16 @@
               "label": "Cross"
             },
             {
+              "value": "circle-check",
+              "label": "Check in a circle"
+            },
+            {
               "value": "none",
               "label": "None"
             }
           ],
           "default": "check",
-          "info": "Marker in front of each list item."
+          "info": "Marker in front of each list item. Check in a circle = the 24px outline mark of a-diy.com State contractor checklists."
         },
         {
           "type": "text",

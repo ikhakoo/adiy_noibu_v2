@@ -9,7 +9,10 @@
   city_seo.hero_intro) replaces the typed text through snippets/metafield-source.
   Depends on: snippets/section-css, section-style, responsive-image, button, stars, breadcrumbs, json-ld-breadcrumbs, json-ld-page-article (emit_article_schema, City pages),
   metafield-source; assets/section-image-banner.css.
-  Phone slides are a CSS scroll-snap strip (I-45), no JS.
+  Phone slides are a CSS scroll-snap strip (I-45); autoplay_mobile adds assets/adiy-hero-slider.js (advance every
+  autoplay_interval s, loop, pause on touch, off under reduced motion), as on the a-diy.com Home hero.
+  Tablet (750-989): heading_size_tablet; content_width_tablet (750-1099, centred below 990, About).
+  Overlay gradient_brand + glass pill with map-pin icon = a-diy.com City hero.
   Heading block: tokens via token-replace + location-context; fallback_heading, then the page title for an H1.
   Breadcrumb block: source "location" renders snippets/location-crumbs (city/state trail) through breadcrumbs.
   content_inset: left margin of the text on desktop (About 52 = wireframe 72 + 50); eyebrow block style caps | plain (About).
@@ -28,6 +31,12 @@
     --ib-veil-m: {{ section.settings.overlay_opacity_mobile | default: 0 | divided_by: 100.0 }};
     --ib-h1: {{ section.settings.heading_size }}px;
     --ib-h1-m: {{ section.settings.heading_size_mobile }}px;
+    {%- if section.settings.heading_size_tablet > 0 %}
+    --ib-h1-t: {{ section.settings.heading_size_tablet }}px;
+    {%- endif %}
+    {%- if section.settings.content_width_tablet > 0 %}
+    --ib-content-w-t: {{ section.settings.content_width_tablet }}px;
+    {%- endif %}
     {%- if section.settings.content_width > 0 %}
     --ib-content-w: {{ section.settings.content_width }}px;
     {%- endif %}
@@ -47,7 +56,15 @@
     {%- if section.settings.buttons_gap != 30 %}
     --ib-buttons-gap: {{ section.settings.buttons_gap }}px;
     {%- endif %}
+    {%- if section.settings.margin_top > 0 %}
+    padding-top: {{ section.settings.margin_top }}px;
+    {%- endif %}
   }
+  {%- if section.settings.margin_top_mobile != section.settings.margin_top %}
+  @media screen and (max-width: 749px) {
+    #shopify-section-{{ section.id }} { padding-top: {{ section.settings.margin_top_mobile }}px; }
+  }
+  {%- endif %}
   {%- if section.settings.overlap_mobile != 116 and section.settings.overlap_mobile != nil %}
   @media screen and (max-width: 749px) {
     #shopify-section-{{ section.id }} { --header-overlap-mobile: {{ section.settings.overlap_mobile }}px; }
@@ -74,7 +91,7 @@
 -%}
 
 <div
-  class="image-banner image-banner--{{ s.layout }} image-banner--align-{{ s.text_align }} image-banner--v-{{ s.content_position }} scheme-{{ s.color_scheme }}{% if s.overlap_header %} image-banner--overlap{% elsif s.overlap_header_mobile %} image-banner--overlap-mobile{% endif %}{% if s.content_position_mobile != blank and s.content_position_mobile != 'inherit' %} image-banner--m-v-{{ s.content_position_mobile }}{% endif %}{% if has_phone_slides %} image-banner--has-slides{% endif %}{% if s.text_tone == 'dark' %} image-banner--dark-text{% endif %}{% if s.center_mobile %} image-banner--center-mobile{% endif %}{% if s.heading_underline %} image-banner--underline{% endif %}{% if s.stack_mobile %} image-banner--stack-mobile{% endif %}{% if s.overlay_mobile == 'veil' %} image-banner--m-veil{% endif %}{% if s.type_style == 'editorial' %} image-banner--editorial{% endif %}{% if s.height_mode == 'ratio' %} image-banner--ratio{% endif %}{% if s.type_style == 'stepped' %} image-banner--text-steps{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
+  class="image-banner image-banner--{{ s.layout }} image-banner--align-{{ s.text_align }} image-banner--v-{{ s.content_position }} scheme-{{ s.color_scheme }}{% if s.overlap_header %} image-banner--overlap{% elsif s.overlap_header_mobile %} image-banner--overlap-mobile{% endif %}{% if s.content_position_mobile != blank and s.content_position_mobile != 'inherit' %} image-banner--m-v-{{ s.content_position_mobile }}{% endif %}{% if has_phone_slides %} image-banner--has-slides{% endif %}{% if s.text_tone == 'dark' %} image-banner--dark-text{% endif %}{% if s.center_mobile %} image-banner--center-mobile{% endif %}{% if s.heading_underline %} image-banner--underline{% endif %}{% if s.stack_mobile %} image-banner--stack-mobile{% endif %}{% if s.overlay_mobile == 'veil' %} image-banner--m-veil{% endif %}{% if s.type_style == 'editorial' %} image-banner--editorial{% endif %}{% if s.height_mode == 'ratio' %} image-banner--ratio{% endif %}{% if s.type_style == 'stepped' %} image-banner--text-steps{% endif %}{% if s.content_width_tablet > 0 %} image-banner--w-tablet{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handleize }}"
   {% endif %}
@@ -151,7 +168,7 @@
     </div>
 
     {%- if has_phone_slides -%}
-      <div class="image-banner__slides" tabindex="0" role="region" aria-label="{{ s.slides_label | escape }}">
+      <div class="image-banner__slides" tabindex="0" role="region" aria-label="{{ s.slides_label | escape }}"{% if s.autoplay_mobile and slide_count > 1 %} data-hero-autoplay="{{ s.autoplay_interval | times: 1000 }}"{% endif %}>
         {%- for slide in slides -%}
           {%- if slide.settings.image != blank -%}
             <div class="image-banner__slide" {{ slide.shopify_attributes }}>
@@ -205,7 +222,12 @@
               </div>
             {%- when 'pill' -%}
               {%- if block.settings.text != blank -%}
-                <p class="image-banner__pill" {{ block.shopify_attributes }}>{{ block.settings.text }}</p>
+                <p class="image-banner__pill{% if block.settings.style == 'glass' %} image-banner__pill--glass{% endif %}" {{ block.shopify_attributes }}>
+                  {%- if block.settings.icon != blank and block.settings.icon != 'none' -%}
+                    {%- render 'icon', name: block.settings.icon, size: 17, class: 'image-banner__pill-icon' -%}
+                  {%- endif -%}
+                  {{- block.settings.text -}}
+                </p>
               {%- endif -%}
             {%- when 'eyebrow' -%}
               {%- if block.settings.text != blank -%}
@@ -295,6 +317,10 @@
   </div>
 </div>
 
+{%- if s.autoplay_mobile and slide_count > 1 -%}
+  <script src="{{ 'adiy-hero-slider.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+
 {%- if section.settings.emit_breadcrumb_schema -%}
   {%- render 'json-ld-breadcrumbs' -%}
 {%- endif -%}
@@ -318,6 +344,8 @@
     { "type": "image_picker", "id": "mobile_image", "label": "Phone image", "info": "Optional single photo for phones. Ignored when phone slides are added." },
     { "type": "text", "id": "mobile_image_alt", "label": "Phone image alt text", "info": "Overrides the phone image file's alt text." },
     { "type": "text", "id": "slides_label", "label": "Phone slides label", "info": "Accessible name of the phone slide strip (read by screen readers).", "default": "Deck photos" },
+    { "type": "checkbox", "id": "autoplay_mobile", "label": "Play phone slides automatically", "info": "Phones: the slide strip moves to the next photo on its own (smooth 300 ms slide) and loops from the last back to the first, like the a-diy.com Home hero. Stops while the visitor touches or swipes it, and never runs when the device asks for reduced motion. Needs 2 or more phone slides.", "default": false },
+    { "type": "range", "id": "autoplay_interval", "visible_if": "{{ section.settings.autoplay_mobile }}", "label": "Time per phone slide", "info": "Seconds each phone slide stays before the next one (a-diy.com Home: 3).", "min": 2, "max": 10, "step": 1, "unit": "s", "default": 3 },
     { "type": "header", "content": "Layout" },
     {
       "type": "select", "id": "layout", "label": "Layout", "info": "Full-bleed (Home) or rounded card inside the page width (City pages). On phones the card becomes a photo strip with the text below it on brand green.",
@@ -357,12 +385,15 @@
     { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "info": "Space above the text block on screens 750px and wider.", "min": 0, "max": 300, "step": 5, "unit": "px", "default": 250 },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "info": "Space below the text block on screens 750px and wider.", "min": 0, "max": 300, "step": 5, "unit": "px", "default": 90 },
     { "type": "checkbox", "id": "fluid_scale", "label": "Scale with screen width", "info": "On screens 750 to 1919px wide, spacing, headings, text and photo heights shrink in step with the screen width (down to the phone sizes), like the 1920px-wide a-diy.com landing pages (RV decks, Deck vs Patio). Off: fixed desktop sizes.", "default": false },
+    { "type": "range", "id": "margin_top", "label": "Space above the hero (desktop)", "info": "Gap between the previous section (or the header) and the hero on screens 750px and wider, in the page colour (a-diy.com Deck vs Patio: 20).", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 0 },
+    { "type": "range", "id": "margin_top_mobile", "label": "Space above the hero (phone)", "info": "Same gap on phones (Deck vs Patio: 12).", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 0 },
     { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "info": "Space above the text block on phones.", "min": 0, "max": 300, "step": 4, "unit": "px", "default": 200 },
     { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (phone)", "info": "Space below the text block on phones.", "min": 0, "max": 300, "step": 4, "unit": "px", "default": 40 },
     { "type": "range", "id": "text_gap", "label": "Space above the text (desktop)", "info": "Gap between the heading and the text block on screens 750px and wider (Home 10).", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 0 },
     { "type": "range", "id": "text_gap_mobile", "label": "Space above the text (phone)", "info": "Gap between the heading and the text block on phones (Home 15).", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 0 },
     { "type": "range", "id": "buttons_gap", "label": "Space above the buttons (desktop)", "info": "Gap between the text and the buttons on screens 750px and wider (phones: 20 px). Home 20.", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 30 },
     { "type": "range", "id": "content_width", "label": "Text block width (desktop)", "info": "Maximum width of the heading and text on screens 750px and wider. 0 = full page width (Why A-DIY 680, Consultation 750).", "min": 0, "max": 1000, "step": 10, "unit": "px", "default": 0 },
+    { "type": "range", "id": "content_width_tablet", "label": "Text block width (tablet)", "info": "Screens 750 to 1099px wide: maximum width of the heading and text; from 750 to 989px the block is centred in the hero and its text stays left-aligned (a-diy.com About: 450). 0 = same as desktop.", "min": 0, "max": 1000, "step": 10, "unit": "px", "default": 0 },
     { "type": "range", "id": "content_inset", "label": "Text inset (desktop)", "info": "Extra space between the page edge and left-aligned text on screens 750px and wider (About 52).", "min": 0, "max": 100, "step": 2, "unit": "px", "default": 0 },
     { "type": "checkbox", "id": "center_mobile", "visible_if": "{{ section.settings.text_align == 'left' }}", "label": "Centre text on phones", "info": "Left-aligned heroes (Why A-DIY, Consultation, About) centre their text on phones.", "default": false },
     { "type": "header", "content": "Style" },
@@ -373,8 +404,8 @@
       "default": "surface"
     },
     {
-      "type": "select", "id": "overlay", "label": "Overlay", "info": "Ink layer over the photo for text contrast. Fade from left uses the background colour (About: surface, Deck vs Patio: ink) and ignores the opacity below.",
-      "options": [ { "value": "none", "label": "None" }, { "value": "solid", "label": "Solid" }, { "value": "fade", "label": "Fade (bottom)" }, { "value": "fade_left", "label": "Fade from left (background colour)" } ],
+      "type": "select", "id": "overlay", "label": "Overlay", "info": "Ink layer over the photo for text contrast. Fade from left uses the background colour (About: surface, Deck vs Patio: ink) and ignores the opacity below. Dark gradient from left: deep green-black, strong behind the text and almost clear on the right (90% → 62% → 5%, a-diy.com City hero); it also covers the text panel on phones; ignores the opacity below.",
+      "options": [ { "value": "none", "label": "None" }, { "value": "solid", "label": "Solid" }, { "value": "fade", "label": "Fade (bottom)" }, { "value": "fade_left", "label": "Fade from left (background colour)" }, { "value": "gradient_brand", "label": "Dark gradient from left" } ],
       "default": "solid"
     },
     { "type": "range", "id": "overlay_opacity", "visible_if": "{{ section.settings.overlay != 'none' }}", "label": "Overlay opacity", "info": "Strength of the overlay (Home uses 0).", "min": 0, "max": 90, "step": 5, "unit": "%", "default": 0 },
@@ -390,6 +421,7 @@
       "default": "light"
     },
     { "type": "range", "id": "heading_size", "label": "Heading size (desktop)", "info": "Hero heading font size on screens 750px and wider (site H1: 56px; Deck vs Patio: 84px).", "min": 32, "max": 96, "step": 2, "unit": "px", "default": 56 },
+    { "type": "range", "id": "heading_size_tablet", "label": "Heading size (tablet)", "info": "Hero heading size on screens 750 to 989px wide (a-diy.com Consultation: 26). 0 = same as desktop.", "min": 0, "max": 96, "step": 2, "unit": "px", "default": 0 },
     { "type": "range", "id": "heading_size_mobile", "label": "Heading size (phone)", "info": "Hero heading font size on phones (site H1: 34px).", "min": 24, "max": 48, "step": 1, "unit": "px", "default": 34 },
     {
       "type": "select", "id": "type_style", "label": "Text style",
@@ -417,7 +449,19 @@
     },
     {
       "type": "pill", "name": "Pill", "limit": 1,
-      "settings": [ { "type": "text", "id": "text", "label": "Pill text", "info": "Small rounded label above the heading." } ]
+      "settings": [
+        { "type": "text", "id": "text", "label": "Pill text", "info": "Small rounded label above the heading." },
+        {
+          "type": "select", "id": "style", "label": "Pill style", "info": "Glass: see-through white pill with a thin light border and blurred photo behind it, 13 px caps (a-diy.com City hero).",
+          "options": [ { "value": "default", "label": "Solid (12 px caps)" }, { "value": "glass", "label": "Glass (13 px caps)" } ],
+          "default": "default"
+        },
+        {
+          "type": "select", "id": "icon", "label": "Pill icon", "info": "Small icon before the pill text (City hero: map pin).",
+          "options": [ { "value": "none", "label": "None" }, { "value": "map-pin", "label": "Map pin" } ],
+          "default": "none"
+        }
+      ]
     },
     {
       "type": "eyebrow", "name": "Eyebrow", "limit": 1,
