@@ -10,7 +10,8 @@
   metafield-source (quote_text_source, card list_source / button_source, quote block quote_source).
 
   Layout:
-  - card_style (19 values) plain | plain-bordered (plain cards with a thin border; was the card_border checkbox) | white | tint | dark | image-top | numbered | list-row | split-panels | split-panels-contained (was split-panels + the panels_contained checkbox) | text | choice | contact
+  - card_style (20 values) plain | plain-bordered (plain cards with a thin border; was the card_border checkbox) | white | tint | dark | image-top |
+    options (City "3 ways": white cards with a soft shadow, block tone Brand = green featured card, meters as 3 steps) | numbered | list-row | split-panels | split-panels-contained (was split-panels + the panels_contained checkbox) | text | choice | contact
     | outline | photo | raised (State three_ways: shadowed white cards, 32px icon, Tone Highlight scales a card 1.03)
     | checklist | kit | joined (Why customers crate c145: white cells in one rounded box, 1px line dividers)
     (split-panels-contained = rounded panels inside the page width; contact = icon beside the title)
@@ -433,9 +434,17 @@
                             <dt class="mc-meter__label">{{ m_label }}</dt>
                             <dd class="mc-meter__value">
                               <span class="visually-hidden">{{ m_value }}%</span>
-                              <span class="mc-meter__track" aria-hidden="true">
-                                <span class="mc-meter__fill" style="--meter: {{ m_value }}%;"></span>
-                              </span>
+                              {%- if mc_style == 'options' -%}
+                                {%- comment -%} Option cards: three steps (a-diy.com cs-meter), value x 3 rounded: 17-49 = one, 50-83 = two, 84-100 = three {%- endcomment -%}
+                                {%- assign m_steps = m_value | times: 3 | plus: 50 | divided_by: 100 -%}
+                                <span class="mc-meter__steps" aria-hidden="true">
+                                  {%- for st in (1..3) -%}<span class="mc-meter__step{% if st <= m_steps %} is-on{% endif %}"></span>{%- endfor -%}
+                                </span>
+                              {%- else -%}
+                                <span class="mc-meter__track" aria-hidden="true">
+                                  <span class="mc-meter__fill" style="--meter: {{ m_value }}%;"></span>
+                                </span>
+                              {%- endif -%}
                             </dd>
                           </div>
                         {%- endif -%}
@@ -829,6 +838,10 @@
         {
           "value": "image-top",
           "label": "Image on top, centred text"
+        },
+        {
+          "value": "options",
+          "label": "Option cards (white, 3-step gauges)"
         },
         {
           "value": "numbered",
@@ -1662,10 +1675,14 @@
             {
               "value": "dark",
               "label": "Dark (black card, white list)"
+            },
+            {
+              "value": "brand",
+              "label": "Brand (green card, white text)"
             }
           ],
           "default": "default",
-          "info": "Accent for comparison cards; Tint gives the card a light grey fill (How-to contractor vs A-DIY path, RV best-deck cards); Dark = black card with a white list (State contractor quote panel)."
+          "info": "Brand = green card with white text (Option cards style: the featured A-DIY option on City pages). Accent for comparison cards; Tint gives the card a light grey fill (How-to contractor vs A-DIY path, RV best-deck cards); Dark = black card with a white list (State contractor quote panel)."
         },
         {
           "type": "select",

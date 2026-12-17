@@ -10,7 +10,8 @@
   Templates: collection.deck-material, collection.deck-size-master (aside); page.state-seo, page.city-seo (centred);
   page.modular-rv-deck, page.deck-vs-patio, page.deck-financing, page.partners (split); page.how-to-build-a-deck,
   page.why-customers-choose-adiy (stacked; Stacked style "Centred" = MWhyCustomers c190 / WhyCustomers c219); page.deck-builders-near-me (grouped).
-  Grouped layout (Directory): heading + group nav + contact card left; search box + numbered groups right, from the
+  Grouped layout (Directory; setting open_all = every answer open, each toggles on its own): heading + group nav +
+  contact card left; search box + numbered groups right, from the
   `categories` list (faq_category: title, anchor, items → question/answer); when it is empty, the `categories_handles` text
   (comma-separated handles looked up with metaobjects.faq_category[h], via snippets/metaobject-picks: Shopify leaves a
   picker value written into template JSON by hand blank), else every category. Search and scroll-spy nav come from
@@ -247,7 +248,7 @@
                 <span class="faq-acc__group-count" data-faq-group-count data-label="{{ ss.group_count_label | escape }}">{{ g_count | escape }}</span>
               {%- endif -%}
             </div>
-            <adiy-accordion class="faq-acc__list" data-exclusive="true" data-first-open="false">
+            <adiy-accordion class="faq-acc__list" data-exclusive="{% if ss.open_all %}false{% else %}true{% endif %}" data-first-open="false">
               {%- for faq in g_items -%}
                 {%- liquid
                   assign q = faq.question.value
@@ -258,7 +259,7 @@
                   endif
                   assign item_id = section.id | append: '-' | append: g_anchor | append: '-' | append: forloop.index
                   assign is_open = false
-                  if ss.first_open and g_first and forloop.first
+                  if ss.open_all or ss.first_open and g_first and forloop.first
                     assign is_open = true
                   endif
                 -%}
@@ -379,6 +380,7 @@
     { "type": "select", "id": "type_scale", "label": "Type scale", "info": "Compact uses smaller headings (Partners, Financing). Editorial: split layout as on Deck vs Patio: 1360 frame, 14 px eyebrow, 52 px bold brand heading, brand questions 21 px, answers 18 px.", "default": "default",
       "options": [ { "value": "default", "label": "Default" }, { "value": "compact", "label": "Compact" }, { "value": "editorial", "label": "Editorial (52 px brand heading)" } ] },
     { "type": "checkbox", "id": "first_open", "visible_if": "{{ section.settings.layout != 'aside' }}", "label": "Open the first answer", "info": "Centred, split and grouped layouts; aside starts closed.", "default": true },
+    { "type": "checkbox", "id": "open_all", "visible_if": "{{ section.settings.layout == 'grouped' }}", "label": "Open every answer", "info": "Grouped layout: every answer starts open and each one opens and closes on its own, as on a-diy.com/pages/deck-builders-near-me.", "default": false },
     { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 112 },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 112 },
     { "type": "checkbox", "id": "fluid_scale", "label": "Scale with screen width", "info": "On screens 750 to 1919px wide, spacing, headings, text and photo heights shrink in step with the screen width (down to the phone sizes), like the 1920px-wide a-diy.com pages (RV decks, Deck vs Patio, Financing). Grouped layout (Deck Builders Near Me): from 1100px, 5% side gutters and a 30-44 px heading. Off: fixed desktop sizes.", "default": false },

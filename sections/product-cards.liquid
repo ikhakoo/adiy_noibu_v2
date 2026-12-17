@@ -6,7 +6,8 @@
   - selection: material selection (About/WhyADIY full) - image with chip, "From" price in brand, checklist, two full-width buttons.
   - compact  : material selection compact - selection without the checklist.
   - overlay  : ByMaterial split cards (12c) - full-bleed image, gradient, chip, title, subtitle, white pill button.
-  - material : material choice (About, Why A-DIY) - open cards, badge bottom-left on the image, price beside the title.
+  - material : material choice (About, Why A-DIY) - open cards, badge bottom-left on the image, price beside the title
+    ("From $3,699": no trailing zeros; text only from the block, no product short-description fallback, as on a-diy.com).
   - showcase : RV "Wood or Composite for a Camper Deck?" (RV c131-c144 / MRV c112-c127) - centred heading, bordered white
     cards (photo above, title + button below, no price or text), the header link centred under the cards.
   Blocks: `card` (product ref -> title, price_min "From", url, image; every text overridable) and `feature`
@@ -91,13 +92,23 @@
             assign bs = block.settings
             assign product = bs.product
             assign card_title = bs.title | default: product.title
-            assign card_text = bs.text | default: product.metafields.custom.short_description.value
+            # Material choice cards show only the block's own text (a-diy.com material_selection: no product
+            # short description under the title when the block has none).
+            if style == 'material'
+              assign card_text = bs.text
+            else
+              assign card_text = bs.text | default: product.metafields.custom.short_description.value
+            endif
             assign card_link = bs.button_link | default: product.url
             assign card_image = bs.image | default: product.featured_image
             assign card_alt = bs.image_alt | default: card_title
             assign price_text = bs.price_text
             if price_text == blank and product != blank
-              assign price_text = product.price_min | money
+              if style == 'material'
+                assign price_text = product.price_min | money_without_trailing_zeros
+              else
+                assign price_text = product.price_min | money
+              endif
             endif
             # Overlay cards (material hub): "From $3,699 · 15 sizes". [count] = values of the product's Size option.
             assign sizes_text = ''
