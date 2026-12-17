@@ -229,13 +229,16 @@
 .icon-strip--marquee .icon-strip__pause {
   display: inline-flex;
 }
-/* the scrolling text stops short of the pause button instead of running underneath it:
+/* with the pause button (Theme settings > Show pause buttons on moving content; off on a-diy.com, so no button,
+   no margin and no fade there) the scrolling text stops short of the button instead of running underneath it:
    the viewport ends 52px from the right (32px button + 10px inset + 10px gap) and clips there. On the store a word
    cut hard at that edge, 10px from the button, still read as text under the button (live-vs-new-2 #11), so the last
    32px of the viewport also fade the text out (mask; alpha only, so the token's colour does not matter): the strip
    ends in a soft edge well clear of the button at any scroll position, whatever order the CSS loads in. */
 .icon-strip--marquee .icon-strip__viewport {
   overflow: hidden;
+}
+.icon-strip--has-pause.icon-strip--marquee .icon-strip__viewport {
   margin-right: 52px;
   -webkit-mask-image: linear-gradient(to right, var(--c-ink) calc(100% - 32px), transparent);
   mask-image: linear-gradient(to right, var(--c-ink) calc(100% - 32px), transparent);
@@ -267,6 +270,8 @@
   }
   .icon-strip--row-marquee .icon-strip__viewport {
     overflow: hidden;
+  }
+  .icon-strip--has-pause.icon-strip--row-marquee .icon-strip__viewport {
     margin-right: 52px;
     -webkit-mask-image: linear-gradient(to right, var(--c-ink) calc(100% - 32px), transparent);
     mask-image: linear-gradient(to right, var(--c-ink) calc(100% - 32px), transparent);
@@ -303,6 +308,8 @@
   }
   .icon-strip--marquee-tablet .icon-strip__viewport {
     overflow: hidden;
+  }
+  .icon-strip--has-pause.icon-strip--marquee-tablet .icon-strip__viewport {
     margin-right: 52px;
     -webkit-mask-image: linear-gradient(to right, var(--c-ink) calc(100% - 32px), transparent);
     mask-image: linear-gradient(to right, var(--c-ink) calc(100% - 32px), transparent);
@@ -324,6 +331,40 @@
   .icon-strip--compact-sd .icon-strip__l2 {
     font-size: 11px;
     line-height: 14.3px;
+  }
+}
+
+/* Proof strip style (setting uppercase; a-diy.com deck-type proof strip .scrolling-marquee): edge to edge, labels
+   UPPERCASE 14/25.2 600 ls 0.7px, 50px apart; phone 13/23.4 ls 0.65px, 28px apart */
+.icon-strip--proof .icon-strip__wrap {
+  max-width: none;
+  padding: 0;
+}
+.icon-strip--proof.icon-strip--marquee .icon-strip__group {
+  gap: 50px;
+  padding-right: 50px;
+}
+.icon-strip--proof .icon-strip__item { gap: 12px; }
+.icon-strip--proof .icon-strip__l1,
+.icon-strip--proof .icon-strip__l2 {
+  font-size: 14px;
+  line-height: 25.2px;
+  font-weight: 600;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
+.icon-strip--proof .icon-strip__l1 { margin: 0; }
+@media screen and (max-width: 749px) {
+  .icon-strip--proof.icon-strip--marquee .icon-strip__group {
+    gap: 28px;
+    padding-right: 28px;
+  }
+  .icon-strip--proof .icon-strip__item { gap: 8px; }
+  .icon-strip--proof .icon-strip__l1,
+  .icon-strip--proof .icon-strip__l2 {
+    font-size: 13px;
+    line-height: 23.4px;
+    letter-spacing: 0.65px;
   }
 }
 

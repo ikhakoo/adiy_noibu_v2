@@ -39,7 +39,7 @@
   endif
 -%}
 <div
-  class="product-cards product-cards--{{ style }}{% if s.scroll_mobile %} product-cards--scroll{% if s.snap_mobile %} product-cards--snap{% endif %}{% endif %}{% if s.link_tap_mobile %} product-cards--link-tap{% endif %}{% if s.scroll_mobile and s.scroll_width == 'percent' %} product-cards--scroll-pct{% endif %}{% if s.scroll_mobile and s.scroll_width == 'percent' or s.scroll_mobile and s.scroll_tablet %} product-cards--scroll-tablet{% endif %}{% if s.header_link_center %} product-cards--link-mid{% endif %}{% if s.features_narrow %} product-cards--features-narrow{% endif %}{% if s.price_small_mobile %} product-cards--price-s{% endif %}{% if s.card_style == 'detailed' and s.detailed_mobile_fit == 'compact' %} product-cards--fit-compact{% endif %}{% if s.keep_badge_row and style == 'feature' %} product-cards--badge-row{% endif %} scheme-{{ s.color_scheme }}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
+  class="product-cards product-cards--{{ style }}{% if s.scroll_mobile %} product-cards--scroll{% if s.snap_mobile %} product-cards--snap{% endif %}{% endif %}{% if s.link_tap_mobile %} product-cards--link-tap{% endif %}{% if s.link_images %} product-cards--link-images{% endif %}{% if s.scroll_mobile and s.scroll_width == 'percent' %} product-cards--scroll-pct{% endif %}{% if s.scroll_mobile and s.scroll_width == 'percent' or s.scroll_mobile and s.scroll_tablet %} product-cards--scroll-tablet{% endif %}{% if s.header_link_center %} product-cards--link-mid{% endif %}{% if s.features_narrow %} product-cards--features-narrow{% endif %}{% if s.price_small_mobile %} product-cards--price-s{% endif %}{% if s.card_style == 'detailed' and s.detailed_mobile_fit == 'compact' %} product-cards--fit-compact{% endif %}{% if s.keep_badge_row and style == 'feature' %} product-cards--badge-row{% endif %} scheme-{{ s.color_scheme }}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
   {% if style == 'feature' %}
     style="--pc-feature-ratio: 100 / {{ s.feature_image_height | default: 72 }}"
   {% endif %}
@@ -146,7 +146,8 @@
               {%- elsif request.design_mode -%}
                 <span class="placeholder-text">{{ 'adiy.general.to_be_supplied' | t }}</span>
               {%- endif -%}
-              {%- if style == 'overlay' or style == 'selection' or style == 'compact' or style == 'material' -%}
+              {%- if style == 'overlay' and s.badge_above_title -%}
+              {%- elsif style == 'overlay' or style == 'selection' or style == 'compact' or style == 'material' -%}
                 {%- if bs.badge != blank -%}<span class="pc-card__chip pc-card__chip--{{ bs.badge_tone | default: 'light' }}">{{ bs.badge | escape }}</span>{%- endif -%}
               {%- endif -%}
               {%- comment -%} Same styles as the setting's visible_if: a value saved under another style stays hidden {%- endcomment -%}
@@ -163,6 +164,9 @@
                   {{- bs.badge | default: bs.badge_placeholder | escape -}}
                 </span>
               {%- endunless -%}{%- endif -%}
+              {%- if style == 'overlay' and s.badge_above_title and bs.badge != blank -%}
+                <span class="pc-card__chip pc-card__chip--kicker pc-card__chip--{{ bs.badge_tone | default: 'light' }}">{{ bs.badge | escape }}</span>
+              {%- endif -%}
               {%- if card_title != blank -%}
                 {%- liquid
                   assign ctag = bs.title_tag | default: title_tag
@@ -271,7 +275,13 @@
                           assign btn_style = bs.button_style
                         endif
                       -%}
-                      {%- render 'button', label: bs.button_label, link: card_link, style: btn_style, class: 'pc-card__btn' -%}
+                      {%- liquid
+                        assign btn_icon = blank
+                        if style == 'overlay' and s.button_arrow
+                          assign btn_icon = 'arrow'
+                        endif
+                      -%}
+                      {%- render 'button', label: bs.button_label, link: card_link, style: btn_style, class: 'pc-card__btn', icon: btn_icon -%}
                     {%- endif -%}
                     {%- if bs.button_label_2 != blank and bs.button_link_2 != blank -%}
                       {%- render 'button', label: bs.button_label_2, link: bs.button_link_2, style: 'primary', class: 'pc-card__btn' -%}
@@ -390,6 +400,8 @@
       "default": "h3"
     },
     { "type": "checkbox", "id": "link_images", "label": "Link card photos", "info": "The card photo also links to the card's product (or its button link), like a-diy.com Home.", "default": false },
+    { "type": "checkbox", "id": "badge_above_title", "visible_if": "{{ section.settings.card_style == 'overlay' }}", "label": "Badge above the title", "info": "Overlay cards: the badge sits over the title at the bottom left instead of the photo's top corner (a-diy.com by-material cards).", "default": false },
+    { "type": "checkbox", "id": "button_arrow", "visible_if": "{{ section.settings.card_style == 'overlay' }}", "label": "Arrow after the button label", "info": "Overlay cards: adds an arrow after the card's button label, e.g. Shop composite kits → (a-diy.com by-material cards).", "default": false },
     { "type": "text", "id": "anchor_id", "label": "Anchor ID", "info": "Optional id for in-page links." }
   ],
   "blocks": [

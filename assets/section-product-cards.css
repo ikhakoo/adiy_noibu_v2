@@ -129,9 +129,9 @@
   color: var(--c-text);
 }
 
+/* a-diy.com composite card: tinted card, no border (4.21) */
 .pc-card--surface {
   background: var(--c-surface);
-  border: 1px solid var(--c-line);
 }
 
 .scheme-surface .pc-card--white { border: 0; }
@@ -242,9 +242,10 @@
   border-radius: 0 0 16px 16px;
 }
 
+/* a-diy.com comparison cards: the photo is centred in its frame (no band above it) */
 .product-cards--feature .pc-card__media > img,
 .product-cards--feature .pc-card__img {
-  object-position: center top;
+  object-position: center;
 }
 
 .product-cards--feature .pc-card__body {
@@ -254,7 +255,7 @@
 }
 
 .product-cards--feature .pc-card__title { font-size: 26px; line-height: 33.8px; }
-.product-cards--feature .pc-card__price { font-size: 18px; line-height: 32.4px; }
+.product-cards--feature .pc-card__price { display: flex; justify-content: center; gap: 8px; font-size: 18px; line-height: 32.4px; }
 .product-cards--feature .pc-card__text { font-size: 13px; line-height: 18.2px; }
 
 .product-cards--feature .pc-card__btn {
@@ -503,7 +504,8 @@
    title 24/38.4 400 left and price 18/32.4 brand right on one baseline row; full-width card button ---------- */
 .product-cards--material .product-cards__track { gap: 25px; }
 .product-cards--material .pc-card { padding: 0; border: 0; background: transparent; }
-.product-cards--material .pc-card__media { height: 260px; overflow: hidden; border-radius: 16px; }
+/* a-diy.com material-card media: 62.4% of the card width at every size (638 × 398 at 1440, 322 × 201 at 768, 360 × 225 on phones) */
+.product-cards--material .pc-card__media { height: auto; aspect-ratio: 100 / 62.4; overflow: hidden; border-radius: 16px; }
 .product-cards--material .pc-card__media::after {
   content: '';
   position: absolute;
@@ -534,9 +536,7 @@
 .product-cards--material .pc-card__from,
 .product-cards--material .pc-card__amount { font-weight: 400; color: inherit; }
 .product-cards--material .pc-card__btn { width: 100%; }
-@media screen and (min-width: 750px) {
-  .product-cards--material .pc-card__media { height: 398px; }
-}
+
 
 /* Detailed (12b, wireframe DeckKits/State/City "Which deck"): centred text column, button, full-width image, centred features. */
 .pc-card--line { background: var(--c-line); }
@@ -545,7 +545,15 @@
 .product-cards--detailed .pc-card--line .pc-card__text { color: var(--c-body); }
 .product-cards--detailed .pc-card { box-shadow: var(--sh-raise); }
 .product-cards--detailed .pc-card__body { padding: 30px 0; align-items: center; text-align: center; }
-.product-cards--detailed .pc-card__badge { align-self: center; margin-bottom: 12px; }
+/* badge as a-diy.com deck-card__badge-span: 12/21.6 ls .5, padding 8/14, a 31px chip in a 32px row, 12px above the title */
+.product-cards--detailed .pc-card__badge {
+  align-self: center;
+  margin: 2px 0 11px;
+  padding: 8px 14px;
+  font-size: 12px;
+  line-height: 15px;
+  letter-spacing: 0.5px;
+}
 .product-cards--detailed .pc-card__title { margin: 0 0 10px; font-weight: 400; }
 .product-cards--detailed .pc-card__price { display: flex; gap: 8px; margin: 0 0 12px; font-size: 16px; line-height: 28.8px; }
 .product-cards--detailed .pc-card__amount { font-weight: 400; }
@@ -558,11 +566,18 @@
 .product-cards--detailed .pc-card__features { margin: 0; padding: 0 10px; gap: 25px; align-self: stretch; }
 .product-cards--detailed .pc-feature { flex-direction: column; align-items: center; gap: 5px; }
 .product-cards--detailed .pc-feature__icon { margin-bottom: 8px; object-fit: contain; }
+/* title and text are separate rows 5px apart (a-diy.com deck-card__feature-block gap), under the title's 4px margin */
+.product-cards--detailed .pc-feature__copy { display: flex; flex-direction: column; gap: 5px; }
 .product-cards--detailed .pc-feature__title { font-size: 15px; line-height: 19.5px; }
 .product-cards--detailed .pc-feature__text { font-size: 14px; line-height: 19.6px; color: var(--c-text); }
 .product-cards--detailed.product-cards--scroll .pc-card { flex: 0 0 94%; }
 /* detailed_mobile_fit compact (a-diy.com phones: 310px card at 390, 155px button) */
 @media screen and (max-width: 749px) {
+  /* a-diy.com phones: the badge chip row is 29px (chip 31) + 12, the row keeps 5px under the cards for their shadow
+     and the scroll bar sits 25px below */
+  .product-cards--detailed .pc-card__badge { margin: 0 0 10px; }
+  .product-cards--detailed.product-cards--scroll .product-cards__track { padding-bottom: 5px; }
+  .product-cards--detailed .product-cards__bar { margin-top: 25px; }
   .product-cards--fit-compact.product-cards--scroll .pc-card { flex-basis: 86%; }
   .product-cards--fit-compact .pc-card__btn { min-width: 0; padding-inline: 30px; }
 }
@@ -594,10 +609,10 @@
 .product-cards--material .pc-card__price { justify-self: end; }
 .product-cards--material .pc-card__title { margin-bottom: 10px; }
 .product-cards--material .pc-card__text { margin: 0 0 15px; font-size: 16px; line-height: 24px; letter-spacing: normal; color: var(--scheme-body, var(--c-body)); }
-.product-cards--material .pc-card__features { display: flex; flex-direction: column; gap: 6px; margin: 0 0 20px; }
+.product-cards--material .pc-card__features { display: flex; flex-direction: column; gap: 0; margin: 0 0 20px; }
+.product-cards--material .pc-feature { margin-bottom: 6px; } /* a-diy.com: 6px under every item, the last one too */
 .product-cards--material .pc-feature { display: flex; align-items: center; gap: 7.5px; font-size: 14px; line-height: 25.2px; color: var(--scheme-text, var(--c-text)); }
 @media screen and (max-width: 749px) {
-  .product-cards--material .pc-card__media { height: 225px; }
   .product-cards--material .pc-card__title { font-size: 20px; line-height: 28px; }
 }
 @media screen and (min-width: 750px) {
@@ -689,8 +704,13 @@
   .product-cards--scroll-tablet.product-cards--scroll .product-cards__track::after { content: ''; flex: 0 0 15px; }
   .product-cards--scroll-tablet.product-cards--scroll .pc-card { flex: 0 0 85%; max-width: 85%; }
   .product-cards--scroll-tablet .product-cards__bar { display: block; margin-top: 25px; }
-  /* detailed cards (live deck-comparison at 850px and below): features 20px from the card sides */
+  /* detailed cards (live deck-comparison at 850px and below): features 20px from the card sides; the live row is
+     15px narrower on the right (cards 85% of 638 = 542 at 768) and keeps 5px under the cards for their shadow */
   .product-cards--scroll-tablet.product-cards--detailed .pc-card__features { padding: 0 20px; }
+  .product-cards--scroll-tablet.product-cards--detailed.product-cards--scroll .product-cards__track {
+    margin-inline: -15px 15px;
+    padding-bottom: 5px;
+  }
 }
 /* header_link_center (desktop): link on the heading's middle line, 25px above the cards */
 @media screen and (min-width: 750px) {
@@ -714,4 +734,56 @@
 }
 @media screen and (min-width: 750px) and (max-width: 850px) {
   .product-cards--detailed .pc-card__btn { width: auto; padding-inline: 30px; }
+}
+
+/* a-diy.com material cards: the outline "Configure … Kit" button lifts 2px and glows on hover like the solid buttons
+   (Theme settings > Buttons > Glow). Its hover colours stay base.css's. Pointer devices only. */
+@media (hover: hover) {
+  .product-cards--material .pc-card__btn.btn--outline { transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease; }
+  .btn-glow .product-cards--material .pc-card__btn.btn--outline:hover { box-shadow: var(--sh-glow); transform: var(--lift); }
+}
+
+/* ---------- Overlay: a-diy.com Deck Kits by Material panels (4.23) ----------
+   1282px column (40px gutters, 24px below 990), cards 16px apart: two across at 769+ (520 tall), one across at
+   750-768 (420 tall) and on phones (360 tall); 20px corners (16 on phones); copy 36px in (24 on phones);
+   badge above the title (setting badge_above_title), 8px under badge and title, 17px above the button;
+   "From $3,699 · 15 sizes" in one weight; 44px pill with the arrow 10px after the label (setting button_arrow).
+   Header: eyebrow 13 / 16.9, heading 1.08, intro 18 / 28.8 at most 760 wide, 14px apart, 40px above the cards.
+   Link card photos on: the whole card opens the card's link (the photo link fills the card; the button stays). */
+.product-cards--overlay .page-width { max-width: calc(1282px + 80px); padding-inline: 40px; }
+.product-cards--overlay .product-cards__header { margin-bottom: 40px; }
+.product-cards--overlay .product-cards__eyebrow { margin: 0 0 14px; font-size: 13px; line-height: 16.9px; letter-spacing: 1.6px; }
+.product-cards--overlay .product-cards__heading { line-height: 1.08; }
+.product-cards--overlay .product-cards__text { max-width: 760px; margin: 14px auto 0; font-size: 18px; line-height: 28.8px; }
+.product-cards--overlay .product-cards__track { gap: 16px; }
+.product-cards--overlay .pc-card { min-height: 360px; border-radius: 16px; }
+.product-cards--overlay .pc-card__title { margin: 0 0 8px; }
+.product-cards--overlay .pc-card__price { margin: 0 0 17px; }
+.product-cards--overlay .pc-card__amount { font-weight: inherit; }
+.product-cards--overlay .pc-card__chip--kicker {
+  position: static;
+  align-self: flex-start;
+  margin: 0 0 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  line-height: 21.6px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+}
+.product-cards--overlay .btn.pc-card__btn { gap: 10px; border-width: 0; }
+.product-cards--overlay .pc-card__btn .btn__icon { width: 16px; height: 16px; flex: none; }
+.product-cards--overlay.product-cards--link-images .pc-card__body { pointer-events: none; }
+.product-cards--overlay.product-cards--link-images .pc-card__actions { pointer-events: auto; }
+.product-cards--overlay.product-cards--link-images .pc-card__media-link { position: absolute; inset: 0; }
+.product-cards--overlay .pc-card__media::after { pointer-events: none; }
+@media screen and (max-width: 989px) {
+  .product-cards--overlay .page-width { padding-inline: 24px; }
+}
+@media screen and (min-width: 750px) {
+  .product-cards--overlay .pc-card { min-height: 520px; border-radius: 20px; }
+  .product-cards--overlay .pc-card__body { padding: 36px; }
+}
+@media screen and (min-width: 750px) and (max-width: 768px) {
+  .product-cards--overlay .product-cards__track { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .product-cards--overlay .pc-card { min-height: 420px; }
 }

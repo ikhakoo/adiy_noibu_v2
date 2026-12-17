@@ -78,7 +78,7 @@
 
 {%- if items.size > 0 -%}
   <div
-    class="icon-strip icon-strip--{{ s.layout }} icon-strip--{{ s.container }}{% if s.container == 'pill' %} icon-strip--box-{{ s.box_color | default: 'line' }}{% endif %} scheme-{{ s.color_scheme }}{% if s.layout == 'row-marquee' and s.marquee_tablet %} icon-strip--marquee-tablet{% endif %}{% if s.compact_small_desktop %} icon-strip--compact-sd{% endif %}"
+    class="icon-strip icon-strip--{{ s.layout }} icon-strip--{{ s.container }}{% if s.container == 'pill' %} icon-strip--box-{{ s.box_color | default: 'line' }}{% endif %} scheme-{{ s.color_scheme }}{% if s.layout == 'row-marquee' and s.marquee_tablet %} icon-strip--marquee-tablet{% endif %}{% if s.compact_small_desktop %} icon-strip--compact-sd{% endif %}{% if s.layout != 'row' and settings.show_motion_pause %} icon-strip--has-pause{% endif %}{% if s.uppercase %} icon-strip--proof{% endif %}"
     {% if s.anchor_id != blank %}
       id="{{ s.anchor_id | handleize }}"
     {% endif %}
@@ -102,10 +102,12 @@
             </ul>
           {%- endif -%}
         </div>
-        {%- if s.layout != 'row' -%}
+        {%- if s.layout != 'row' and settings.show_motion_pause -%}
           {%- comment -%}
             Pause control (WCAG 2.2.2), no JS: a checkbox (checked = paused) styled as a round pause/play button.
-            Shown only where the marquee runs (phones for row-marquee) and hidden under reduced motion (no motion then).
+            Only with Theme settings > "Show pause buttons on moving content" on (off = no button, as on a-diy.com;
+            the marquee still pauses on hover and keyboard focus). Shown only where the marquee runs (phones for
+            row-marquee) and hidden under reduced motion (no motion then).
           {%- endcomment -%}
           <label class="icon-strip__pause">
             <input type="checkbox" class="icon-strip__pause-input visually-hidden">
@@ -153,7 +155,8 @@
       "default": "line"
     },
     { "type": "range", "id": "speed", "visible_if": "{{ section.settings.layout != 'row' }}", "label": "Marquee loop time", "info": "Seconds for one full marquee loop (stops under reduced motion).", "min": 10, "max": 60, "step": 1, "unit": "s", "default": 20 },
-    { "type": "text", "id": "pause_label", "visible_if": "{{ section.settings.layout != 'row' }}", "label": "Pause button label", "info": "Screen-reader name of the small pause/play button on the marquee (checked = paused). The marquee also pauses on hover and keyboard focus.", "default": "Pause scrolling" },
+    { "type": "text", "id": "pause_label", "visible_if": "{{ section.settings.layout != 'row' }}", "label": "Pause button label", "info": "Screen-reader name of the small pause/play button on the marquee (checked = paused). The button shows only with Theme settings > Show pause buttons on moving content. The marquee also pauses on hover and keyboard focus.", "default": "Pause scrolling" },
+    { "type": "checkbox", "id": "uppercase", "visible_if": "{{ section.settings.layout == 'marquee' }}", "label": "Proof strip style", "info": "Marquee only: edge-to-edge strip with UPPERCASE 14px semibold labels 50px apart (phone 13px, 28px apart), like a-diy.com's deck-type proof strip. Off = the standard marquee.", "default": false },
     { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "info": "Space above the strip on screens 750px and wider.", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 50 },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "info": "Space below the strip on screens 750px and wider.", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 50 },
     { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "info": "Space above the strip on phones.", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 20 },
