@@ -40,6 +40,8 @@
 .adiy-ltop__link:hover { color: var(--scheme-text); }
 .adiy-ltop__link:focus-visible { outline: 2px solid var(--focus-color, var(--c-white)); outline-offset: 2px; }
 .adiy-ltop__logo { display: block; width: 80px; height: auto; margin: 0 0 4px; }
+/* color_scheme "landing-paths": landing-dark text set on the live green-black bar (#111810) */
+.adiy-ltop--paths { --scheme-bg: var(--c-dark-paths); }
 
 /* ---------- landing-reviews ---------- */
 .adiy-lrev { padding: var(--pad-top, 88px) 0 var(--pad-bottom, 88px); }
@@ -192,7 +194,7 @@
   font-size: 14px;
   line-height: 23.1px;
   font-style: normal;
-  color: var(--scheme-muted); /* HowTo c177 / WhyCustomers c183: secondary grey */
+  color: var(--scheme-body); /* a-diy.com HowTo / WhyCustomers quotes: body colour #4C4C47 (landing scheme below) */
 }
 .adiy-lrev__quote p { margin: 0; }
 
@@ -257,7 +259,7 @@
   font-size: 14px;
   line-height: 23.1px;
   font-weight: var(--fw-semibold);
-  color: var(--scheme-link);
+  color: var(--c-blue-landing); /* a-diy.com "Read all 54 reviews on Trustpilot" link #4177AD */
   text-decoration: none;
 }
 a.adiy-lrev__more:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -427,7 +429,141 @@ a.adiy-lrev__more:focus-visible { outline: 2px solid var(--focus-color, var(--c-
 
 }
 
+/* ---------- Live colours on the two landing pages (a-diy.com how-to / why-customers) ----------
+   body.landing is layout/theme.landing, used by these two templates only, so nothing here reaches another page.
+   The shared sections (hero-split, multicolumn, steps, image-with-text, stat-band, faq-accordion, cta-banner) have no
+   landing colour options, so their live colours are set here from the tokens (FIX-PLAN 4.48, MASTER 36/40/110/111):
+   - every brand green on these pages is the landing green #396958 (eyebrows, stat values, cards, bars, buttons);
+   - light sections: headings #1C1C19, body #4C4C47; "Light grey" (surface) sections are linen #F6F4F2;
+   - dark sections: hero, financing and final CTA #1C2620 (landing-dark); Two Paths #111810;
+   - buttons: green #396958 with its soft shadow, hover #2B5244 + 2px lift (no black, no glow); blue #4177AD
+     (button style "secondary" here, steps button); outline: white 40% border on dark. */
+body.landing main {
+  --c-brand: var(--c-green-landing);
+  --c-text: var(--c-landing-heading); /* titles that read the text token directly (steps, comparison, callout) */
+}
+body.landing main :is(.scheme-white, .scheme-surface, .scheme-brand-soft, .scheme-linen) {
+  --scheme-text: var(--c-landing-heading);
+  --scheme-heading: var(--c-landing-heading);
+  --scheme-body: var(--c-landing-body);
+  --scheme-btn-text: var(--c-white);
+  --scheme-btn-hover-bg: var(--c-green-landing-hover);
+  --scheme-btn-hover-text: var(--c-white);
+}
+body.landing main .scheme-surface { --scheme-bg: var(--c-linen); }
+body.landing main .scheme-ink {
+  --scheme-bg: var(--c-dark-landing);
+  --scheme-btn-bg: var(--c-green-landing);
+  --scheme-btn-text: var(--c-white);
+  --scheme-btn-border: var(--c-green-landing);
+  --scheme-btn-hover-bg: var(--c-green-landing-hover);
+  --scheme-btn-hover-text: var(--c-white);
+  --scheme-outline: var(--c-white);
+  --scheme-card-bg: var(--c-dark-paths);
+  --focus-halo: var(--scheme-bg);
+}
+body.landing main .multicolumn--choice.scheme-ink { --scheme-bg: var(--c-dark-paths); }
+body.landing main .adiy-cta--landing.adiy-cta--center {
+  --scheme-bg: var(--c-dark-landing);
+  background: var(--c-dark-landing);
+}
+body.landing main .mc-card--tint { background: var(--c-linen); }
+/* HowTo "Built by Homeowners" quotes: body colour #4C4C47; financing text on #1C2620: white 80% */
+body.landing main .multicolumn--image-top .mc-card__text { color: var(--scheme-body); }
+body.landing main .iwt.scheme-ink .iwt__text--body { color: var(--c-muted-on-brand); }
+/* WhyCustomers comparison: A-DIY column values #2B5244 */
+body.landing main .cmp--head-tint .cmp__table td.is-highlight { color: var(--c-green-landing-hover); }
+
+/* Buttons */
+body.landing main .btn.btn--primary,
+body.landing main .btn.btn--card {
+  border-color: transparent;
+  background-color: var(--c-green-landing);
+  color: var(--c-white);
+  box-shadow: 0 3px 16px var(--c-shadow-landing);
+}
+body.landing main .btn.btn--secondary,
+body.landing main .steps .btn.btn--primary,
+body.landing main .multicolumn--choice .mc-card__btn.btn--secondary {
+  border-color: transparent;
+  background-color: var(--c-blue-landing);
+  color: var(--c-white);
+  box-shadow: none;
+}
+/* Two Paths option A (green card): white button, green label */
+body.landing main .multicolumn--choice .mc-card--highlight .mc-card__btn {
+  border-color: var(--c-white);
+  background-color: var(--c-white);
+  color: var(--c-green-landing);
+  box-shadow: none;
+}
+body.landing main .scheme-ink .btn.btn--outline,
+body.landing main .adiy-cta--landing .btn.btn--outline,
+body.landing main .hero-split .btn.btn--outline {
+  border-color: var(--c-white-40);
+  background-color: transparent;
+  color: var(--c-white);
+}
+body.landing main :is(.scheme-white, .scheme-surface, .scheme-linen) .btn.btn--outline {
+  border-color: var(--c-line-warm);
+  background-color: transparent;
+  color: var(--c-landing-heading);
+}
+/* WhyCustomers band: white button, green label */
+body.landing main .adiy-cta--landing .btn.btn--light { color: var(--c-green-landing); }
+body.landing main .btn { transition: var(--t-button); }
+
+@media (hover: hover) {
+  body.landing main .btn.btn--primary:hover,
+  body.landing main .btn.btn--card:hover {
+    border-color: transparent;
+    background-color: var(--c-green-landing-hover);
+    color: var(--c-white);
+    box-shadow: 0 3px 16px var(--c-shadow-landing);
+    transform: var(--lift);
+  }
+  body.landing main .btn.btn--secondary:hover,
+  body.landing main .steps .btn.btn--primary:hover {
+    border-color: transparent;
+    background-color: var(--c-blue-landing);
+    color: var(--c-white);
+    box-shadow: none;
+    transform: var(--lift);
+  }
+  body.landing main .multicolumn--choice .mc-card--highlight .mc-card__btn:hover {
+    border-color: var(--c-white);
+    background-color: var(--c-white);
+    color: var(--c-green-landing);
+    box-shadow: none;
+    transform: var(--lift);
+  }
+  body.landing main .scheme-ink .btn.btn--outline:hover,
+  body.landing main .adiy-cta--landing .btn.btn--outline:hover,
+  body.landing main .hero-split .btn.btn--outline:hover {
+    border-color: var(--c-white);
+    background-color: var(--c-tint-on-dark);
+    color: var(--c-white);
+    box-shadow: none;
+    transform: var(--lift);
+  }
+  body.landing main :is(.scheme-white, .scheme-surface, .scheme-linen) .btn.btn--outline:hover {
+    border-color: var(--c-landing-heading);
+    background-color: var(--c-linen);
+    color: var(--c-landing-heading);
+    box-shadow: none;
+    transform: var(--lift);
+  }
+  body.landing main .adiy-cta--landing .btn.btn--light:hover {
+    background-color: var(--c-white);
+    border-color: var(--c-white);
+    color: var(--c-green-landing);
+    box-shadow: none;
+    transform: var(--lift);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .adiy-lrev__card { transition: none; }
+  body.landing main .btn:hover { transform: none; }
   .adiy-lrev__card:hover { transform: none; }
 }
