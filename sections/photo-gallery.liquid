@@ -1,13 +1,17 @@
 {% comment %}
   photo-gallery: "A-DIY, in real life" customer photo mosaic with lightbox.
-  Layouts: mosaic (groups of 7, first `initial_groups` shown, LOAD MORE / SHOW LESS one group at a time, I-38),
+  Layouts: mosaic (groups of 7, first `initial_groups` shown, LOAD MORE adds `groups_per_load` groups and SHOW LESS
+  hides one group at a time, I-38; a-diy.com Home: 14 photos at load, +7 per click, at desktop and phone widths),
   static (all groups shown, no buttons), strip (one row of square tiles, scrolls on phones; `strip_edge` makes it
   full-bleed with fixed-height photos and no gaps, 2 per row on phones). Every photo opens the
   lightbox laid out like a-diy.com (photo up to 900 wide, arrows on the photo's edges, × top right; the "2 / 14" counter is
   for screen readers only), with Esc, arrow keys, focus return and scroll lock kept from I-39.
-  Photos come from `photo` blocks (image + optional alt override), 7 per group; group feature tile alternates left/right.
+  Photos come from `photo` blocks (image + optional alt override) and `photo_group` blocks (up to 7 photos each, so a
+  section can hold more than Shopify's 50-block limit: a-diy.com Home has ~128). Both are read in block order into one
+  run of tiles, 7 per mosaic group; the group feature tile alternates left/right. Every photo is loading="lazy" and the
+  groups after `initial_groups` stay [hidden] (display: none), so their photos download only after LOAD MORE.
   Tiles and groups count photos, not blocks: a block without an image is skipped on the storefront (in the editor it
-  stays as a "[To be supplied]" tile so it can be found). With no photo at all the section renders nothing on the storefront.
+  stays as a "[To be supplied]" tile so it can be found; an empty photo group shows one such tile, its empty slots none). With no photo at all the section renders nothing on the storefront.
   Templates: index, page.free-design-consultation, page.why-a-diy, page.deck-vs-patio, page.modular-rv-deck,
   page.how-to-build-a-deck (strip).
   Depends on: snippets/section-css, section-style, responsive-image, button, icon; assets/section-photo-gallery.css, adiy-gallery.js.
@@ -21,17 +25,31 @@
 {%- liquid
   assign s = section.settings
   assign heading_tag = s.heading_tag | default: 'h2'
-  assign photos = section.blocks | where: 'type', 'photo'
   assign group_size = 7
   assign initial = s.initial_groups
+  assign step = s.groups_per_load | default: 1
   if s.layout != 'mosaic_more'
     assign initial = 999
   endif
   assign photo_count = 0
   assign tile_total = 0
-  for block in photos
-    if block.settings.image != blank or request.design_mode
-      assign tile_total = tile_total | plus: 1
+  for block in section.blocks
+    if block.type == 'photo'
+      if block.settings.image != blank or request.design_mode
+        assign tile_total = tile_total | plus: 1
+      endif
+    elsif block.type == 'photo_group'
+      assign set_count = 0
+      for n in (1..7)
+        assign key = 'image_' | append: n
+        if block.settings[key] != blank
+          assign set_count = set_count | plus: 1
+        endif
+      endfor
+      if set_count == 0 and request.design_mode
+        assign set_count = 1
+      endif
+      assign tile_total = tile_total | plus: set_count
     endif
   endfor
   assign tile = -1
@@ -47,7 +65,7 @@
   {% endif %}
 >
   {%- comment -%} Keep `class` right after the tag name: snippets/layout-scripts looks for '<adiy-gallery class=' {%- endcomment -%}
-  <adiy-gallery class="photo-gallery__inner page-width" data-initial="{{ initial }}">
+  <adiy-gallery class="photo-gallery__inner page-width" data-initial="{{ initial }}" data-step="{{ step }}">
     {%- if s.heading != blank or s.label != blank or s.text != blank -%}
       <div class="photo-gallery__header">
         {%- if s.heading != blank -%}
@@ -63,53 +81,96 @@
     {%- endif -%}
 
     <div class="photo-gallery__groups">
-      {%- for block in photos -%}
-        {%- if block.settings.image == blank and request.design_mode != true -%}{%- continue -%}{%- endif -%}
+      {%- for block in section.blocks -%}
         {%- liquid
-          assign tile = tile | plus: 1
-          assign last_tile = tile_total | minus: 1
-          assign pos = tile | modulo: group_size
-          assign group_index = tile | divided_by: group_size
-          assign side = group_index | modulo: 2
-          assign alt = block.settings.image_alt | default: block.settings.image.alt
+          assign slots = 0
+          assign empty_group = false
+          if block.type == 'photo'
+            assign slots = 1
+            if block.settings.image == blank and request.design_mode != true
+              assign slots = 0
+            endif
+          elsif block.type == 'photo_group'
+            assign slots = 7
+            assign empty_group = true
+            for n in (1..7)
+              assign key = 'image_' | append: n
+              if block.settings[key] != blank
+                assign empty_group = false
+              endif
+            endfor
+            if empty_group and request.design_mode != true
+              assign slots = 0
+            endif
+          endif
         -%}
-        {%- if pos == 0 -%}
-          <div
-            class="photo-gallery__group{% if side == 1 %} photo-gallery__group--right{% endif %}"
-            data-group
-            {% if group_index >= initial %}
-              hidden
-            {% endif %}
-          >
-        {%- endif -%}
-        <div class="photo-gallery__item{% if pos == 0 %} photo-gallery__item--feature{% endif %}" {{ block.shopify_attributes }}>
-          {%- if block.settings.image != blank -%}
-            {%- assign photo_count = photo_count | plus: 1 -%}
-            {%- if s.lightbox -%}
-            <button
-              type="button"
-              class="photo-gallery__open"
-              data-index="{{ tile }}"
-              data-src="{{ block.settings.image | image_url: width: 1800 }}"
-              data-alt="{{ alt | escape }}"
-              aria-label="{{ s.open_label | escape }}{% if alt != blank %}: {{ alt | escape }}{% endif %}"
+        {%- if slots == 0 -%}{%- continue -%}{%- endif -%}
+        {%- for n in (1..slots) -%}
+          {%- liquid
+            if block.type == 'photo'
+              assign image = block.settings.image
+              assign alt = block.settings.image_alt | default: image.alt
+            else
+              assign key = 'image_' | append: n
+              assign alt_key = 'image_alt_' | append: n
+              assign image = block.settings[key]
+              assign alt = block.settings[alt_key] | default: image.alt
+            endif
+            assign show_placeholder = false
+            if image == blank
+              if block.type == 'photo_group' and empty_group and n == 1
+                assign show_placeholder = true
+              elsif block.type == 'photo'
+                assign show_placeholder = true
+              endif
+            endif
+          -%}
+          {%- if image == blank and show_placeholder == false -%}{%- continue -%}{%- endif -%}
+          {%- liquid
+            assign tile = tile | plus: 1
+            assign last_tile = tile_total | minus: 1
+            assign pos = tile | modulo: group_size
+            assign group_index = tile | divided_by: group_size
+            assign side = group_index | modulo: 2
+          -%}
+          {%- if pos == 0 -%}
+            <div
+              class="photo-gallery__group{% if side == 1 %} photo-gallery__group--right{% endif %}"
+              data-group
+              {% if group_index >= initial %}
+                hidden
+              {% endif %}
             >
-              {%- if pos == 0 -%}
-                {%- render 'responsive-image', image: block.settings.image, widths: '300,450,600,900,1200', sizes: '(min-width: 750px) 40vw, 100vw', class: 'photo-gallery__img', alt: alt -%}
-              {%- else -%}
-                {%- render 'responsive-image', image: block.settings.image, widths: '180,270,360,540', sizes: '(min-width: 750px) 20vw, 50vw', class: 'photo-gallery__img', alt: alt -%}
-              {%- endif -%}
-            </button>
-            {%- else -%}
-              {%- render 'responsive-image', image: block.settings.image, widths: '180,360,540,900', sizes: '(min-width: 750px) 25vw, 50vw', class: 'photo-gallery__img', alt: alt -%}
-            {%- endif -%}
-          {%- elsif request.design_mode -%}
-            <span class="placeholder-text">{{ 'adiy.general.to_be_supplied' | t }}</span>
           {%- endif -%}
-        </div>
-        {%- if pos == 6 or tile == last_tile -%}
+          <div class="photo-gallery__item{% if pos == 0 %} photo-gallery__item--feature{% endif %}" {{ block.shopify_attributes }}>
+            {%- if image != blank -%}
+              {%- assign photo_count = photo_count | plus: 1 -%}
+              {%- if s.lightbox -%}
+              <button
+                type="button"
+                class="photo-gallery__open"
+                data-index="{{ tile }}"
+                data-src="{{ image | image_url: width: 1800 }}"
+                data-alt="{{ alt | escape }}"
+                aria-label="{{ s.open_label | escape }}{% if alt != blank %}: {{ alt | escape }}{% endif %}"
+              >
+                {%- if pos == 0 -%}
+                  {%- render 'responsive-image', image: image, widths: '300,450,600,900,1200', sizes: '(min-width: 750px) 40vw, 100vw', class: 'photo-gallery__img', alt: alt -%}
+                {%- else -%}
+                  {%- render 'responsive-image', image: image, widths: '180,270,360,540', sizes: '(min-width: 750px) 20vw, 50vw', class: 'photo-gallery__img', alt: alt -%}
+                {%- endif -%}
+              </button>
+              {%- else -%}
+                {%- render 'responsive-image', image: image, widths: '180,360,540,900', sizes: '(min-width: 750px) 25vw, 50vw', class: 'photo-gallery__img', alt: alt -%}
+              {%- endif -%}
+            {%- else -%}
+              <span class="placeholder-text">{{ 'adiy.general.to_be_supplied' | t }}</span>
+            {%- endif -%}
           </div>
-        {%- endif -%}
+          {%- if pos == 6 or tile == last_tile -%}
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
       {%- endfor -%}
     </div>
 
@@ -160,7 +221,7 @@
     { "type": "text", "id": "label", "label": "Label", "info": "Small uppercase line under the heading.", "default": "TAG US @decks" },
     { "type": "textarea", "id": "text", "label": "Text", "info": "Optional line under the label." },
     { "type": "checkbox", "id": "lightbox", "label": "Open photos in a lightbox", "info": "Off = photos are plain images.", "default": true },
-    { "type": "text", "id": "button_label", "visible_if": "{{ section.settings.layout == 'mosaic_more' }}", "label": "Load more label", "info": "Button that shows the next group of 7 photos.", "default": "LOAD MORE" },
+    { "type": "text", "id": "button_label", "visible_if": "{{ section.settings.layout == 'mosaic_more' }}", "label": "Load more label", "info": "Button that shows the next photos (see Groups added per click).", "default": "LOAD MORE" },
     { "type": "text", "id": "button_label_less", "visible_if": "{{ section.settings.layout == 'mosaic_more' }}", "label": "Show less label", "info": "Button that hides the last shown group.", "default": "SHOW LESS" },
     { "type": "text", "id": "status_template", "visible_if": "{{ section.settings.layout == 'mosaic_more' }}", "label": "Load more announcement", "info": "Screen-reader message after LOAD MORE; [count] is replaced with the number of new photos.", "default": "[count] more photos loaded" },
     { "type": "text", "id": "open_label", "visible_if": "{{ section.settings.lightbox }}", "label": "Open photo label", "info": "Screen-reader text of each photo button.", "default": "Open photo" },
@@ -180,7 +241,8 @@
     { "type": "checkbox", "id": "strip_edge", "visible_if": "{{ section.settings.layout == 'strip' }}", "label": "Edge-to-edge strip", "info": "Strip only. On: the photos fill the full screen width with no gaps and a fixed height (phones: 2 per row), like the photo rows on the a-diy.com landing pages. Off: square tiles inside the page margins.", "default": false },
     { "type": "range", "id": "strip_height", "visible_if": "{{ section.settings.layout == 'strip' and section.settings.strip_edge }}", "label": "Edge-to-edge photo height (desktop)", "info": "Height of each photo on screens 750px and wider.", "min": 160, "max": 480, "step": 10, "unit": "px", "default": 280 },
     { "type": "range", "id": "strip_height_mobile", "visible_if": "{{ section.settings.layout == 'strip' and section.settings.strip_edge }}", "label": "Edge-to-edge photo height (phone)", "info": "Height of each photo on phones (2 photos per row).", "min": 100, "max": 300, "step": 10, "unit": "px", "default": 180 },
-    { "type": "range", "id": "initial_groups", "visible_if": "{{ section.settings.layout == 'mosaic_more' }}", "label": "Groups shown at load", "info": "Groups of 7 photos visible before LOAD MORE (mosaic only).", "min": 1, "max": 6, "step": 1, "default": 2 },
+    { "type": "range", "id": "initial_groups", "visible_if": "{{ section.settings.layout == 'mosaic_more' }}", "label": "Groups shown at load", "info": "Groups of 7 photos (1 large + 6 small) visible before LOAD MORE. 2 = 14 photos, like a-diy.com Home.", "min": 1, "max": 6, "step": 1, "default": 2 },
+    { "type": "range", "id": "groups_per_load", "visible_if": "{{ section.settings.layout == 'mosaic_more' }}", "label": "Groups added per click", "info": "Groups of 7 photos each LOAD MORE click adds. 1 = 7 photos, like a-diy.com Home. The button hides once every photo is shown.", "min": 1, "max": 4, "step": 1, "default": 1 },
     { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "info": "Space above the section on screens 750px and wider.", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 36 },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "info": "Space below the section on screens 750px and wider.", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 36 },
     { "type": "checkbox", "id": "fluid_scale", "label": "Scale with screen width", "info": "On screens 750 to 1919px wide, spacing, headings, text and photo heights shrink in step with the screen width (down to the phone sizes), like the 1920px-wide a-diy.com landing pages (RV decks, Deck vs Patio). Off: fixed desktop sizes.", "default": false },
@@ -206,6 +268,26 @@
       "settings": [
         { "type": "image_picker", "id": "image", "label": "Photo", "info": "Every 7th photo (1st, 8th, 15th...) is the large tile of its group." },
         { "type": "text", "id": "image_alt", "label": "Alt text", "info": "Describe the deck in the photo; overrides the file's alt text." }
+      ]
+    },
+    {
+      "type": "photo_group", "name": "Photo group (up to 7)",
+      "settings": [
+        { "type": "paragraph", "content": "Up to 7 photos in one block, for galleries with more than 50 photos. They follow the blocks above in order; empty slots are skipped. Counting all photos in the section, every 7th (1st, 8th, 15th...) is the large tile of its group." },
+        { "type": "image_picker", "id": "image_1", "label": "Photo 1", "info": "First photo of this block." },
+        { "type": "text", "id": "image_alt_1", "label": "Photo 1 alt text", "info": "Describe the deck in the photo; overrides the file's alt text." },
+        { "type": "image_picker", "id": "image_2", "label": "Photo 2", "info": "Second photo of this block." },
+        { "type": "text", "id": "image_alt_2", "label": "Photo 2 alt text", "info": "Describe the deck in the photo; overrides the file's alt text." },
+        { "type": "image_picker", "id": "image_3", "label": "Photo 3", "info": "Third photo of this block." },
+        { "type": "text", "id": "image_alt_3", "label": "Photo 3 alt text", "info": "Describe the deck in the photo; overrides the file's alt text." },
+        { "type": "image_picker", "id": "image_4", "label": "Photo 4", "info": "Fourth photo of this block." },
+        { "type": "text", "id": "image_alt_4", "label": "Photo 4 alt text", "info": "Describe the deck in the photo; overrides the file's alt text." },
+        { "type": "image_picker", "id": "image_5", "label": "Photo 5", "info": "Fifth photo of this block." },
+        { "type": "text", "id": "image_alt_5", "label": "Photo 5 alt text", "info": "Describe the deck in the photo; overrides the file's alt text." },
+        { "type": "image_picker", "id": "image_6", "label": "Photo 6", "info": "Sixth photo of this block." },
+        { "type": "text", "id": "image_alt_6", "label": "Photo 6 alt text", "info": "Describe the deck in the photo; overrides the file's alt text." },
+        { "type": "image_picker", "id": "image_7", "label": "Photo 7", "info": "Seventh photo of this block." },
+        { "type": "text", "id": "image_alt_7", "label": "Photo 7 alt text", "info": "Describe the deck in the photo; overrides the file's alt text." }
       ]
     }
   ],
