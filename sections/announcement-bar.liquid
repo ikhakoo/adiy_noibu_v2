@@ -7,7 +7,7 @@
   use sections/landing-topbar instead; the "landing" look stays for a bar added to sections/landing-group.json.
   Looks: normal (light bar), home (dark bar on the home page, every screen size), landing (dark, no sticky header).
   Behaviour (live parity): static, in the page flow; it scrolls away with the page while the header below it sticks.
-  Chat item: assets/adiy-chat.js (any [data-chat] / a[href="#chat"]).
+  Chat item: a <button data-chat> (as on live, no #chat link); assets/adiy-chat.js opens the chat on click.
   Dependencies: snippets section-css, stars (or the rating block's Star image), icon, responsive-image, review-tokens ([rating] / [count]); assets/section-announcement-bar.css.
   Spec: specs/css-commerce.md §1, specs/interactions.md I-01, I-02.
 {% endcomment %}
@@ -96,9 +96,9 @@
       {%- for block in section.blocks -%}
         {%- case block.type -%}
           {%- when 'chat' -%}
-            <a
+            <button
+              type="button"
               class="adiy-ann__chat"
-              href="#chat"
               data-chat
               aria-label="{{ block.settings.label | escape }}"
               {{ block.shopify_attributes }}
@@ -110,7 +110,7 @@
                 </svg>
               </span>
               <span class="adiy-ann__label" aria-hidden="true">{{ block.settings.label | escape }}</span>
-            </a>
+            </button>
           {%- when 'phone' -%}
             {%- liquid
               assign phone_display = block.settings.phone_display | default: settings.phone_display

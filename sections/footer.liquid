@@ -22,6 +22,9 @@
   assign heading_tag = section.settings.heading_tag | default: 'p'
   assign footer_phone = settings.phone_display | escape
   comment
+    A contact column can show its own spelling of the number (setting phone_display); the tel: link still dials Theme settings > Phone (dial).
+  endcomment
+  comment
     A link written as just "tel:" in the contact text dials Theme settings > Phone (dial), so the number is typed once.
   endcomment
   assign footer_tel = '"tel:' | append: settings.phone_tel | append: '"'
@@ -146,7 +149,22 @@
                   {%- if social_url != blank -%}
                     <li>
                       <a class="adiy-footer__social-btn" href="{{ social_url }}" target="_blank" rel="noopener" aria-label="{{ social_name_key | t }} ({{ 'adiy.accessibility.opens_new_window' | t }})">
-                        {%- render 'icon', name: social_icon, size: 24 -%}
+                        {%- if section.settings.social_icon_style == 'filled' -%}
+                          {%- case platform -%}
+                            {%- when 'facebook' -%}
+                              <svg class="adiy-footer__social-svg" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M24 12.07C24 5.41 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.5c-1.5 0-1.96.93-1.96 1.89v2.26h3.32l-.53 3.5h-2.8V24C19.62 23.1 24 18.1 24 12.07z"/></svg>
+                            {%- when 'instagram' -%}
+                              <svg class="adiy-footer__social-svg" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M7 0h10a7 7 0 0 1 7 7v10a7 7 0 0 1-7 7H7a7 7 0 0 1-7-7V7a7 7 0 0 1 7-7zm0 2.4A4.6 4.6 0 0 0 2.4 7v10A4.6 4.6 0 0 0 7 21.6h10a4.6 4.6 0 0 0 4.6-4.6V7A4.6 4.6 0 0 0 17 2.4zM12 6a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm0 2.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2zM18.3 4.1a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg>
+                            {%- when 'tiktok' -%}
+                              <svg class="adiy-footer__social-svg" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M5 0h14a5 5 0 0 1 5 5v14a5 5 0 0 1-5 5H5a5 5 0 0 1-5-5V5a5 5 0 0 1 5-5zm8.7 4.5h-2.4v9.6a2 2 0 1 1-2-2c.2 0 .4 0 .6.1V9.7a4.5 4.5 0 1 0 3.8 4.4V9.3a5.7 5.7 0 0 0 3.3 1.1V8a3.3 3.3 0 0 1-3.3-3.5z"/></svg>
+                            {%- when 'youtube' -%}
+                              <svg class="adiy-footer__social-svg adiy-footer__social-svg--wide" viewBox="0 0 33 24" width="33" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M6 0h21a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6V6a6 6 0 0 1 6-6zm7.5 7v10l8.5-5z"/></svg>
+                            {%- else -%}
+                              {%- render 'icon', name: social_icon, size: 24 -%}
+                          {%- endcase -%}
+                        {%- else -%}
+                          {%- render 'icon', name: social_icon, size: 24 -%}
+                        {%- endif -%}
                       </a>
                     </li>
                   {%- endif -%}
@@ -191,7 +209,9 @@
                 {%- endif -%}
               {%- when 'contact_column' -%}
                 {%- if block.settings.text != blank -%}
-                  <div class="adiy-footer__text">{{ block.settings.text | replace: '[phone]', footer_phone | replace: '"tel:"', footer_tel }}</div>
+                  {%- assign col_phone = footer_phone -%}
+                  {%- if block.settings.phone_display != blank -%}{%- assign col_phone = block.settings.phone_display | escape -%}{%- endif -%}
+                  <div class="adiy-footer__text">{{ block.settings.text | replace: '[phone]', col_phone | replace: '"tel:"', footer_tel }}</div>
                 {%- endif -%}
                 {%- if block.settings.address != blank -%}
                   <p class="adiy-footer__address">{{ block.settings.address | escape | newline_to_br }}</p>
@@ -351,6 +371,18 @@
       "default": "@decks"
     },
     {
+      "type": "select",
+      "id": "social_icon_style",
+      "visible_if": "{{ section.settings.show_social }}",
+      "label": "Social icon style",
+      "info": "Outline: thin line icons. Filled: solid white badges (round Facebook, square TikTok and Instagram, wide 33 px YouTube), as on a-diy.com.",
+      "options": [
+        { "value": "outline", "label": "Outline" },
+        { "value": "filled", "label": "Filled" }
+      ],
+      "default": "outline"
+    },
+    {
       "type": "inline_richtext",
       "id": "legal_text",
       "label": "Legal line",
@@ -488,6 +520,12 @@
           "label": "Text",
           "info": "Email and phone with links (mailto: and tel:). [phone] is replaced by Theme settings > Contact and chat > Phone (display), and a link to just tel: dials Phone (dial), so the footer matches the header.",
           "default": "<p>Send us an email at <a href=\"mailto:support@a-diy.com\" title=\"mailto:support@a-diy.com\">support@a-diy.com</a>, give us a call <a href=\"tel:\">[phone]</a>.</p>"
+        },
+        {
+          "type": "text",
+          "id": "phone_display",
+          "label": "Phone (display) in this column",
+          "info": "Optional. How [phone] is written here, e.g. 1(786) 358-2872. Blank uses Theme settings > Contact and chat > Phone (display). The link still dials Phone (dial)."
         },
         {
           "type": "textarea",
