@@ -1,7 +1,7 @@
 {% comment %}
   section-heading: eyebrow + heading + intro block at the top of a section.
   Used by: most A-DIY content sections (product-cards, reviews-wall, faq-*, multicolumn, steps, location-* ...).
-  Depends on: base.css (.section-heading, .eyebrow, .h1-.h4).
+  Depends on: base.css (.section-heading, .eyebrow, .h1-.h4, .section-heading--tone-*), assets/adiy-tokens.css (--c-*).
 
   Accepts:
   - eyebrow {string} small label above the heading (optional)
@@ -13,7 +13,10 @@
   - align {string} left (default) | center
   - class {string} extra classes on the wrapper
   - size {string} the section's heading_size setting: standard (default) | display (56 px) | display_s (52 px)
-  - tone {string} the section's heading_color setting: text (default) | brand
+  - tone {string} the section's heading_color setting: text (default: the scheme heading colour, --scheme-heading or
+                  --scheme-text) | brand | ink | heading-soft (#1c1b18) | heading-warm (#20221d) | heading-deep (#0f2d22) |
+                  heading-brown (#26170c) | heading-rv (#18201c) | grey-111 | grey-222 | grey-333 | tan. Live a-diy.com
+                  heading colours (FIX-PLAN 4.6); a section adds the values it needs to its heading_color select.
 
   Usage: {% render 'section-heading', eyebrow: section.settings.eyebrow, heading: section.settings.heading, tag: section.settings.heading_tag, subheading: section.settings.text, align: 'center' %}
 {% endcomment %}
@@ -32,6 +35,11 @@
       else
         assign heading_el = 'h2'
     endcase
+    assign tone_class = ''
+    case tone
+      when 'brand', 'ink', 'heading-soft', 'heading-warm', 'heading-deep', 'heading-brown', 'heading-rv', 'grey-111', 'grey-222', 'grey-333', 'tan'
+        assign tone_class = ' section-heading--toned section-heading--tone-' | append: tone
+    endcase
     assign visual_class = visual
     if visual_class == blank
       if heading_el == 'p'
@@ -41,7 +49,7 @@
       endif
     endif
   -%}
-  <div class="section-heading section-heading--{{ align | default: 'left' }}{% if size == 'display' or size == 'display_s' %} section-heading--size-{{ size }}{% endif %}{% if tone == 'brand' %} section-heading--tone-brand{% endif %} {{ class }}">
+  <div class="section-heading section-heading--{{ align | default: 'left' }}{% if size == 'display' or size == 'display_s' %} section-heading--size-{{ size }}{% endif %}{{ tone_class }} {{ class }}">
     {%- if eyebrow != blank -%}
       <p class="eyebrow section-heading__eyebrow">{{ eyebrow }}</p>
     {%- endif -%}

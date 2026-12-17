@@ -4,11 +4,15 @@
   Theme settings (Theme settings > Colours, Typography, Layout, Buttons) override some of these
   custom properties from layout/theme.liquid via snippets/head-styles.liquid.
 
-  Rules (BUILD_CONTRACT.md):
-  - Palette below is final. Every wireframe colour collapses to one of these 11 tokens.
-  - Transparency only through the derived tokens below (no other alpha values); new hues/shades are not.
+  Rules (BUILD_CONTRACT.md, amended by the fidelity FIX-PLAN package F, 17 Dec 2026):
+  - Core palette: the 11 tokens below. Live palette: the a-diy.com colours measured in
+    qa/reports/fidelity/live-tokens.md (each also a Theme settings colour), plus the one-off component colours
+    listed under "Live component colours". Every hex in the theme lives in this file; sections use var(--c-*).
+    qa/palette-check.mjs reads the extra palette from qa/palette-allowlist.json ("palette" entries).
+  - Transparency only through the derived tokens below (no other alpha values).
   - One breakpoint: max-width 749px (mobile) / min-width 750px (desktop).
-  - Hover: brand -> ink. Focus ring: 2px solid brand, offset 2px (white on ink/brand).
+  - Hover: background -> ink with the live glow (#2b4f42). Focus ring: Dawn's (outline 2px text at 50%, offset 3px,
+    white halo); buttons get the halo-only double ring.
 */
 
 :root {
@@ -17,16 +21,103 @@
   --c-brand-soft: #eff9f5;     /* mint/green tints, beige chips, secondary buttons */
   --c-ink: #000000;            /* footer, CTA banner, near-blacks, primary hover */
   --c-text: #121212;           /* headings and body text */
-  --c-muted: #6f6f6f;          /* secondary text on light backgrounds */
+  --c-muted: #666666;          /* secondary text on light backgrounds (live rating labels, subtitles) */
   --c-muted-on-dark: #a0a0a0;  /* secondary text on ink/brand */
-  --c-line: #e0e0e0;           /* borders, dividers, tracks */
-  --c-surface: #f5f5f5;        /* page grey, beige/sand/grey backgrounds */
+  --c-line: #e5e5e5;           /* borders, dividers, tracks (live FAQ tabs and card borders) */
+  --c-surface: #f7f9fa;        /* live page background (body) and "surface" sections */
   --c-white: #ffffff;
   --c-error: #b3261e;          /* error text and borders */
   --c-error-soft: #fdecea;     /* error backgrounds */
 
+  /* ---------- Live palette (a-diy.com, live-tokens.md; each one is a Theme settings colour, printed by
+     snippets/head-styles.liquid as the same custom property) ---------- */
+  /* light backgrounds */
+  --c-sand: #faf9f6;           /* sand sections (shop pages, financing cards) */
+  --c-stone: #ece8e4;          /* specs band, active FAQ tab */
+  --c-beige: #f5f3ee;          /* location beige sections, comparison first column */
+  --c-linen: #f6f4f2;          /* why-a-diy / contact / how-it-works background, specs card */
+  --c-paper: #f4f3f0;          /* contact form card */
+  --c-chip: #ecebeb;           /* announcement bar, affirm box, size cards */
+  --c-card-grey: #f4f4f4;      /* reviews wall / gallery band and review card */
+  --c-card-line: #eaeaea;      /* review card border */
+  --c-line-warm: #e4e2dd;      /* borders in the warm text set */
+  /* dark backgrounds */
+  --c-dark-band: #1a1d1a;      /* consultant CTA band */
+  --c-dark-card: #232723;      /* consultant CTA card */
+  --c-dark-card-line: #2e332e; /* consultant CTA card border */
+  --c-dark-landing: #1c2620;   /* landing hero and final CTA */
+  --c-dark-paths: #111810;     /* landing two-paths section */
+  --c-ann-bg: #1e1e1e;         /* home announcement bar */
+  --c-header-bg: #292a29;      /* home header bar */
+  /* text */
+  --c-heading-warm: #20221d;   /* warm headings (location, shop pages), dark-warm band */
+  --c-body-warm: #4f453f;      /* warm body copy */
+  --c-muted-warm: #7a716b;     /* warm secondary text */
+  --c-heading-deep: #0f2d22;   /* financing / RV headings */
+  --c-heading-soft: #1c1b18;   /* video carousel heading, carousel arrow icon */
+  --c-grey-111: #111111;       /* FAQ, reviews and gallery headings */
+  --c-grey-333: #333333;       /* text-comparison titles, pain-point card titles */
+  --c-grey-444: #444444;       /* review text, inactive FAQ tab */
+  --c-grey-555: #555555;       /* spec descriptions, FAQ answers */
+  --c-grey-666: #666666;       /* rating labels, section subtitles */
+  --c-legal-grey: #737373;     /* footer copyright and separators */
+  /* greens */
+  --c-green-ui: #3a6958;       /* video band, consult buttons, location primary buttons */
+  --c-green-btn: #1b4d3e;      /* "Talk to an Expert", card "Shop Now" */
+  --c-green-more: #1e4d3b;     /* reviews "See More", "Read More" */
+  --c-green-more-hover: #143528; /* "See More" hover */
+  --c-green-hover: #123426;    /* dark-green hover (location, shop pages) */
+  --c-green-line: #2b4f42;     /* header border, button glow */
+  --c-green-deep: #1b3d2f;     /* deck-card button, swatch border */
+  --c-green-landing: #396958;  /* landing primary CTA */
+  --c-online: #52c41a;         /* "online" dot */
+  /* accents */
+  --c-tan: #c4a484;            /* warm accent: eyebrows, rules, dark-warm titles */
+  --c-tan-deep: #9c7c5d;       /* "OUR MISSION" label and icons */
+  --c-khaki: #968068;          /* consultant CTA subtitle */
+  --c-gold: #b3923b;           /* footer legal links */
+  --c-gold-label: #e9b949;     /* "This page" size tile label */
+  --c-blue-landing: #4177ad;   /* landing option B button */
+  --c-btn-label: #f3f3f3;      /* primary button label (white on hover) */
+
+  /* ---------- Live component colours (one-off a-diy.com values from the fidelity reports; CSS only) ---------- */
+  --c-heading-brown: #26170c;  /* financing band heading, state FAQ h3 */
+  --c-heading-rv: #18201c;     /* RV H3 */
+  --c-heading-contact: #2b1c11; /* contact form heading */
+  --c-grey-222: #222222;       /* step titles */
+  --c-grey-4a: #4a4a4a;        /* contact form intro */
+  --c-landing-heading: #1c1c19; /* landing headings */
+  --c-landing-body: #4c4c47;   /* landing paragraphs */
+  --c-body-fin: #3e4a44;       /* financing body */
+  --c-tab: #f7f7f7;            /* inactive FAQ tab */
+  --c-fog: #f0f0f0;            /* closed FAQ icon circle */
+  --c-track: #ececec;          /* rating bar track */
+  --c-grey-e2: #e2e2e2;        /* size labels, score divider */
+  --c-card-composite: #ebeceb; /* composite deck card */
+  --c-card-easy: #f2f2f2;      /* home easy-build card */
+  --c-badge-light: #eeeeeb;    /* deck-card light badge */
+  --c-mint: #edf3f0;           /* location tags, comparison highlight */
+  --c-tan-light: #d2b48c;      /* material badge */
+  --c-gold-dark: #6b5a2e;      /* financing eyebrow */
+  --c-cart-bar: #1c1d1a;       /* cart drawer top bar */
+  --c-cart-card: #f7f6f4;      /* cart suggestion card */
+  --c-cart-thumb: #e5e3df;     /* cart suggestion thumbnail */
+  --c-input-warm: #faf9f5;     /* contact inputs */
+  --c-input-line-warm: #e5e3dd; /* contact input border */
+  --c-green-send: #1d4333;     /* contact "Send message" */
+  --c-green-send-hover: #132e23; /* contact "Send message" hover */
+  --c-green-comp: #1b4332;     /* PDP comparison card / button text */
+  --c-green-learn-hover: #122b21; /* PDP financing "Learn more" hover */
+  --c-green-grey: #7c938d;     /* order hub input border */
+  --c-arrow: #3f7b6b;          /* PDP gallery arrows */
+  --c-arrow-hover: #2c594d;    /* PDP gallery arrows hover */
+  --c-brown-dark: #3e261a;     /* carousel arrow hover border */
+  --c-green-landing-hover: #2b5244; /* landing CTA hover */
+  --c-footer-line: #262626;    /* footer bottom border */
+  --c-footer-input: #2b2b2b;   /* footer newsletter input */
+
   /* ---------- Derived: transparency of palette tokens (the ONLY alpha values in the theme) ----------
-     10 values, each with one job. Anything translucent anywhere in the theme uses one of these; no other
+     Each value has one job. Anything translucent anywhere in the theme uses one of these; no other
      percentages, no rgba() literals, no color-mix() outside this file (qa/palette-check.mjs enforces it). */
   --c-body: color-mix(in srgb, var(--c-text) 75%, transparent);            /* body copy on light backgrounds */
   --c-muted-on-brand: color-mix(in srgb, var(--c-white) 80%, transparent); /* secondary text on brand/ink/photo scrims (AA; #a0a0a0 fails on brand) */
@@ -39,6 +130,27 @@
   --c-backdrop: color-mix(in srgb, var(--c-ink) 90%, transparent);         /* full-screen photo lightbox backdrop (GalBox .9, I-39) */
   --scheme-veil: color-mix(in srgb, var(--scheme-bg) 85%, transparent);    /* scheme background laid over a photo (re-derived per scheme below) */
   --c-placeholder: var(--c-surface);                                       /* empty image boxes */
+  /* live a-diy.com alphas (live-tokens.md, FIX-PLAN rows) */
+  --c-shadow-04: color-mix(in srgb, var(--c-ink) 4%, transparent);         /* mega panel second shadow */
+  --c-shadow-05: color-mix(in srgb, var(--c-ink) 5%, transparent);         /* review card, active FAQ tab shadow */
+  --c-shadow-15: color-mix(in srgb, var(--c-ink) 15%, transparent);        /* "See More" shadow, mega panel, carousel arrow border */
+  --c-shadow-20: color-mix(in srgb, var(--c-ink) 20%, transparent);        /* PDP gallery arrow shadow */
+  --c-lightbox: color-mix(in srgb, var(--c-ink) 79%, transparent);         /* gallery lightbox overlay */
+  --c-glow: color-mix(in srgb, var(--c-green-line) 60%, transparent);      /* outer ring of the button glow */
+  --c-shadow-brand: color-mix(in srgb, var(--c-brand) 8%, transparent);    /* size tile hover shadow */
+  --c-shadow-landing: color-mix(in srgb, var(--c-green-landing) 30%, transparent); /* landing CTA shadow */
+  --c-carousel-track: color-mix(in srgb, var(--c-green-btn) 42%, transparent); /* video carousel progress track */
+  --c-hairline: color-mix(in srgb, var(--c-text) 20%, transparent);        /* Dawn hairlines (tables, dividers) */
+  --c-shadow-text: color-mix(in srgb, var(--c-text) 5%, transparent);      /* facet dropdown shadow */
+  --c-link-rte: color-mix(in srgb, var(--c-text) 85%, transparent);        /* rich-text links */
+  --c-focus: color-mix(in srgb, var(--c-text) 50%, transparent);           /* focus outline on light backgrounds */
+  --c-focus-glow: color-mix(in srgb, var(--c-text) 30%, transparent);      /* focus soft glow on light backgrounds */
+  --c-focus-on-dark: color-mix(in srgb, var(--c-white) 50%, transparent);  /* focus outline on dark backgrounds */
+  --c-focus-glow-on-dark: color-mix(in srgb, var(--c-white) 30%, transparent); /* focus soft glow on dark backgrounds */
+  --c-white-10: color-mix(in srgb, var(--c-white) 10%, transparent);       /* cards on the dark-warm band */
+  --c-white-20: color-mix(in srgb, var(--c-white) 20%, transparent);       /* footer dividers */
+  --c-white-40: color-mix(in srgb, var(--c-white) 40%, transparent);       /* outline button border on dark bands */
+  --c-white-92: color-mix(in srgb, var(--c-white) 92%, transparent);       /* badge veil on photos */
 
   /* ---------- Typography ---------- */
   /* --font-body-family / --font-heading-family / --font-heading-weight are printed by snippets/head-styles.liquid */
@@ -55,9 +167,10 @@
   /* Desktop scale (>= 750px). Mobile values are set in the media query below. */
   --fs-h1: 56px;   --lh-h1: 72.8px; --fw-h1: var(--fw-bold);
   --fs-h2: 40px;   --lh-h2: 52px;   --fw-h2: var(--fw-heading);
-  --fs-h3: 28px;   --lh-h3: 36.4px; --fw-h3: var(--fw-heading);
-  --fs-h4: 17px;   --lh-h4: 1.35;   --fw-h4: var(--fw-heading);
+  --fs-h3: 28px;   --lh-h3: 36.4px; --fw-h3: var(--fw-medium);   /* live Dawn h3: 500 */
+  --fs-h4: 17px;   --lh-h4: 22.1px; --fw-h4: var(--fw-regular);  /* live Dawn h4: 400, 17/22.1 */
   --fs-body: 18px; --lh-body: 32.4px; --ls-body: 0.6px;
+  --ls-heading: var(--ls-body); /* live headings inherit the body tracking (0.6px) */
   --fs-small: 14px; --lh-small: 25.2px;
   --fs-xs: 12.5px;  --lh-xs: 1.5;
   --fs-eyebrow: 13px; --lh-eyebrow: 1.4; --ls-eyebrow: 0.06em; --fw-eyebrow: var(--fw-semibold);
@@ -70,9 +183,11 @@
   --btn-lh: 19.2px;
   --btn-fw: var(--fw-regular);
   --btn-ls: var(--ls-button);
-  /* consultant CTA "Talk to an Expert" (StyleButtons, css-commerce §7): 171x53, 14px/25.2px 500, pad 14px 28px, no border
-     (.btn always has a 1px border, so the padding is 1px less on each side) */
-  --btn-expert-pad: 13px 27px;
+  /* Border width: live buttons have none (base.css adds 1px back for the styles with a visible border on live, for
+     the size presets and for the landing layout, whose paddings were measured with a 1px border). */
+  --btn-bw: 0px;
+  /* consultant CTA "Talk to an Expert" (live B5): 171x53, 14px/25.2px 500, pad 14px 28px, no border */
+  --btn-expert-pad: 14px 28px;
   --btn-expert-fs: 14px;
   --btn-expert-lh: 25.2px;
   --btn-expert-fw: var(--fw-medium);
@@ -147,7 +262,10 @@
 
   /* ---------- Shadows (geometry only; the colour is always --c-shadow) ---------- */
   --sh-mega: 0 20px 40px -10px var(--c-shadow);
-  --sh-glow: 0 0 10px 0 var(--c-brand), 0 0 2px 0 var(--c-ink), 0 0 30px -6px var(--c-brand);
+  --sh-glow: 0 0 10px var(--c-green-line), 0 0 2px var(--c-ink), 0 0 30px var(--c-glow); /* live button hover glow */
+  --sh-seemore: 0 4px 12px var(--c-shadow-15);   /* reviews "See More" (live) */
+  --sh-review-live: 2px 2px 12px var(--c-shadow-05); /* live review card */
+  --sh-tab: 0 2px 8px var(--c-shadow-05);         /* live active FAQ tab */
   --sh-raise: 0 4px 12px var(--c-shadow);
   --sh-chat: 0 2px 10px var(--c-shadow);
   --sh-card-hover: 0 2px 10px var(--c-shadow);
@@ -179,13 +297,18 @@
   /* ---------- Breakpoint (reference only: custom properties cannot be used in @media) ---------- */
   --bp-mobile-max: 749px;
 
-  /* ---------- Focus ring ---------- */
-  --focus-color: var(--c-brand);
+  /* ---------- Focus ring (live Dawn: outline 2px text at 50%, offset 3px, plus a white halo and a soft glow;
+     buttons: no outline, double ring box-shadow) ---------- */
+  --focus-color: var(--c-focus);
   --focus-width: 2px;
-  --focus-offset: 2px;
+  --focus-offset: 3px;
   --focus-ring: var(--focus-width) solid var(--focus-color);
+  --focus-halo: var(--c-white);
+  --focus-glow: var(--c-focus-glow);
+  --focus-shadow: 0 0 0 3px var(--focus-halo), 0 0 5px 4px var(--focus-glow);
+  --focus-shadow-btn: 0 0 0 3px var(--focus-halo), 0 0 0 5px var(--focus-color), 0 0 5px 4px var(--focus-glow);
 
-  /* ---------- Stars (Trustpilot-like green) ---------- */
+  /* ---------- Stars (brand green; review components set their own live colours) ---------- */
   --stars-on: var(--c-brand);
   --stars-off: var(--c-line);
 
@@ -197,7 +320,7 @@
   --scheme-line: var(--c-line);
   --scheme-link: var(--c-brand);
   --scheme-btn-bg: var(--c-brand);
-  --scheme-btn-text: var(--c-white);
+  --scheme-btn-text: var(--c-btn-label);
   --scheme-btn-border: var(--c-brand);
   --scheme-btn-hover-bg: var(--c-ink);
   --scheme-btn-hover-text: var(--c-white);
@@ -215,7 +338,8 @@
     --fs-h2-landing: 27px; --lh-h2-landing: 31.05px; --ls-h2-landing: -0.54px;
     --fs-h2-display: 32px; --lh-h2-display: 35.2px;
     --fs-h2-display-s: 32px; --lh-h2-display-s: 35.84px;
-    --fs-h3: 24px;   --lh-h3: 31.2px;
+    --fs-h3: 22px;   --lh-h3: 28.6px;
+    --fs-body: 16px; --lh-body: 28.8px; /* live Dawn body below 750px */
     --gap-grid: 10px;
     --pad-s: 27px;
     --pad-wf: 40px;
@@ -252,12 +376,28 @@ html:has(.adiy-chat-pill--desktop) {
   }
 }
 
-/* ---------- Colour schemes (section setting `color_scheme`: white | surface | brand-soft | brand | ink) ---------- */
+/* ---------- Colour schemes (section setting `color_scheme`) ----------
+   Core: white | surface | brand-soft | brand | ink.
+   Live (FIX-PLAN scheme contract): sand | stone | beige | linen | warm (light) and green-ui | dark-warm | consultant |
+   landing-dark (dark). Each class sets the --scheme-* variables components read. Optional variables, unset unless a
+   scheme needs them (components read them with a fallback): --scheme-heading (heading colour, falls back to
+   --scheme-text), --scheme-eyebrow / --scheme-eyebrow-fw / --scheme-eyebrow-ls (eyebrow style, falls back to
+   --scheme-muted / 600 / --ls-eyebrow), --scheme-accent (tan / green accents: rules, numbers, icons; consumers fall
+   back to --c-brand). The light and dark groups below reset them, so a nested scheme never inherits its parent's. */
 .scheme-white,
 .scheme-surface,
 .scheme-brand-soft,
+.scheme-sand,
+.scheme-stone,
+.scheme-beige,
+.scheme-linen,
+.scheme-warm,
 .scheme-brand,
-.scheme-ink {
+.scheme-ink,
+.scheme-green-ui,
+.scheme-dark-warm,
+.scheme-consultant,
+.scheme-landing-dark {
   background-color: var(--scheme-bg);
   color: var(--scheme-body);
   /* re-derived here so it follows this element's --scheme-bg (a custom property resolves where it is declared) */
@@ -279,16 +419,48 @@ html:has(.adiy-chat-pill--desktop) {
   --scheme-card-bg: var(--c-white);
 }
 
+.scheme-sand {
+  --scheme-bg: var(--c-sand);
+  --scheme-card-bg: var(--c-white);
+}
+
+.scheme-stone {
+  --scheme-bg: var(--c-stone);
+  --scheme-card-bg: var(--c-linen);
+}
+
+.scheme-beige,
+.scheme-warm {
+  --scheme-bg: var(--c-beige);
+  --scheme-card-bg: var(--c-white);
+}
+
+.scheme-linen {
+  --scheme-bg: var(--c-linen);
+  --scheme-card-bg: var(--c-white);
+}
+
+/* light schemes: core text set */
 .scheme-white,
 .scheme-surface,
-.scheme-brand-soft {
+.scheme-brand-soft,
+.scheme-sand,
+.scheme-stone,
+.scheme-beige,
+.scheme-linen,
+.scheme-warm {
   --scheme-text: var(--c-text);
+  --scheme-heading: initial;
   --scheme-body: var(--c-body);
   --scheme-muted: var(--c-muted);
+  --scheme-eyebrow: initial;
+  --scheme-eyebrow-fw: initial;
+  --scheme-eyebrow-ls: initial;
+  --scheme-accent: initial;
   --scheme-line: var(--c-line);
   --scheme-link: var(--c-brand);
   --scheme-btn-bg: var(--c-brand);
-  --scheme-btn-text: var(--c-white);
+  --scheme-btn-text: var(--c-btn-label);
   --scheme-btn-border: var(--c-brand);
   --scheme-btn-hover-bg: var(--c-ink);
   --scheme-btn-hover-text: var(--c-white);
@@ -296,7 +468,9 @@ html:has(.adiy-chat-pill--desktop) {
   --scheme-btn2-text: var(--c-ink);
   --scheme-btn2-border: var(--c-brand);
   --scheme-outline: var(--c-brand);
-  --focus-color: var(--c-brand);
+  --focus-color: var(--c-focus);
+  --focus-halo: var(--c-white);
+  --focus-glow: var(--c-focus-glow);
   --stars-on: var(--c-brand);
   --stars-off: var(--c-line);
 }
@@ -306,12 +480,45 @@ html:has(.adiy-chat-pill--desktop) {
   --scheme-btn2-bg: var(--c-white);
 }
 
+/* sand (live shop pages): section eyebrows green, 500, 1.6px (SH:24) */
+.scheme-sand {
+  --scheme-eyebrow: var(--c-brand);
+  --scheme-eyebrow-fw: var(--fw-medium);
+  --scheme-eyebrow-ls: 1.6px;
+}
+
+/* warm: beige background with the live warm text set (location and shop pages) */
+.scheme-warm {
+  --scheme-text: var(--c-heading-warm);
+  --scheme-heading: var(--c-heading-warm);
+  --scheme-body: var(--c-body-warm);
+  --scheme-muted: var(--c-muted-warm);
+  --scheme-eyebrow: var(--c-brand);
+  --scheme-eyebrow-fw: var(--fw-medium);
+  --scheme-eyebrow-ls: 1.6px;
+  --scheme-accent: var(--c-tan);
+  --scheme-line: var(--c-line-warm);
+  --scheme-btn-bg: var(--c-green-ui);
+  --scheme-btn-text: var(--c-white);
+  --scheme-btn-border: var(--c-green-ui);
+  --stars-off: var(--c-line-warm);
+}
+
 .scheme-brand {
   --scheme-bg: var(--c-brand);
   --scheme-btn-bg: var(--c-white);
   --scheme-btn-text: var(--c-ink);
   --scheme-btn-border: var(--c-white);
   --scheme-card-bg: var(--c-ink);
+  --stars-on: var(--c-white);
+}
+
+.scheme-green-ui {
+  --scheme-bg: var(--c-green-ui);
+  --scheme-btn-bg: var(--c-white);
+  --scheme-btn-text: var(--c-ink);
+  --scheme-btn-border: var(--c-white);
+  --scheme-card-bg: var(--c-green-btn);
   --stars-on: var(--c-white);
 }
 
@@ -324,11 +531,51 @@ html:has(.adiy-chat-pill--desktop) {
   --stars-on: var(--c-brand);
 }
 
+/* dark-warm (live state/city CTA and contractor card): ink-warm band, tan titles, linen copy */
+.scheme-dark-warm {
+  --scheme-bg: var(--c-heading-warm);
+  --scheme-btn-bg: var(--c-green-ui);
+  --scheme-btn-text: var(--c-white);
+  --scheme-btn-border: var(--c-green-ui);
+  --scheme-card-bg: var(--c-white-10);
+  --stars-on: var(--c-tan);
+}
+
+/* consultant (live CTA band above the footer): green-black band, card #232723, khaki subtitle, #1b4d3e button */
+.scheme-consultant {
+  --scheme-bg: var(--c-dark-band);
+  --scheme-btn-bg: var(--c-green-btn);
+  --scheme-btn-text: var(--c-white);
+  --scheme-btn-border: var(--c-green-btn);
+  --scheme-card-bg: var(--c-dark-card);
+  --stars-on: var(--c-white);
+}
+
+/* landing-dark (live how-to / why-customers hero and final CTA) */
+.scheme-landing-dark {
+  --scheme-bg: var(--c-dark-landing);
+  --scheme-btn-bg: var(--c-green-landing);
+  --scheme-btn-text: var(--c-white);
+  --scheme-btn-border: var(--c-green-landing);
+  --scheme-card-bg: var(--c-dark-paths);
+  --stars-on: var(--c-white);
+}
+
+/* dark schemes: shared text set */
 .scheme-brand,
-.scheme-ink {
+.scheme-ink,
+.scheme-green-ui,
+.scheme-dark-warm,
+.scheme-consultant,
+.scheme-landing-dark {
   --scheme-text: var(--c-white);
+  --scheme-heading: initial;
   --scheme-body: var(--c-white);
   --scheme-muted: var(--c-muted-on-dark);
+  --scheme-eyebrow: initial;
+  --scheme-eyebrow-fw: initial;
+  --scheme-eyebrow-ls: initial;
+  --scheme-accent: initial;
   --scheme-line: var(--c-line-on-dark);
   --scheme-link: var(--c-white);
   --scheme-btn-hover-bg: var(--c-ink);
@@ -337,23 +584,54 @@ html:has(.adiy-chat-pill--desktop) {
   --scheme-btn2-text: var(--c-white);
   --scheme-btn2-border: var(--c-white);
   --scheme-outline: var(--c-white);
-  --focus-color: var(--c-white);
+  --focus-color: var(--c-focus-on-dark);
+  --focus-halo: var(--scheme-bg);
+  --focus-glow: var(--c-focus-glow-on-dark);
   --stars-off: var(--c-line-on-dark);
 }
 
-/* --focus-ring is resolved where it is declared, so each scheme re-declares it to pick up its own --focus-color
-   (white ring on brand and ink, brand ring on the light schemes). */
+.scheme-dark-warm {
+  --scheme-text: var(--c-linen);
+  --scheme-heading: var(--c-tan);
+  --scheme-body: var(--c-linen);
+  --scheme-muted: var(--c-muted-on-brand);
+  --scheme-accent: var(--c-tan);
+}
+
+.scheme-consultant {
+  --scheme-muted: var(--c-khaki);
+  --scheme-line: var(--c-dark-card-line);
+}
+
+.scheme-landing-dark {
+  --scheme-btn-hover-bg: var(--c-green-landing-hover);
+}
+
+/* #a0a0a0 on the greens fails AA: secondary text there is white at 80%. #a0a0a0 stays for text on ink. */
+.scheme-brand,
+.scheme-green-ui {
+  --scheme-muted: var(--c-muted-on-brand);
+}
+
+/* --focus-ring / --focus-shadow* are resolved where they are declared, so each scheme re-declares them to pick up its
+   own --focus-color / --focus-halo / --focus-glow. */
 .scheme-white,
 .scheme-surface,
 .scheme-brand-soft,
+.scheme-sand,
+.scheme-stone,
+.scheme-beige,
+.scheme-linen,
+.scheme-warm,
 .scheme-brand,
-.scheme-ink {
+.scheme-ink,
+.scheme-green-ui,
+.scheme-dark-warm,
+.scheme-consultant,
+.scheme-landing-dark {
   --focus-ring: var(--focus-width) solid var(--focus-color);
-}
-
-/* #a0a0a0 on brand green fails AA: secondary text on brand is white at 80%. #a0a0a0 stays for text on ink. */
-.scheme-brand {
-  --scheme-muted: var(--c-muted-on-brand);
+  --focus-shadow: 0 0 0 3px var(--focus-halo), 0 0 5px 4px var(--focus-glow);
+  --focus-shadow-btn: 0 0 0 3px var(--focus-halo), 0 0 0 5px var(--focus-color), 0 0 5px 4px var(--focus-glow);
 }
 
 /*
