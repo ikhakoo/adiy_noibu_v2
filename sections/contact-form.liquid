@@ -15,6 +15,7 @@
 
 {%- liquid
   assign require_all = false
+  assign show_marker = section.settings.show_required_marker
   if section.settings.required_mode == 'all'
     assign require_all = true
   endif
@@ -88,7 +89,7 @@
 
           <div class="contact-form__row">
             <div class="contact-form__field">
-              <label for="{{ form_id }}-name">{{ section.settings.label_name | escape }}{% if require_all %}<span class="contact-form__req" aria-hidden="true"> *</span>{% endif %}</label>
+              <label for="{{ form_id }}-name">{{ section.settings.label_name | escape }}{% if require_all and show_marker %}<span class="contact-form__req" aria-hidden="true"> *</span>{% endif %}</label>
               <input
                 id="{{ form_id }}-name"
                 type="text"
@@ -101,7 +102,7 @@
               >
             </div>
             <div class="contact-form__field">
-              <label for="{{ form_id }}-email">{{ section.settings.label_email | escape }}<span class="contact-form__req" aria-hidden="true"> *</span></label>
+              <label for="{{ form_id }}-email">{{ section.settings.label_email | escape }}{% if show_marker %}<span class="contact-form__req" aria-hidden="true"> *</span>{% endif %}</label>
               <input
                 id="{{ form_id }}-email"
                 type="email"
@@ -121,7 +122,7 @@
           </div>
 
           <div class="contact-form__field">
-            <label for="{{ form_id }}-subject">{{ section.settings.label_subject | escape }}{% if require_all %}<span class="contact-form__req" aria-hidden="true"> *</span>{% endif %}</label>
+            <label for="{{ form_id }}-subject">{{ section.settings.label_subject | escape }}{% if require_all and show_marker %}<span class="contact-form__req" aria-hidden="true"> *</span>{% endif %}</label>
             <input
               id="{{ form_id }}-subject"
               type="text"
@@ -133,7 +134,7 @@
           </div>
 
           <div class="contact-form__field">
-            <label for="{{ form_id }}-body">{{ section.settings.label_message | escape }}{% if require_all %}<span class="contact-form__req" aria-hidden="true"> *</span>{% endif %}</label>
+            <label for="{{ form_id }}-body">{{ section.settings.label_message | escape }}{% if require_all and show_marker %}<span class="contact-form__req" aria-hidden="true"> *</span>{% endif %}</label>
             <textarea
               id="{{ form_id }}-body"
               name="contact[body]"
@@ -237,6 +238,13 @@
         { "value": "email", "label": "Email only" }
       ],
       "default": "email"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_required_marker",
+      "label": "Show * on required labels",
+      "info": "Adds a * after the label of each required field. Fields stay required (and announced as required) either way. a-diy.com shows no marker and no note.",
+      "default": true
     },
     {
       "type": "text",

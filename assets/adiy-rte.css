@@ -39,7 +39,9 @@
 .adiy-rte :is(strong, b),
 .shopify-policy__body .rte :is(strong, b) { font-weight: 700; }
 .adiy-rte :is(ul, ol),
-.shopify-policy__body .rte :is(ul, ol) { margin: 18px 0; padding: 0 0 0 20px; list-style-position: outside; }
+.shopify-policy__body .rte :is(ul, ol) { margin: 18px 0; padding: 0 0 0 20px; list-style-position: inside; }
+/* a-diy.com (Dawn .rte lists): the marker sits inside, so an editor <li><p> puts the bullet on its own line and the
+   paragraph (margin 18px 0) below it */
 .adiy-rte ul,
 .shopify-policy__body .rte ul { list-style-type: disc; }
 .adiy-rte ol,
@@ -78,14 +80,18 @@
    keeps the body type (18/32.4, margin 18px 0, regular weight, body colour); cells are centred vertically.
    Dawn's table:not([class]) td (0,1,2) sets padding 1em, so the cell rules below carry the same weight; the cell borders
    stay Dawn's (1px foreground at 20%, as drawn). */
+/* No width: tables take their natural or <col width> size, as on a-diy.com (Dawn table-layout:auto) */
 .adiy-rte table,
 .shopify-policy__body .rte table {
-  width: 100%;
+  table-layout: auto;
   border-collapse: collapse;
   font-size: 14px;
   line-height: 25.2px;
   margin: 18px 0;
-  border: 1px solid var(--scheme-line, var(--c-line));
+  /* a-diy.com (Dawn): the outer cell borders are hidden and a 1px ring is drawn as a shadow, so the frame
+     takes no width and the columns match to the pixel */
+  border-style: hidden;
+  box-shadow: 0 0 0 1px var(--scheme-line, var(--c-line));
 }
 .adiy-rte table :is(th, td),
 .shopify-policy__body .rte table :is(th, td) {
@@ -122,9 +128,13 @@
   .shopify-policy__body .rte hr { margin: 50px 0; }
   .adiy-rte table :is(th, td),
   .shopify-policy__body .rte table :is(th, td) { padding: 14px; }
-  /* Decision (BUILD_PLAN §7 "Mobile tables"): scroll instead of squeezing to 334px; cells keep a readable width */
-  .adiy-rte__table-scroll :is(th, td),
-  .shopify-policy__body .rte :is(th, td) { min-width: 140px; }
+  /* Lists inherit the 16/28.8 phone body size (a-diy.com); a paragraph inside a list item keeps 18/32.4 */
+  .adiy-rte :is(ul, ol),
+  .shopify-policy__body .rte :is(ul, ol) { margin: 16px 0; font-size: 16px; line-height: 28.8px; }
+  .adiy-rte :is(ul, ol) p,
+  .shopify-policy__body .rte :is(ul, ol) p { font-size: 18px; line-height: 32.4px; }
+  /* Tables keep their a-diy.com size (columns squeeze, no minimum cell width); a table wider than the screen
+     scrolls inside its own box (BUILD_PLAN §7) instead of pushing the page sideways as on a-diy.com */
   .shopify-policy__body .rte { overflow-x: auto; }
 }
 
