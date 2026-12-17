@@ -156,7 +156,7 @@
   {%- endstyle -%}
 {%- endif -%}
 <div
-  class="section multicolumn scheme-{{ scheme }} multicolumn--{{ mc_style }} multicolumn--{{ s.container }} multicolumn--m{{ cols_m }} multicolumn--{{ s.type_scale | default: 'default' }}{% if s.boxed %} multicolumn--boxed{% endif %}{% if s.card_style == 'plain-bordered' %} multicolumn--bordered{% endif %}{% if s.layout == 'side-image' %} multicolumn--side-image{% endif %}{% if s.layout == 'aside' %} multicolumn--aside{% endif %}{% if s.mobile_scroll %} multicolumn--scroll{% endif %}{% if s.card_style == 'split-panels-contained' %} multicolumn--contained{% endif %}{% if s.heading_size == 'landing' %} multicolumn--heading-landing{% endif %}{% if s.phone_icon_grid and s.media_ratio == 'circle' %} multicolumn--phone-icons{% endif %}{% if s.layout == 'moments' or s.layout == 'tailored' %} multicolumn--live-{{ s.layout }}{% endif %}{% if s.columns_tablet == '1' or s.columns_tablet == '2' %} multicolumn--t{{ s.columns_tablet }}{% endif %}{% if s.heading_size_mobile > 0 %} multicolumn--h-mobile{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
+  class="section multicolumn scheme-{{ scheme }} multicolumn--{{ mc_style }} multicolumn--{{ s.container }} multicolumn--m{{ cols_m }} multicolumn--{{ s.type_scale | default: 'default' }}{% if s.boxed %} multicolumn--boxed{% endif %}{% if s.card_style == 'plain-bordered' %} multicolumn--bordered{% endif %}{% if s.layout == 'side-image' %} multicolumn--side-image{% endif %}{% if s.layout == 'aside' %} multicolumn--aside{% endif %}{% if s.mobile_scroll %} multicolumn--scroll{% endif %}{% if s.card_style == 'split-panels-contained' %} multicolumn--contained{% endif %}{% if s.heading_size == 'landing' %} multicolumn--heading-landing{% endif %}{% if s.phone_icon_grid and s.media_ratio == 'circle' %} multicolumn--phone-icons{% endif %}{% if s.layout == 'moments' or s.layout == 'tailored' %} multicolumn--live-{{ s.layout }}{% endif %}{% if s.columns_tablet == '1' or s.columns_tablet == '2' %} multicolumn--t{{ s.columns_tablet }}{% endif %}{% if s.heading_size_mobile > 0 %} multicolumn--h-mobile{% endif %}{% if s.tablet_stack %} multicolumn--tablet-stack{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handle }}"
   {% endif %}
@@ -534,14 +534,15 @@
                   {%- endif -%}
                   {%- if b.text != blank -%}
                     {%- liquid
-                      assign panel_lines = blank
+                      assign panel_list = false
                       if b.show_numbers
+                        assign panel_list = true
                         # One item per line or paragraph: newlines, <br> and </p> all end an item.
                         assign panel_src = b.text | newline_to_br | replace: '<br />', '[[n]]' | replace: '<br/>', '[[n]]' | replace: '<br>', '[[n]]' | replace: '</p>', '[[n]]'
                         assign panel_lines = panel_src | strip_html | split: '[[n]]'
                       endif
                     -%}
-                    {%- if panel_lines != blank -%}
+                    {%- if panel_list -%}
                       <ol class="mc-panel__list" role="list">
                         {%- assign panel_n = 0 -%}
                         {%- for line in panel_lines -%}
@@ -945,6 +946,7 @@
       "default": "desktop",
       "info": "Cards per row from 750 to 989px wide. 1 stacks the cards like a-diy.com's size pages (What can you fit, Tailored to your space)."
     },
+    { "type": "checkbox", "id": "tablet_stack", "label": "Stack feature panels on tablets", "info": "From 750 to 1199px wide a Feature panel shows its photo full width with the text under it, as on a-diy.com City pages (3 ways, What's included). Off = photo and text side by side.", "default": false },
     {
       "type": "checkbox",
       "id": "mobile_scroll",
