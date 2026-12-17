@@ -7,7 +7,8 @@
     [data-faq-group-count]         count text in a group; data-label="[count] questions" is re-filled while filtering
     [data-faq-item]                one <details> per question (falls back to every <details> in the root)
     [data-faq-filter-empty]        empty message ("No questions match that search. …"), hidden by default, role=status
-    [data-faq-nav] a[href^="#"]    group nav links; the active one gets .is-active + aria-current="true"
+    [data-faq-nav] a[href^="#"]    group nav links; the active one gets .is-active + aria-current="true" (the
+                                   first one on load, as on a-diy.com; then the group scrolled past 45% of the screen)
     data-spy-offset on the root    px offset for the scroll-spy line (default: header height + 20)
   Filtering: case-insensitive substring over question + answer on every `input` event; groups left empty are
   hidden with their heading and count. Matching items are not auto-opened (undefined in the wireframe).
@@ -37,7 +38,7 @@
     }
 
     disconnectedCallback() {
-      if (this.spyObserver) this.spyObserver.disconnect();
+      if (this.onScroll) window.removeEventListener('scroll', this.onScroll);
     }
 
     filter() {
@@ -86,14 +87,26 @@
     }
 
     spy() {
-      if (!this.groups.length || !this.links.length || !('IntersectionObserver' in window)) return;
-      const visible = new Map();
-      const observer = (this.spyObserver = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => visible.set(entry.target.id, entry.isIntersecting));
-        const current = this.groups.find((g) => !g.hidden && visible.get(g.id));
+      if (!this.groups.length || !this.links.length) return;
+      // a-diy.com .dd-faq: the first group link is active from the start; while scrolling, the active link is the
+      // last visible group whose top has passed 45% of the screen height.
+      const first = this.groups.find((g) => !g.hidden);
+      if (first) this.activate(first.id);
+      let ticking = false;
+      const update = () => {
+        ticking = false;
+        const line = window.innerHeight * 0.45;
+        let current = null;
+        this.groups.forEach((g) => {
+          if (!g.hidden && g.getBoundingClientRect().top <= line) current = g;
+        });
+        if (!current) current = this.groups.find((g) => !g.hidden);
         if (current) this.activate(current.id);
-      }, { rootMargin: `-${this.offset()}px 0px -55% 0px` }));
-      this.groups.forEach((group) => observer.observe(group));
+      };
+      this.onScroll = () => {
+        if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
+      };
+      window.addEventListener('scroll', this.onScroll, { passive: true });
     }
   }
 
