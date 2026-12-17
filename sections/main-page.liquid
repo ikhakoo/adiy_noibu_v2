@@ -11,16 +11,20 @@
 {% render 'section-css', file: 'section-content.css', section: section %}
 <script src="{{ 'adiy-rte.js' | asset_url }}" defer="defer"></script>
 {% render 'section-style', section: section %}
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    --policy-side: {{ section.settings.policy_side_padding }}px;
+    --policy-side-t: {{ section.settings.policy_side_padding_tablet }}px;
+    --policy-side-m: {{ section.settings.policy_side_padding_mobile }}px;
+  }
+{%- endstyle -%}
 
 {%- liquid
   assign title_tag = section.settings.heading_tag | default: 'h1'
   assign title_text = section.settings.heading | default: page.title
 -%}
 
-<div
-  class="adiy-page adiy-page--{{ section.settings.title_style }} scheme-{{ section.settings.color_scheme }}"
-  style="--policy-side: {{ section.settings.policy_side_padding }}px; --policy-side-m: {{ section.settings.policy_side_padding_mobile }}px;"
->
+<div class="adiy-page adiy-page--{{ section.settings.title_style }} scheme-{{ section.settings.color_scheme }}">
   <div class="adiy-page__inner">
     {%- comment -%} Home is added by the snippet; a '|' in the title would split the trail {%- endcomment -%}
     {%- capture bc_items -%}{{ page.title | replace: '|', '–' }}::{%- endcapture -%}
@@ -132,7 +136,18 @@
       "step": 2,
       "unit": "px",
       "label": "Side padding (desktop)",
-      "info": "Space left and right of the text inside the 1400px column, on screens 750px and wider. 0 matches the a-diy.com policy and plain pages (text 20px from the screen edge at 1440).",
+      "info": "Space left and right of the text inside the 1400px column, on screens 990px and wider. a-diy.com: 0 on plain pages, warranty and $250 deposit terms (text 20px from the screen edge at 1440); 70 on the privacy, refund, terms, shipping and accessibility pages (text column 1260).",
+      "default": 70
+    },
+    {
+      "type": "range",
+      "id": "policy_side_padding_tablet",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "label": "Side padding (tablet)",
+      "info": "Space left and right of the text on screens 750 to 989px wide. a-diy.com: 90 on plain pages, warranty and $250 deposit terms (text column 588 at 768); 28 on the privacy, refund, terms, shipping and accessibility pages.",
       "default": 70
     },
     {
@@ -143,7 +158,7 @@
       "step": 1,
       "unit": "px",
       "label": "Side padding (phone)",
-      "info": "Space left and right of the text on phones. 15 matches the a-diy.com policy and plain pages.",
+      "info": "Space left and right of the text on phones. a-diy.com: 15 on plain pages, warranty and $250 deposit terms; 28 on the privacy, refund, terms, shipping and accessibility pages.",
       "default": 28
     },
     {
