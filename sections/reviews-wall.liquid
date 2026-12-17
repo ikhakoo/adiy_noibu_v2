@@ -3,8 +3,10 @@
   layout masonry: 4 columns desktop / 1 phone, collapsed at `collapse_height` with a fade (I-40); grid: up to 6 cards.
   button_mode: link ("See More" to the Reviews page) | expand (opens the wall in place) | none.
   Cards: `review` metaobject entries from the `reviews` list setting; when the list is empty, the `reviews_handles` text
-  (comma-separated handles looked up with metaobjects.review[h], via snippets/metaobject-picks: Shopify leaves a picker value
-  written into template JSON by hand blank); when neither gives entries and "Use all reviews" is on, every review entry
+  (comma-separated handles, via snippets/metaobject-picks: Shopify leaves a picker value written into template JSON by
+  hand blank; each handle is matched by system.handle against the paginated metaobjects.review.values, never looked up
+  with metaobjects.review[h]: Shopify resolves only ~20 such lookups per page render); when neither gives entries and
+  "Use all reviews" is on, every review entry
   (metaobjects.review.values) is used. Filters: featured only, current product only.
   "Keep all reviews in the page HTML" (render_rest, default on): a collapsed masonry wall also outputs every other
   review after the maximum cards (SEO parity with the live wall, which server-rendered every review; the rest of the
@@ -30,7 +32,7 @@
 {%- liquid
   assign s = section.settings
   assign heading_tag = s.heading_tag | default: 'h2'
-  # Picker if it has entries, else the "Review handles" text (looked up one by one: Shopify leaves a picker written into
+  # Picker if it has entries, else the "Review handles" text (matched against the paginated entries: Shopify leaves a picker written into
   # template JSON by hand blank), else every review when "Use all reviews" is on. snippets/metaobject-picks decides.
   # (no `.size` on a metaobject_list setting: it is a drop on Shopify and `.size` is not reliable on it)
   assign by_handle = false
@@ -43,10 +45,18 @@
     assign source_list = s.reviews
     assign have_list = true
   elsif picks != blank
+    # No metaobjects.review[h] per handle: Shopify resolves only ~20 handle lookups per page render (a 103-handle
+    # list rendered 20 cards). One pass over the paginated entries builds a "|handle|" index; each card below picks its
+    # entry from the same paginated values by system.handle (plain loops, no lookups).
+    assign known_handles = '|'
+    for known_review in metaobjects.review.values
+      assign known_handles = known_handles | append: known_review.system.handle | append: '|'
+    endfor
     assign found = ''
     assign pick_handles = picks | split: ','
     for h in pick_handles
-      if metaobjects.review[h] != blank
+      assign h_key = '|' | append: h | append: '|'
+      if known_handles contains h_key
         assign found = found | append: ',' | append: h
       endif
     endfor
@@ -108,7 +118,9 @@
     <div class="reviews-wall__wall" data-wall>
       {%- for list_item in source_list -%}
         {%- if shown >= card_limit -%}{%- break -%}{%- endif -%}
-        {%- if by_handle -%}{%- assign review = metaobjects.review[list_item] -%}{%- else -%}{%- assign review = list_item -%}{%- endif -%}
+        {%- if by_handle -%}
+          {%- for cand in metaobjects.review.values -%}{%- if cand.system.handle == list_item -%}{%- assign review = cand -%}{%- break -%}{%- endif -%}{%- endfor -%}
+        {%- else -%}{%- assign review = list_item -%}{%- endif -%}
         {%- if s.filter == 'featured' and review.featured.value != true -%}{%- continue -%}{%- endif -%}
         {%- if s.filter == 'product' and product != blank and review.product.value.id != product.id -%}{%- continue -%}{%- endif -%}
         {%- assign shown = shown | plus: 1 -%}
@@ -157,7 +169,10 @@
           endif
         -%}
         {%- for rest_item in rest_source -%}
-          {%- if rest_by_handle -%}{%- assign review = metaobjects.review[rest_item] -%}{%- else -%}{%- assign review = rest_item -%}{%- endif -%}
+          {%- if rest_by_handle -%}
+            {%- comment -%}Same entry pick as the wall (no per-handle metaobjects.review[...] lookup).{%- endcomment -%}
+            {%- for cand in metaobjects.review.values -%}{%- if cand.system.handle == rest_item -%}{%- assign review = cand -%}{%- break -%}{%- endif -%}{%- endfor -%}
+          {%- else -%}{%- assign review = rest_item -%}{%- endif -%}
           {%- assign review_key = '|' | append: review.system.handle | append: '|' -%}
           {%- if shown_handles contains review_key -%}{%- continue -%}{%- endif -%}
           {%- if s.filter == 'featured' and review.featured.value != true -%}{%- continue -%}{%- endif -%}
