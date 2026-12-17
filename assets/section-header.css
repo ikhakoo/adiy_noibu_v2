@@ -3,8 +3,9 @@
   Bar, desktop menus + mega panel, phone drawer, floating chat pill.
   Values: measured on the live theme (a-diy.com) with Playwright at 1440/1280/1024/768/390/360 (computed styles,
   scroll timings), see qa/reports/live-header. Motion: specs/interactions.md I-01..I-05.
-  Colour mapping (palette tokens only): bar #194636 → --c-brand; bar edge #2b4f42 → --c-brand; home bar #292a29 →
-  --c-text; mega border rgba(0,0,0,.06) → --c-tint; mega image bg #f4f4f4 + drawer buttons #f5f5f5 → --c-surface;
+  Colour mapping (palette tokens only): bar #194636 → --c-brand; bar edge #2b4f42 → --c-green-line; home bar
+  #292a29 → --c-header-bg (home only on live; every other page is #194636); mega border rgba(0,0,0,.06) → --c-tint
+  (4%: no 6% token yet); mega image bg #f4f4f4 + drawer buttons #f5f5f5 → --c-surface;
   drawer dividers #eee → --c-surface; #000 titles/buttons → --c-ink; #121212/#1a1a1a/#222/#333 text → --c-text;
   #555 → --c-muted; chat pill gradient → --c-brand-soft, dot #b5cc18 → --c-brand.
   Live layout (Dawn header, logo middle-center):
@@ -57,7 +58,7 @@
   column-gap: 20px;
   min-height: 58px;
   padding: 5px 20px;
-  border: 2px solid var(--c-brand);
+  border: 2px solid var(--c-green-line);
   border-radius: 8px;
   background: var(--c-brand);
   color: var(--c-white);
@@ -463,12 +464,13 @@
 }
 
 /* ---------- Focus (contract: 2px brand ring; white on brand/ink) ---------- */
-/* bar items (live, Dawn header): a square 2px ring drawn 2px inside the item's box */
+/* bar items (live, Dawn header): a square 2px white ring at 50% drawn 2px inside the item's box, 2px white glow at 30% */
 .adiy-header__bar a:focus-visible,
 .adiy-header__bar button:focus-visible,
 .adiy-header__bar summary:focus-visible {
-  outline: 2px solid var(--c-white);
+  outline: 2px solid var(--c-focus-on-dark);
   outline-offset: -2px;
+  box-shadow: 0 0 2px var(--c-focus-glow-on-dark);
 }
 
 .adiy-mega__panel a:focus-visible,
@@ -485,9 +487,9 @@
 }
 
 /* ---------- Home look (every width, live): dark bar → brand once scrolled (.4s, on the bar's transition) ----------
-   live #292a29 → --c-text (nearest palette token) */
+   live #292a29 → --c-header-bg (home page only on live) */
 .adiy-header--home .adiy-header__bar {
-  background: var(--c-text);
+  background: var(--c-header-bg);
 }
 
 .adiy-scrolled .adiy-header--home .adiy-header__bar {

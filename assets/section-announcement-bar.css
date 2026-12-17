@@ -1,8 +1,8 @@
 /*
   section-announcement-bar.css — sections/announcement-bar.liquid (header-group + landing group).
   Values measured on the live theme (a-diy.com, custom-announcement-bar) at 1440/1280/1024/768/390/360.
-  Colours: palette tokens only. Light bar #ecebeb → --c-surface, its #000 text → --c-ink; dark bar #1e1e1e →
-  --c-text (nearest token); online dot #52c41a → --c-brand.
+  Colours (live palette tokens): light bar #ecebeb → --c-chip, its #000 text → --c-ink; home dark bar #1e1e1e →
+  --c-ann-bg; online dot #52c41a → --c-online. Focus: Dawn's ring on both bars (live), see the focus rule below.
   Live breakpoints: 1300 (12px text, 70px stars, 20px icons), 1100 (sale message hidden), 989 (10px text, 10px icon
   gap), 628 (10px gutters, 13px text, 60px stars, icons only).
   Behaviour (live): static, scrolls away with the page; the sticky header below it takes over (section-header.css).
@@ -26,7 +26,7 @@
   min-height: 41.4px; /* live: the phone avatar (9px offset + 22px + line box) sets 41.4px; 10 + 41.4 + 10 + 58 = 119.4 */
   padding: 0 20px;
   border-radius: 8px;
-  background: var(--c-surface);
+  background: var(--c-chip);
   color: var(--c-ink);
   font-size: 14px;
   line-height: 25.2px;
@@ -35,7 +35,12 @@
   white-space: nowrap;
 }
 
-.adiy-ann--home .adiy-ann__bar,
+.adiy-ann--home .adiy-ann__bar {
+  background: var(--c-ann-bg);
+  color: var(--c-white);
+}
+
+/* landing top bar (not used on live a-diy.com today): keeps its earlier near-black */
 .adiy-ann--landing .adiy-ann__bar {
   background: var(--c-text);
   color: var(--c-white);
@@ -136,18 +141,17 @@ button.adiy-ann__chat {
   height: 11px;
   border: 2px solid var(--c-white);
   border-radius: 50%;
-  background: var(--c-brand);
+  background: var(--c-online);
 }
 
+/* live (Dawn, light and dark bar alike): outline 2px text at 50%, 3px out, white halo + soft glow, square corners */
 .adiy-ann a:focus-visible,
 .adiy-ann button:focus-visible {
-  outline: 2px solid var(--c-brand);
-  outline-offset: 3px; /* live (Dawn): 3px out */
-  border-radius: 4px;
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  box-shadow: var(--focus-shadow);
 }
 
-.adiy-ann--home a:focus-visible,
-.adiy-ann--home button:focus-visible,
 .adiy-ann--landing a:focus-visible,
 .adiy-ann--landing button:focus-visible {
   outline-color: var(--c-white);
