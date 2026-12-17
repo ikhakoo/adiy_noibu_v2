@@ -68,6 +68,11 @@ Other endpoints: `/assets/<f>` (theme assets; `x.css.liquid` is rendered), `/__p
   References are `gid://REF/<type|Page|Product|Collection|ProductVariant|Article>/<handle or id>` and resolve lazily, so entries can
   point at each other (deck_size_page `twin`). `metafield.type` is set, so `answer.type contains 'rich_text'` works.
 - `metaobjects.<type>.<handle>`, `metaobjects[type][handle]`, `metaobjects.<type>.values` (+ `values_count`), `entry.system.handle/type/id`.
+- `SHOPIFY_STRICT_METAOBJECT_SETTINGS=1` (env, opt-in; e.g. `SHOPIFY_STRICT_METAOBJECT_SETTINGS=1 node serve.mjs --theme … --port 9742`):
+  `metaobject` / `metaobject_list` setting values written in template JSON (`"faq_category.faq-tab-about"`, `"gid://shopify/Metaobject/…"`)
+  render blank (null / empty list), as on Shopify, which resolves such pickers only when they were saved through the theme editor.
+  Dynamic sources (`"{{ page.metafields.… }}"`) and `metaobjects.<type>[handle]` lookups keep working. Off by default, the preview
+  resolves hand-written picker values (convenient, but it hid that Shopify shows them blank); use it to check a theme's fallbacks.
 - Images: every image is a flat `#d9d9d9` SVG = the wireframe's photo placeholder (`qa/wf-html.mjs` serves each `/_blob/` photo as
   grey 217), at the real aspect ratio where known (live product images, `fixtures/live/images.json` for theme `shopify://shop_images/…`
   files, live hero/use-case/crosslink images on size pages). Empty primary photo settings (`image`, `image_1`, `*_image`, or any picker

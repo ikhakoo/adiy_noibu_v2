@@ -7,6 +7,7 @@ import { Theme, readJson, preprocess } from './theme.mjs';
 import { ColorDrop, FontDrop, ImageDrop, MetafieldDrop, fillImages } from './drops.mjs';
 import { shopifyFilters, toJson, handleize } from './filters.mjs';
 import { loadFixtures, buildGlobals, FIXTURES } from './data.mjs';
+const strictMetaobjectSettings = () => process.env.SHOPIFY_STRICT_METAOBJECT_SETTINGS === '1';
 
 const require = createRequire(import.meta.url);
 const FONTSOURCE_DIRS = ['/home/user/wireframe/tools/node_modules/@fontsource', path.resolve(path.dirname(new URL(import.meta.url).pathname), '../node_modules/@fontsource')];
@@ -124,8 +125,11 @@ export class PreviewEngine {
       case 'blog': return v ? G.blogsMap[v] ?? null : null;
       case 'article': return v ? G.articles.find(a => a.handle === String(v).split('/').pop()) ?? null : null;
       case 'article_list': return (v || []).map(h => G.articles.find(a => a.handle === String(h).split('/').pop())).filter(Boolean);
-      case 'metaobject': return v ? G.metaobjects[String(v).split('.')[0]]?.[String(v).split('.').pop()] ?? null : null;
-      case 'metaobject_list': return (v || []).map(x => G.metaobjects[String(x).split('.')[0]]?.[String(x).split('.').pop()]).filter(Boolean);
+      // Shopify resolves metaobject(_list) values only when saved through the theme editor: values written into template JSON
+      // by hand ("type.handle" or "gid://shopify/Metaobject/N") render blank there. SHOPIFY_STRICT_METAOBJECT_SETTINGS=1 does the same here
+      // (dynamic sources "{{ … }}" above and metaobjects.<type>[handle] lookups keep working).
+      case 'metaobject': if (strictMetaobjectSettings()) return null; return v ? G.metaobjects[String(v).split('.')[0]]?.[String(v).split('.').pop()] ?? null : null;
+      case 'metaobject_list': if (strictMetaobjectSettings()) return []; return (v || []).map(x => G.metaobjects[String(x).split('.')[0]]?.[String(x).split('.').pop()]).filter(Boolean);
       case 'number': case 'range': return v === '' || v == null ? null : Number(v);
       case 'checkbox': return !!v;
       case 'liquid': return v ? await this.renderString(v, ctx) : '';
