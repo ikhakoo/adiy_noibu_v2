@@ -2,7 +2,7 @@
   breadcrumbs: visible breadcrumb trail + matching BreadcrumbList JSON-LD (one source, so they never differ).
   Used by: sections hero-split and image-banner (breadcrumb blocks; location trail from snippets/location-crumbs),
   main-blog, main-article, main-page (policy and page templates, decision 8.11).
-  Depends on: snippets/json-ld-breadcrumbs, snippets/icon (chevron-right), base.css (.breadcrumbs), locales adiy.breadcrumbs.*.
+  Depends on: snippets/json-ld-breadcrumbs, snippets/icon (chevron-right), base.css (.breadcrumbs), assets/component-breadcrumbs.css (tones), locales adiy.breadcrumbs.*.
 
   Accepts:
   - items {string} CANONICAL: entries separated by '||', each 'Label::URL', e.g.
@@ -12,6 +12,10 @@
     page: its URL may be omitted (canonical_url is used) and it renders as text with aria-current="page".
     Example: 'Deck Builders Near Me|/pages/deck-builders-near-me::New York'
   - class {string} extra classes
+  - tone {string} optional live a-diy.com colour set: 'seo' (State hero), 'seo-light' (City hero on dark green),
+    'directory' (Deck Builders Near Me hero); 'none' keeps the base.css colours. Blank: chosen from the page template
+    (page.state-seo -> seo, page.city-seo -> seo-light, page.deck-builders-near-me -> directory), else none.
+    The tone adds class breadcrumbs--<tone> and loads assets/component-breadcrumbs.css.
   - schema {boolean} default true; false skips the JSON-LD (if the template already emits it)
 
   Usage:
@@ -54,8 +58,26 @@
   endif
 -%}
 {%- if crumb_source != blank -%}
-  {%- assign crumb_list = crumb_source | split: '::' -%}
-  <nav class="breadcrumbs {{ class }}" aria-label="{{ 'adiy.breadcrumbs.label' | t }}">
+  {%- liquid
+    assign crumb_list = crumb_source | split: '::'
+    assign crumb_tone = tone
+    if crumb_tone == blank and template.name == 'page'
+      case template.suffix
+        when 'state-seo'
+          assign crumb_tone = 'seo'
+        when 'city-seo'
+          assign crumb_tone = 'seo-light'
+        when 'deck-builders-near-me'
+          assign crumb_tone = 'directory'
+      endcase
+    endif
+    assign crumb_tone_class = ''
+    if crumb_tone != blank and crumb_tone != 'none'
+      assign crumb_tone_class = ' breadcrumbs--' | append: crumb_tone
+    endif
+  -%}
+  {%- if crumb_tone_class != blank -%}{{ 'component-breadcrumbs.css' | asset_url | stylesheet_tag }}{%- endif -%}
+  <nav class="breadcrumbs{{ crumb_tone_class }} {{ class }}" aria-label="{{ 'adiy.breadcrumbs.label' | t }}">
     <ol class="breadcrumbs__list">
       <li class="breadcrumbs__item">
         <a class="breadcrumbs__link" href="{{ routes.root_url }}">{{ 'adiy.breadcrumbs.home' | t }}</a>
