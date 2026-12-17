@@ -7,7 +7,8 @@
     state_seo.permits_heading / permits_lead (rt) / permits_body (rt) / permits_callout / permits_card_heading /
     permits_questions (rt, one per line) / permits_city_heading / permits_city_text (rt).
     Plus (live, read directly) state_seo.permits_official_url / permits_official_label / permits_reviewed_date
-    as a source line under the callout. Shown when lead or body has text. Layout: copy + callout | framed diagram figure; questions card (surface,
+    as a source line under the callout, only when "Show official source and review date" is on (off by default: live
+    a-diy.com has no such line). Shown when lead or body has text. Layout: copy + callout | framed diagram figure; questions card (surface,
     2-col list) + optional brand card (city exception, e.g. "New York City") when its heading is filled.
 
   layout = city (page.city-seo `permits`): read in Liquid from page.metafields.city_seo (live keys):
@@ -110,7 +111,7 @@
             {%- if section.settings.callout != blank -%}
               <p class="lp-note">{%- render 'icon', name: 'info', size: 26 -%}<span>{{ section.settings.callout | escape }}</span></p>
             {%- endif -%}
-            {%- if lp_off_url != blank or lp_reviewed != blank -%}
+            {%- if section.settings.show_source and lp_off_url != blank or section.settings.show_source and lp_reviewed != blank -%}
               <p class="lp__source">
                 {%- if lp_off_url != blank -%}
                   {%- if section.settings.official_label != blank -%}<span>{{ section.settings.official_label | escape }} </span>{%- endif -%}
@@ -352,8 +353,9 @@
     { "type": "text", "id": "callout", "visible_if": "{{ section.settings.layout == 'state' }}", "label": "Callout", "info": "Bind to State SEO · Permits callout. Mint note under the body; empty hides it." },
     { "type": "image_picker", "id": "image", "visible_if": "{{ section.settings.layout == 'state' }}", "label": "Diagram image", "info": "Framed figure to the right (607 × 406, contained). Empty hides the figure." },
     { "type": "text", "id": "image_alt", "visible_if": "{{ section.settings.layout == 'state' }}", "label": "Diagram alt text", "default": "Exploded engineering diagram of an A-DIY deck kit showing decking, joists, beams and footings", "info": "Describes the diagram for screen readers." },
-    { "type": "text", "id": "official_label", "visible_if": "{{ section.settings.layout == 'state' }}", "label": "Official source label", "default": "Official source:", "info": "State layout: before the link from the page metafield state_seo.permits_official_url / _label. Hidden without a URL." },
-    { "type": "text", "id": "reviewed_label", "visible_if": "{{ section.settings.layout == 'state' }}", "label": "Reviewed date text", "default": "Last reviewed [date]", "info": "State layout: [date] = page metafield state_seo.permits_reviewed_date. Empty hides it." },
+    { "type": "checkbox", "id": "show_source", "visible_if": "{{ section.settings.layout == 'state' }}", "label": "Show official source and review date", "default": false, "info": "State layout: line under the callout with the state_seo.permits_official_url link and permits_reviewed_date. Off matches a-diy.com, which has no such line." },
+    { "type": "text", "id": "official_label", "visible_if": "{{ section.settings.layout == 'state' and section.settings.show_source }}", "label": "Official source label", "default": "Official source:", "info": "State layout: before the link from the page metafield state_seo.permits_official_url / _label. Hidden without a URL." },
+    { "type": "text", "id": "reviewed_label", "visible_if": "{{ section.settings.layout == 'state' and section.settings.show_source }}", "label": "Reviewed date text", "default": "Last reviewed [date]", "info": "State layout: [date] = page metafield state_seo.permits_reviewed_date. Empty hides it." },
     { "type": "text", "id": "card_heading", "visible_if": "{{ section.settings.layout == 'state' }}", "label": "Questions card heading", "default": "Questions to Ask the Building Department", "info": "Bind to State SEO · Permits card heading." },
     { "type": "richtext", "id": "questions", "visible_if": "{{ section.settings.layout == 'state' }}", "label": "Questions (one per line)", "default": "<p>Does the proposed deck require a permit?<br>Is zoning approval, a site plan or a survey required?<br>What setbacks apply?<br>Are stamped plans required?<br>What footing information must be submitted?<br>What inspections are required?<br>Are stairs or railings required at the proposed height?<br>Can the homeowner perform the work?</p>", "info": "Bind to State SEO · Permits questions. One question per line." },
     { "type": "text", "id": "city_heading", "visible_if": "{{ section.settings.layout == 'state' }}", "label": "City card heading", "info": "Bind to State SEO · Permits city heading (e.g. a city with its own code). Empty hides the green card." },

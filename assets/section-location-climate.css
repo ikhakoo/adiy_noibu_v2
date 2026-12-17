@@ -1,18 +1,18 @@
 /*
   section-location-climate.css — #41 location-climate (page.city-seo `climate`).
   Values: specs/css-content.md "#41 location-climate". Colour collapse: #194636 → brand (scheme-brand),
-  tan #c4a484 (icon boxes, stat values, months, dots) → brand-soft on brand / brand on white, #3a6958 → brand,
+  tan #c4a484 (card icon boxes, stat icons and values: --lcl-tan, live a-diy.com value; months, dots) → brand on white, #3a6958 → brand,
   #20221d → text, #4f453f → muted, #d2c4bc lines → line. White transparencies → --c-muted-on-brand / --c-line-on-dark / --c-tint-on-dark.
 */
-.lcl { color: var(--c-white); }
+.lcl { --lcl-tan: #c4a484; color: var(--c-white); }
 .lcl__inner { width: min(1360px, 100% - 80px); margin: 0 auto; }
 .lcl__placeholder { margin: 0; padding: 18px 22px; border: 1px dashed var(--c-line-on-dark); border-radius: 12px; text-align: center; font-size: 15px; }
 
-.lcl__head { display: grid; gap: 18px; max-width: 1100px; margin: 0 auto 56px; text-align: center; }
+.lcl__head { display: grid; gap: 18px; max-width: 1100px; margin: 0 auto max(32px, 3.2vw); text-align: center; }
 .lcl__title { margin: 0; font-size: 40px; line-height: 48px; font-weight: 700; color: var(--c-white); }
 .lcl__text { margin: 0; font-size: 18px; line-height: 27.9px; letter-spacing: .6px; color: var(--c-muted-on-brand); }
 
-.lcl__split { display: grid; grid-template-columns: 700fr 620fr; gap: 40px; }
+.lcl__split { display: grid; grid-template-columns: 700px minmax(0, 1fr); gap: 40px; }
 .lcl__split--single { grid-template-columns: 1fr; }
 .lcl__media { position: relative; display: flex; align-items: flex-end; min-height: 320px; padding: 28px; overflow: hidden; border-radius: 28px; background: var(--c-tint-on-dark); }
 .lcl__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -20,18 +20,18 @@
 .lcl__chip svg { flex-shrink: 0; color: var(--c-brand-soft); }
 .lcl__cards { display: grid; gap: 16px; }
 .lcl-card { display: flex; gap: 20px; padding: 22px 26px; border: 1px solid var(--c-line-on-dark); border-radius: 20px; background: var(--c-tint-on-dark); }
-.lcl-card__icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 48px; border-radius: 12px; background: var(--c-brand-soft); color: var(--c-brand); }
+.lcl-card__icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 48px; height: 48px; border-radius: 12px; background: var(--lcl-tan); color: var(--c-white); }
 .lcl-card__title { margin: 0; font-size: 22px; line-height: 28.6px; font-weight: 500; color: var(--c-white); }
 .lcl-card__text { margin: 6px 0 0; font-size: 16px; line-height: 24px; letter-spacing: .6px; color: var(--c-muted-on-brand); }
 
 .lcl-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 40px 0 0; padding: 8px; border: 1px solid var(--c-line-on-dark); border-radius: 22px; background: var(--c-tint-on-dark); }
 .lcl-stat { display: grid; align-content: start; gap: 6px; padding: 24px 30px; }
 .lcl-stat + .lcl-stat { border-left: 1px solid var(--c-line-on-dark); }
-.lcl-stat__value { display: flex; align-items: center; gap: 10px; color: var(--c-brand-soft); }
-.lcl-stat__value strong { font-size: 40px; line-height: 48px; font-weight: 600; letter-spacing: .6px; white-space: nowrap; }
+.lcl-stat__value { display: flex; align-items: center; gap: 10px; color: var(--lcl-tan); }
+.lcl-stat__value strong { font-size: max(28px, 2.4vw); line-height: 1.2; font-weight: 600; letter-spacing: .6px; }
 .lcl-stat__label { margin: 0; font-size: 15px; line-height: 21px; letter-spacing: .6px; color: var(--c-muted-on-brand); }
 
-.lcl-season { display: grid; grid-template-columns: 520fr 840fr; margin-top: 40px; overflow: hidden; border-radius: 28px; background: var(--c-white); color: var(--c-muted); }
+.lcl-season { display: grid; grid-template-columns: 520px minmax(0, 1fr); margin-top: 40px; overflow: hidden; border-radius: 28px; background: var(--c-white); color: var(--c-muted); }
 .lcl-season--no-media { grid-template-columns: 1fr; }
 .lcl-season__media { position: relative; min-height: 300px; background: var(--c-surface); }
 .lcl-season__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -50,6 +50,16 @@
 .lcl-season__btn { flex-shrink: 0; }
 .lcl-season__note { margin: 0; font-size: 14px; line-height: 20.3px; letter-spacing: .6px; }
 
+/* Tablet and small desktop (live a-diy.com stacks this section up to 1200 px): photo, cards, 4 stats in a row, season card stacked. */
+@media screen and (max-width: 1200px) {
+  .lcl__split, .lcl-season { grid-template-columns: minmax(0, 1fr); }
+  .lcl__media { min-height: 480px; }
+  .lcl-season__media { min-height: 420px; }
+}
+@media screen and (min-width: 750px) and (max-width: 989px) {
+  .lcl__inner { width: calc(100% - 48px); }
+}
+
 @media screen and (max-width: 749px) {
   .lcl__inner { width: calc(100% - 40px); }
   .lcl__head { gap: 14px; margin-bottom: 28px; text-align: left; }
@@ -60,13 +70,14 @@
   .lcl-card { gap: 14px; padding: 18px; }
   .lcl-card__title { font-size: 18px; line-height: 23.4px; }
   .lcl-card__text { font-size: 14px; line-height: 21px; }
-  .lcl-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lcl-stat { min-width: 0; padding: 18px 12px; }
-  .lcl-stat__value { flex-wrap: wrap; gap: 6px; }
+  .lcl-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 28px; padding: 6px; }
+  .lcl-stat { min-width: 0; padding: 14px; }
+  .lcl-stat__value svg { width: 22px; height: 22px; }
+  .lcl-stat__label { font-size: 12px; line-height: 16.8px; }
   .lcl-stat + .lcl-stat { border-left: 0; }
   .lcl-stat:nth-child(even) { border-left: 1px solid var(--c-line-on-dark); }
   .lcl-stat:nth-child(n + 3) { border-top: 1px solid var(--c-line-on-dark); }
-  .lcl-stat__value strong { font-size: 24px; line-height: 28.8px; white-space: normal; }
+  .lcl-stat__value strong { font-size: 28px; line-height: 33.6px; }
   .lcl-season { grid-template-columns: 1fr; border-radius: 20px; }
   .lcl-season__media { min-height: 220px; }
   .lcl-season__body { padding: 24px 20px; }

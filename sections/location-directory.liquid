@@ -28,6 +28,17 @@
   for o in ld_off
     assign ld_off_key = ld_off_key | append: o | strip | handle | append: '|'
   endfor
+  # States with city guides: comma list of abbreviations or names; blank = every state that has cities.
+  assign ld_panel_list = section.settings.city_guide_states | downcase | split: ','
+  assign ld_panel_key = '|'
+  for o in ld_panel_list
+    assign o_key = o | strip
+    if o_key.size == 2
+      assign ld_panel_key = ld_panel_key | append: o_key | append: '|'
+    elsif o_key != blank
+      assign ld_panel_key = ld_panel_key | append: o_key | handle | append: '|'
+    endif
+  endfor
   assign ld_total = 0
   assign ld_index = ''
   assign ld_itemlist = ''
@@ -100,6 +111,15 @@
             assign ld_city_count = ld_cities.size | default: 0
             if ld_city_count > 0
               assign ld_kind = 'cities'
+              # City guides (pill, teaser, panel) only for the states listed in "States with city guides"
+              # (live a-diy.com: NJ, NY, PA, IL, OH); other states keep their cities in the search index only.
+              if ld_panel_key != '|'
+                assign ld_abbr_key = '|' | append: ld_abbr | downcase | append: '|'
+                assign ld_name_key = '|' | append: ld_handle | append: '|'
+                unless ld_panel_key contains ld_abbr_key or ld_panel_key contains ld_name_key
+                  assign ld_kind = 'guide'
+                endunless
+              endif
             endif
             if ld_entry.delivery_available.value == false
               assign ld_kind = 'off'
@@ -116,6 +136,8 @@
           assign ld_city_json = ''
           if ld_kind == 'cities'
             assign ld_region_cities = ld_region_cities | plus: 1
+          endif
+          if ld_city_count > 0 and ld_kind != 'off'
             for c in ld_cities
               assign c_name = c.name.value | default: c.title.value
               assign c_url = c.page.value.url
@@ -228,7 +250,13 @@
         </li>
       {%- endfor -%}
     {%- endcapture -%}
-    {%- assign ld_count_label = section.settings.region_count_label | replace: '[count]', ld_region_count | replace: '[cities]', ld_region_cities -%}
+    {%- liquid
+      assign ld_count_label = section.settings.region_count_label
+      if ld_region_cities == 0 and section.settings.region_count_label_none != blank
+        assign ld_count_label = section.settings.region_count_label_none
+      endif
+      assign ld_count_label = ld_count_label | replace: '[count]', ld_region_count | replace: '[cities]', ld_region_cities
+    -%}
     <div class="ld-region" data-ld-region="{{ ld_region_key }}" data-count="{{ ld_region_count }}">
       <div class="ld-region__head">
         <{{ ld_sub_tag }} class="ld-region__title" id="{{ section.id }}-{{ ld_region_key }}">{{ ld_region_name | escape }}</{{ ld_sub_tag }}>
@@ -322,6 +350,8 @@
     { "type": "text", "id": "all_label", "label": "All tab label", "default": "All [count]", "info": "First tab. [count] = number of state tiles." },
     { "type": "text", "id": "region_tab_label", "label": "Region tab label", "default": "[region] · [count]", "info": "One tab per region. [region] = name, [count] = its states." },
     { "type": "text", "id": "region_count_label", "label": "Region count line", "default": "[count] states · [cities] with city guides", "info": "Shown next to each region heading. [cities] = states with city guides." },
+    { "type": "text", "id": "region_count_label_none", "label": "Region count line (no city guides)", "default": "[count] states", "info": "Used instead for a region where no state has city guides, as on a-diy.com. Blank = always use the line above." },
+    { "type": "text", "id": "city_guide_states", "label": "States with city guides", "default": "NJ, NY, PA, IL, OH", "info": "Comma list of state abbreviations or names that get the city-count pill, teaser and city panel (a-diy.com lists these five). Other states show the state guide line; their cities stay searchable. Blank = every state with cities in its City SEO state entry." },
     { "type": "checkbox", "id": "show_toggle", "label": "Show the city-guides toggle", "default": true, "info": "Switch that hides states without city guides." },
     { "type": "text", "id": "toggle_label", "visible_if": "{{ section.settings.show_toggle }}", "label": "Toggle label", "default": "Only states with city guides", "info": "Text next to the switch." },
     { "type": "text", "id": "guide_label", "label": "State guide line", "default": "Open state guide", "info": "Second line of a tile for a state without city guides." },

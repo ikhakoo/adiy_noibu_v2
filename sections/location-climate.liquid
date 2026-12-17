@@ -31,7 +31,8 @@
   if cl_intro != blank or cl_cards.size > 0 or cl_stats.size > 0
     assign cl_show = true
   endif
-  assign cl_icons = ',arrow,chevron,close,menu,cart,search,play,pause,star,check,plus,minus,phone,mail,chat,truck,shield,tool,map-pin,lock,user,info,alert,'
+  # Theme icons (snippets/icon) usable as a fallback for climate icon keys not in cl_icon_map (e.g. home).
+  assign cl_icons = ',arrow,chevron,close,menu,cart,search,play,pause,star,check,plus,minus,phone,mail,chat,truck,shield,tool,map-pin,lock,user,info,alert,home,layers,snowflake,thermometer,droplet,calendar,clock,sparkle,terrain,'
   assign cl_tag = section.settings.heading_tag | default: 'h2'
   if cl_tag == 'h2'
     assign cl_sub = 'h3'
@@ -40,6 +41,23 @@
   endif
 -%}
 
+{%- comment -%}
+  Climate icons: the SVG paths a-diy.com draws for the city_seo climate icon keys (24 × 24, stroke 1.8), as key::paths
+  pairs separated by ||. Keys not listed here fall back to a theme icon of the same name (snippets/icon), else no icon.
+{%- endcomment -%}
+{%- capture cl_icon_map -%}
+snow::<path d="M2 12h20M12 2v20M20 16l-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/>||
+thermo::<path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>||
+drop::<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>||
+sun::<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>||
+layers::<path d="m12 2 10 5-10 5L2 7l10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>||
+map-pin::<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>||
+cloud-snow::<path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M8 15h.01M8 19h.01M12 17h.01M12 21h.01M16 15h.01M16 19h.01"/>||
+snowflake::<path d="m10 20-1.25-2.5L6 18M10 4 8.75 6.5 6 6M14 20l1.25-2.5L18 18M14 4l1.25 2.5L18 6M17 21l-3-6h-4M17 3l-3 6 1.5 3M2 12h6.5L10 9M20 10l-1.5 2 1.5 2M22 12h-6.5L14 15M4 10l1.5 2L4 14M7 21l3-6-1.5-3M7 3l3 6h4"/>||
+weight::<circle cx="12" cy="5" r="3"/><path d="M6.5 8a2 2 0 0 0-1.9 1.5L2.1 18.5A2 2 0 0 0 4 21h16a2 2 0 0 0 1.9-2.5l-2.5-9A2 2 0 0 0 17.5 8Z"/>||
+calendar::<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+{%- endcapture -%}
+{%- assign cl_icon_map = cl_icon_map | strip_newlines | split: '||' -%}
 {%- if cl_show or request.design_mode -%}
   {% render 'section-css', file: 'section-location-climate.css', section: section %}
   {%- render 'section-style', section: section -%}
@@ -69,11 +87,22 @@
               <div class="lcl__cards">
                 {%- for c in cl_cards limit: 4 -%}
                   {%- liquid
-                    assign ic = 'info'
-                    assign ic_key = ',' | append: c.icon | append: ','
-                    if c.icon != blank and cl_icons contains ic_key
-                      assign ic = c.icon
-                    endif
+                    capture c_icon
+                      assign ic_paths = ''
+                      for e in cl_icon_map
+                        assign kv = e | split: '::'
+                        if kv[0] == c.icon
+                          assign ic_paths = kv[1]
+                          break
+                        endif
+                      endfor
+                      assign ic_key = ',' | append: c.icon | append: ','
+                      if ic_paths != blank
+                        echo '<svg class="icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' | append: ic_paths | append: '</svg>'
+                      elsif c.icon != blank and cl_icons contains ic_key
+                        render 'icon', name: c.icon, size: 26
+                      endif
+                    endcapture
                     capture c_title
                       render 'token-replace', text: c.title, state: loc[0], city: loc[1], abbr: loc[2]
                     endcapture
@@ -82,7 +111,7 @@
                     endcapture
                   -%}
                   <div class="lcl-card">
-                    <span class="lcl-card__icon">{%- render 'icon', name: ic, size: 26 -%}</span>
+                    {%- if c_icon != blank -%}<span class="lcl-card__icon">{{ c_icon }}</span>{%- endif -%}
                     <div>
                       <{{ cl_sub }} class="lcl-card__title">{{ c_title | escape }}</{{ cl_sub }}>
                       <p class="lcl-card__text">{{ c_text | escape }}</p>
@@ -98,17 +127,28 @@
           <dl class="lcl-stats">
             {%- for s in cl_stats limit: 4 -%}
               {%- liquid
-                assign ic = 'info'
-                assign ic_key = ',' | append: s.icon | append: ','
-                if s.icon != blank and cl_icons contains ic_key
-                  assign ic = s.icon
-                endif
+                capture s_icon
+                      assign ic_paths = ''
+                      for e in cl_icon_map
+                        assign kv = e | split: '::'
+                        if kv[0] == s.icon
+                          assign ic_paths = kv[1]
+                          break
+                        endif
+                      endfor
+                      assign ic_key = ',' | append: s.icon | append: ','
+                      if ic_paths != blank
+                        echo '<svg class="icon" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' | append: ic_paths | append: '</svg>'
+                      elsif s.icon != blank and cl_icons contains ic_key
+                        render 'icon', name: s.icon, size: 30
+                      endif
+                    endcapture
                 capture s_label
                   render 'token-replace', text: s.label, state: loc[0], city: loc[1], abbr: loc[2]
                 endcapture
               -%}
               <div class="lcl-stat">
-                <dt class="lcl-stat__value">{%- render 'icon', name: ic, size: 30 -%}<strong>{{ s.value | escape }}</strong></dt>
+                <dt class="lcl-stat__value">{{- s_icon -}}<strong>{{ s.value | escape }}</strong></dt>
                 <dd class="lcl-stat__label">{{ s_label | escape }}</dd>
               </div>
             {%- endfor -%}
