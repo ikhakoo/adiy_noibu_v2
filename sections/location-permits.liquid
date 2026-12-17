@@ -43,6 +43,9 @@
       assign lp_sub2 = 'h5'
   endcase
   assign lp_show = false
+  # A button link equal to the chat link (Theme settings, default #chat) renders a <button data-chat> that opens the
+  # chat in place, like a-diy.com's "Talk to a Specialist" / "Ask About Permit Diagrams" (not a link).
+  assign lp_chat = settings.chat_selector | default: '#chat'
   assign lp_icons = ',arrow,chevron,close,menu,cart,search,play,pause,star,check,plus,minus,phone,mail,chat,truck,shield,tool,map-pin,lock,user,info,alert,'
 
   if lp_layout == 'city'
@@ -93,7 +96,7 @@
   {% render 'section-css', file: 'section-location-permits.css', section: section %}
   {%- render 'section-style', section: section -%}
 
-  <div class="section lp lp--{{ lp_layout }} scheme-{{ section.settings.color_scheme }}"{% if section.settings.anchor_id != blank %} id="{{ section.settings.anchor_id | handle }}"{% endif %}>
+  <div class="section lp {% if section.settings.padding_fluid %}is-pad-fluid {% endif %}lp--{{ lp_layout }} scheme-{{ section.settings.color_scheme }}"{% if section.settings.anchor_id != blank %} id="{{ section.settings.anchor_id | handle }}"{% endif %}>
     <div class="lp__inner">
       {%- capture lp_heading -%}{%- render 'token-replace', text: lp_heading_src, state: loc[0], city: loc[1], abbr: loc[2] -%}{%- endcapture -%}
 
@@ -109,7 +112,7 @@
             {%- if lp_lead != blank -%}<div class="lp__lead">{{ lp_lead_html }}</div>{%- endif -%}
             {%- if lp_body != blank -%}<div class="lp__body">{{ section.settings.body }}</div>{%- endif -%}
             {%- if section.settings.callout != blank -%}
-              <p class="lp-note">{%- render 'icon', name: 'info', size: 26 -%}<span>{{ section.settings.callout | escape }}</span></p>
+              <p class="lp-note"><svg class="lp-dot" width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="12" fill="currentColor"/><circle class="lp-dot__mark" cx="12" cy="7.2" r="1.4"/><rect class="lp-dot__mark" x="10.9" y="10.2" width="2.2" height="8" rx="1.1"/></svg><span>{{ section.settings.callout | escape }}</span></p>
             {%- endif -%}
             {%- if section.settings.show_source and lp_off_url != blank or section.settings.show_source and lp_reviewed != blank -%}
               <p class="lp__source">
@@ -136,19 +139,19 @@
         <div class="lp__cards{% if section.settings.city_heading == blank %} lp__cards--single{% endif %}">
           <div class="lp-qcard">
             <div class="lp-qcard__head">
-              <span class="lp-icon">{%- render 'icon', name: 'search', size: 22 -%}</span>
+              <span class="lp-icon lp-icon--glyph"><svg width="44" height="44" viewBox="0 0 52 52" fill="none" aria-hidden="true" focusable="false"><rect x="16" y="17.5" width="20" height="3" rx="1.5" fill="currentColor"/><rect x="16" y="24.5" width="20" height="3" rx="1.5" fill="currentColor"/><rect x="19" y="31.5" width="14" height="3" rx="1.5" fill="currentColor"/></svg></span>
               {%- if section.settings.card_heading != blank -%}<{{ lp_sub }} class="lp__h3">{{ section.settings.card_heading | escape }}</{{ lp_sub }}>{%- endif -%}
             </div>
             <ul class="lp-qlist" role="list">
               {%- for q in lp_qs -%}
                 {%- assign qq = q | strip -%}
-                {%- if qq != blank -%}<li class="lp-qlist__item">{%- render 'icon', name: 'check', size: 22 -%}<span>{{ qq }}</span></li>{%- endif -%}
+                {%- if qq != blank -%}<li class="lp-qlist__item"><svg class="lp-dot" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="12" fill="currentColor"/><path class="lp-dot__tick" d="m7.5 12.2 2.9 2.9 6.1-6.2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>{{ qq }}</span></li>{%- endif -%}
               {%- endfor -%}
             </ul>
           </div>
           {%- if section.settings.city_heading != blank -%}
             <div class="lp-ccard">
-              <span class="lp-icon lp-icon--on-brand">{%- render 'icon', name: 'shield', size: 22 -%}</span>
+              <span class="lp-icon lp-icon--on-brand lp-icon--glyph"><svg width="44" height="44" viewBox="0 0 52 52" fill="none" aria-hidden="true" focusable="false"><rect x="10" y="27" width="5" height="12" rx="1" fill="currentColor"/><rect x="19" y="17" width="5" height="22" rx="1" fill="currentColor"/><rect x="28" y="23" width="5" height="16" rx="1" fill="currentColor"/><rect x="37" y="13" width="5" height="26" rx="1" fill="currentColor"/></svg></span>
               <{{ lp_sub }} class="lp__h3">{{ section.settings.city_heading | escape }}</{{ lp_sub }}>
               <span class="lp-ccard__rule" aria-hidden="true"></span>
               <div class="lp-ccard__text">{{ section.settings.city_text }}</div>
@@ -287,7 +290,15 @@
                   <strong class="lp-specialist__title">{{ lp_spec.settings.title | escape }}</strong>
                   <p class="lp-specialist__text">{{ lp_spec.settings.text | escape }}</p>
                 </div>
-                {%- render 'button', label: lp_spec.settings.button_label, link: lp_spec.settings.link, style: 'primary', class: 'lp-specialist__btn' -%}
+                {%- liquid
+                  assign lp_link = lp_spec.settings.link
+                  assign lp_attrs = ''
+                  if lp_link == lp_chat
+                    assign lp_link = ''
+                    assign lp_attrs = 'data-chat'
+                  endif
+                  render 'button', label: lp_spec.settings.button_label, link: lp_link, attrs: lp_attrs, style: 'primary', class: 'lp-specialist__btn'
+                -%}
               </div>
             {%- endif -%}
           </div>
@@ -317,7 +328,15 @@
               </div>
               <{{ lp_sub }} class="lp__h3">{{ lp_diag.settings.heading | escape }}</{{ lp_sub }}>
               <p class="lp-diagram__text">{{ lp_diag.settings.text | escape }}</p>
-              {%- render 'button', label: lp_diag.settings.button_label, link: lp_diag.settings.link, style: 'light', class: 'lp-diagram__btn' -%}
+              {%- liquid
+                assign lp_link = lp_diag.settings.link
+                assign lp_attrs = ''
+                if lp_link == lp_chat
+                  assign lp_link = ''
+                  assign lp_attrs = 'data-chat'
+                endif
+                render 'button', label: lp_diag.settings.button_label, link: lp_link, attrs: lp_attrs, style: 'light', class: 'lp-diagram__btn'
+              -%}
             </div>
           {%- endif -%}
         </div>
@@ -384,6 +403,7 @@
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 72, "info": "Space below the section." },
     { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 56, "info": "Space above the section on phones." },
     { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (phone)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 56, "info": "Space below the section on phones." },
+    { "type": "checkbox", "id": "padding_fluid", "label": "a-diy.com fluid padding", "default": false, "info": "From 750 px wide, top and bottom padding follow the State / City pages of a-diy.com: 4.2% of the screen width, at least 48 px and at most 72 px (60 px at 1440, 48 px on tablets). Overrides the desktop values above; phone values still apply." },
     { "type": "text", "id": "anchor_id", "label": "Anchor ID", "default": "permits", "info": "Lets links jump here, e.g. #permits." },
     { "type": "header", "content": "Style" },
     { "type": "select", "id": "button_size", "label": "Button size", "options": [ { "value": "default", "label": "Standard, 47 px" }, { "value": "caps", "label": "Caps, 53 px" }, { "value": "caps_spaced", "label": "Caps, extra letter spacing, 51 px" }, { "value": "caps_square", "label": "Caps, square corners, 53 px" }, { "value": "caps_square_s", "label": "Caps, square corners, small, 48 px" }, { "value": "pill_l", "label": "Pill, large, 54 px" }, { "value": "pill_l_caps", "label": "Pill, large caps, 56 px" }, { "value": "pill_xl", "label": "Pill, extra large, 58 px" }, { "value": "pill_m", "label": "Pill, medium, 53 px" }, { "value": "text_l", "label": "Standard, large text, 47 px" }, { "value": "text_s", "label": "Standard, small text, 47 px" }, { "value": "wide", "label": "Wide, 54 px" } ], "default": "default", "info": "Size and lettering of this section's buttons; colours come from each button's style. Text links and card buttons keep their own size. Used on: Caps = State and City pages (extra letter spacing = State comparison). Caps, square corners = material and size pages (small = cross-links). Pill, large = Financing and RV (large caps = RV steps). Pill, extra large / medium = Deck vs Patio. Large / small text = Why A-DIY bands / About cards. Wide = Contact." },
@@ -397,7 +417,7 @@
         { "type": "text", "id": "title", "label": "Title", "default": "Not sure what your lot allows?", "info": "Empty hides the box." },
         { "type": "text", "id": "text", "label": "Text", "default": "Our deck specialists can help you plan size, height and placement before you apply.", "info": "Line under the title." },
         { "type": "text", "id": "button_label", "label": "Button", "default": "Talk to a Specialist", "info": "Button label." },
-        { "type": "url", "id": "link", "label": "Button link", "info": "E.g. the design consultation page." }
+        { "type": "url", "id": "link", "label": "Button link", "info": "E.g. the design consultation page, or #chat to open the chat (renders a button, as on a-diy.com)." }
       ]
     },
     {
@@ -408,7 +428,7 @@
         { "type": "textarea", "id": "text", "label": "Text", "default": "Yes. Engineering diagrams for applicable A-DIY configurations show dimensions, structural layout, beam and joist sizes and post locations to support your application. Your department may still ask for a survey, site plan or stamped documents.", "info": "Paragraph in the card." },
         { "type": "textarea", "id": "legend", "label": "Legend (one per line)", "default": "Dimensions\n2x8 joists\nBeams\nPost locations", "info": "Chips under the blueprint drawing." },
         { "type": "text", "id": "button_label", "label": "Button", "default": "Ask About Permit Diagrams", "info": "White button." },
-        { "type": "url", "id": "link", "label": "Button link", "info": "E.g. the contact page, or #chat to open the chat." }
+        { "type": "url", "id": "link", "label": "Button link", "info": "E.g. the contact page, or #chat to open the chat (renders a button, as on a-diy.com)." }
       ]
     }
   ],

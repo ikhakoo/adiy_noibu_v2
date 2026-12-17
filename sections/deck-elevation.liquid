@@ -31,7 +31,7 @@
   assign de_text_2 = section.settings.card_2_text | replace: '</p><p>', '<br>' | remove: '<p>' | remove: '</p>'
 -%}
 
-<div class="section de scheme-{{ section.settings.color_scheme }}"{% if section.settings.anchor_id != blank %} id="{{ section.settings.anchor_id | handle }}"{% endif %}>
+<div class="section de {% if section.settings.padding_fluid %}is-pad-fluid {% endif %}scheme-{{ section.settings.color_scheme }}"{% if section.settings.anchor_id != blank %} id="{{ section.settings.anchor_id | handle }}"{% endif %}>
   <div class="de__inner">
     <div class="de__top">
       <div class="de__copy">
@@ -73,7 +73,7 @@
         <ul class="de-chips" role="list">
           {%- for item in de_items_1 -%}
             {%- assign it = item | strip -%}
-            {%- if it != blank -%}<li class="de-chip"><i aria-hidden="true">+</i>{{ it }}</li>{%- endif -%}
+            {%- if it != blank -%}<li class="de-chip">{{ it }}</li>{%- endif -%}
           {%- endfor -%}
         </ul>
       </div>
@@ -128,6 +128,7 @@
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 72, "info": "Space below the section." },
     { "type": "range", "id": "padding_top_mobile", "label": "Top padding (phone)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 56, "info": "Space above the section on phones." },
     { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (phone)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 56, "info": "Space below the section on phones." },
+    { "type": "checkbox", "id": "padding_fluid", "label": "a-diy.com fluid padding", "default": false, "info": "From 750 px wide, top and bottom padding follow the State / City pages of a-diy.com: 4.2% of the screen width, at least 48 px and at most 72 px (60 px at 1440, 48 px on tablets). Overrides the desktop values above; phone values still apply." },
     { "type": "header", "content": "Style" },
     { "type": "select", "id": "color_scheme", "label": "Colour scheme", "default": "white", "info": "Section background.", "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" } ] },
     { "type": "header", "content": "SEO" },

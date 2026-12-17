@@ -246,6 +246,19 @@
           {%- if t_specs != blank -%}
             <h3 class="kit__label"><span>{{ t_specs }}</span></h3>
           {%- endif -%}
+          {%- comment -%}
+            Two independent columns, as on a-diy.com (.sdp-specs__cols): the first half of the rows (rounded up) on
+            the left, the rest on the right, so a label always sits under the one before it.
+          {%- endcomment -%}
+          {%- liquid
+            if rows_list != blank
+              assign kit_rows_n = rows_list.size
+            else
+              assign kit_rows_n = row_blocks.size
+            endif
+            assign kit_split = kit_rows_n | plus: 1 | divided_by: 2
+          -%}
+          <div class="kit__cols">
           <dl class="kit__dl">
             {%- if rows_list != blank -%}
               {%- for item in rows_list -%}
@@ -257,6 +270,7 @@
                     assign r_value = item | split: '|' | slice: 1, 20 | join: '|' | strip
                   endif
                 -%}
+                {%- if forloop.index0 == kit_split -%}</dl><dl class="kit__dl">{%- endif -%}
                 <div class="kit__row">
                   <dt>{{ r_title }}</dt>
                   <dd>{{ r_value }}</dd>
@@ -264,6 +278,7 @@
               {%- endfor -%}
             {%- else -%}
               {%- for block in row_blocks -%}
+                {%- if forloop.index0 == kit_split -%}</dl><dl class="kit__dl">{%- endif -%}
                 <div class="kit__row" {{ block.shopify_attributes }}>
                   <dt>{{ block.settings.title }}</dt>
                   <dd>{{ block.settings.text }}</dd>
@@ -271,6 +286,7 @@
               {%- endfor -%}
             {%- endif -%}
           </dl>
+          </div>
         </div>
       {%- endif -%}
     {%- endif -%}

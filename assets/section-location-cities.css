@@ -16,7 +16,7 @@
 .lc__grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin: 40px 0 0; padding: 0; list-style: none; }
 .lc-item[hidden] { display: none; }
 .lc-card { display: flex; flex-direction: column; align-items: center; gap: 10px; height: 100%; padding: 12px; border-radius: 20px; background: var(--c-white); color: var(--c-muted); text-decoration: none; transition: transform .15s ease, box-shadow .15s ease; }
-.lc-card__media { position: relative; display: block; width: 100%; aspect-ratio: 235 / 237; overflow: hidden; border-radius: 14px; background: var(--c-surface); }
+.lc-card__media { position: relative; display: block; width: 100%; aspect-ratio: 303 / 305; overflow: hidden; border-radius: 14px; background: var(--c-surface); }
 .lc-card__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .lc-card__name { display: flex; align-items: center; gap: 10px; font-size: 16px; line-height: 22.4px; letter-spacing: 1.6px; text-transform: uppercase; white-space: nowrap; }
 .lc-card__name svg { flex-shrink: 0; width: 18px; height: 18px; }
@@ -32,12 +32,14 @@ a.lc-card:focus-visible { outline: 2px solid var(--c-brand); outline-offset: 2px
 
 /* City service area (siblings) */
 .lc--siblings .lc__inner { width: min(1360px, 100% - 80px); }
-.lc--siblings .lc__head { max-width: 1100px; margin: 0 auto 56px; gap: 18px; }
+.lc--siblings .lc__head { max-width: 1100px; margin: 0 auto clamp(32px, 3.2vw, 56px); gap: 18px; }
+/* a-diy.com: the service-area intro runs the full 1100px head width (2 lines on Miami at 1440) */
+.lc--siblings .lc__text { max-width: none; }
 .lc--siblings .lc__title { font-weight: 700; line-height: 48px; }
 .lc__bar { display: block; width: 120px; height: 5px; background: var(--c-brand); }
 .lc--siblings .lc__grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px 20px; margin: 0; }
 .lc--siblings .lc-item { width: 256px; }
-.lc--siblings .lc-card { padding: 0; gap: 0; border-radius: 0; background: transparent; color: var(--c-text); }
+.lc--siblings .lc-card { align-items: stretch; padding: 0; gap: 0; border-radius: 0; background: transparent; color: var(--c-text); }
 .lc--siblings .lc-card__media { aspect-ratio: 1; border-radius: 20px; }
 .lc--siblings .lc-card__media img { transition: transform .3s ease; }
 .lc--siblings .lc-card__name { gap: 6px; margin-top: 10px; font-size: 15px; line-height: 19.5px; font-weight: 500; letter-spacing: .9px; }
@@ -76,9 +78,13 @@ a.lc-card:focus-visible { outline: 2px solid var(--c-brand); outline-offset: 2px
 .lc__chip:hover { border-color: var(--c-brand); color: var(--c-brand); }
 .lc__chip:focus-visible { outline: 2px solid var(--c-brand); outline-offset: 2px; }
 
-/* Responsive (390 and 1440 unchanged): five 109px cards at 750-820 let the nowrap uppercase names spill into
-   the next card ("BRENTWOOD ->" over "NEW YORK CITY"): three per row up to 1099. Below 390 long names wrap. */
-@media screen and (min-width: 750px) and (max-width: 1099px) {
+/* Responsive, as on a-diy.com: four cards a row up to 1199px, three up to 989px (five 109px cards at 750-820 would
+   let the nowrap uppercase names spill into the next card). Below 390 long names wrap. */
+@media screen and (min-width: 750px) and (max-width: 1199px) {
+  .lc:not(.lc--siblings) .lc__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media screen and (min-width: 750px) and (max-width: 989px) {
+  .lc__inner, .lc--siblings .lc__inner { width: calc(100% - 48px); }
   .lc:not(.lc--siblings) .lc__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media screen and (max-width: 389px) {
@@ -92,4 +98,9 @@ a.lc-card:focus-visible { outline: 2px solid var(--c-brand); outline-offset: 2px
 }
 @media screen and (min-width: 1200px) and (max-width: 1439px) {
   .lc--siblings .lc-item { width: calc((100% - 80px) / 5); }
+}
+
+/* "a-diy.com fluid padding" setting: from 750 px the padding is clamp(48px, 4.2vw, 72px), like a-diy.com's .ss sections */
+@media screen and (min-width: 750px) {
+  .lc.is-pad-fluid { padding-top: clamp(48px, 4.2vw, 72px); padding-bottom: clamp(48px, 4.2vw, 72px); }
 }

@@ -279,7 +279,12 @@
                 <span>{{- atc_text | escape -}}</span>
                 {%- render 'loading-spinner' -%}
               </button>
-              {%- assign more_url = variant.url | default: product.url -%}
+              {%- liquid
+                assign more_url = variant.url | default: product.url
+                if ss.more_link_target == 'product'
+                  assign more_url = product.url
+                endif
+              -%}
               {%- if ss.more_label != blank and more_url != blank -%}
                 <a class="size-hero__more" href="{{ more_url }}">{{ ss.more_label | escape }}{% render 'icon', name: 'arrow', size: 14 %}</a>
               {%- endif -%}
@@ -349,6 +354,7 @@
     { "type": "text", "id": "atc_label", "label": "Add to cart label", "info": "[price] = regular price.", "default": "Add to cart · [price]" },
     { "type": "text", "id": "sold_out_label", "label": "Sold out label", "info": "Button text when the chosen colour is sold out. Blank uses the theme's \"Sold out\" text." },
     { "type": "text", "id": "more_label", "label": "More sizes link", "info": "Links to the product with this size selected. Blank hides it.", "default": "Show more sizes" },
+    { "type": "select", "id": "more_link_target", "label": "More sizes link goes to", "info": "a-diy.com's size pages open the product page with no size preselected.", "options": [ { "value": "variant", "label": "Product with this size selected" }, { "value": "product", "label": "Product page" } ], "default": "variant" },
     { "type": "header", "content": "Layout" },
     { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 64 },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 72 },
