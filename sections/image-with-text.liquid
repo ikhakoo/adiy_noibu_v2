@@ -26,6 +26,11 @@
 {% endcomment %}
 {% render 'section-css', file: 'section-image-with-text.css', section: section %}
 {%- render 'section-style', section: section -%}
+{%- if section.settings.heading_size_tablet > 0 -%}
+  {%- style -%}
+    #shopify-section-{{ section.id }} { --iwt-h-t: {{ section.settings.heading_size_tablet }}px; }
+  {%- endstyle -%}
+{%- endif -%}
 {%- liquid
   assign s = section.settings
   assign iwt_btn_class = 'iwt__btn'
@@ -262,8 +267,12 @@
                 if block.settings.chat_1
                   assign link_1 = '#chat'
                 endif
+                assign btn_icon_1 = ''
+                if block.settings.button_arrow
+                  assign btn_icon_1 = 'arrow'
+                endif
               -%}
-              {%- render 'button', label: block.settings.button_label, link: link_1, style: block.settings.button_style, class: iwt_btn_class -%}
+              {%- render 'button', label: block.settings.button_label, link: link_1, style: block.settings.button_style, class: iwt_btn_class, icon: btn_icon_1 -%}
             {%- endif -%}
             {%- if block.settings.button_label_2 != blank -%}
               {%- liquid
@@ -291,7 +300,7 @@
 {%- assign content_html = content_html | strip -%}
 {%- if has_media or content_html != blank or head_above or rows.size > 0 -%}
   <div
-    class="iwt{% if s.layout == 'editorial' or s.layout == 'stacked' %} iwt--split{% endif %}{% if s.layout == 'feature' %} iwt--halves{% endif %} iwt--{{ s.layout }} iwt--media-{{ s.media_side }} iwt--mw-{{ s.media_width }} iwt--ratio-{{ s.media_ratio }} iwt--fit-{{ s.media_fit }} iwt--align-{{ s.text_align }}{% if s.mobile_media_first %} iwt--m-media-first{% endif %}{% if head_above %} iwt--head-above{% endif %}{% if s.content_style == 'mission' %} iwt--mission{% endif %}{% if s.card_scheme == 'surface-flat' %} iwt--no-card-border{% endif %}{% if s.tablet_stack %} iwt--tablet-stack{% endif %}{% if s.icon_layout == 'fill' %} iwt--icons-fill{% endif %}{% if s.button_layout == 'half' %} iwt--buttons-half{% endif %}{% if s.body_size == 'large' %} iwt--body-lg{% endif %} scheme-{{ s.color_scheme }}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
+    class="iwt{% if s.layout == 'editorial' or s.layout == 'stacked' %} iwt--split{% endif %}{% if s.layout == 'feature' %} iwt--halves{% endif %} iwt--{{ s.layout }} iwt--media-{{ s.media_side }} iwt--mw-{{ s.media_width }} iwt--ratio-{{ s.media_ratio }} iwt--fit-{{ s.media_fit }} iwt--align-{{ s.text_align }}{% if s.mobile_media_first %} iwt--m-media-first{% endif %}{% if head_above %} iwt--head-above{% endif %}{% if s.content_style == 'mission' %} iwt--mission{% endif %}{% if s.card_scheme == 'surface-flat' %} iwt--no-card-border{% endif %}{% if s.tablet_stack %} iwt--tablet-stack{% endif %}{% if s.heading_size_tablet > 0 %} iwt--h-tablet{% endif %}{% if s.icon_layout == 'fill' %} iwt--icons-fill{% endif %}{% if s.button_layout == 'half' %} iwt--buttons-half{% endif %}{% if s.body_size == 'large' %} iwt--body-lg{% endif %} scheme-{{ s.color_scheme }}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
     {% if s.anchor_id != blank %}
       id="{{ s.anchor_id | handleize }}"
     {% endif %}
@@ -368,7 +377,7 @@
           {%- else -%}
           <div class="iwt__grid">
             {%- if has_media -%}
-              <div class="iwt__media{% if media_kind == 'image' %} iwt__media--image{% endif %}">{{ media_html }}</div>
+              <div class="iwt__media{% if media_kind == 'image' %} iwt__media--image{% elsif media_kind == 'video' %} iwt__media--video{% endif %}">{{ media_html }}</div>
             {%- elsif keep_media_column or request.design_mode or s.layout == 'halves' -%}
               <div class="iwt__media iwt__media--empty"></div>
             {%- endif -%}
@@ -470,6 +479,7 @@
       "default": "center"
     },
     { "type": "checkbox", "id": "head_above", "visible_if": "{{ section.settings.layout != 'rows' }}", "label": "Heading above media and text", "info": "The section eyebrow, heading and text sit centred above the media and the blocks (State 'Engineering, Strength and Warranty'; the RV showcase card). Not used by the Rows layout.", "default": false },
+    { "type": "range", "id": "heading_size_tablet", "label": "Heading size on tablets", "info": "Section heading size from 750 to 989px wide (line height 1.18). 0 keeps the layout's size. a-diy.com RV delivery: 28.", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 0 },
     { "type": "checkbox", "id": "tablet_stack", "label": "Stack on tablets", "info": "From 750 to 989px wide the media goes under the text at full width, text centred, buttons stacked at half width (a-diy.com Home video card). With the Split layout the media goes first and the text stays left-aligned (State page). Off = side by side from 750px.", "default": false },
     {
       "type": "select", "id": "icon_layout", "label": "Icon items", "info": "Compact: each icon item is as wide as its text (max 220px on phones). Fill the row: the items share the text column equally and use the full width on phones (a-diy.com Home).",
@@ -623,6 +633,7 @@
           "options": [ { "value": "primary", "label": "Primary" }, { "value": "secondary", "label": "Secondary" }, { "value": "outline", "label": "Outline" }, { "value": "light", "label": "Light" }, { "value": "textlink", "label": "Text link" } ],
           "default": "primary"
         },
+        { "type": "checkbox", "id": "button_arrow", "label": "Arrow after button 1 label", "info": "Adds a → arrow after the first button's text (a-diy.com size-page crosslink: \"See the 12×12 composite deck →\").", "default": false },
         { "type": "text", "id": "button_label_2", "label": "Button 2 label", "info": "Optional second button." },
         { "type": "url", "id": "button_link_2", "label": "Button 2 link", "info": "Where the second button goes." },
         { "type": "checkbox", "id": "chat_2", "label": "Button 2 opens chat", "info": "Ignore the link and open the chat widget.", "default": false },

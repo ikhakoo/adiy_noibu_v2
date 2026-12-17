@@ -26,7 +26,15 @@
 }
 .rich-text--w900 .rich-text__content { max-width: 900px; }
 .rich-text--w1152 .rich-text__content { max-width: 1152px; }
+/* Text width (tablet) 500: a-diy.com caps the title / CTA column at 500 px from 750 to 989 (FAQ title 367 tall, CTA 495) */
+@media screen and (min-width: 750px) and (max-width: 989px) {
+  .rich-text--wt500 .rich-text__content,
+  .rich-text--wt500 .rich-text__content:has(> .rich-text__heading--band) > :not(.rich-text__heading--band) { max-width: 500px; }
+  .rich-text--wt500.rich-text--cta .rich-text__text { max-width: 375px; } /* CTA text 375 wide @768 (3 lines, band 495) */
+}
 .rich-text--center .rich-text__content { align-items: center; text-align: center; }
+/* the text block spans the column like a-diy.com's block paragraphs (State "Which deck" intro: 780 wide, not 681) */
+.rich-text--center .rich-text__text { align-self: stretch; }
 .rich-text--left .rich-text__content { align-items: flex-start; text-align: left; }
 /* Alignment "Left, at the page edge": the column starts at the page gutter like the multicolumn / page-width sections */
 .rich-text--start .rich-text__content { align-items: flex-start; margin-inline: 0; text-align: left; }
@@ -37,6 +45,7 @@
   font-size: 40px;
   line-height: 52px;
   font-weight: 600;
+  letter-spacing: normal; /* a-diy.com rich-text h1/h2: normal (= 0), unlike the 0.6px other headings inherit */
   color: var(--scheme-text, var(--c-text));
 }
 .rich-text__heading--display { font-size: 56px; line-height: 72.8px; font-weight: 700; }
@@ -61,10 +70,12 @@
   margin: 0;
   font-size: 18px;
   line-height: 32.4px;
-  letter-spacing: 0.6px;
+  letter-spacing: normal; /* a-diy.com rich-text paragraphs (FAQ, Contact, Consultation, Deck kits, State / City intros) */
   color: var(--scheme-body, var(--c-body));
 }
 .rich-text__text p + p { margin-top: 16px; }
+/* heading -> text 20 px in plain bands (a-diy.com FAQ title; .rich-text__text's own margin reset used to cancel it) */
+.rich-text__content > :where(.rich-text__heading) + .rich-text__text { margin-top: 20px; }
 .rich-text__text a { color: var(--scheme-link, var(--c-brand)); }
 .rich-text__text a:hover { color: var(--c-ink); }
 .rich-text__buttons {
