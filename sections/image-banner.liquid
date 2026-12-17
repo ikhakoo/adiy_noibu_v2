@@ -237,7 +237,11 @@
               <div class="image-banner__rating" {{ block.shopify_attributes }}>
                 {%- assign rating_value = block.settings.rating | default: settings.rating_value -%}
                 {%- if rating_value != blank -%}
-                  {%- render 'stars', rating: rating_value, size: 18 -%}
+                  {%- if block.settings.star_style == 'trustpilot' -%}
+                    {%- render 'stars', rating: rating_value, size: 18, boxed: true, class: 'image-banner__stars--trustpilot' -%}
+                  {%- else -%}
+                    {%- render 'stars', rating: rating_value, size: 18 -%}
+                  {%- endif -%}
                 {%- endif -%}
                 {%- if block.settings.text != blank -%}
                   {%- liquid
@@ -400,7 +404,7 @@
     { "type": "select", "id": "button_size", "label": "Button size", "options": [ { "value": "default", "label": "Standard, 47 px" }, { "value": "caps", "label": "Caps, 53 px" }, { "value": "caps_spaced", "label": "Caps, extra letter spacing, 51 px" }, { "value": "caps_square", "label": "Caps, square corners, 53 px" }, { "value": "caps_square_s", "label": "Caps, square corners, small, 48 px" }, { "value": "pill_l", "label": "Pill, large, 54 px" }, { "value": "pill_l_caps", "label": "Pill, large caps, 56 px" }, { "value": "pill_xl", "label": "Pill, extra large, 58 px" }, { "value": "pill_m", "label": "Pill, medium, 53 px" }, { "value": "text_l", "label": "Standard, large text, 47 px" }, { "value": "text_s", "label": "Standard, small text, 47 px" }, { "value": "wide", "label": "Wide, 54 px" } ], "default": "default", "info": "Button size; colour is per button; text links and card buttons keep their size. Caps: State, City (spaced: State comparison). Square caps: material, size (small: cross-links). Pill large: Financing, RV (caps: RV steps). Pill XL / medium: Deck vs Patio. Large / small text: Why A-DIY / About. Wide: Contact." },
     {
       "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Colour shown behind the image while it loads.",
-      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" }, { "value": "brand", "label": "Brand green" }, { "value": "ink", "label": "Black" } ],
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" }, { "value": "brand", "label": "Brand green" }, { "value": "ink", "label": "Black" }, { "value": "sand", "label": "Sand" }, { "value": "stone", "label": "Stone" }, { "value": "beige", "label": "Beige" }, { "value": "linen", "label": "Linen" }, { "value": "warm", "label": "Warm (beige, warm text)" } ],
       "default": "surface"
     },
     {
@@ -478,7 +482,12 @@
       "type": "rating", "name": "Rating", "limit": 1,
       "settings": [
         { "type": "text", "id": "rating", "label": "Rating value", "info": "e.g. 4.8. Empty = global Reviews rating setting." },
-        { "type": "text", "id": "text", "label": "Rating text", "info": "Text next to the green stars. [rating] and [count] are replaced by the global Reviews settings, e.g. [rating]/5 Stars [count] Reviews." }
+        { "type": "text", "id": "text", "label": "Rating text", "info": "Text next to the green stars. [rating] and [count] are replaced by the global Reviews settings, e.g. [rating]/5 Stars [count] Reviews." },
+        {
+          "type": "select", "id": "star_style", "label": "Star style", "info": "Trustpilot: five green squares with a white star in each (a-diy.com Thank-you hero).",
+          "options": [ { "value": "plain", "label": "Plain stars" }, { "value": "trustpilot", "label": "Trustpilot boxes" } ],
+          "default": "plain"
+        }
       ]
     },
     {
@@ -513,15 +522,15 @@
         { "type": "text", "id": "label", "label": "Button label", "info": "First button text.", "default": "Build Yours" },
         { "type": "url", "id": "link", "label": "Button link", "info": "Where the first button goes." },
         {
-          "type": "select", "id": "style", "label": "Button style", "info": "Look of the first button.",
-          "options": [ { "value": "light", "label": "Light (white)" }, { "value": "primary", "label": "Primary" }, { "value": "secondary", "label": "Secondary" }, { "value": "outline", "label": "Outline" } ],
+          "type": "select", "id": "style", "label": "Button style", "info": "Look of the first button. Green UI: a-diy.com location buttons (City hero).",
+          "options": [ { "value": "light", "label": "Light (white)" }, { "value": "primary", "label": "Primary" }, { "value": "secondary", "label": "Secondary" }, { "value": "outline", "label": "Outline" }, { "value": "green-ui", "label": "Green UI (#3A6958)" }, { "value": "ink", "label": "Ink" } ],
           "default": "light"
         },
         { "type": "text", "id": "label_2", "label": "Second button label", "info": "Optional second button." },
         { "type": "url", "id": "link_2", "label": "Second button link", "info": "Where the second button goes." },
         {
           "type": "select", "id": "style_2", "label": "Second button style", "info": "Look of the second button.",
-          "options": [ { "value": "light", "label": "Light (white)" }, { "value": "primary", "label": "Primary" }, { "value": "secondary", "label": "Secondary" }, { "value": "outline", "label": "Outline" } ],
+          "options": [ { "value": "light", "label": "Light (white)" }, { "value": "primary", "label": "Primary" }, { "value": "secondary", "label": "Secondary" }, { "value": "outline", "label": "Outline" }, { "value": "green-ui", "label": "Green UI (#3A6958)" }, { "value": "ink", "label": "Ink" } ],
           "default": "outline"
         },
         {

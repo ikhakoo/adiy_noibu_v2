@@ -56,20 +56,14 @@
   .image-banner--stack-mobile .image-banner__overlay--m-veil { display: none; }
 }
 .image-banner__overlay--gradient_brand {
-  /* a-diy.com City hero .cs-hero__box::after: 90deg dark green-black at 90% -> 62% (middle) -> 5% (right). Palette
-     decision pending, so tokens only: brand green with a half-strength ink layer gives the dark green; the mask fades it
-     out to the right (hint 66% keeps about 60% in the middle) and the layer sits at 90%. */
-  background-color: var(--c-brand);
-  opacity: 0.9;
-  -webkit-mask-image: linear-gradient(90deg, var(--c-ink), 66%, transparent);
-  mask-image: linear-gradient(90deg, var(--c-ink), 66%, transparent);
-}
-.image-banner__overlay--gradient_brand::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-color: var(--c-ink);
-  opacity: 0.5;
+  /* a-diy.com City hero .cs-hero__box::after: linear-gradient(90deg, rgba(13,31,23,.9), rgba(13,31,23,.62),
+     rgba(13,31,23,.05)) at 1440, 768 and 390. Ignores Overlay opacity. */
+  background-image: linear-gradient(
+    90deg,
+    var(--c-city-scrim-90),
+    var(--c-city-scrim-62),
+    var(--c-city-scrim-05)
+  );
 }
 .image-banner__overlay--fade_left {
   background-image: linear-gradient(
@@ -191,11 +185,11 @@
   align-items: center;
   gap: 8px;
   padding: 9px 16px;
-  border: 1px solid var(--c-line-on-dark); /* live white 28% (palette pending) */
+  border: 1px solid var(--c-white-28); /* live rgba(255,255,255,.28) */
   font-size: 13px;
   line-height: 23.4px;
   letter-spacing: 1.82px;
-  background-color: var(--c-tint-on-dark); /* live white 12% (palette pending) */
+  background-color: var(--c-white-12); /* live rgba(255,255,255,.12) */
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
 }
@@ -216,6 +210,10 @@
   align-items: center;
   gap: 12px;
   margin: 0 0 10px;
+}
+/* Trustpilot boxes (rating block Star style; a-diy.com dc-ty hero star_img.png): Trustpilot green squares */
+.image-banner__stars--trustpilot {
+  --stars-on: var(--c-trustpilot);
 }
 .image-banner__rating-text {
   font-size: 16px;
@@ -803,6 +801,10 @@
    below on brand green (pad = phone padding, 20 sides, gap 18), text 24.8 line height, buttons full width. */
 .image-banner--card { padding: 24px 40px 0; }
 .image-banner--card .image-banner__frame { max-width: none; background-color: var(--c-brand); }
+/* a-diy.com .cs-hero__box: #123426 behind the photo from 750 px up, brand green on phones */
+@media screen and (min-width: 750px) {
+  .image-banner--card .image-banner__frame { background-color: var(--c-green-hover); }
+}
 .image-banner--card .image-banner__inner.page-width { max-width: none; padding-inline: 72px; }
 @media screen and (min-width: 750px) and (max-width: 989px) {
   .image-banner--card .image-banner__inner.page-width { padding-inline: 38.4px; }
@@ -817,15 +819,23 @@
 .image-banner--card .breadcrumbs__list { font-size: 13px; line-height: 18.2px; } /* City c66 / MCity c44 */
 /* Crumbs sit on brand green (phones) or the photo scrim (desktop): use the on-dark tokens, not the white scheme's grey
    and ink (axe 1.4.3). MCity c44: white links, semibold current item. */
-.image-banner--card .breadcrumbs { --scheme-muted: var(--c-muted-on-brand); --scheme-text: var(--c-white); --scheme-link: var(--c-white); }
+.image-banner--card .breadcrumbs { --scheme-muted: var(--c-white); --scheme-text: var(--c-white-82); --scheme-link: var(--c-white); }
 .image-banner--card .breadcrumbs [aria-current] { font-weight: var(--fw-semibold, 600); }
 /* a-diy.com .seo-crumbs--light: "/" separators with 8 px either side, links underlined */
 .image-banner--card .breadcrumbs__item svg { display: none; }
-.image-banner--card .breadcrumbs__item + .breadcrumbs__item::before { content: "/"; margin: 0 8px; }
+.image-banner--card .breadcrumbs__item + .breadcrumbs__item::before { content: "/"; margin: 0 8px; color: var(--c-white-50); }
 .image-banner--card .breadcrumbs a { text-decoration: underline; text-underline-offset: 2px; }
 .image-banner--card .image-banner__heading { font-weight: var(--fw-medium); line-height: 1.1; letter-spacing: -0.02em; }
 .image-banner--card .image-banner__text { line-height: 1.55; opacity: 0.86; }
 .image-banner--card .image-banner__buttons { gap: 20px; }
+.image-banner--card .btn--light { color: var(--c-heading-warm); } /* a-diy.com .ss-btn--white: #20221D */
+/* a-diy.com .ss-btn: primary carries a soft warm drop shadow; hover only swaps colours (green-ui → brand, white → mint),
+   no lift or glow */
+.image-banner--card .btn--green-ui { box-shadow: 0 25px 25px var(--c-shadow-warm); }
+@media (hover: hover) {
+  .image-banner--card .image-banner__buttons .btn--green-ui:hover { background-color: var(--c-brand); border-color: var(--c-brand); color: var(--c-white); box-shadow: 0 25px 25px var(--c-shadow-warm); transform: none; }
+  .image-banner--card .image-banner__buttons .btn--light:hover { background-color: var(--c-mint); border-color: var(--c-mint); color: var(--c-heading-warm); box-shadow: none; transform: none; }
+}
 @media screen and (max-width: 749px) {
   .image-banner--card { padding: 0; }
   .image-banner--card .image-banner__frame { flex-direction: column; min-height: 0; border-radius: 0; }
@@ -837,6 +847,10 @@
   .image-banner--card .image-banner__content { gap: 18px; }
   .image-banner--card .image-banner__text { line-height: 24.8px; }
   .image-banner--card .image-banner__buttons { gap: 12px; }
+  /* a-diy.com MCity hero buttons: the first turns white with warm-ink text, the second becomes a white 70% outline */
+  .image-banner--card .image-banner__buttons > .btn:first-child { background-color: var(--c-white); border-color: var(--c-white); color: var(--c-heading-warm); }
+  .image-banner--card .image-banner__buttons > .btn + .btn { background-color: transparent; border-color: var(--c-white-70); color: var(--c-white); }
+  .image-banner--card .image-banner__buttons > .btn + .btn::after { box-shadow: none; }
 }
 
 

@@ -156,7 +156,7 @@
   {%- endstyle -%}
 {%- endif -%}
 <div
-  class="section multicolumn scheme-{{ scheme }} multicolumn--{{ mc_style }} multicolumn--{{ s.container }} multicolumn--m{{ cols_m }} multicolumn--{{ s.type_scale | default: 'default' }}{% if s.boxed %} multicolumn--boxed{% endif %}{% if s.card_style == 'plain-bordered' %} multicolumn--bordered{% endif %}{% if s.layout == 'side-image' %} multicolumn--side-image{% endif %}{% if s.layout == 'aside' %} multicolumn--aside{% endif %}{% if s.mobile_scroll %} multicolumn--scroll{% endif %}{% if s.card_style == 'split-panels-contained' %} multicolumn--contained{% endif %}{% if s.heading_size == 'landing' %} multicolumn--heading-landing{% endif %}{% if s.phone_icon_grid and s.media_ratio == 'circle' %} multicolumn--phone-icons{% endif %}{% if s.layout == 'moments' or s.layout == 'tailored' %} multicolumn--live-{{ s.layout }}{% endif %}{% if s.columns_tablet == '1' or s.columns_tablet == '2' %} multicolumn--t{{ s.columns_tablet }}{% elsif s.columns_tablet == '2-span-last' %} multicolumn--t2 multicolumn--t2-span-last{% endif %}{% if s.heading_size_mobile > 0 %} multicolumn--h-mobile{% endif %}{% if s.tablet_stack %} multicolumn--tablet-stack{% endif %}{% if s.heading_rule %} multicolumn--heading-rule{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
+  class="section multicolumn scheme-{{ scheme }} multicolumn--{{ mc_style }} multicolumn--{{ s.container }} multicolumn--m{{ cols_m }} multicolumn--{{ s.type_scale | default: 'default' }}{% if s.boxed %} multicolumn--boxed{% endif %}{% if s.card_style == 'plain-bordered' %} multicolumn--bordered{% endif %}{% if s.layout == 'side-image' %} multicolumn--side-image{% endif %}{% if s.layout == 'aside' %} multicolumn--aside{% endif %}{% if s.mobile_scroll %} multicolumn--scroll{% endif %}{% if s.card_style == 'split-panels-contained' %} multicolumn--contained{% endif %}{% if s.heading_size == 'landing' %} multicolumn--heading-landing{% endif %}{% if s.phone_icon_grid and s.media_ratio == 'circle' %} multicolumn--phone-icons{% endif %}{% if s.layout == 'moments' or s.layout == 'tailored' %} multicolumn--live-{{ s.layout }}{% endif %}{% if s.columns_tablet == '1' or s.columns_tablet == '2' %} multicolumn--t{{ s.columns_tablet }}{% elsif s.columns_tablet == '2-span-last' %} multicolumn--t2 multicolumn--t2-span-last{% endif %}{% if s.heading_size_mobile > 0 %} multicolumn--h-mobile{% endif %}{% if s.tablet_stack %} multicolumn--tablet-stack{% endif %}{% if s.heading_rule %} multicolumn--heading-rule{% endif %}{% if s.text_tone == 'rv' %} multicolumn--tone-deep multicolumn--tone-rv{% elsif s.text_tone != blank and s.text_tone != 'scheme' %} multicolumn--tone-{{ s.text_tone }}{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handle }}"
   {% endif %}
@@ -421,7 +421,7 @@
                     endif
                   -%}
                   {%- if chip_in_body -%}
-                    <p class="mc-card__chip">{{ b.chip }}</p>
+                    <p class="mc-card__chip{% if b.badge_color != blank and b.badge_color != 'default' %} mc-card__chip--{{ b.badge_color }}{% endif %}">{{ b.chip }}</p>
                   {%- endif -%}
                   {%- assign has_meter = false -%}
                   {%- if b.meter_1_label != blank or b.meter_2_label != blank or b.meter_3_label != blank -%}
@@ -719,8 +719,8 @@
       "default": "standard" },
     { "type": "checkbox", "id": "heading_rule", "label": "Short rule under the heading", "info": "A 130px (72px on phones) dark rule along the bottom of the heading, centred with it, as on the a-diy.com Consultation \"Plan your deck\" heading.", "default": false },
     { "type": "range", "id": "heading_size_mobile", "label": "Heading size on tablets and phones", "info": "Section heading size below 990px wide (line height 1.2). 0 keeps the Heading size's own tablet / phone size. a-diy.com size pages: 32.", "min": 0, "max": 48, "step": 2, "unit": "px", "default": 0 },
-    { "type": "select", "id": "heading_color", "label": "Heading colour", "info": "Brand = green heading (editorial pages). On green or black backgrounds keep Text: the scheme sets white.",
-      "options": [ { "value": "text", "label": "Text" }, { "value": "brand", "label": "Brand green" } ],
+    { "type": "select", "id": "heading_color", "label": "Heading colour", "info": "Brand = green heading (editorial pages). Deep green = a-diy.com Financing and RV headings; warm near-black = City and State pages. On green or black backgrounds keep Text: the scheme sets white.",
+      "options": [ { "value": "text", "label": "Text" }, { "value": "brand", "label": "Brand green" }, { "value": "heading-warm", "label": "Warm near-black" }, { "value": "heading-deep", "label": "Deep green" }, { "value": "heading-rv", "label": "Dark green-black" }, { "value": "grey-333", "label": "Dark grey" } ],
       "default": "text" },
     {
       "type": "richtext",
@@ -1207,9 +1207,17 @@
       "type": "select",
       "id": "color_scheme",
       "label": "Colour scheme",
-      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" }, { "value": "brand", "label": "Brand green" }, { "value": "ink", "label": "Black" } ],
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" }, { "value": "brand", "label": "Brand green" }, { "value": "ink", "label": "Black" }, { "value": "sand", "label": "Sand" }, { "value": "stone", "label": "Stone" }, { "value": "beige", "label": "Beige" }, { "value": "linen", "label": "Linen" }, { "value": "warm", "label": "Warm (beige, warm text)" }, { "value": "green-ui", "label": "Green UI" }, { "value": "dark-warm", "label": "Dark warm" } ],
       "default": "surface",
       "info": "Background and text colours of the section."
+    },
+    {
+      "type": "select",
+      "id": "text_tone",
+      "label": "Accent colours",
+      "options": [ { "value": "scheme", "label": "From the colour scheme" }, { "value": "warm", "label": "Warm: tan accents, warm text" }, { "value": "deep", "label": "Deep green headings" }, { "value": "rv", "label": "Deep green, green-black card titles" }, { "value": "brown-icons", "label": "Brown icons" }, { "value": "grey-titles", "label": "Dark grey feature titles" } ],
+      "default": "scheme",
+      "info": "Warm: dark warm headings, warm body text and tan eyebrows, meters, icons, badges and quote marks (a-diy.com City and State pages). Deep: deep green headings, sage-grey text and dark gold eyebrows (Financing). Deep, green-black card titles: also sage card borders and a green-black lead paragraph (RV best deck). Brown icons: line icons in a-diy.com brown (Consultation \"Plan your deck\"). Dark grey feature titles: #333 item headings (Why A-DIY pain points)."
     },
     {
       "type": "header",
@@ -1381,6 +1389,15 @@
           "default": "body",
           "visible_if": "{{ block.settings.chip != blank }}",
           "info": "On the image shows the chip as a badge in the photo's top-left corner (image cards only; without an image it stays under the text)."
+        },
+        {
+          "type": "select",
+          "id": "badge_color",
+          "label": "Chip colour",
+          "options": [ { "value": "default", "label": "From the card style" }, { "value": "affirm", "label": "Affirm blue-violet" }, { "value": "klarna", "label": "Klarna pink" }, { "value": "shop-pay", "label": "Shop Pay purple" }, { "value": "brand", "label": "Brand green" }, { "value": "gold", "label": "Dark gold" }, { "value": "ink", "label": "Near black" }, { "value": "mint", "label": "Mint pill, green text" }, { "value": "gold-pill", "label": "Pale gold pill, gold text" } ],
+          "default": "default",
+          "visible_if": "{{ block.settings.chip != blank }}",
+          "info": "Fill of the chip under the text. a-diy.com Financing payment options: Affirm, Klarna and Shop Pay in their brand colours, A-DIY Split Payments green, A-DIY Reserve dark gold, Pay in full near black. Partners tracks: Referral mint, Trade pale gold."
         },
         {
           "type": "url",
@@ -1651,7 +1668,9 @@
             { "value": "cube", "label": "Cube" },
             { "value": "box", "label": "Box" },
             { "value": "file", "label": "Document" },
-            { "value": "ruler", "label": "Ruler" }
+            { "value": "ruler", "label": "Ruler" },
+            { "value": "layers", "label": "Layers" },
+            { "value": "calendar", "label": "Calendar" }
           ],
           "default": "check",
           "info": "Used when Media is Icon."
@@ -1933,9 +1952,9 @@
           "type": "select",
           "id": "color_scheme",
           "label": "Colour scheme",
-          "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" }, { "value": "brand", "label": "Brand green" }, { "value": "ink", "label": "Black" } ],
+          "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" }, { "value": "beige", "label": "Beige" }, { "value": "brand", "label": "Brand green" }, { "value": "ink", "label": "Black" } ],
           "default": "brand",
-          "info": "Panel background."
+          "info": "Panel background. Beige = the a-diy.com City \"hire a builder\" panel."
         }
       ]
     },

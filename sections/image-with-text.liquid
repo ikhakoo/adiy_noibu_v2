@@ -300,7 +300,7 @@
 {%- assign content_html = content_html | strip -%}
 {%- if has_media or content_html != blank or head_above or rows.size > 0 -%}
   <div
-    class="iwt{% if s.layout == 'editorial' or s.layout == 'stacked' %} iwt--split{% endif %}{% if s.layout == 'feature' %} iwt--halves{% endif %} iwt--{{ s.layout }} iwt--media-{{ s.media_side }} iwt--mw-{{ s.media_width }} iwt--ratio-{{ s.media_ratio }} iwt--fit-{{ s.media_fit }} iwt--align-{{ s.text_align }}{% if s.mobile_media_first %} iwt--m-media-first{% endif %}{% if head_above %} iwt--head-above{% endif %}{% if s.content_style == 'mission' %} iwt--mission{% endif %}{% if s.card_scheme == 'surface-flat' %} iwt--no-card-border{% endif %}{% if s.tablet_stack %} iwt--tablet-stack{% endif %}{% if s.heading_size_tablet > 0 %} iwt--h-tablet{% endif %}{% if s.icon_layout == 'fill' %} iwt--icons-fill{% endif %}{% if s.button_layout == 'half' %} iwt--buttons-half{% endif %}{% if s.body_size == 'large' %} iwt--body-lg{% endif %} scheme-{{ s.color_scheme }}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
+    class="iwt{% if s.layout == 'editorial' or s.layout == 'stacked' %} iwt--split{% endif %}{% if s.layout == 'feature' %} iwt--halves{% endif %} iwt--{{ s.layout }} iwt--media-{{ s.media_side }} iwt--mw-{{ s.media_width }} iwt--ratio-{{ s.media_ratio }} iwt--fit-{{ s.media_fit }} iwt--align-{{ s.text_align }}{% if s.mobile_media_first %} iwt--m-media-first{% endif %}{% if head_above %} iwt--head-above{% endif %}{% if s.content_style == 'mission' %} iwt--mission{% endif %}{% if s.card_scheme contains '-flat' %} iwt--no-card-border{% endif %}{% if s.text_tone != blank and s.text_tone != 'scheme' %} iwt--tone-{{ s.text_tone }}{% endif %}{% if s.tablet_stack %} iwt--tablet-stack{% if s.tablet_stack_style == 'wide' %} iwt--ts-wide{% endif %}{% endif %}{% if s.heading_size_tablet > 0 %} iwt--h-tablet{% endif %}{% if s.icon_layout == 'fill' %} iwt--icons-fill{% endif %}{% if s.button_layout == 'half' %} iwt--buttons-half{% endif %}{% if s.body_size == 'large' %} iwt--body-lg{% endif %} scheme-{{ s.color_scheme }}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
     {% if s.anchor_id != blank %}
       id="{{ s.anchor_id | handleize }}"
     {% endif %}
@@ -482,6 +482,12 @@
     { "type": "range", "id": "heading_size_tablet", "label": "Heading size on tablets", "info": "Section heading size from 750 to 989px wide (line height 1.18). 0 keeps the layout's size. a-diy.com RV delivery: 28.", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 0 },
     { "type": "checkbox", "id": "tablet_stack", "label": "Stack on tablets", "info": "From 750 to 989px wide the media goes under the text at full width, text centred, buttons stacked at half width (a-diy.com Home video card). With the Split layout the media goes first and the text stays left-aligned (State page). Off = side by side from 750px.", "default": false },
     {
+      "type": "select", "id": "tablet_stack_style", "visible_if": "{{ section.settings.tablet_stack }}", "label": "Tablet stack style",
+      "info": "Standard: as described above. Wide photo: text first, then a wide photo (688 × 320 at 768), 40 px gutters, 64 px top and bottom padding, 16 px text, 500 heading weight, button at its own width (a-diy.com RV delivery).",
+      "options": [ { "value": "standard", "label": "Standard" }, { "value": "wide", "label": "Wide photo (RV)" } ],
+      "default": "standard"
+    },
+    {
       "type": "select", "id": "icon_layout", "label": "Icon items", "info": "Compact: each icon item is as wide as its text (max 220px on phones). Fill the row: the items share the text column equally and use the full width on phones (a-diy.com Home).",
       "options": [ { "value": "compact", "label": "Compact" }, { "value": "fill", "label": "Fill the row" } ],
       "default": "compact"
@@ -501,9 +507,14 @@
     { "type": "header", "content": "Style" },
     { "type": "select", "id": "button_size", "label": "Button size", "options": [ { "value": "default", "label": "Standard, 47 px" }, { "value": "std_s", "label": "Standard, 15 px text on phones, 47 px" }, { "value": "caps", "label": "Caps, 53 px" }, { "value": "caps_spaced", "label": "Caps, extra letter spacing, 51 px" }, { "value": "caps_square", "label": "Caps, square corners, 53 px" }, { "value": "caps_square_s", "label": "Caps, square corners, small, 48 px" }, { "value": "pill_l", "label": "Pill, large, 54 px" }, { "value": "pill_l_caps", "label": "Pill, large caps, 56 px" }, { "value": "pill_xl", "label": "Pill, extra large, 58 px" }, { "value": "pill_m", "label": "Pill, medium, 53 px" }, { "value": "text_l", "label": "Standard, large text, 47 px" }, { "value": "text_s", "label": "Standard, small text, 47 px" }, { "value": "wide", "label": "Wide, 54 px" } ], "default": "default", "info": "Button size; colour is per button; text links and card buttons keep their size. Caps: State, City (spaced: State comparison). Square caps: material, size (small: cross-links). Pill large: Financing, RV (caps: RV steps). Pill XL / medium: Deck vs Patio. Large / small text: Why A-DIY / About. Wide: Contact. 15 px on phones: Home, Consultation." },
     {
-      "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Section colour scheme (palette tokens).",
-      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" }, { "value": "brand", "label": "Brand green" }, { "value": "ink", "label": "Black" } ],
+      "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Section colour scheme (palette tokens). Sand, Stone, Beige, Linen and Warm are the a-diy.com light backgrounds (Linen: About / Why A-DIY).",
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" }, { "value": "brand", "label": "Brand green" }, { "value": "ink", "label": "Black" }, { "value": "sand", "label": "Sand" }, { "value": "stone", "label": "Stone" }, { "value": "beige", "label": "Beige" }, { "value": "linen", "label": "Linen" }, { "value": "warm", "label": "Warm (beige, warm text)" }, { "value": "sage", "label": "Sage (#F4F5F2)" } ],
       "default": "surface"
+    },
+    {
+      "type": "select", "id": "text_tone", "label": "Text colours", "info": "Scheme: colours from the colour scheme and card. Easy build: black first heading line, #333 item text, pale green icon tiles (a-diy.com Home / Consultation). Financing: brown-grey eyebrow and text, dark brown heading (a-diy.com Home financing band). Deep green: #0F2D22 headings, slate text, gold-brown eyebrows, sage photo boxes (RV story / steps). Warm: warm ink heading, brown-grey text, mint note (RV delivery).",
+      "options": [ { "value": "scheme", "label": "Scheme" }, { "value": "easy", "label": "Easy build" }, { "value": "finance", "label": "Financing" }, { "value": "deep", "label": "Deep green (RV)" }, { "value": "warm", "label": "Warm (RV delivery)" } ],
+      "default": "scheme"
     },
     {
       "type": "select", "id": "content_style", "visible_if": "{{ section.settings.layout == 'card' }}", "label": "Content style",
@@ -512,8 +523,8 @@
       "default": "standard"
     },
     {
-      "type": "select", "id": "card_scheme", "visible_if": "{{ section.settings.layout == 'card' or section.settings.layout == 'compact-banner' }}", "label": "Card colour scheme", "info": "Card / compact banner colour. Pick one that differs from the section background. Light grey has a thin outline; Light grey, no outline is the a-diy.com Home look. None = no card fill or border, the section colour shows through (About mission, as on a-diy.com).",
-      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "surface-flat", "label": "Light grey, no outline" }, { "value": "brand-soft", "label": "Brand tint" }, { "value": "ink", "label": "Black" }, { "value": "none", "label": "None (section colour)" } ],
+      "type": "select", "id": "card_scheme", "visible_if": "{{ section.settings.layout == 'card' or section.settings.layout == 'compact-banner' }}", "label": "Card colour scheme", "info": "Card / compact banner colour. Pick one that differs from the section background. Light grey has a thin outline; Light grey, no outline is the a-diy.com Home look. None = no card fill or border, the section colour shows through (About mission, as on a-diy.com). Pale grey: a-diy.com Home / Consultation easy-build card. Warm grey: Home financing card. White, warm text: white card with a warm outline, warm heading and text, beige photo box (a-diy.com size and material cross-links).",
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "surface-flat", "label": "Light grey, no outline" }, { "value": "brand-soft", "label": "Brand tint" }, { "value": "ink", "label": "Black" }, { "value": "none", "label": "None (section colour)" }, { "value": "easy-flat", "label": "Pale grey #F2F2F2, no outline" }, { "value": "chip-flat", "label": "Warm grey #ECEBEB, no outline" }, { "value": "white-warm", "label": "White, warm text" } ],
       "default": "white"
     },
     {

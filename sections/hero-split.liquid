@@ -128,7 +128,7 @@
 {%- endcapture -%}
 
 <section
-  class="hero-split hero-split--{{ style }} scheme-{{ scheme }}{% if section.settings.boxed %} hero-split--boxed{% endif %}{% if has_media and section.settings.media_position_mobile == 'after_heading' %} hero-split--m-media-heading{% endif %}{% unless has_media %} hero-split--no-media{% endunless %}{% if style == 'directory' and section.settings.directory_proportions == 'live' %} hero-split--dir-live{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
+  class="hero-split hero-split--{{ style }} scheme-{{ scheme }}{% if section.settings.text_tone != blank and section.settings.text_tone != 'scheme' %} hero-split--tone-{{ section.settings.text_tone }}{% endif %}{% if section.settings.boxed %} hero-split--boxed{% endif %}{% if has_media and section.settings.media_position_mobile == 'after_heading' %} hero-split--m-media-heading{% endif %}{% unless has_media %} hero-split--no-media{% endunless %}{% if style == 'directory' and section.settings.directory_proportions == 'live' %} hero-split--dir-live{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
   {% if section.settings.anchor_id != blank %}
     id="{{ section.settings.anchor_id | handle }}"
   {% endif %}
@@ -391,7 +391,7 @@
                   {%- for block in section.blocks -%}
                     {%- if block.type == 'glance_row' -%}
                       {%- capture glance_value -%}{%- render 'review-tokens', text: block.settings.value -%}{%- endcapture -%}
-                      <div class="hero-split__glance-row" {{ block.shopify_attributes }}>
+                      <div class="hero-split__glance-row{% if block.settings.highlight %} hero-split__glance-row--highlight{% endif %}" {{ block.shopify_attributes }}>
                         <dt>{{ block.settings.label | escape }}</dt>
                         <dd>{{ glance_value | escape }}</dd>
                       </div>
@@ -568,6 +568,19 @@
       "info": "Section surface from the theme palette (white, grey surface, mint, brand green, ink).",
       "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" }, { "value": "brand", "label": "Brand green" }, { "value": "ink", "label": "Black" } ],
       "default": "white"
+    },
+    {
+      "type": "select",
+      "id": "text_tone",
+      "label": "Text colours",
+      "info": "Scheme: colours from the colour scheme. Warm: a-diy.com Deck Builders Near Me (warm ink heading, brown-grey text, green UI eyebrow and search, gold stars, beige chips). Deep green: Financing / RV (dark green heading, slate text, gold-brown eyebrow). State: State pages (black heading, grey text at 62 %).",
+      "options": [
+        { "value": "scheme", "label": "Scheme" },
+        { "value": "warm", "label": "Warm (Near me)" },
+        { "value": "deep", "label": "Deep green (Financing / RV)" },
+        { "value": "state", "label": "State" }
+      ],
+      "default": "scheme"
     },
     {
       "type": "header",
@@ -793,13 +806,15 @@
           "type": "select",
           "id": "button_style",
           "label": "First button style",
-          "info": "Look of the first button.",
+          "info": "Look of the first button. Green UI: a-diy.com location buttons (State hero).",
           "options": [
             { "value": "primary", "label": "Primary" },
             { "value": "secondary", "label": "Secondary" },
             { "value": "outline", "label": "Outline" },
             { "value": "pill", "label": "Pill" },
-            { "value": "light", "label": "Light" }
+            { "value": "light", "label": "Light" },
+            { "value": "green-ui", "label": "Green UI (#3A6958)" },
+            { "value": "ink", "label": "Ink" }
           ],
           "default": "primary"
         },
@@ -839,13 +854,15 @@
           "type": "select",
           "id": "button_style_2",
           "label": "Second button style",
-          "info": "Look of the second button.",
+          "info": "Look of the second button. Ink: black button (a-diy.com State hero).",
           "options": [
             { "value": "primary", "label": "Primary" },
             { "value": "secondary", "label": "Secondary" },
             { "value": "outline", "label": "Outline" },
             { "value": "pill", "label": "Pill" },
-            { "value": "light", "label": "Light" }
+            { "value": "light", "label": "Light" },
+            { "value": "green-ui", "label": "Green UI (#3A6958)" },
+            { "value": "ink", "label": "Ink" }
           ],
           "default": "outline"
         }
@@ -992,6 +1009,13 @@
           "label": "Value",
           "info": "Right side of the At a Glance row. [rating] and [count] are replaced by Theme settings > Reviews.",
           "default": "Value"
+        },
+        {
+          "type": "checkbox",
+          "id": "highlight",
+          "label": "Highlight the value",
+          "info": "Shows the value in mint green, like the a-diy.com How-to \"Trustpilot rating\" row.",
+          "default": false
         }
       ]
     },
