@@ -1,11 +1,13 @@
 /*
   section-cta-banner.css — sections/cta-banner.liquid (all styles).
   Values: consultant = specs/css-commerce.md §7 (1440 / 390); brand / ink / landing = specs/css-content.md "#15".
-  Colour mapping (palette tokens only, client choice "dark banner = ink"):
-    consultant band #1a1d1a + card #232723 → --c-ink, card separated by a white .15 border (was #2e332e);
-    text #968068 (tan) → --c-muted-on-dark; button #1b4d3e → --c-brand (button snippet).
-    ink #20221d → --c-ink; H2 #c4a484 (tan) → --c-white; card fills white .06–.10; body → --c-muted-on-dark.
-    brand / landing #194636 / #396958 → --c-brand.
+  Colours (live a-diy.com, COLOUR wave; tokens and schemes from assets/adiy-tokens.css only):
+    consultant: band --c-dark-band #1a1d1a, card --c-dark-card #232723 with a 1px --c-dark-card-line #2e332e border,
+      subtitle --c-khaki #968068 (scheme-consultant), button .btn--expert #1b4d3e (FIX 4.14).
+    dark-warm (State / City closing band, FIX 4.15): scheme-dark-warm, band --c-heading-warm #20221d, tan title and rule,
+      linen copy, cards white 10%, tan icons, green-ui primary and a solid white secondary button with #20221d text.
+    The band colour is --scheme-bg: set per style below, or per template by the "Band colour" setting
+    (.adiy-cta--bg-*). A light (white) button takes the band colour as its label (live near-me, Partners, State/City).
 */
 .adiy-cta {
   --cta-muted: var(--c-muted-on-dark);
@@ -26,14 +28,31 @@
   --scheme-bg: var(--c-brand);
 }
 
-.adiy-cta--consultant,
-.adiy-cta--ink {
-  background: var(--c-ink);
+.adiy-cta {
+  background: var(--scheme-bg);
 }
 
-.adiy-cta--brand,
-.adiy-cta--landing {
-  background: var(--c-brand);
+/* consultant band (footer group): live #1a1d1a band, khaki subtitle (scheme-consultant supplies --scheme-muted) */
+.adiy-cta.adiy-cta--consultant {
+  --scheme-bg: var(--c-dark-band);
+  --cta-muted: var(--scheme-muted);
+}
+
+/* dark-warm (State / City): scheme-dark-warm supplies the tan heading / accent and linen copy */
+.adiy-cta.adiy-cta--dark-warm {
+  --scheme-bg: var(--c-heading-warm);
+  --cta-muted: var(--scheme-body);
+}
+
+/* Band colour setting (per template; "Style default" adds no class). Three classes: beats the per-style values below. */
+.adiy-cta.adiy-cta.adiy-cta--bg-green-btn { --scheme-bg: var(--c-green-btn); }
+.adiy-cta.adiy-cta.adiy-cta--bg-green-landing { --scheme-bg: var(--c-green-landing); }
+.adiy-cta.adiy-cta.adiy-cta--bg-landing-dark { --scheme-bg: var(--c-dark-landing); }
+
+/* a white button's label takes the band colour (live: #194636 near-me, #1b4d3e Partners, #20221d State / City) */
+.adiy-cta--brand .btn--light,
+.adiy-cta--dark-warm .btn--light {
+  color: var(--scheme-bg);
 }
 
 .adiy-cta__container {
@@ -54,9 +73,9 @@
   flex-wrap: nowrap;
   gap: 20px;
   padding: 40px 50px;
-  border: 1px solid var(--c-line-on-dark);
+  border: 1px solid var(--scheme-line);
   border-radius: 12px;
-  background: var(--c-ink);
+  background: var(--scheme-card-bg);
 }
 
 .adiy-cta__copy {
@@ -252,7 +271,6 @@
 .adiy-cta--landing.adiy-cta--center {
   --cta-muted: var(--c-muted-on-dark);
   --scheme-bg: var(--c-ink);
-  background: var(--c-ink);
 }
 .adiy-cta--landing.adiy-cta--center .adiy-cta__heading {
   max-width: 700px;
@@ -330,16 +348,13 @@
 }
 
 /* Boxed (Partners final CTA): white section, the band becomes a rounded card (spec: pad 48, radius 20). */
-.adiy-cta--boxed {
+.adiy-cta.adiy-cta--boxed {
   background: var(--c-white);
 }
 .adiy-cta--boxed .adiy-cta__card {
   padding: 48px;
   border-radius: 20px;
-  background: var(--c-brand);
-}
-.adiy-cta--boxed.adiy-cta--ink .adiy-cta__card {
-  background: var(--c-ink);
+  background: var(--scheme-bg);
 }
 .adiy-cta__btn-missing {
   font-size: 14px;
@@ -478,4 +493,29 @@
   /* City (centred with rule, a-diy.com .cs-cta, FIX 2.14): the three cards stay in one row inside 24px gutters */
   .adiy-cta.adiy-cta--ink.adiy-cta--ruled .adiy-cta__cards.adiy-cta__cards { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; }
   .adiy-cta--ruled.adiy-cta--center .adiy-cta__container { padding: 0 24px; }
+}
+
+/* Dark warm (State "Build the Deck You Need. Your Way." / City "Ready to Build Your Own Deck in …", live .ss-cta / .cs-cta,
+   FIX 4.15): scheme-dark-warm colours. Title and rule tan, copy linen, cards white 10% with tan icons on a tinted circle,
+   card titles linen; City keeps white card titles and white secondary text with framed cards. */
+.adiy-cta--dark-warm .adiy-cta__heading { color: var(--scheme-heading); }
+.adiy-cta--dark-warm .adiy-cta__text,
+.adiy-cta--dark-warm .adiy-cta__text p { color: var(--scheme-body); }
+.adiy-cta--dark-warm .adiy-cta__item { background: var(--scheme-card-bg); }
+.adiy-cta--dark-warm .adiy-cta__item-icon { background: var(--c-white-10); color: var(--scheme-accent); }
+.adiy-cta--dark-warm .adiy-cta__item-title { color: var(--scheme-text); }
+.adiy-cta--dark-warm .adiy-cta__item-text { color: var(--scheme-muted); }
+.adiy-cta--dark-warm.adiy-cta--ruled .adiy-cta__heading::after { background: var(--scheme-accent); }
+.adiy-cta--dark-warm.adiy-cta--ruled .adiy-cta__text,
+.adiy-cta--dark-warm.adiy-cta--ruled .adiy-cta__text p { color: var(--c-muted-on-brand); }
+.adiy-cta--dark-warm.adiy-cta--ruled .adiy-cta__item { background: var(--c-tint-on-dark); }
+.adiy-cta--dark-warm.adiy-cta--ruled .adiy-cta__item-title { color: var(--c-white); }
+/* Dark warm hover (live .ss-btn): primary darkens to brand green, the white button turns mint with its warm label;
+   neither lifts nor glows. */
+.adiy-cta--dark-warm { --scheme-btn-hover-bg: var(--c-brand); --scheme-btn-hover-text: var(--c-white); }
+@media (hover: hover) {
+  .adiy-cta--dark-warm .btn--primary:hover,
+  .btn-glow .adiy-cta--dark-warm .btn--primary:hover { border-color: var(--c-brand); box-shadow: none; transform: none; }
+  .adiy-cta.adiy-cta--dark-warm .btn--light:hover,
+  .btn-glow .adiy-cta.adiy-cta--dark-warm .btn--light:hover { background-color: var(--c-mint); border-color: var(--c-mint); color: var(--c-heading-warm); }
 }

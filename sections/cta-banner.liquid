@@ -4,8 +4,10 @@
     consultant — ink band with an outlined ink card, heading + text left, button right (footer-group, every page;
                  wireframe consultant_cta_banner_qfpJDQ). Client choice: dark banner = --c-ink.
     brand      — brand-green band (Directory `cta`, Partners final CTA).
-    ink        — ink band, centred, optional 3 cards + phone line (State / City `cta`). Layout "center_rule" adds the
+    ink        — ink band, centred, optional 3 cards + phone line. Layout "center_rule" adds the
                  City look (rule under the heading, framed cards with the icon beside the text on phones).
+    dark-warm  — the ink layout in the live State / City colours (scheme-dark-warm: #20221d band, tan title, linen copy,
+                 solid white secondary button). Prints adiy-cta--ink too, so every ink layout rule applies.
     landing    — brand-green slim band (landing "cta band"); with layout "centred" it is the landing final CTA.
   Setting inset_on: page handles / template names where the card gets the policy-page inset (wireframe Policy c72 / MPolicy c124).
     Handles, not page.policy: the wireframe draws a-diy-warranty, 250-deck-deposite-terms-conditions and
@@ -46,6 +48,18 @@
     assign layout = 'center adiy-cta--ruled'
   elsif layout == 'split_wide'
     assign layout = 'split adiy-cta--split-wide'
+  endif
+  comment
+    Colour classes: the style's scheme (consultant / dark-warm), then the optional "Band colour" override.
+  endcomment
+  assign style_class = 'adiy-cta--' | append: style
+  if style == 'consultant'
+    assign style_class = style_class | append: ' scheme-consultant'
+  elsif style == 'dark-warm'
+    assign style_class = 'adiy-cta--ink adiy-cta--dark-warm scheme-dark-warm'
+  endif
+  if section.settings.band_colour != blank and section.settings.band_colour != 'style'
+    assign style_class = style_class | append: ' adiy-cta--bg-' | append: section.settings.band_colour
   endif
   assign cards = section.blocks | where: 'type', 'card'
   comment
@@ -88,7 +102,7 @@
 -%}
 
 <{{ wrapper_tag }}
-  class="adiy-cta adiy-cta--{{ style }} adiy-cta--{{ layout }}{% if section.settings.mobile_align == 'left' %} adiy-cta--m-left{% endif %}{% if section.settings.boxed %} adiy-cta--boxed{% endif %}{% if cta_inset %} adiy-cta--inset{% endif %}"
+  class="adiy-cta {{ style_class }} adiy-cta--{{ layout }}{% if section.settings.mobile_align == 'left' %} adiy-cta--m-left{% endif %}{% if section.settings.boxed %} adiy-cta--boxed{% endif %}{% if cta_inset %} adiy-cta--inset{% endif %}"
   {% if section.settings.anchor_id != blank %}id="{{ section.settings.anchor_id | handle }}"{% endif %}
   {% if heading_block != blank %}aria-labelledby="{{ heading_id }}"{% endif %}
 >
@@ -339,14 +353,29 @@
       "type": "select",
       "id": "style",
       "label": "Style",
-      "info": "Consultant = dark band with card (footer). Brand = green band. Ink = dark centred band with cards. Landing = slim green band (split layout) or dark closing band (centred layout).",
+      "info": "Consultant = dark band with card (footer). Brand = green band. Ink = dark centred band with cards. Dark warm = the same layout in the State / City colours (warm near-black band, tan title, white second button). Landing = slim green band (split layout) or dark closing band (centred layout).",
       "options": [
         { "value": "consultant", "label": "Consultant (dark card)" },
         { "value": "brand", "label": "Brand (green)" },
         { "value": "ink", "label": "Ink (dark, centred)" },
+        { "value": "dark-warm", "label": "Dark warm (State / City)" },
         { "value": "landing", "label": "Landing" }
       ],
       "default": "consultant"
+    },
+    {
+      "type": "select",
+      "id": "band_colour",
+      "visible_if": "{{ section.settings.style != 'consultant' and section.settings.style != 'dark-warm' }}",
+      "label": "Band colour",
+      "info": "Background of the band (or of the card when Boxed). Style default = the colour of the style above. Dark green = Partners final CTA. Landing green / Landing dark = the slim band and the closing band on the how-to and why-customers pages. A white button's label takes the band colour.",
+      "options": [
+        { "value": "style", "label": "Style default" },
+        { "value": "green-btn", "label": "Dark green (Partners)" },
+        { "value": "green-landing", "label": "Landing green" },
+        { "value": "landing-dark", "label": "Landing dark" }
+      ],
+      "default": "style"
     },
     { "type": "select", "id": "button_size", "label": "Button size", "options": [ { "value": "default", "label": "Standard, 47 px" }, { "value": "landing_band", "label": "Landing band, 51 px" }, { "value": "caps_dir", "label": "Caps, small corners, 52 px" }, { "value": "partner", "label": "Partner, small text, 48 px" }, { "value": "caps", "label": "Caps, 53 px" }, { "value": "caps_spaced", "label": "Caps, extra letter spacing, 51 px" }, { "value": "caps_square", "label": "Caps, square corners, 53 px" }, { "value": "caps_square_s", "label": "Caps, square corners, small, 48 px" }, { "value": "pill_l", "label": "Pill, large, 54 px" }, { "value": "pill_l_caps", "label": "Pill, large caps, 56 px" }, { "value": "pill_xl", "label": "Pill, extra large, 58 px" }, { "value": "pill_m", "label": "Pill, medium, 53 px" }, { "value": "text_l", "label": "Standard, large text, 47 px" }, { "value": "text_s", "label": "Standard, small text, 47 px" }, { "value": "wide", "label": "Wide, 54 px" } ], "default": "default", "info": "Button size; colour is set per button. Caps: State, City (spaced: State comparison). Square caps: material, size (small: cross-links). Pill large: Financing, RV (caps: RV steps). Pill XL / medium: Deck vs Patio. Large / small text: Why A-DIY / About. Wide: Contact. Landing band: Why customers. Caps, small corners: Directory. Partner: Partners." },
     {
