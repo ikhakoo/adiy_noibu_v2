@@ -22,12 +22,15 @@
   style="--policy-side: {{ section.settings.policy_side_padding }}px; --policy-side-m: {{ section.settings.policy_side_padding_mobile }}px;"
 >
   <div class="adiy-page__inner">
+    {%- comment -%} Home is added by the snippet; a '|' in the title would split the trail {%- endcomment -%}
+    {%- capture bc_items -%}{{ page.title | replace: '|', '–' }}::{%- endcapture -%}
     {%- if section.settings.show_breadcrumbs -%}
-      {%- comment -%} Home is added by the snippet; a '|' in the title would split the trail {%- endcomment -%}
-      {%- capture bc_items -%}{{ page.title | replace: '|', '–' }}::{%- endcapture -%}
       <div class="adiy-page__breadcrumbs">
         {% render 'breadcrumbs', items: bc_items %}
       </div>
+    {%- else -%}
+      {%- comment -%} No visible trail (live has none): keep the BreadcrumbList JSON-LD only {%- endcomment -%}
+      {%- render 'json-ld-breadcrumbs', items: bc_items -%}
     {%- endif -%}
 
     {%- if section.settings.show_title -%}
@@ -70,7 +73,7 @@
       "type": "checkbox",
       "id": "show_breadcrumbs",
       "label": "Show breadcrumbs",
-      "info": "Home › page title row above the title, with BreadcrumbList structured data.",
+      "info": "Home › page title row above the title. Off: no visible trail, BreadcrumbList structured data is still output.",
       "default": false
     },
     {

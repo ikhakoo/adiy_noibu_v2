@@ -45,7 +45,7 @@
   <div class="adiy-footer__container">
     <div class="adiy-footer__top">
       {%- if footer_logo != blank -%}
-        <a class="adiy-footer__logo" href="{{ routes.root_url }}">
+        {%- if section.settings.logo_link -%}<a class="adiy-footer__logo" href="{{ routes.root_url }}">{%- else -%}<div class="adiy-footer__logo">{%- endif -%}
           {%- render 'responsive-image',
             image: footer_logo,
             widths: '166,332,498',
@@ -53,7 +53,7 @@
             class: 'adiy-footer__logo-img',
             alt: section.settings.logo_alt
           -%}
-        </a>
+        {%- if section.settings.logo_link -%}</a>{%- else -%}</div>{%- endif -%}
       {%- elsif request.design_mode -%}
         <p class="adiy-footer__placeholder">[To be supplied: footer logo in Theme settings]</p>
       {%- endif -%}
@@ -251,6 +251,13 @@
       "label": "Logo alt text",
       "info": "Accessible name of the footer logo (image: Theme settings > Logo > footer logo).",
       "default": "A-DIY"
+    },
+    {
+      "type": "checkbox",
+      "id": "logo_link",
+      "label": "Link the logo to the home page",
+      "info": "Off on a-diy.com: the footer logo is a plain image.",
+      "default": false
     },
     {
       "type": "text",

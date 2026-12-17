@@ -25,12 +25,15 @@
 
 {%- paginate blog.articles by 6 -%}
   <div class="adiy-blog scheme-{{ section.settings.color_scheme }}">
+    {%- comment -%} Home is added by the snippet; a '|' in the title would split the trail {%- endcomment -%}
+    {%- capture bc_items -%}{{ blog.title | replace: '|', '–' }}::{%- endcapture -%}
     {%- if section.settings.show_breadcrumbs -%}
-      {%- comment -%} Home is added by the snippet; a '|' in the title would split the trail {%- endcomment -%}
-      {%- capture bc_items -%}{{ blog.title | replace: '|', '–' }}::{%- endcapture -%}
       <div class="adiy-blog__breadcrumbs">
         {% render 'breadcrumbs', items: bc_items %}
       </div>
+    {%- else -%}
+      {%- comment -%} No visible trail (live has none): keep the BreadcrumbList JSON-LD only {%- endcomment -%}
+      {%- render 'json-ld-breadcrumbs', items: bc_items -%}
     {%- endif -%}
 
     <{{ heading_tag }} class="adiy-blog__title">{{ blog.title | escape }}</{{ heading_tag }}>
@@ -252,8 +255,8 @@
       "type": "checkbox",
       "id": "show_breadcrumbs",
       "label": "Show breadcrumbs",
-      "info": "Home › News row above the title, with BreadcrumbList structured data.",
-      "default": true
+      "info": "Home › News row above the title. Off: no visible trail, BreadcrumbList structured data is still output.",
+      "default": false
     },
     {
       "type": "text",
