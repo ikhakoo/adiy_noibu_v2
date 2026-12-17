@@ -39,7 +39,7 @@
   endif
 -%}
 <div
-  class="product-cards product-cards--{{ style }}{% if s.scroll_mobile %} product-cards--scroll{% if s.snap_mobile %} product-cards--snap{% endif %}{% endif %}{% if s.link_tap_mobile %} product-cards--link-tap{% endif %}{% if s.link_images %} product-cards--link-images{% endif %}{% if s.scroll_mobile and s.scroll_width == 'percent' %} product-cards--scroll-pct{% endif %}{% if s.scroll_mobile and s.scroll_width == 'percent' or s.scroll_mobile and s.scroll_tablet %} product-cards--scroll-tablet{% endif %}{% if s.header_link_center %} product-cards--link-mid{% endif %}{% if s.features_narrow %} product-cards--features-narrow{% endif %}{% if s.price_small_mobile %} product-cards--price-s{% endif %}{% if s.card_style == 'detailed' and s.detailed_mobile_fit == 'compact' %} product-cards--fit-compact{% endif %}{% if s.keep_badge_row and style == 'feature' %} product-cards--badge-row{% endif %} scheme-{{ s.color_scheme }}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
+  class="product-cards product-cards--{{ style }}{% if s.scroll_mobile %} product-cards--scroll{% if s.snap_mobile %} product-cards--snap{% endif %}{% endif %}{% if s.link_tap_mobile %} product-cards--link-tap{% endif %}{% if s.link_images %} product-cards--link-images{% endif %}{% if s.scroll_mobile and s.scroll_width == 'percent' %} product-cards--scroll-pct{% endif %}{% if s.scroll_mobile and s.scroll_width == 'percent' or s.scroll_mobile and s.scroll_tablet %} product-cards--scroll-tablet{% endif %}{% if s.header_link_center %} product-cards--link-mid{% endif %}{% if s.features_narrow %} product-cards--features-narrow{% endif %}{% if s.price_small_mobile %} product-cards--price-s{% endif %}{% if s.card_style == 'detailed' and s.detailed_mobile_fit == 'compact' %} product-cards--fit-compact{% endif %}{% if s.keep_badge_row and style == 'feature' %} product-cards--badge-row{% endif %}{% if s.card_palette != blank and s.card_palette != 'theme' %} product-cards--pal-{{ s.card_palette }}{% endif %} scheme-{{ s.color_scheme }}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
   {% if style == 'feature' %}
     style="--pc-feature-ratio: 100 / {{ s.feature_image_height | default: 72 }}"
   {% endif %}
@@ -235,11 +235,20 @@
                   <div class="pc-card__actions">
                     {%- liquid
                       assign btn_style = 'card'
+                      assign btn_class = 'pc-card__btn'
                       if bs.button_style != blank and bs.button_style != 'auto'
                         assign btn_style = bs.button_style
                       endif
+                      # white = outline on a white fill, black on hover; primary_hold = primary that keeps its green on hover
+                      if btn_style == 'white'
+                        assign btn_style = 'outline'
+                        assign btn_class = 'pc-card__btn pc-card__btn--white'
+                      elsif btn_style == 'primary_hold'
+                        assign btn_style = 'primary'
+                        assign btn_class = 'pc-card__btn btn--hold'
+                      endif
                     -%}
-                    {%- render 'button', label: bs.button_label, link: card_link, style: btn_style, class: 'pc-card__btn' -%}
+                    {%- render 'button', label: bs.button_label, link: card_link, style: btn_style, class: btn_class -%}
                   </div>
                 {%- endif -%}
                 {{ media_html }}
@@ -274,6 +283,16 @@
                         if bs.button_style != blank and bs.button_style != 'auto'
                           assign btn_style = bs.button_style
                         endif
+                        # white = outline on a white fill, black on hover (a-diy.com "Configure Wood Kit");
+                        # primary_hold = primary that keeps its green on hover, lift and glow only ("Configure Composite Kit")
+                        assign btn_class = 'pc-card__btn'
+                        if btn_style == 'white'
+                          assign btn_style = 'outline'
+                          assign btn_class = 'pc-card__btn pc-card__btn--white'
+                        elsif btn_style == 'primary_hold'
+                          assign btn_style = 'primary'
+                          assign btn_class = 'pc-card__btn btn--hold'
+                        endif
                       -%}
                       {%- liquid
                         assign btn_icon = blank
@@ -281,7 +300,7 @@
                           assign btn_icon = 'arrow'
                         endif
                       -%}
-                      {%- render 'button', label: bs.button_label, link: card_link, style: btn_style, class: 'pc-card__btn', icon: btn_icon -%}
+                      {%- render 'button', label: bs.button_label, link: card_link, style: btn_style, class: btn_class, icon: btn_icon -%}
                     {%- endif -%}
                     {%- if bs.button_label_2 != blank and bs.button_link_2 != blank -%}
                       {%- render 'button', label: bs.button_label_2, link: bs.button_link_2, style: 'primary', class: 'pc-card__btn' -%}
@@ -377,9 +396,14 @@
     { "type": "header", "content": "Style" },
     { "type": "select", "id": "button_size", "label": "Button size", "options": [ { "value": "default", "label": "Standard, 47 px" }, { "value": "caps", "label": "Caps, 53 px" }, { "value": "caps_spaced", "label": "Caps, extra letter spacing, 51 px" }, { "value": "caps_square", "label": "Caps, square corners, 53 px" }, { "value": "caps_square_s", "label": "Caps, square corners, small, 48 px" }, { "value": "pill_l", "label": "Pill, large, 54 px" }, { "value": "pill_l_caps", "label": "Pill, large caps, 56 px" }, { "value": "pill_xl", "label": "Pill, extra large, 58 px" }, { "value": "pill_m", "label": "Pill, medium, 53 px" }, { "value": "pill_s", "label": "Pill, small, 44 px" }, { "value": "text_l", "label": "Standard, large text, 47 px" }, { "value": "text_s", "label": "Standard, small text, 47 px" }, { "value": "wide", "label": "Wide, 54 px" } ], "default": "default", "info": "Button size; colour is per button; text links and card buttons keep their size. Caps: State, City (spaced: State comparison). Square caps: material, size (small: cross-links). Pill large: Financing, RV (caps: RV steps). Pill XL / medium: Deck vs Patio. Pill small: Material hub cards. Large / small text: Why A-DIY / About. Wide: Contact." },
     {
-      "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Section colour scheme (palette tokens).",
-      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" } ],
+      "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Section colour scheme (palette tokens). Linen = a-diy.com About / Why A-DIY material choice.",
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" }, { "value": "linen", "label": "Linen" } ],
       "default": "white"
+    },
+    {
+      "type": "select", "id": "card_palette", "label": "Card text colours", "info": "a-diy.com card colours. Theme = theme text colours. Comparison = Home, FAQ, thank-you, Deck vs Patio (dark price, grey text, dark-green badge). Deck cards = Deck kits, State, City (black title, From and features, deep-green badge and button). Material choice = About, Why A-DIY (grey text, plain checks). Material hub = Deck Kits by Material panels (dark-green shade, warm-black button, no hover change).",
+      "options": [ { "value": "theme", "label": "Theme" }, { "value": "comparison", "label": "Comparison cards" }, { "value": "deck", "label": "Deck cards" }, { "value": "material", "label": "Material choice" }, { "value": "hub", "label": "Material hub panels" } ],
+      "default": "theme"
     },
     { "type": "select", "id": "heading_size", "label": "Heading size", "info": "Standard 40 px. Display sizes are for editorial pages: Deck vs Patio uses 56 px, RV decks 52 px (32 px on phones).",
       "options": [ { "value": "standard", "label": "Standard (40 px)" }, { "value": "display", "label": "Display (56 px)" }, { "value": "display_s", "label": "Display small (52 px)" } ],
@@ -412,8 +436,8 @@
         { "type": "product", "id": "product", "label": "Product", "info": "Gives the title, the 'From' price (lowest variant), link and image unless overridden below." },
         { "type": "text", "id": "title", "label": "Title", "info": "Overrides the product title." },
         { "type": "text", "id": "badge", "label": "Badge / chip", "info": "e.g. LOW MAINTENANCE. Empty keeps the space so cards line up." },
-        { "type": "select", "id": "badge_tone", "visible_if": "{{ section.settings.card_style != 'feature' and section.settings.card_style != 'detailed' }}", "label": "Badge colour", "info": "Material choice cards: light = beige chip (Classic), brand = green chip (Modern).",
-          "options": [ { "value": "light", "label": "Light" }, { "value": "brand", "label": "Brand green" } ], "default": "light" },
+        { "type": "select", "id": "badge_tone", "visible_if": "{{ section.settings.card_style != 'feature' and section.settings.card_style != 'detailed' }}", "label": "Badge colour", "info": "Material choice cards: light = beige chip, brand = green chip, tan = a-diy.com Classic Heritage, muted green = a-diy.com Modern Performance.",
+          "options": [ { "value": "light", "label": "Light" }, { "value": "brand", "label": "Brand green" }, { "value": "tan", "label": "Tan" }, { "value": "green-ui", "label": "Muted green" } ], "default": "light" },
         { "type": "checkbox", "id": "hide_badge", "visible_if": "{{ section.settings.card_style == 'feature' or section.settings.card_style == 'detailed' }}", "label": "Hide badge row", "info": "Removes the badge line instead of keeping its space.", "default": false },
         { "type": "text", "id": "badge_placeholder", "visible_if": "{{ block.settings.hide_badge == false }}", "label": "Hidden badge spacer", "info": "Invisible text used to keep the badge height when the badge is empty." },
         { "type": "checkbox", "id": "show_price", "visible_if": "{{ section.settings.card_style != 'showcase' }}", "label": "Show price", "info": "Shows the product's lowest price (not in the showcase style).", "default": true },
@@ -425,7 +449,7 @@
         { "type": "url", "id": "button_link", "label": "Button link", "info": "Defaults to the product page." },
         {
           "type": "select", "id": "button_style", "visible_if": "{{ section.settings.card_style != 'feature' }}", "label": "Button style", "info": "Auto follows the card style (not used by the feature style).",
-          "options": [ { "value": "auto", "label": "Auto" }, { "value": "primary", "label": "Primary" }, { "value": "outline", "label": "Outline" }, { "value": "card", "label": "Card" } ],
+          "options": [ { "value": "auto", "label": "Auto" }, { "value": "primary", "label": "Primary" }, { "value": "primary_hold", "label": "Primary, keeps colour on hover" }, { "value": "outline", "label": "Outline" }, { "value": "white", "label": "Outline on white, black on hover" }, { "value": "card", "label": "Card" } ],
           "default": "auto"
         },
         { "type": "text", "id": "button_label_2", "visible_if": "{{ section.settings.card_style != 'feature' and section.settings.card_style != 'detailed' }}", "label": "Second button label", "info": "Optional second button (primary style) beside the main one, e.g. an Add to cart page link. Shown in every card style except Feature and Detailed; needs both a label and a link." },
@@ -441,8 +465,8 @@
         { "type": "text", "id": "overlay_title", "visible_if": "{{ section.settings.card_style == 'selection' or section.settings.card_style == 'compact' or section.settings.card_style == 'material' }}", "label": "Title on image", "info": "Selection, compact and material choice styles: short title on the photo's bottom gradient, e.g. Authentic Wood Kit (About)." },
         { "type": "header", "content": "Style" },
         {
-          "type": "select", "id": "tone", "label": "Card background", "info": "White, surface grey with a line border, or line grey (detailed composite card).",
-          "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface grey" }, { "value": "line", "label": "Line grey" } ],
+          "type": "select", "id": "tone", "label": "Card background", "info": "White, surface grey with a line border, line grey, or composite grey (a-diy.com composite card, no border).",
+          "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface grey" }, { "value": "line", "label": "Line grey" }, { "value": "composite", "label": "Composite grey" } ],
           "default": "white"
         }
       ]
