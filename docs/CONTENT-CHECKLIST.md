@@ -9,7 +9,7 @@
 - **Spelling:** "Kiln Dried" (not "Kilin").
 - **Patent:** "patented" (not "patent-pending").
 - **Shipping:** standard shipping is $199. Free shipping is an offer setting (`free_shipping_threshold`), off (blank) by default.
-- **Rating:** the page shows the store-wide 4.8 / 30,215. Product JSON-LD uses only the product's own reviews.
+- **Rating:** the page shows the store-wide 4.8 / 1,872 (live figure on 17 Dec 2026). Product JSON-LD uses only the product's own reviews.
 - **Support email:** support@a-diy.com.
 - **Promotion switch** (`promo_enabled`): off at launch.
 - **Colours:** Forest Wood is kept; the grey is spelled "Amazon Gray".
@@ -85,7 +85,7 @@ The counts by priority below were made at docs4 and are not recounted; rows mark
 5. **TinySEO:** turn off its JSON-LD (structured data) in the app settings, then check after publishing.
 6. **Consultation form:** confirm Klaviyo form "Imran | New Platter Form" (VFGEp4) is the right form.
 
-**Blockers closed since docs4:** logo and home hero photo (filled by build/media); the video sliders (videos written, carousels pick them); the review numbers (client decision: 4.8 / 30,215 store-wide); the composite kit specs (written, 4 new content cards); the "pre-cut", "deck blocks", "patent-pending" and "2 x 6" product descriptions (rewritten).
+**Blockers closed since docs4:** logo and home hero photo (filled by build/media); the video sliders (videos written, carousels pick them); the review numbers (client decision: one store-wide figure; 4.8 / 1,872 to match live on 17 Dec 2026); the composite kit specs (written, 4 new content cards); the "pre-cut", "deck blocks", "patent-pending" and "2 x 6" product descriptions (rewritten).
 
 **Good news from the store check:** the State pages (48) and City pages (100) have every text field the theme reads. That covers contractor, questions, permits, climate, city FAQ heading, CTA and FAQs. The deck-type page texts (7 of 7), the page FAQ lists (Financing, Partners, Deck vs Patio, RV: 4 of 4) and the 12 FAQ tab groups are all filled too.
 
@@ -146,9 +146,9 @@ Do this right after publishing, not before: the old theme does not have these te
 
 ### 1.5 Review numbers shown everywhere — **Done** (client decision)
 - **What:** the star rating, review count and star breakdown shown in the announcement bar, review walls and landing pages.
-- **Where:** Theme settings › Reviews summary › **Rating** (4.8), **Review count** (30,215), **Distribution** (91,9,0,0,0).
-- **Done (docs5): client decision.** The page shows the store-wide 4.8 / 30,215 / 91-9-0-0-0; product JSON-LD uses only the product's own reviews. The notes below stay for reference.
-- **Now:** filled with 4.8 / 30,215 / 91-9-0-0-0. The Shopify product reviews say 5.0 from 8 reviews (wood) and 4.75 from 4 (composite). The landing pages also say "Rated Excellent on Trustpilot" and "[rating] out of 5 on Trustpilot".
+- **Where:** Theme settings › Reviews summary › **Rating** (4.8), **Review count** (1,872), **Distribution** (91,9,0,0,0).
+- **Done (docs5): client decision.** The page shows the store-wide 4.8 / 1,872 / 91-9-0-0-0 (was 30,215; changed 17 Dec 2026 to match what live shows: live's count is a script, 1,746 + 1 a day since 13 Aug 2026, so it moves daily); product JSON-LD uses only the product's own reviews. The notes below stay for reference.
+- **Now:** filled with 4.8 / 1,872 / 91-9-0-0-0. The Shopify product reviews say 5.0 from 8 reviews (wood) and 4.75 from 4 (composite). The landing pages also say "Rated Excellent on Trustpilot" and "[rating] out of 5 on Trustpilot".
 - **Why:** these are claims customers and Google can check. Confirm the source (Trustpilot? all platforms?) and the current numbers. Google's star snippet uses only the Shopify review data, never these typed numbers.
 
 ### 1.6 Klaviyo forms — **Blocks launch** (confirm)

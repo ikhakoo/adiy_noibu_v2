@@ -8,7 +8,7 @@
 
   Params:
   - rating_value: string, e.g. "4.8"
-  - count_text: string, e.g. "Based on 30,215 reviews"
+  - count_text: string, e.g. "Based on 1,872 reviews"
   - bars: the calling section's blocks; blocks of type 'bar' (label, percent) are drawn in order.
     Without bar blocks the global settings.rating_distribution ("91,9,0,0,0", 5 to 1 stars) is used.
   - count_format: e.g. "Based on [count] reviews", used with settings.rating_count when count_text is blank
@@ -26,7 +26,7 @@
   {%- if value != blank -%}
     <div class="review-summary__score">
       <p class="review-summary__value">{{ value | escape }}</p>
-      <div class="review-summary__stars">{% render 'stars', rating: value, size: 22 %}</div>
+      <div class="review-summary__stars">{% render 'stars', rating: value, size: 22.15, shape: 'summary' %}</div>
       {%- if count_text != blank -%}
         <p class="review-summary__count">{{ count_text | escape }}</p>
       {%- endif -%}
@@ -40,7 +40,7 @@
       {%- for d in dist limit: 5 -%}
         {%- assign stars_n = 6 | minus: forloop.index -%}
         {%- assign pct = d | strip | times: 1 | at_least: 0 | at_most: 100 -%}
-        <li class="review-summary__row">
+        <li class="review-summary__row review-summary__row--{{ stars_n }}">
           <span class="review-summary__label">{{ stars_n }} {{ star_label | default: 'stars' }}</span>
           <span class="review-summary__track" aria-hidden="true">
             <span class="review-summary__fill" style="--pct: {{ pct }}%"></span>
@@ -52,7 +52,8 @@
     {%- for bar in bar_blocks -%}
       {%- if bar.type == 'bar' -%}
         {%- assign pct = bar.settings.percent | at_least: 0 | at_most: 100 -%}
-        <li class="review-summary__row" {{ bar.shopify_attributes }}>
+        {%- assign bar_stars = 6 | minus: forloop.index | at_least: 1 -%}
+        <li class="review-summary__row review-summary__row--{{ bar_stars }}" {{ bar.shopify_attributes }}>
           <span class="review-summary__label">{{ bar.settings.label | escape }}</span>
           <span class="review-summary__track" aria-hidden="true">
             <span class="review-summary__fill" style="--pct: {{ pct }}%"></span>
