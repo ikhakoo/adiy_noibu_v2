@@ -87,6 +87,11 @@
   border: 1px solid var(--c-tint);
 }
 
+/* Square Shopify video (a-diy.com Home / Consultation easy build): the video is 2px taller than wide inside the 1px
+   frame (628 x 630 in a 630 x 632 frame @1440, 666 x 668 @768, 358 x 360 @390) */
+.iwt--ratio-square .iwt__media--video { aspect-ratio: auto; container-type: inline-size; }
+.iwt--ratio-square .iwt__media--video .video-card { height: calc(100cqw + 2px); }
+
 .iwt__deferred { display: block; position: relative; height: 100%; }
 .iwt__poster { position: relative; padding: 0; border: 0; background: none; cursor: pointer; }
 .iwt__iframe { position: absolute; inset: 0; border: 0; }
@@ -279,6 +284,15 @@
 .iwt--compact-banner .iwt__buttons { align-items: stretch; }
 .iwt--compact-banner .iwt__buttons .iwt__btn { width: auto; }
 .iwt--compact-banner .iwt__buttons .iwt__btn:not(.btn--sized) { padding-left: 30px; padding-right: 30px; }
+/* crosslink arrow (button_arrow): 18 px, 10 px after the label; a-diy.com's crosslink hover only changes colour (no lift / glow) */
+.iwt--compact-banner .iwt__btn:has(.btn__icon) { gap: 10px; }
+.iwt--compact-banner .iwt__btn .btn__icon { flex: none; width: 18px; height: 18px; }
+.iwt--compact-banner .iwt__btn:hover { transform: none; box-shadow: none; }
+/* phones: the label wraps beside the arrow (a-diy.com 390: two lines, button 69 px) */
+@media screen and (max-width: 749px) {
+  .iwt--compact-banner .iwt__buttons .iwt__btn { white-space: normal; }
+  .iwt--compact-banner .iwt__buttons .iwt__btn .btn__label { min-width: 0; white-space: normal; }
+}
 
 /* rows (WhyADIY "Why Choose A-DIY?"): media + white text card per row, icon items inside the card.
    Wireframe c86-c125: column gap 25px; row gap 20px; media 640x695 (360x435 phone) radius 16px;
@@ -823,13 +837,14 @@ p.iwt__icon-label, h3.iwt__icon-label, h4.iwt__icon-label { margin-top: 0; }
 .iwt--mission .iwt__content { padding: 0; align-items: flex-start; text-align: left; }
 .iwt--mission .iwt__media { aspect-ratio: 312 / 350; border-radius: 12px; }
 .iwt--mission .iwt__eyebrow { margin: 0 0 12px; font-size: 13px; line-height: 23.4px; font-weight: var(--fw-bold); letter-spacing: 1.5px; }
-.iwt--mission .iwt__heading--xl { margin: 0 0 32px; font-size: 28px; line-height: 33.6px; font-weight: var(--fw-semibold); letter-spacing: normal; text-align: left; }
+.iwt--mission .iwt__heading--xl { margin: 0 0 32px; font-size: 28px; line-height: 33.6px; font-weight: var(--fw-semibold); letter-spacing: var(--ls-body); text-align: left; }
 .iwt--mission .iwt__icons { flex-direction: column; align-items: stretch; gap: 24px; margin: 0; }
 .iwt--mission .iwt__icon-item { flex-direction: row; align-items: flex-start; gap: 16px; max-width: none; text-align: left; }
 .iwt--mission .iwt__icon-circle { width: 24px; height: 24px; margin-top: 2px; border-radius: 0; background: none; }
 .iwt--mission .iwt__icon--svg { width: 24px; height: 24px; }
-.iwt--mission .iwt__icon-label { margin: 0 0 8px; font-size: 18px; line-height: 23.4px; font-weight: var(--fw-semibold); letter-spacing: normal; text-transform: none; color: var(--scheme-text, var(--c-text)); }
-.iwt--mission .iwt__icon-desc { font-size: 15px; line-height: 22.5px; letter-spacing: normal; color: var(--scheme-body, var(--c-body)); }
+.iwt--mission .iwt__icon-label { margin: 0 0 8px; font-size: 18px; line-height: 23.4px; font-weight: var(--fw-semibold); letter-spacing: var(--ls-body); text-transform: none; color: var(--scheme-text, var(--c-text)); }
+/* a-diy.com mission heading, item titles and text keep the 0.6px body letter-spacing (first text wraps to 5 lines @390) */
+.iwt--mission .iwt__icon-desc { font-size: 15px; line-height: 22.5px; letter-spacing: var(--ls-body); color: var(--scheme-body, var(--c-body)); }
 @media screen and (min-width: 750px) {
   .iwt--mission .iwt__card { padding: 60px 50px; }
   .iwt--mission .iwt__grid { gap: 60px; align-items: center; }
@@ -900,7 +915,7 @@ p.iwt__icon-label, h3.iwt__icon-label, h4.iwt__icon-label { margin-top: 0; }
 .iwt--no-card-border .iwt__card { border: 0; }
 /* body_size large: 18 / 32.4 on every screen (Home finance band) */
 .iwt.iwt--body-lg .iwt__text--body,
-.iwt.iwt--body-lg .iwt__text--body p { font-size: 18px; line-height: 32.4px; }
+.iwt.iwt--body-lg .iwt__text--body p { font-size: 18px; line-height: 32.4px; letter-spacing: normal; }
 /* icon_layout fill: items share the row; full width on phones */
 .iwt--icons-fill .iwt__icon-item { max-width: none; }
 .iwt--icons-fill .iwt__icons { align-self: stretch; }
@@ -909,7 +924,11 @@ p.iwt__icon-label, h3.iwt__icon-label, h4.iwt__icon-label { margin-top: 0; }
   /* button_layout half: 48% of the text column each, 15px text up to 1300px */
   .iwt--buttons-half .iwt__buttons { align-self: stretch; }
   /* (repeated class: out-ranks the 750-1399 wrap rule above) */
-  .iwt.iwt--buttons-half .iwt__buttons .iwt__btn.iwt__btn.iwt__btn { flex: 0 0 48%; width: 48%; max-width: none; padding-left: 8px; padding-right: 8px; }
+  /* a-diy.com easy build: 0 30px side padding from 750 up, none on phones (label stays on one line) */
+  .iwt.iwt--buttons-half .iwt__buttons .iwt__btn.iwt__btn.iwt__btn { flex: 0 0 48%; width: 48%; max-width: none; padding-left: 30px; padding-right: 30px; white-space: nowrap; }
+}
+@media screen and (max-width: 749px) {
+  .iwt.iwt--buttons-half .iwt__buttons .iwt__btn.iwt__btn.iwt__btn { padding-left: 0; padding-right: 0; }
 }
 @media screen and (min-width: 750px) and (max-width: 1300px) {
   .iwt--buttons-half .iwt__buttons .iwt__btn { --btn-fs: 15px; --btn-lh: 18px; }
@@ -930,6 +949,15 @@ p.iwt__icon-label, h3.iwt__icon-label, h4.iwt__icon-label { margin-top: 0; }
   /* fixed-width buttons in the stacked column: their 264px basis must not turn into a height (a-diy.com Consultation 768) */
   .iwt--tablet-stack:not(.iwt--buttons-half) .iwt__buttons { align-self: center; gap: 12px; }
   .iwt.iwt--tablet-stack:not(.iwt--buttons-half) .iwt__buttons .iwt__btn.iwt__btn { flex: 0 0 auto; width: 320px; max-width: 100%; }
+}
+/* Mission stacked on tablets (a-diy.com About @768): card padding 40 / 24, text 32 px above a 620 x 687 photo (radius 12),
+   section 1175 tall */
+@media screen and (min-width: 750px) and (max-width: 989px) {
+  .iwt--mission.iwt--tablet-stack.iwt--card .iwt__card { padding: 40px 24px; }
+  .iwt--mission.iwt--tablet-stack .iwt__grid { gap: 32px; }
+  .iwt--mission.iwt--tablet-stack .iwt__content,
+  .iwt--mission.iwt--tablet-stack.iwt--align-left .iwt__content { padding: 0; }
+  .iwt--mission.iwt--tablet-stack .iwt__media { border-radius: 12px; }
 }
 
 /* ---- Tablets (a-diy.com .affirm-sec at 750-989 / 990-1300; 390 and 1440 render unchanged) ---- */
@@ -963,4 +991,9 @@ p.iwt__icon-label, h3.iwt__icon-label, h4.iwt__icon-label { margin-top: 0; }
   .iwt--split.iwt--tablet-stack .iwt__content,
   .iwt--split.iwt--tablet-stack.iwt--align-center .iwt__content { align-items: stretch; padding: 0; text-align: left; }
   .iwt--split.iwt--tablet-stack .iwt__buttons { align-items: flex-start; }
+}
+
+/* heading_size_tablet: section heading size at 750-989px (a-diy.com RV delivery H2 28 / 33.04) */
+@media screen and (min-width: 750px) and (max-width: 989px) {
+  .iwt.iwt--h-tablet :is(.iwt__heading, .iwt__head .iwt__heading) { font-size: var(--iwt-h-t); line-height: 1.18; }
 }
