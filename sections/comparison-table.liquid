@@ -75,7 +75,7 @@
 -%}
 
 <div
-  class="section cmp scheme-{{ s.color_scheme | default: 'white' }} cmp--{{ layout }} cmp--{{ s.type_scale | default: 'default' }} cmp--head-{{ s.header_style | default: 'plain' }} cmp--width-{{ s.content_width | default: 'page' }}{% if s.boxed %} cmp--boxed{% endif %}{% if phone_cards %} cmp--phone-cards{% endif %}{% if desk_table %} cmp--desk-table{% endif %}{% if layout == 'table' and s.table_phone_layout == 'stacked' %} cmp--table-stacked{% endif %}{% if s.body_color == 'muted' %} cmp--body-muted{% elsif s.body_color == 'body-fin' %} cmp--body-fin{% endif %}{% if s.takeaway_style == 'box' %} cmp--takeaway-box{% endif %}{% if layout == 'columns' and s.live_cards %} cmp--live-cards{% endif %}{% if s.snap_mobile %} cmp--snap{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
+  class="section cmp scheme-{{ s.color_scheme | default: 'white' }} cmp--{{ layout }} cmp--{{ s.type_scale | default: 'default' }} cmp--head-{{ s.header_style | default: 'plain' }} cmp--width-{{ s.content_width | default: 'page' }}{% if s.boxed %} cmp--boxed{% endif %}{% if phone_cards %} cmp--phone-cards{% endif %}{% if desk_table %} cmp--desk-table{% endif %}{% if layout == 'table' and s.table_phone_layout == 'stacked' %} cmp--table-stacked{% endif %}{% if s.body_color == 'muted' %} cmp--body-muted{% elsif s.body_color == 'body-fin' %} cmp--body-fin{% endif %}{% if s.takeaway_style == 'box' %} cmp--takeaway-box{% endif %}{% if s.table_bg == 'grey-fb' %} cmp--table-fb{% endif %}{% if layout == 'columns' and s.live_cards %} cmp--live-cards{% endif %}{% if s.snap_mobile %} cmp--snap{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
   {% if layout == 'table' and s.table_min_width_mobile > 0 %}style="--cmp-min-w-m: {{ s.table_min_width_mobile }}px"{% endif %}
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handle }}"
@@ -155,7 +155,7 @@
             <tbody>
               {%- for row in rows -%}
                 <tr {{ row.shopify_attributes }}>
-                  <th scope="row">{{ row.settings.label }}</th>
+                  <th scope="row">{%- if row.settings.label_pill == 'mint' or row.settings.label_pill == 'gold' -%}<span class="cmp__pill cmp__pill--{{ row.settings.label_pill }}">{{ row.settings.label }}</span>{%- else -%}{{ row.settings.label }}{%- endif -%}</th>
                   {%- for col in columns offset: 1 -%}
                     {%- liquid
                       assign j = forloop.index
@@ -184,12 +184,13 @@
                 </tr>
               {%- endfor -%}
               {%- if tk_in_table -%}
+                {%- assign row_btn_style = s.row_button_style | default: 'primary' -%}
                 {%- comment -%} Takeaway "In the table" (State c147-c151): last row, button under the highlighted column {%- endcomment -%}
                 <tr class="cmp__btn-row" {{ tk.shopify_attributes }}>
                   {%- for col in columns -%}
-                    <td>
+                    <td{% if col.settings.highlight %} class="is-highlight"{% endif %}>
                       {%- if col.settings.highlight -%}
-                        {% render 'button', label: tk.settings.button_label, link: tk.settings.button_link, style: 'primary', class: 'cmp__row-btn' %}
+                        {% render 'button', label: tk.settings.button_label, link: tk.settings.button_link, style: row_btn_style, class: 'cmp__row-btn' %}
                       {%- endif -%}
                     </td>
                   {%- endfor -%}
@@ -393,8 +394,8 @@
     { "type": "select", "id": "heading_size", "visible_if": "{{ section.settings.type_scale != 'large' }}", "label": "Heading size", "info": "Standard 40 px. Display sizes are for editorial pages: Deck vs Patio uses 56 px, RV decks 52 px (32 px on phones). Hidden when Text size is Large heading, which sets its own 52 px heading.",
       "options": [ { "value": "standard", "label": "Standard (40 px)" }, { "value": "display", "label": "Display (56 px)" }, { "value": "display_s", "label": "Display small (52 px)" } ],
       "default": "standard" },
-    { "type": "select", "id": "heading_color", "label": "Heading colour", "info": "Brand = green heading (editorial pages). Deep green = Financing. On green or black backgrounds keep Text: the scheme sets white.",
-      "options": [ { "value": "text", "label": "Text" }, { "value": "brand", "label": "Brand green" }, { "value": "heading-deep", "label": "Deep green" } ],
+    { "type": "select", "id": "heading_color", "label": "Heading colour", "info": "Brand = green heading (editorial pages). Deep green = Financing. Grey 111 = Partners. On green or black backgrounds keep Text: the scheme sets white.",
+      "options": [ { "value": "text", "label": "Text" }, { "value": "brand", "label": "Brand green" }, { "value": "heading-deep", "label": "Deep green" }, { "value": "grey-111", "label": "Grey 111" } ],
       "default": "text" },
     { "type": "richtext", "id": "text", "label": "Intro text", "info": "Paragraph under the heading. Leave blank to hide." },
     { "type": "text", "id": "caption_label", "visible_if": "{{ section.settings.layout == 'visual' }}", "label": "Row label heading", "info": "Visual layout: small heading above the row labels, e.g. What matters." },
@@ -473,6 +474,18 @@
       "default": "scroll",
       "info": "Table layout, phones only; desktop is not affected. Rows stacked = Material hub: one white rounded card, each row's label on its own line over the cells side by side, each cell headed by its column's title; 32 px heading, 24 px side margins. Table width on phones is then ignored."
     },
+    {
+      "type": "select", "id": "table_bg", "visible_if": "{{ section.settings.layout == 'table' }}", "label": "Table background",
+      "options": [ { "value": "white", "label": "White" }, { "value": "grey-fb", "label": "Off-white (#FBFBFB)" } ],
+      "default": "white",
+      "info": "Dark header rows only. Off-white = the a-diy.com State and Consultation comparison tables."
+    },
+    {
+      "type": "select", "id": "row_button_style", "visible_if": "{{ section.settings.layout == 'table' }}", "label": "Button in the table",
+      "options": [ { "value": "primary", "label": "Primary" }, { "value": "green-ui", "label": "Mid green (#3A6958)" } ],
+      "default": "primary",
+      "info": "Takeaway placed in the table: style of the button under the highlighted column. Mid green = State pages (brand green on hover, as on a-diy.com)."
+    },
     { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 40, "info": "Space above the section on desktop." },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 40, "info": "Space below the section on desktop." },
     { "type": "checkbox", "id": "fluid_scale", "label": "Scale with screen width", "info": "On screens 750 to 1919px wide, spacing, headings, text and photo heights shrink in step with the screen width (down to the phone sizes), like the 1920px-wide a-diy.com pages (RV decks, Deck vs Patio, Financing). Off: fixed desktop sizes.", "default": false },
@@ -534,6 +547,11 @@
       "settings": [
         { "type": "header", "content": "Content" },
         { "type": "text", "id": "label", "label": "Label", "default": "PRICE", "info": "Row name, e.g. PRICE." },
+        {
+          "type": "select", "id": "label_pill", "label": "Label style", "info": "Table layout: show the row name as a small pill. Mint and gold = Partners tier names.",
+          "options": [ { "value": "none", "label": "Plain text" }, { "value": "mint", "label": "Mint pill" }, { "value": "gold", "label": "Gold pill" } ],
+          "default": "none"
+        },
         { "type": "text", "id": "cell", "label": "Cell 1", "info": "Value for the 1st data column." },
         { "type": "text", "id": "cell_2", "label": "Cell 2", "info": "Value for the 2nd data column." },
         { "type": "text", "id": "cell_3", "label": "Cell 3", "info": "Value for the 3rd data column." },
