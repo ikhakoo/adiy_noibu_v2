@@ -133,7 +133,8 @@
   margin-top: auto;
   width: 100%;
   min-height: 47px;
-  padding: 11px 19px; /* wireframe 12px 20px with no border = 47.4px; .btn has 1px */
+  padding: 12px 20px; /* live .cmp-col__btn: 12px 20px, no border (47.4px tall) */
+  border-width: 0;
   border-color: var(--c-white);
   border-radius: 25px;
   background: var(--c-white);
@@ -468,9 +469,13 @@
 .cmp--head-brand .cmp__table tbody th { background: var(--c-brand-soft); color: var(--c-text); font-size: 18px; line-height: 26.1px; font-weight: 600; text-transform: none; white-space: normal; }
 .cmp--head-brand .cmp__table td { font-size: 16px; line-height: 23.2px; color: var(--scheme-body); }
 
-.cmp--head-ink .cmp__table { overflow: hidden; border-radius: 20px; background: var(--c-white); font-size: 15px; line-height: 27px; }
+/* ink = live old_comparison_table (Why A-DIY, Consultation): radius-4 frame, cells on one line (the frame scrolls
+   sideways when the table is wider than the screen), logo 100x25 as a block (thead 61px tall) */
+.cmp--head-ink .cmp__table-wrap { border-radius: 4px; }
+.cmp--head-ink .cmp__table { background: var(--c-white); font-size: 15px; line-height: 27px; }
 .cmp--head-ink .cmp__table th,
-.cmp--head-ink .cmp__table td { padding: 18px 20px; }
+.cmp--head-ink .cmp__table td { padding: 18px 20px; vertical-align: middle; white-space: nowrap; }
+.cmp--head-ink .cmp__table .cmp__logo { display: block; width: 100px; height: 25px; object-fit: contain; object-position: left center; }
 .cmp--head-ink .cmp__table thead th,
 .cmp--head-ink .cmp__table thead th.is-highlight { border-bottom: 0; background: var(--c-text); color: var(--c-white); font-size: 13px; line-height: 23.4px; font-weight: 700; letter-spacing: 0.65px; text-transform: uppercase; }
 .cmp--head-ink .cmp__table tbody th { color: var(--c-text); font-size: 15px; font-weight: 700; text-transform: none; }
@@ -519,6 +524,12 @@
 /* brand: white frame radius 20 with a 1px line, fixed columns, every second body row on the surface tint (Financing c119) */
 .cmp--head-brand .cmp__table-wrap { border: 1px solid var(--c-line); border-radius: 20px; background: var(--c-white); }
 .cmp--head-brand .cmp__table { table-layout: fixed; }
+/* live fin-compare col widths 16 / 16 / 17.4 / 17.4 / 16.6 / 16.6 % (768: 176/176/191/191/183/183 of 1100) */
+.cmp--head-brand .cmp__table thead th:nth-child(-n + 2) { width: 16%; }
+.cmp--head-brand .cmp__table thead th:nth-child(3),
+.cmp--head-brand .cmp__table thead th:nth-child(4) { width: 17.4%; }
+.cmp--head-brand .cmp__table thead th:nth-child(5),
+.cmp--head-brand .cmp__table thead th:nth-child(6) { width: 16.6%; }
 .cmp--head-brand .cmp__table tbody tr:nth-child(2n) td { background: var(--c-surface); }
 .cmp--head-brand .cmp__table tbody tr:last-child > * { border-bottom: 0; }
 /* ink: the highlighted column head is brand green, its cells brand-soft with body text (WhyADIY c181/c188) */
@@ -533,7 +544,13 @@
   .cmp--head-ink .cmp__table tbody th,
   .cmp--head-ink .cmp__table td { font-size: 14px; line-height: 21px; white-space: nowrap; }
   .cmp--head-ink .cmp__table thead th,
-  .cmp--head-ink .cmp__table thead th.is-highlight { font-size: 13px; line-height: 23.4px; }
+  .cmp--head-ink .cmp__table thead th.is-highlight { font-size: 13px; line-height: 23.4px; letter-spacing: normal; }
+}
+
+/* Large (Financing compare): live fin-compare__note 15/22.5, 1000px wide, 48px under the table (phone 14/21, 24px) */
+.cmp--large .cmp__footnote { max-width: 1000px; margin: 48px auto 0; font-size: 15px; line-height: 22.5px; }
+@media screen and (max-width: 749px) {
+  .cmp--large .cmp__footnote { margin-top: 24px; font-size: 14px; line-height: 21px; }
 }
 
 /* ---------- Text size: Large heading (Financing compare c80/c117/c118; MFinancing c58-c60) ----------
@@ -553,7 +570,13 @@
 /* Dark header + green highlighted column (State c124-c151 / MState c102-c130): section pad 40/40 (phone 30/30), H2 margin 50/30
    (phone 30/20, head margin-bottom 25), radius-4 table frame; head #121212 13/23.4 700 uppercase ls .65 (phone normal), pad 18/20,
    highlighted head green; labels 15/27 700, cells 15/27 body (phone 14/21), 1px line under each row, highlight cells brand-soft */
+/* Live heading: H2 margin 50/30 from 990px up, 30/20 below (the header's 25px margin-bottom wins over the 20) */
+.cmp--head-ink .cmp__heading,
 .cmp--head-ink_brand .cmp__heading { margin: 50px 0 30px; }
+@media screen and (max-width: 989px) {
+  .cmp--head-ink .cmp__heading,
+  .cmp--head-ink_brand .cmp__heading { margin: 30px 0 25px; }
+}
 .cmp--head-ink_brand .cmp__table-wrap { border-radius: 4px; }
 .cmp--head-ink_brand .cmp__table { background: var(--c-white); font-size: 15px; line-height: 27px; }
 .cmp--head-ink_brand .cmp__table th,
@@ -567,15 +590,36 @@
 .cmp--head-ink_brand .cmp__btn-row td { padding: 6px; border-bottom: 0; background: none; }
 .cmp__row-btn { display: flex; width: 100%; }
 @media screen and (max-width: 749px) {
-  .cmp--head-ink_brand .cmp__heading { margin: 30px 0 25px; }
   .cmp--head-ink_brand .cmp__table th,
   .cmp--head-ink_brand .cmp__table tbody th,
   .cmp--head-ink_brand .cmp__table td { font-size: 14px; line-height: 21px; }
   .cmp--head-ink_brand .cmp__table thead th { font-size: 13px; line-height: 23.4px; letter-spacing: normal; }
 }
 .cmp__table-scroll { display: block; }
-@media screen and (min-width: 750px) { .cmp__table-scroll .cmp__thumb-track { display: none; } }
-@media screen and (max-width: 749px) { .cmp--head-ink_brand .cmp__thumb-track { margin-top: 25px; } }
+/* Live: the drag thumb shows at every width while the table overflows its frame (why-a-diy 768: 1078px table);
+   comparison-table.js sets [hidden] when it fits */
+.cmp__table-scroll .cmp__thumb-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 8px;
+  margin-top: 25px;
+  border-radius: var(--r-pill, 9999px);
+  background: var(--c-line);
+  cursor: pointer;
+  touch-action: none;
+}
+.cmp__table-scroll .cmp__thumb-track[hidden] { display: none; }
+.cmp__table-scroll .cmp__thumb {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: var(--r-pill, 9999px);
+  background: var(--c-brand);
+  width: var(--thumb-w);
+  transform: translateX(var(--thumb-x));
+}
 
 /* ---------- Phone layout "One card, rows stacked" (setting phone_layout, visual layout; MDeckVsPatio c88-c149) ----------
    Phones only; desktop keeps the face-to-face layout above. Section on surface, pad from the template (64/64); intro 32 above
@@ -865,6 +909,11 @@
   .cmp--takeaway-box .cmp__takeaway-text p { margin: 0; color: var(--c-white); font-size: 24px; line-height: 32.4px; }
   .cmp--takeaway-box .cmp__takeaway-actions { flex-wrap: nowrap; gap: 12px; }
 }
+/* live dvp-takeaway below 1200px: text on top, buttons under it, left-aligned (768: box 274 tall) */
+@media screen and (min-width: 750px) and (max-width: 1199px) {
+  .cmp--takeaway-box .cmp__takeaway { flex-direction: column; align-items: flex-start; }
+  .cmp--takeaway-box .cmp__takeaway-copy { flex: none; width: 100%; }
+}
 
 /* Green-box takeaway buttons (Deck vs Patio: takeaway_style box + phone_layout cards, comparison-table.liquid renders
    them as "light" and "outline"). DeckVsPatio / MDeckVsPatio c179 / c180: solid white with brand text, and a white
@@ -1006,7 +1055,8 @@
 @media screen and (min-width: 750px) {
   .cmp--desk-table.is-fluid .cmp__inner,
   .cmp--desk-table .cmp__inner { max-width: calc(1440px + 80px); padding-inline: 40px; }
-  .cmp--desk-table .cmp__heading { margin-bottom: 56px; }
+  .cmp--desk-table .cmp__heading { gap: 18px; margin-bottom: 56px; } /* live dvp-lede 18px under the H2, 820px wide */
+  .cmp--desk-table .cmp__heading .section-heading__sub { max-width: 820px; }
   .cmp--desk-table.cmp--takeaway-box .cmp__takeaway-text,
   .cmp--desk-table.cmp--takeaway-box .cmp__takeaway-text p { font-size: clamp(19px, 1.25vw, 24px); line-height: 1.35; }
   .cmp--desk-table .cmp-vs {
@@ -1153,6 +1203,23 @@
     border-radius: 50%;
     background: var(--c-muted);
   }
+}
+
+/* Live dvp-table 750-989px: two equal columns under the two photo heads; the caption hides; each row label spans both
+   columns on its own band (pad 18/20), the two cells sit under it top-aligned with no line between; VS badge 52px, 130px
+   down, centred */
+@media screen and (min-width: 750px) and (max-width: 989px) {
+  .cmp--desk-table .cmp-vs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .cmp--desk-table .cmp-vs__caption { display: none; }
+  .cmp--desk-table .cmp-vs__col:first-child { grid-column: 1; }
+  .cmp--desk-table .cmp-vs__col:last-child { grid-column: 2; }
+  .cmp--desk-table .cmp-vs__badge { top: 130px; left: 50%; width: 52px; height: 52px; }
+  .cmp--desk-table .cmp-vs__label { grid-column: 1 / -1; background: var(--c-surface); }
+  .cmp--desk-table .cmp-vs__label,
+  .cmp--desk-table .cmp-vs__cell { padding: 18px 20px; }
+  .cmp--desk-table .cmp-vs__cell { align-items: flex-start; border-top: 0; }
+  .cmp--desk-table .cmp-vs__cell--a { grid-column: 1; }
+  .cmp--desk-table .cmp-vs__cell--b { grid-column: 2; }
 }
 
 /* ---------- Table header row "Tinted columns, bordered card" (header_style columns; a-diy.com Material hub .sdpx-matrix,

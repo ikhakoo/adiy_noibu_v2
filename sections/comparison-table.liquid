@@ -32,7 +32,7 @@
   assign cmp_layout = section.settings.layout | default: 'columns'
   assign cmp_scroll_row = false
   if cmp_layout == 'table'
-    if section.settings.header_style == 'ink_brand'
+    if section.settings.header_style == 'ink_brand' or section.settings.header_style == 'ink'
       assign cmp_scroll_row = true
     endif
   elsif cmp_layout != 'visual'
@@ -112,9 +112,14 @@
     -%}
     {%- case layout -%}
       {%- when 'table' -%}
-        {%- comment -%} ink_brand (State): phones get the drag thumb under the table (MState c131-c134) {%- endcomment -%}
-        {%- if s.header_style == 'ink_brand' -%}<adiy-scroll-row class="cmp__table-scroll">{%- endif -%}
-        <div class="cmp__table-wrap"{% if s.header_style == 'ink_brand' %} data-scroll-track data-scroll-free{% endif %} tabindex="0" role="region" aria-label="{{ s.heading | strip_html | default: 'Comparison' | escape }}">
+        {%- comment -%}
+          ink / ink_brand (live old_comparison_table on State, Why A-DIY, Consultation): the drag thumb shows under the
+          table whenever it scrolls sideways (phones and tablets; MState c131-c134)
+        {%- endcomment -%}
+        {%- assign ink_scroll = false -%}
+        {%- if s.header_style == 'ink_brand' or s.header_style == 'ink' -%}{%- assign ink_scroll = true -%}{%- endif -%}
+        {%- if ink_scroll -%}<adiy-scroll-row class="cmp__table-scroll">{%- endif -%}
+        <div class="cmp__table-wrap"{% if ink_scroll %} data-scroll-track data-scroll-free{% endif %} tabindex="0" role="region" aria-label="{{ s.heading | strip_html | default: 'Comparison' | escape }}">
           <table class="cmp__table">
             <thead>
               <tr>
@@ -193,7 +198,7 @@
             </tbody>
           </table>
         </div>
-        {%- if s.header_style == 'ink_brand' -%}
+        {%- if ink_scroll -%}
           <div class="cmp__thumb-track" data-scroll-bar aria-hidden="true" hidden>
             <span class="cmp__thumb" data-scroll-thumb></span>
           </div>
