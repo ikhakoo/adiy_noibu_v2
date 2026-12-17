@@ -82,7 +82,8 @@
   assign spec_blocks = section.blocks | where: 'type', 'spec'
   assign included_blocks = section.blocks | where: 'type', 'included'
   assign row_blocks = section.blocks | where: 'type', 'spec_row'
-  unless request.design_mode
+  # Blocks show on the storefront only when "use_metafields" is off (live a-diy.com: one shared Product Details on every kit).
+  unless request.design_mode or s.use_metafields == false
     assign spec_blocks = section.blocks | where: 'type', 'none'
     assign included_blocks = spec_blocks
     assign row_blocks = spec_blocks
@@ -385,7 +386,7 @@
       "id": "use_metafields",
       "label": "Use store data when filled",
       "default": true,
-      "info": "On: show the store data listed above. Off: the live site shows no specs or included items (the blocks below still preview in the editor only)."
+      "info": "On: show each product's own store data (nothing shows when it is empty). Off: show the Spec and Included blocks below on every product, as a-diy.com does."
     },
     {
       "type": "header",
