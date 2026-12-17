@@ -76,6 +76,26 @@
   object-fit: contain;
 }
 
+/* Compact phone layout (section setting mobile_compact, a-diy.com reserve pages): under 750px the badges move from above
+   the gallery to under the help card, and the photo row / small photos and the rating line are not shown. */
+.pdp-trust--info {
+  display: none;
+}
+
+@media screen and (max-width: 749px) {
+  .pdp--compact-phone .pdp__media > .pdp-trust,
+  .pdp--compact-phone .pdp-photo-grid,
+  .pdp--compact-phone .thumbnail-slider,
+  .pdp--compact-phone .pdp-rating {
+    display: none;
+  }
+
+  .pdp--compact-phone .pdp-trust--info {
+    display: flex;
+    margin: 15px 0;
+  }
+}
+
 /* ---------- Gallery (Dawn media-gallery restyled) ---------- */
 .pdp-gallery {
   position: relative;
@@ -505,7 +525,9 @@
 
 .pay-opts__box {
   overflow: hidden;
+  margin-top: 12px; /* live .financing-header margin-bottom while open */
   padding: 0 10px;
+  border: 1px solid var(--c-line); /* live: compact bordered list (1px #e5e5e5, r8) */
   border-radius: 8px;
   background: var(--c-white);
   max-height: var(--box-h, none); /* --box-h / --box-o set by adiy-purchase.js (<adiy-financing>) */
@@ -528,15 +550,17 @@
 
 .pay-opts__provider-img,
 .pay-opts__provider-logo > img {
-  max-width: 120px;
+  display: block;
+  max-width: 70px; /* live .financing-logo-col img: small logos in a 120px column */
   height: auto;
+  object-fit: contain;
 }
 
 .pay-opts__provider-text {
   font-size: 11px;
   line-height: 19.8px;
   letter-spacing: 0.6px;
-  color: var(--c-muted);
+  color: var(--c-body); /* live #444 */
 }
 
 .pay-opts__learn {
@@ -1152,12 +1176,13 @@ legend.pdp-step__head {
   font-size: 17px;
   line-height: 22.1px;
   font-weight: 600;
+  letter-spacing: normal; /* live: one line at 390 ("Get it delivered by December 31 – January 4") */
   color: var(--c-brand);
 }
 
 .pdp-delivery__sub {
   margin: 0;
-  font-size: 16px;
+  font-size: 16px; /* live: 16 / 28.8 on every screen */
   line-height: 28.8px;
   letter-spacing: 0.6px;
   color: var(--c-text);
@@ -1795,6 +1820,11 @@ legend.pdp-step__head {
     grid-template-columns: 60px 1fr auto;
   }
 
+  .pay-opts__provider-img,
+  .pay-opts__provider-logo > img {
+    max-width: 55px;
+  }
+
   .pay-opts__learn {
     font-size: 9px;
     line-height: 16.2px;
@@ -1802,11 +1832,6 @@ legend.pdp-step__head {
 
   .pdp-card__img {
     max-width: 95px;
-  }
-
-  .pdp-delivery__sub {
-    font-size: 18px;
-    line-height: 32.4px;
   }
 
   .plans__grid {
@@ -1846,6 +1871,18 @@ legend.pdp-step__head {
 .pdp-buy__dynamic.is-locked {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* Locked "Buy it now" (Shopify's unbranded fallback when no wallet is offered): live shows it as a full-width grey
+   button (Dawn disabled look) until a month is picked, not in the brand colour. */
+.pdp-buy__dynamic.is-locked .shopify-payment-button__button--unbranded {
+  width: 100%;
+  background-color: var(--c-muted);
+  color: var(--c-white);
+}
+
+.pdp-buy__dynamic.is-locked .shopify-payment-button__button--unbranded::after {
+  box-shadow: none;
 }
 
 /* Add to cart: 470px at desktop (spec §29a), Dawn's section-main-product.css caps it at 44rem */
@@ -1900,6 +1937,22 @@ legend.pdp-step__head {
 .pdp .product__media-list .product__media-item .media {
   height: var(--pdp-frame);
   padding-top: 0 !important;
+}
+
+/* 750-768px (live: its 20rem photo rule runs up to 768px while the slider slot keeps 40rem): a 200px photo centred in
+   the 400px slot, so the photo starts 100px lower than at 769px+ (fidelity product.md, 768: 334 x 200 at y 355). */
+@media screen and (min-width: 750px) and (max-width: 768px) {
+  .pdp-gallery {
+    --pdp-frame: 200px;
+  }
+
+  .pdp-gallery > media-gallery > [id^='GalleryViewer'] {
+    padding: 100px 0;
+  }
+
+  .pdp-gallery__nav {
+    top: 100px;
+  }
 }
 
 @media screen and (max-width: 628px) {

@@ -5,6 +5,8 @@
   - reserve  → templates/product.250-products.json ($250 reservation: reserve_form, no price/promo/financing)
   - split    → templates/product.split-payments.json (payment_plans from product.selling_plan_groups)
   Blocks that do not belong to the chosen mode are skipped, so one block list works for all three.
+  Setting mobile_compact (reserve template, as a-diy.com): on phones no photo row / small photos, no rating line, and the
+  trust badges print a second time under the help card (CSS shows one list per screen size).
   Block assurance_card "Sticky buy bar" (reserve + split templates, live custom-sticky-atc-bar / mobile-sticky-atc):
   the card with the owner's "5-Year Structural Warranty · 30-Day Money Back" line floats at the bottom of the buy-box
   column while the main Add to cart is off screen; optional phone slide-up bar; both buttons submit product_form_id.
@@ -73,7 +75,7 @@
 
 <product-info
   id="MainProduct-{{ section.id }}"
-  class="pdp pdp--{{ mode }} scheme-{{ section.settings.color_scheme }}"
+  class="pdp pdp--{{ mode }}{% if section.settings.mobile_compact %} pdp--compact-phone{% endif %} scheme-{{ section.settings.color_scheme }}"
   data-section="{{ section.id }}"
   data-product-id="{{ product.id }}"
   data-update-url="true"
@@ -87,7 +89,7 @@
           {%- liquid
             assign badges = product.metafields.custom.image_gallery_top_badges.value
           -%}
-          <ul class="pdp-trust" role="list" {{ block.shopify_attributes }}>
+          {%- capture trust_items -%}
             {%- if badges != blank -%}
               {%- for badge in badges -%}
                 {%- assign badge_icon = badge.icon.value | default: badge.image.value -%}
@@ -111,7 +113,9 @@
                 {%- endif -%}
               {%- endfor -%}
             {%- endif -%}
-          </ul>
+          {%- endcapture -%}
+          {%- assign trust_items = trust_items | strip -%}
+          <ul class="pdp-trust" role="list" {{ block.shopify_attributes }}>{{ trust_items }}</ul>
         {%- endif -%}
       {%- endfor -%}
 
@@ -455,6 +459,13 @@
                 chat_label: block.settings.chat_label
               -%}
             </div>
+            {%- comment -%}
+              Compact phone layout (a-diy.com reserve pages): the trust badges sit under the help card on phones instead of
+              above the gallery. Same list as the gallery's; CSS shows only one of the two per screen size.
+            {%- endcomment -%}
+            {%- if section.settings.mobile_compact and trust_items != blank -%}
+              <ul class="pdp-trust pdp-trust--info" role="list">{{ trust_items }}</ul>
+            {%- endif -%}
 
           {%- when 'collapsible_tab' -%}
             {%- liquid
@@ -693,6 +704,13 @@
         }
       ],
       "default": "show"
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_compact",
+      "label": "Compact phone layout",
+      "info": "Phones only: no photo row or small photos under the slider, no rating line, and the trust badges move under the help card (a-diy.com reserve pages).",
+      "default": false
     },
     {
       "type": "select",
