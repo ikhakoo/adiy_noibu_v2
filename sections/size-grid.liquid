@@ -350,7 +350,16 @@
       {%- endfor -%}
 
       {%- capture all_label -%}{%- render 'deck-tokens', text: ss.all_link_label, ds: ds, dm: dm -%}{%- endcapture -%}
-      {%- assign all_url = ss.all_link | default: dm.collection.value.url -%}
+      {%- liquid
+        assign all_url = ss.all_link
+        if all_url == blank
+          if ss.all_link_target == 'product' and dm.product.value != blank
+            assign all_url = dm.product.value.url
+          else
+            assign all_url = dm.collection.value.url
+          endif
+        endif
+      -%}
       {%- if on_size_page and all_label != blank and all_url != blank -%}
         <a class="size-grid__all" href="{{ all_url }}">{{ all_label | escape }}{% render 'icon', name: 'arrow', size: 14 %}</a>
       {%- endif -%}
@@ -432,7 +441,8 @@
     { "type": "text", "id": "group_compact", "visible_if": "{{ section.settings.card_style == 'tile' }}", "label": "Compact series heading", "info": "Tile mode group heading (hidden when there are no compact sizes).", "default": "Compact series" },
     { "type": "text", "id": "current_label", "visible_if": "{{ section.settings.card_style == 'tile' }}", "label": "Current tile label", "info": "Tag on the tile of the size page being viewed.", "default": "This page" },
     { "type": "text", "id": "all_link_label", "visible_if": "{{ section.settings.card_style == 'tile' }}", "label": "See-all link", "info": "Size pages only. Tokens: [material].", "default": "See all [material] deck kits" },
-    { "type": "url", "id": "all_link", "visible_if": "{{ section.settings.card_style == 'tile' }}", "label": "See-all link URL", "info": "Blank: the deck material's collection." },
+    { "type": "url", "id": "all_link", "visible_if": "{{ section.settings.card_style == 'tile' }}", "label": "See-all link URL", "info": "Blank: the target below." },
+    { "type": "select", "id": "all_link_target", "visible_if": "{{ section.settings.card_style == 'tile' }}", "label": "See-all link goes to", "info": "Used when the URL above is blank. a-diy.com size pages link to the material's product page.", "options": [ { "value": "collection", "label": "Material collection" }, { "value": "product", "label": "Material product page" } ], "default": "collection" },
     { "type": "header", "content": "Layout" },
     { "type": "select", "id": "card_style", "label": "Card style", "info": "Card: shop cards with price. Tile: footprint tiles grouped by series.", "default": "card",
       "options": [ { "value": "card", "label": "Card" }, { "value": "tile", "label": "Tile" } ] },
