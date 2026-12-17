@@ -55,6 +55,22 @@
   .image-banner--m-veil .image-banner__text--muted { color: var(--scheme-text); }
   .image-banner--stack-mobile .image-banner__overlay--m-veil { display: none; }
 }
+.image-banner__overlay--gradient_brand {
+  /* a-diy.com City hero .cs-hero__box::after: 90deg dark green-black at 90% -> 62% (middle) -> 5% (right). Palette
+     decision pending, so tokens only: brand green with a half-strength ink layer gives the dark green; the mask fades it
+     out to the right (hint 66% keeps about 60% in the middle) and the layer sits at 90%. */
+  background-color: var(--c-brand);
+  opacity: 0.9;
+  -webkit-mask-image: linear-gradient(90deg, var(--c-ink), 66%, transparent);
+  mask-image: linear-gradient(90deg, var(--c-ink), 66%, transparent);
+}
+.image-banner__overlay--gradient_brand::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--c-ink);
+  opacity: 0.5;
+}
 .image-banner__overlay--fade_left {
   background-image: linear-gradient(
     90deg,
@@ -110,7 +126,7 @@
   font-weight: 700;
   letter-spacing: 0.6px;
   color: inherit;
-  text-wrap: balance;
+  text-wrap: wrap; /* a-diy.com heroes wrap greedily: "Thank You For Your / Application", "Build It Right, Build It / Yourself!" */
 }
 /* one line only where it fits (wireframe 1440); 750-1099 wraps instead of being clipped by the frame */
 @media screen and (min-width: 1100px) {
@@ -141,7 +157,12 @@
   font-size: 18px;
   line-height: 32.4px;
   font-weight: 400;
+  letter-spacing: normal; /* a-diy.com hero subtext (Home line 1 at x 423 @1440, About, Thank-you); Card and Editorial keep 0.6px */
   color: inherit;
+}
+.image-banner--card .image-banner__text,
+.image-banner--editorial .image-banner__text {
+  letter-spacing: var(--ls-body, 0.6px);
 }
 .image-banner__eyebrow {
   margin: 0 0 12px;
@@ -163,6 +184,32 @@
   text-transform: uppercase;
   background-color: var(--c-line-on-dark);
 }
+/* Glass pill (City hero .cs-eyebrow--glass): 13/23.4 600 caps ls 1.82, pad 9 16 inside a 1px light border (43 tall),
+   see-through white with the photo blurred behind; optional 17 px icon 8 px before the text. */
+.image-banner__pill--glass {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border: 1px solid var(--c-line-on-dark); /* live white 28% (palette pending) */
+  font-size: 13px;
+  line-height: 23.4px;
+  letter-spacing: 1.82px;
+  background-color: var(--c-tint-on-dark); /* live white 12% (palette pending) */
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+.image-banner__pill-icon {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.8;
+  color: var(--c-tan, currentColor);
+}
+.image-banner__pill:not(.image-banner__pill--glass) .image-banner__pill-icon {
+  margin-right: 6px;
+  vertical-align: -3px;
+}
 /* rating line (WhyADIY / ThankYou heroes): stars + uppercase 16px/28.8 500 text, 10px above the heading; 12px on phones */
 .image-banner__rating {
   display: inline-flex;
@@ -183,7 +230,7 @@
 /* Caps button (Consultation hero c68: 48px, pad 15 30 incl. the 1px border, 15/18, ls 1px) */
 .image-banner__button--caps {
   --btn-min-h: 48px;
-  --btn-pad: 14px 30px;
+  --btn-pad: 15px 30px; /* a-diy.com: 15px 30px with no border (fix 3.8, base.css drops the 1px button border) */
   --btn-fs: 15px;
   --btn-lh: 18px;
   --btn-ls: 1px;
@@ -749,13 +796,21 @@
   .image-banner--align-left .image-banner__content { margin-left: var(--ib-inset, 0px); }
 }
 
-/* Card layout = City SEO hero. Desktop (City c59-c81): 24 / 40 around a 1360 card (radius 32) on brand green, text
-   column 96 in, grid gap 20, H1 500 / 1.1 / -0.02em, text 1.55 at 86%, buttons 20 apart. Phones (MCity c37-c59): no
-   card; the photo strip (Photo height when stacked) sits on top, the text below on brand green (pad = phone padding,
-   20 sides, gap 18), text 24.8 line height, buttons full width. */
+/* Card layout = City SEO hero. Desktop (a-diy.com .cs-hero, measured 2026-12-17): 24 / 40 around a 1360 card (radius 32)
+   on brand green, text column 72 in (38.4 below 990) and 896 wide (Text block width), grid gap 20, H1 500 / 1.1 /
+   -0.02em at 2.7vw but never under Heading size (38.88 @1440, 36 @768), text 1.55 at 86% capped at 720.
+   Buttons 20 apart. Phones (MCity c37-c59): no card; the photo strip (Photo height when stacked) sits on top, the text
+   below on brand green (pad = phone padding, 20 sides, gap 18), text 24.8 line height, buttons full width. */
 .image-banner--card { padding: 24px 40px 0; }
 .image-banner--card .image-banner__frame { max-width: none; background-color: var(--c-brand); }
-.image-banner--card .image-banner__inner.page-width { max-width: none; padding-inline: 96px; }
+.image-banner--card .image-banner__inner.page-width { max-width: none; padding-inline: 72px; }
+@media screen and (min-width: 750px) and (max-width: 989px) {
+  .image-banner--card .image-banner__inner.page-width { padding-inline: 38.4px; }
+}
+@media screen and (min-width: 750px) {
+  .image-banner--card .image-banner__heading { font-size: max(var(--ib-h1, 36px), 2.7vw); }
+  .image-banner--card .image-banner__text { max-width: 720px; }
+}
 .image-banner--card .image-banner__content { display: grid; justify-items: start; gap: 20px; }
 .image-banner--card .image-banner__content > * { margin-top: 0; margin-bottom: 0; }
 .image-banner--card .image-banner__content > .image-banner__breadcrumb { margin-bottom: 16px; }
@@ -764,6 +819,10 @@
    and ink (axe 1.4.3). MCity c44: white links, semibold current item. */
 .image-banner--card .breadcrumbs { --scheme-muted: var(--c-muted-on-brand); --scheme-text: var(--c-white); --scheme-link: var(--c-white); }
 .image-banner--card .breadcrumbs [aria-current] { font-weight: var(--fw-semibold, 600); }
+/* a-diy.com .seo-crumbs--light: "/" separators with 8 px either side, links underlined */
+.image-banner--card .breadcrumbs__item svg { display: none; }
+.image-banner--card .breadcrumbs__item + .breadcrumbs__item::before { content: "/"; margin: 0 8px; }
+.image-banner--card .breadcrumbs a { text-decoration: underline; text-underline-offset: 2px; }
 .image-banner--card .image-banner__heading { font-weight: var(--fw-medium); line-height: 1.1; letter-spacing: -0.02em; }
 .image-banner--card .image-banner__text { line-height: 1.55; opacity: 0.86; }
 .image-banner--card .image-banner__buttons { gap: 20px; }
@@ -772,6 +831,8 @@
   .image-banner--card .image-banner__frame { flex-direction: column; min-height: 0; border-radius: 0; }
   .image-banner--card .image-banner__media { position: relative; inset: auto; height: var(--ib-stack-h); }
   .image-banner--card .image-banner__overlay { display: none; }
+  /* a-diy.com City hero: the dark gradient also covers the photo strip and the green text panel on phones */
+  .image-banner--card .image-banner__overlay--gradient_brand { display: block; }
   .image-banner--card .image-banner__inner.page-width { padding-inline: 20px; }
   .image-banner--card .image-banner__content { gap: 18px; }
   .image-banner--card .image-banner__text { line-height: 24.8px; }
@@ -782,6 +843,13 @@
 /* Text style Editorial (setting type_style; DeckVsPatio c60-c68): text #edf3f0 → brand-soft. Desktop: 1360 column 40 from
    the edge, H1 84/85.68 (1.02) ls normal, gap 28 to text 22/34.1 (1.55) and 28 to the buttons. Phones keep their sizes. */
 .image-banner--editorial .image-banner__text--inherit { color: var(--c-brand-soft); }
+/* Editorial on phones (a-diy.com dvp-hero @390): text 20 px from the edges, heading 1.02 with normal spacing, 20 px
+   to the text (18 / 27.9), 20 px to the buttons. */
+@media screen and (max-width: 749px) {
+  .image-banner--editorial .image-banner__inner.page-width { padding-inline: 20px; }
+  .image-banner--editorial .image-banner__heading { line-height: 1.02; letter-spacing: normal; }
+  .image-banner--editorial .image-banner__text { margin-top: 20px; line-height: 1.55; }
+}
 @media screen and (min-width: 750px) {
   .image-banner--editorial .image-banner__inner.page-width { max-width: none; padding-inline: 40px; }
   .image-banner--editorial .image-banner__heading { line-height: 1.02; letter-spacing: normal; }
@@ -848,4 +916,15 @@
   .image-banner--text-steps .image-banner__buttons .btn {
     --btn-fs: 16px;
   }
+}
+
+/* Tablet (750-989): heading_size_tablet (Consultation 26 / 33.8). content_width_tablet: text block width from 750 to
+   1099 px, centred in the hero below 990 with its text left-aligned (a-diy.com About: 450 wide, x 159 @768, x 101 @1024). */
+@media screen and (min-width: 750px) and (max-width: 989px) {
+  .image-banner__heading { font-size: var(--ib-h1-t, var(--ib-h1, 56px)); }
+  .image-banner--w-tablet .image-banner__inner { justify-content: center; }
+  .image-banner--w-tablet.image-banner--align-left .image-banner__content { margin-left: 0; }
+}
+@media screen and (min-width: 750px) and (max-width: 1099px) {
+  .image-banner--w-tablet .image-banner__content { max-width: var(--ib-content-w-t); width: var(--ib-content-w-t); }
 }

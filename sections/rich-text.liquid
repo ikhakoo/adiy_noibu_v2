@@ -30,7 +30,7 @@
 -%}
 
 <div
-  class="rich-text rich-text--{{ ss.container }} rich-text--w{{ ss.width }} rich-text--{{ ss.align }}{% if ss.text_style != blank and ss.text_style != 'default' %} rich-text--{{ ss.text_style }}{% endif %}{% if ss.boxed and ss.container == 'plain' %} rich-text--boxed{% endif %} scheme-{{ ss.color_scheme }}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
+  class="rich-text rich-text--{{ ss.container }} rich-text--w{{ ss.width }}{% if ss.width_tablet != blank and ss.width_tablet != 'same' %} rich-text--wt{{ ss.width_tablet }}{% endif %} rich-text--{{ ss.align }}{% if ss.text_style != blank and ss.text_style != 'default' %} rich-text--{{ ss.text_style }}{% endif %}{% if ss.boxed and ss.container == 'plain' %} rich-text--boxed{% endif %} scheme-{{ ss.color_scheme }}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
   {% if ss.anchor_id != blank %}id="{{ ss.anchor_id | handle }}"{% endif %}
 >
   <div class="rich-text__inner">
@@ -138,6 +138,8 @@
       "options": [ { "value": "plain", "label": "Plain" }, { "value": "dark-panel", "label": "Brand panel" } ] },
     { "type": "select", "id": "width", "label": "Text width", "info": "Maximum width of the text column.", "default": "780",
       "options": [ { "value": "780", "label": "780 px" }, { "value": "900", "label": "900 px" }, { "value": "1152", "label": "1152 px (quotes)" } ] },
+    { "type": "select", "id": "width_tablet", "label": "Text width (tablet)", "info": "Screens 750 to 989px wide: heading and text capped at 500 px, so they wrap as on a-diy.com (Contact, FAQ and Design consultation title and CTA, deck-type intros). Same as desktop: the Text width above.", "default": "same",
+      "options": [ { "value": "same", "label": "Same as desktop" }, { "value": "500", "label": "500 px" } ] },
     { "type": "select", "id": "align", "visible_if": "{{ section.settings.container == 'plain' }}", "label": "Alignment", "info": "Text alignment (the brand panel is always left-aligned). Left, at the page edge: the text column starts where the sections around it start (70 px at 1440, 15 px on phones), also inside a Boxed band (deck-type pages).", "default": "center",
       "options": [ { "value": "center", "label": "Centre" }, { "value": "left", "label": "Left" }, { "value": "start", "label": "Left, at the page edge" } ] },
     { "type": "select", "id": "text_style", "visible_if": "{{ section.settings.container == 'plain' }}", "label": "Text style", "info": "Page intro: Contact, and the \"Which deck\" intro on State, City and Deck kits. CTA band: Contact, FAQ and Design consultation; no letter-spacing, 320 px text column on phones, heading, text and button 40 px apart (20 px on phones), text up to 585 px wide.", "default": "default",
