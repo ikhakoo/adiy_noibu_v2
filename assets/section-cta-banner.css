@@ -347,11 +347,24 @@
   }
 }
 
-/* Boxed (Partners final CTA): white section, the band becomes a rounded card (spec: pad 48, radius 20). */
+/* Boxed (Partners final CTA, live .pl-cta): the page grey (#f7f9fa) section holds a white 1300 px panel (page width
+   less the gutters: 1300 @1440, 668 @768, 360 @390) with the section padding inside it and 16 px sides; in it the
+   band is a rounded card up to 1200 px wide (pad 48, radius 20; phones 28 / 22, radius 16). */
 .adiy-cta.adiy-cta--boxed {
+  padding-top: 0;
+  padding-bottom: 0;
+  background: var(--c-surface);
+}
+.adiy-cta--boxed .adiy-cta__container {
+  box-sizing: border-box;
+  width: min(var(--page, 1400px) - 2 * var(--page-gutter, 50px), 100% - 2 * var(--page-gutter, 50px));
+  max-width: none;
+  padding: var(--pad-top, 64px) 16px var(--pad-bottom, 64px);
   background: var(--c-white);
 }
 .adiy-cta--boxed .adiy-cta__card {
+  max-width: 1200px;
+  margin-inline: auto;
   padding: 48px;
   border-radius: 20px;
   background: var(--scheme-bg);
@@ -360,9 +373,18 @@
   font-size: 14px;
   opacity: 0.8;
 }
+/* live .pl__cta-band below 990 px: copy over the buttons, both left-aligned, 32 px apart */
+@media screen and (min-width: 750px) and (max-width: 989px) {
+  .adiy-cta--boxed .adiy-cta__card { flex-direction: column; align-items: flex-start; gap: 32px; }
+  .adiy-cta--boxed .adiy-cta__copy { flex: 0 1 auto; max-width: 100%; }
+}
 @media screen and (max-width: 749px) {
+  .adiy-cta--boxed .adiy-cta__container {
+    width: calc(100% - 2 * var(--page-gutter, 15px));
+    padding-inline: 16px;
+  }
   .adiy-cta--boxed .adiy-cta__card {
-    padding: 32px 24px;
+    padding: 28px 22px;
     border-radius: 16px;
   }
 }

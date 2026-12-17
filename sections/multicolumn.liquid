@@ -16,6 +16,7 @@
     | checklist | kit | joined (Why customers crate c145: white cells in one rounded box, 1px line dividers)
     (split-panels-contained = rounded panels inside the page width; contact = icon beside the title)
   - container page (1300px) | narrow (1100px) | wide (1360px) | landing (1052px, 24px sides: HowTo c207 / MHowTo c179)
+  - band_panel none | grey | white: live Partners bands, a 1300px panel (#F4F4F4 / white) on the #F7F9FA page, padding inside
   - heading_size landing: eyebrow 11/18.15 brand + H2 42/48.3 (27/31.05 phones), the landing-page heading (HowTo c120-c122)
   - type_scale review: review cards, 14/23.1 muted quote, 13 px bold name, 11 px grey eyebrow (HowTo stories c214-c216)
   - phone_icon_grid (circle media only): phones get a 72px grey icon tile, 18/24 titles, 14/21 text, 32/16 gaps
@@ -156,7 +157,7 @@
   {%- endstyle -%}
 {%- endif -%}
 <div
-  class="section multicolumn scheme-{{ scheme }} multicolumn--{{ mc_style }} multicolumn--{{ s.container }} multicolumn--m{{ cols_m }} multicolumn--{{ s.type_scale | default: 'default' }}{% if s.boxed %} multicolumn--boxed{% endif %}{% if s.card_style == 'plain-bordered' %} multicolumn--bordered{% endif %}{% if s.layout == 'side-image' %} multicolumn--side-image{% endif %}{% if s.layout == 'aside' %} multicolumn--aside{% endif %}{% if s.mobile_scroll %} multicolumn--scroll{% endif %}{% if s.card_style == 'split-panels-contained' %} multicolumn--contained{% endif %}{% if s.heading_size == 'landing' %} multicolumn--heading-landing{% endif %}{% if s.phone_icon_grid and s.media_ratio == 'circle' %} multicolumn--phone-icons{% endif %}{% if s.layout == 'moments' or s.layout == 'tailored' %} multicolumn--live-{{ s.layout }}{% endif %}{% if s.columns_tablet == '1' or s.columns_tablet == '2' %} multicolumn--t{{ s.columns_tablet }}{% elsif s.columns_tablet == '2-span-last' %} multicolumn--t2 multicolumn--t2-span-last{% endif %}{% if s.heading_size_mobile > 0 %} multicolumn--h-mobile{% endif %}{% if s.tablet_stack %} multicolumn--tablet-stack{% endif %}{% if s.heading_rule %} multicolumn--heading-rule{% endif %}{% if s.text_tone == 'rv' %} multicolumn--tone-deep multicolumn--tone-rv{% elsif s.text_tone != blank and s.text_tone != 'scheme' %} multicolumn--tone-{{ s.text_tone }}{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
+  class="section multicolumn scheme-{{ scheme }} multicolumn--{{ mc_style }} multicolumn--{{ s.container }} multicolumn--m{{ cols_m }} multicolumn--{{ s.type_scale | default: 'default' }}{% if s.boxed %} multicolumn--boxed{% endif %}{% if s.band_panel == 'grey' or s.band_panel == 'white' %} multicolumn--panel multicolumn--panel-{{ s.band_panel }}{% endif %}{% if s.card_style == 'plain-bordered' %} multicolumn--bordered{% endif %}{% if s.layout == 'side-image' %} multicolumn--side-image{% endif %}{% if s.layout == 'aside' %} multicolumn--aside{% endif %}{% if s.mobile_scroll %} multicolumn--scroll{% endif %}{% if s.card_style == 'split-panels-contained' %} multicolumn--contained{% endif %}{% if s.heading_size == 'landing' %} multicolumn--heading-landing{% endif %}{% if s.phone_icon_grid and s.media_ratio == 'circle' %} multicolumn--phone-icons{% endif %}{% if s.layout == 'moments' or s.layout == 'tailored' %} multicolumn--live-{{ s.layout }}{% endif %}{% if s.columns_tablet == '1' or s.columns_tablet == '2' %} multicolumn--t{{ s.columns_tablet }}{% elsif s.columns_tablet == '2-span-last' %} multicolumn--t2 multicolumn--t2-span-last{% endif %}{% if s.heading_size_mobile > 0 %} multicolumn--h-mobile{% endif %}{% if s.tablet_stack %} multicolumn--tablet-stack{% endif %}{% if s.heading_rule %} multicolumn--heading-rule{% endif %}{% if s.text_tone == 'rv' %} multicolumn--tone-deep multicolumn--tone-rv{% elsif s.text_tone != blank and s.text_tone != 'scheme' %} multicolumn--tone-{{ s.text_tone }}{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handle }}"
   {% endif %}
@@ -1106,6 +1107,14 @@
     },
     {
       "type": "select",
+      "id": "band_panel",
+      "label": "Band panel",
+      "options": [ { "value": "none", "label": "None (full-width band)" }, { "value": "grey", "label": "Grey panel (#F4F4F4)" }, { "value": "white", "label": "White panel" } ],
+      "default": "none",
+      "info": "Live Partners bands: the section sits in a 1300 px panel on the page grey (#F7F9FA), 64 / 16 px inside (44 on phones), content up to 1200 px, with #E4E4E4 card and tag borders and #444 tags. Set the section's top and bottom padding; it goes inside the panel."
+    },
+    {
+      "type": "select",
       "id": "layout",
       "label": "Section layout",
       "options": [
@@ -1451,12 +1460,16 @@
               "label": "Secondary"
             },
             {
+              "value": "green-btn",
+              "label": "Dark green, white label (Partners)"
+            },
+            {
               "value": "textlink",
               "label": "Text link"
             }
           ],
           "default": "card",
-          "info": "Look of the card button."
+          "info": "Look of the card button. Dark green, white label = the live Partners track buttons (#1B4D3E)."
         },
         {
           "type": "header",
@@ -1670,7 +1683,8 @@
             { "value": "file", "label": "Document" },
             { "value": "ruler", "label": "Ruler" },
             { "value": "layers", "label": "Layers" },
-            { "value": "calendar", "label": "Calendar" }
+            { "value": "calendar", "label": "Calendar" },
+            { "value": "cash", "label": "Cash (banknote)" }
           ],
           "default": "check",
           "info": "Used when Media is Icon."
