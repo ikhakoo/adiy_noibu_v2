@@ -1,7 +1,7 @@
 {% comment %}
   Section #17 hero-split — two-column page hero: copy column (H1) + media column.
   Variants (setting `style`): state (State ×48), directory (Deck Builders Near Me), financing (Financing, RV),
-  partners (Partners, boxed board layout on the site type scale per decision C18), landing (HowTo / WhyCustomers landing pages, ink surface).
+  partners (Partners, boxed board layout; type from setting type_scale: Site per decision C18, or Partners (live app), the owner's later override copying the live app's small type), landing (HowTo / WhyCustomers landing pages, ink surface).
   Media (setting `media`): image (optional price_card / quote overlay), glance_card (glance_row blocks), none.
   Templates: page.deck-financing, page.partners, page.state-seo, page.modular-rv-deck, page.deck-builders-near-me,
   page.how-to-build-a-deck, page.why-customers-choose-adiy.
@@ -128,7 +128,7 @@
 {%- endcapture -%}
 
 <section
-  class="hero-split hero-split--{{ style }} scheme-{{ scheme }}{% if section.settings.text_tone != blank and section.settings.text_tone != 'scheme' %} hero-split--tone-{{ section.settings.text_tone }}{% endif %}{% if section.settings.boxed %} hero-split--boxed{% endif %}{% if has_media and section.settings.media_position_mobile == 'after_heading' %} hero-split--m-media-heading{% endif %}{% unless has_media %} hero-split--no-media{% endunless %}{% if style == 'directory' and section.settings.directory_proportions == 'live' %} hero-split--dir-live{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
+  class="hero-split hero-split--{{ style }} scheme-{{ scheme }}{% if section.settings.text_tone != blank and section.settings.text_tone != 'scheme' %} hero-split--tone-{{ section.settings.text_tone }}{% endif %}{% if section.settings.boxed %} hero-split--boxed{% endif %}{% if has_media and section.settings.media_position_mobile == 'after_heading' %} hero-split--m-media-heading{% endif %}{% unless has_media %} hero-split--no-media{% endunless %}{% if style == 'directory' and section.settings.directory_proportions == 'live' %} hero-split--dir-live{% endif %}{% if section.settings.type_scale == 'pl' %} hero-split--type-pl{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
   {% if section.settings.anchor_id != blank %}
     id="{{ section.settings.anchor_id | handle }}"
   {% endif %}
@@ -483,6 +483,17 @@
     },
     {
       "type": "select",
+      "id": "type_scale",
+      "label": "Type scale",
+      "info": "Site: the theme's type sizes. Partners (live app): copies the a-diy.com Partners page's small app type (35 px heading, 21 px on phones; 11.5 px text, 8 px eyebrow, 10 px buttons). Partners page only.",
+      "options": [
+        { "value": "default", "label": "Site" },
+        { "value": "pl", "label": "Partners (live app)" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
       "id": "directory_proportions",
       "visible_if": "{{ section.settings.style == 'directory' }}",
       "label": "Directory proportions (desktop)",
@@ -560,7 +571,7 @@
       "type": "header",
       "content": "Style"
     },
-    { "type": "select", "id": "button_size", "label": "Button size", "options": [ { "value": "default", "label": "Standard, 47 px" }, { "value": "caps", "label": "Caps, 53 px" }, { "value": "caps_spaced", "label": "Caps, extra letter spacing, 51 px" }, { "value": "caps_square", "label": "Caps, square corners, 53 px" }, { "value": "caps_square_s", "label": "Caps, square corners, small, 48 px" }, { "value": "pill_l", "label": "Pill, large, 54 px" }, { "value": "pill_l_caps", "label": "Pill, large caps, 56 px" }, { "value": "pill_xl", "label": "Pill, extra large, 58 px" }, { "value": "pill_m", "label": "Pill, medium, 53 px" }, { "value": "text_l", "label": "Standard, large text, 47 px" }, { "value": "text_s", "label": "Standard, small text, 47 px" }, { "value": "wide", "label": "Wide, 54 px" } ], "default": "default", "info": "Button size; colour is per button; text links and card buttons keep their size. Caps: State, City (spaced: State comparison). Square caps: material, size (small: cross-links). Pill large: Financing, RV (caps: RV steps). Pill XL / medium: Deck vs Patio. Large / small text: Why A-DIY / About. Wide: Contact." },
+    { "type": "select", "id": "button_size", "label": "Button size", "options": [ { "value": "default", "label": "Standard, 47 px" }, { "value": "caps", "label": "Caps, 53 px" }, { "value": "caps_spaced", "label": "Caps, extra letter spacing, 51 px" }, { "value": "caps_square", "label": "Caps, square corners, 53 px" }, { "value": "caps_square_s", "label": "Caps, square corners, small, 48 px" }, { "value": "partner", "label": "Partner, small text, 48 px" }, { "value": "pill_l", "label": "Pill, large, 54 px" }, { "value": "pill_l_caps", "label": "Pill, large caps, 56 px" }, { "value": "pill_xl", "label": "Pill, extra large, 58 px" }, { "value": "pill_m", "label": "Pill, medium, 53 px" }, { "value": "text_l", "label": "Standard, large text, 47 px" }, { "value": "text_s", "label": "Standard, small text, 47 px" }, { "value": "wide", "label": "Wide, 54 px" } ], "default": "default", "info": "Button size; colour is per button; text links and card buttons keep their size. Caps: State, City (spaced: State comparison). Square caps: material, size (small: cross-links). Pill large: Financing, RV (caps: RV steps). Pill XL / medium: Deck vs Patio. Large / small text: Why A-DIY / About. Wide: Contact. Partner: Partners." },
     {
       "type": "select",
       "id": "color_scheme",
