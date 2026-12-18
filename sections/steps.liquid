@@ -86,7 +86,7 @@
     assign colour_classes = colour_classes | append: ' steps--l-' | append: ss.label_color
   endif
 -%}
-<div class="steps steps--{{ layout }} steps--{{ ss.align | default: 'center' }} steps--{{ ss.type_scale | default: 'default' }}{% if ss.boxed %} steps--boxed{% endif %} scheme-{{ ss.color_scheme }}{{ colour_classes }}{% if section.settings.fluid_scale %} is-fluid{% endif %}" style="--steps-cols: {{ ss.columns }}" {% if ss.anchor_id != blank %}id="{{ ss.anchor_id | handle }}"{% endif %}>
+<div class="steps steps--{{ layout }} steps--{{ ss.align | default: 'center' }} steps--{{ ss.type_scale | default: 'default' }}{% if ss.boxed %} steps--boxed{% endif %} scheme-{{ ss.color_scheme }}{{ colour_classes }}{% if section.settings.fluid_scale %} is-fluid{% endif %}{% if ss.heading_align_mobile == 'left' or ss.heading_align_mobile == 'center' %} steps--h-m-{{ ss.heading_align_mobile }}{% endif %}" style="--steps-cols: {{ ss.columns }}" {% if ss.anchor_id != blank %}id="{{ ss.anchor_id | handle }}"{% endif %}>
   <div class="steps__inner">
     {%- capture eyebrow -%}{%- render 'deck-tokens', text: ss.eyebrow, ds: ds, dm: dm -%}{%- endcapture -%}
     {%- capture heading -%}{%- render 'deck-tokens', text: ss.heading, ds: ds, dm: dm -%}{%- endcapture -%}
@@ -223,6 +223,8 @@
       "options": [ { "value": "timeline", "label": "Timeline" }, { "value": "cards-row", "label": "Cards row" }, { "value": "image-list", "label": "Image list" }, { "value": "image-split", "label": "Text and image" }, { "value": "two-lists", "label": "Two lists" } ] },
     { "type": "select", "id": "align", "label": "Alignment", "info": "Centred heading and steps, or a left heading (State/City 'How Does A-DIY Work?'). With the cards row, left also puts the numbers on a line above the cards.", "default": "center",
       "options": [ { "value": "center", "label": "Centred" }, { "value": "left", "label": "Left" } ] },
+    { "type": "select", "id": "heading_align_mobile", "label": "Heading alignment on phones", "info": "Alignment of the eyebrow, heading and intro under 750px. a-diy.com Partners sets its section headings left on phones and centred from 750px.", "default": "same",
+      "options": [ { "value": "same", "label": "Same as above" }, { "value": "left", "label": "Left" }, { "value": "center", "label": "Centre" } ] },
     { "type": "checkbox", "id": "boxed", "label": "Boxed", "info": "Puts the section content in a rounded card.", "default": false },
     { "type": "select", "id": "type_scale", "label": "Type scale", "info": "Compact uses smaller headings. Large: 52 px heading with left-aligned 21 px step cards (Financing). Landing line: numbered discs on one line without cards, 42 px heading (How to build a deck, Why customers choose A-DIY). Partners (live app): the a-diy.com Partners page's small app type (24 px heading, 12.5 px column titles, 9.5 px step text), Partners page only.", "default": "default",
       "options": [ { "value": "default", "label": "Default" }, { "value": "compact", "label": "Compact" }, { "value": "large", "label": "Large" }, { "value": "landing", "label": "Landing line" }, { "value": "pl", "label": "Partners (live app)" } ] },

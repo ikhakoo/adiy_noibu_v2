@@ -417,10 +417,13 @@
   box-shadow: 0 6px 24px var(--c-shadow-12);
 }
 .hero-split.hero-split--boxed { background: transparent; }
+/* Boxed (Partners only): the frame is the page width less the page gutters (1300 @1440, 668 @768), as the band panels
+   of multicolumn / steps / comparison-table and live .page-width > .pl, with 16px sides and the content at most 1200px */
 .hero-split--boxed .hero-split__frame {
-  width: calc(100% - 40px);
-  max-width: 1300px;
-  padding: 64px 50px;
+  box-sizing: border-box;
+  width: min(var(--page, 1400px) - 2 * var(--page-gutter, 50px), 100% - 2 * var(--page-gutter, 50px));
+  max-width: none;
+  padding: 64px max(16px, (min(var(--page, 1400px) - 2 * var(--page-gutter, 50px), 100% - 2 * var(--page-gutter, 50px)) - 1200px) / 2);
 }
 .hero-split--boxed .hero-split__frame { background: var(--scheme-bg); }
 
@@ -681,3 +684,27 @@
 .hero-split--type-pl .hero-split__figure .hero-split__quote,
 .hero-split--type-pl .hero-split__quote blockquote { font-size: 10px; line-height: 15px; letter-spacing: var(--ls-body); }
 .hero-split--type-pl .hero-split__quote figcaption { font-size: 8.5px; line-height: 12.75px; letter-spacing: var(--ls-body); }
+
+/* Trust row layout "One line of text" (block setting layout = sentence; live .pl-hero__trust): rating and points run on
+   as one muted paragraph joined by " · ", no bold rating, no dots */
+.hero-split__trust.hero-split__trust--sentence { display: block; }
+.hero-split__trust--sentence > * { display: inline; font-weight: inherit; color: inherit; white-space: normal; }
+.hero-split__trust--sentence > * + .hero-split__trust-item::before {
+  content: " · ";
+  display: inline;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+}
+
+/* Type scale "Partners (live app)": the app's spacing around that type (live .pl-hero). Eyebrow 10px above the H1 (an
+   inline-block on the 18px body line: 11px from the top of the copy, 9px under 750px); lede straight under the H1, at
+   most 560px; buttons 28px under the lede; trust line straight under the buttons. */
+.hero-split.hero-split--type-pl { --hs-stack: 0px; }
+.hero-split--type-pl .hero-split__content > .hero-split__eyebrow { margin: 11px 0 10px; }
+.hero-split--type-pl .hero-split__content > .hero-split__text { max-width: 560px; }
+.hero-split--type-pl .hero-split__content > .hero-split__buttons { margin-top: 28px; }
+@media screen and (max-width: 749px) {
+  .hero-split--type-pl .hero-split__content > .hero-split__eyebrow { margin-top: 9px; }
+}

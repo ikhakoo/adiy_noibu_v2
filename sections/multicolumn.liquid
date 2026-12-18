@@ -125,6 +125,7 @@
       assign img_sizes = '(min-width: 750px) calc((min(100vw, 1400px) - 100px) / ' | append: cols_d | append: '), 90vw'
   endcase
   assign card_number = 0
+  assign card_order = s.card_order | default: 'default'
   assign group_features = false
   if s.card_style == 'split-panels' or s.card_style == 'split-panels-contained'
     assign group_features = true
@@ -157,7 +158,7 @@
   {%- endstyle -%}
 {%- endif -%}
 <div
-  class="section multicolumn scheme-{{ scheme }} multicolumn--{{ mc_style }} multicolumn--{{ s.container }} multicolumn--m{{ cols_m }} multicolumn--{{ s.type_scale | default: 'default' }}{% if s.boxed %} multicolumn--boxed{% endif %}{% if s.band_panel == 'grey' or s.band_panel == 'white' %} multicolumn--panel multicolumn--panel-{{ s.band_panel }}{% endif %}{% if s.card_style == 'plain-bordered' %} multicolumn--bordered{% endif %}{% if s.layout == 'side-image' %} multicolumn--side-image{% endif %}{% if s.layout == 'aside' %} multicolumn--aside{% endif %}{% if s.mobile_scroll %} multicolumn--scroll{% endif %}{% if s.card_style == 'split-panels-contained' %} multicolumn--contained{% endif %}{% if s.heading_size == 'landing' %} multicolumn--heading-landing{% endif %}{% if s.phone_icon_grid and s.media_ratio == 'circle' %} multicolumn--phone-icons{% endif %}{% if s.layout == 'moments' or s.layout == 'tailored' %} multicolumn--live-{{ s.layout }}{% endif %}{% if s.columns_tablet == '1' or s.columns_tablet == '2' %} multicolumn--t{{ s.columns_tablet }}{% elsif s.columns_tablet == '2-span-last' %} multicolumn--t2 multicolumn--t2-span-last{% endif %}{% if s.heading_size_mobile > 0 %} multicolumn--h-mobile{% endif %}{% if s.tablet_stack %} multicolumn--tablet-stack{% endif %}{% if s.heading_rule %} multicolumn--heading-rule{% endif %}{% if s.text_tone == 'rv' %} multicolumn--tone-deep multicolumn--tone-rv{% elsif s.text_tone != blank and s.text_tone != 'scheme' %} multicolumn--tone-{{ s.text_tone }}{% endif %}{% if s.title_spacing == 'normal' %} multicolumn--ls-normal{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
+  class="section multicolumn scheme-{{ scheme }} multicolumn--{{ mc_style }} multicolumn--{{ s.container }} multicolumn--m{{ cols_m }} multicolumn--{{ s.type_scale | default: 'default' }}{% if s.boxed %} multicolumn--boxed{% endif %}{% if s.band_panel == 'grey' or s.band_panel == 'white' %} multicolumn--panel multicolumn--panel-{{ s.band_panel }}{% endif %}{% if s.card_style == 'plain-bordered' %} multicolumn--bordered{% endif %}{% if s.layout == 'side-image' %} multicolumn--side-image{% endif %}{% if s.layout == 'aside' %} multicolumn--aside{% endif %}{% if s.mobile_scroll %} multicolumn--scroll{% endif %}{% if s.card_style == 'split-panels-contained' %} multicolumn--contained{% endif %}{% if s.heading_size == 'landing' %} multicolumn--heading-landing{% endif %}{% if s.phone_icon_grid and s.media_ratio == 'circle' %} multicolumn--phone-icons{% endif %}{% if s.layout == 'moments' or s.layout == 'tailored' %} multicolumn--live-{{ s.layout }}{% endif %}{% if s.columns_tablet == '1' or s.columns_tablet == '2' %} multicolumn--t{{ s.columns_tablet }}{% elsif s.columns_tablet == '2-span-last' %} multicolumn--t2 multicolumn--t2-span-last{% endif %}{% if s.heading_size_mobile > 0 %} multicolumn--h-mobile{% endif %}{% if s.tablet_stack %} multicolumn--tablet-stack{% endif %}{% if s.heading_rule %} multicolumn--heading-rule{% endif %}{% if s.text_tone == 'rv' %} multicolumn--tone-deep multicolumn--tone-rv{% elsif s.text_tone != blank and s.text_tone != 'scheme' %} multicolumn--tone-{{ s.text_tone }}{% endif %}{% if s.title_spacing == 'normal' %} multicolumn--ls-normal{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}{% if card_order == 'chip-top' %} multicolumn--chip-top{% endif %}{% if s.list_divider %} multicolumn--list-divider{% endif %}{% if s.list_icon_size == 'large' %} multicolumn--list-icon-l{% endif %}{% if s.heading_align_mobile == 'left' or s.heading_align_mobile == 'center' %} multicolumn--h-m-{{ s.heading_align_mobile }}{% endif %}"
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handle }}"
   {% endif %}
@@ -313,7 +314,35 @@
                     </div>
                 {%- endcase -%}
 
+                {%- liquid
+                  assign chip_in_body = false
+                  if b.chip != blank
+                    if b.chip_position != 'media' or card_media != 'image'
+                      assign chip_in_body = true
+                    endif
+                  endif
+                -%}
+                {%- capture card_chip -%}
+                  {%- if chip_in_body -%}
+                    <p class="mc-card__chip{% if b.badge_color != blank and b.badge_color != 'default' %} mc-card__chip--{{ b.badge_color }}{% endif %}{% if b.chip_icon != blank and b.chip_icon != 'none' %} mc-card__chip--icon{% endif %}">
+                      {%- if b.chip_icon != blank and b.chip_icon != 'none' -%}{% render 'icon', name: b.chip_icon, size: 20, stroke: 2, class: 'mc-card__chip-icon' %}{%- endif -%}
+                      {{- b.chip -}}
+                    </p>
+                  {%- endif -%}
+                {%- endcapture -%}
+                {%- capture card_tags -%}
+                  {%- if b.tags != blank -%}
+                    <ul class="mc-card__tags" role="list">
+                      {%- assign tag_list = b.tags | split: ',' -%}
+                      {%- for t in tag_list -%}
+                        <li class="mc-card__tag">{{ t | strip }}</li>
+                      {%- endfor -%}
+                    </ul>
+                  {%- endif -%}
+                {%- endcapture -%}
                 <div class="mc-card__body">
+                  {%- comment -%} Card order "Chip first" (setting card_order): chip, title, text, tags, list, button {%- endcomment -%}
+                  {%- if card_order == 'chip-top' -%}{{ card_chip }}{%- endif -%}
                   {%- if b.eyebrow != blank -%}
                     <p class="mc-card__eyebrow">{{ b.eyebrow }}</p>
                   {%- endif -%}
@@ -351,6 +380,7 @@
                     -%}
                     <div class="mc-card__text rte">{{ card_text }}</div>
                   {%- endif -%}
+                  {%- if card_order == 'chip-top' -%}{{ card_tags }}{%- endif -%}
                   {%- liquid
                     assign mc_list = b.list
                     if b.list_source != blank
@@ -405,25 +435,7 @@
                       <ul class="mc-card__features list-unstyled" role="list">{{ panel_features }}</ul>
                     {%- endif -%}
                   {%- endif -%}
-                  {%- if b.tags != blank -%}
-                    <ul class="mc-card__tags" role="list">
-                      {%- assign tag_list = b.tags | split: ',' -%}
-                      {%- for t in tag_list -%}
-                        <li class="mc-card__tag">{{ t | strip }}</li>
-                      {%- endfor -%}
-                    </ul>
-                  {%- endif -%}
-                  {%- liquid
-                    assign chip_in_body = false
-                    if b.chip != blank
-                      if b.chip_position != 'media' or card_media != 'image'
-                        assign chip_in_body = true
-                      endif
-                    endif
-                  -%}
-                  {%- if chip_in_body -%}
-                    <p class="mc-card__chip{% if b.badge_color != blank and b.badge_color != 'default' %} mc-card__chip--{{ b.badge_color }}{% endif %}">{{ b.chip }}</p>
-                  {%- endif -%}
+                  {%- unless card_order == 'chip-top' -%}{{ card_tags }}{{ card_chip }}{%- endunless -%}
                   {%- assign has_meter = false -%}
                   {%- if b.meter_1_label != blank or b.meter_2_label != blank or b.meter_3_label != blank -%}
                     {%- assign has_meter = true -%}
@@ -926,6 +938,35 @@
       "info": "Contact: icon by title (FAQ). Image on top: Tailored to Your Space. White + portrait media: videos. Panels: ✗ vs ✓ (Tint tone greys one); Panels (contained): rounded panels in the page width (Why A-DIY). Choice: Two paths (Highlight = green). Text: deck-type. Outlined: Financing. Photo: Deck vs Patio. Raised: State three ways. Checklist: State contractors (Dark = black). Kit: City included. Joined: Why customers."
     },
     {
+      "type": "select",
+      "id": "card_order",
+      "label": "Card content order",
+      "options": [
+        { "value": "default", "label": "Title, text, list, tags, chip" },
+        { "value": "chip-top", "label": "Chip, title, text, tags, list" }
+      ],
+      "default": "default",
+      "info": "Order of the parts inside each card (the button stays last). Chip first is a-diy.com Partners' track cards: the Referral / Trade pill on top, the audience tags above the checklist."
+    },
+    {
+      "type": "checkbox",
+      "id": "list_divider",
+      "label": "Line above the card list",
+      "default": false,
+      "info": "Draws a thin rule above each card's checklist, 16px above its first line (a-diy.com Partners track cards)."
+    },
+    {
+      "type": "select",
+      "id": "list_icon_size",
+      "label": "Card list icon size",
+      "options": [
+        { "value": "small", "label": "Small (16px)" },
+        { "value": "large", "label": "Large (20px, heavier line)" }
+      ],
+      "default": "small",
+      "info": "Size of the check / cross icons in the card list. Large is a-diy.com Partners' 20px check at stroke 2, 10px from the text."
+    },
+    {
       "type": "range",
       "id": "columns_desktop",
       "label": "Columns (desktop)",
@@ -1050,6 +1091,18 @@
       ],
       "default": "center",
       "info": "Alignment of the section heading and button."
+    },
+    {
+      "type": "select",
+      "id": "heading_align_mobile",
+      "label": "Heading alignment on phones",
+      "options": [
+        { "value": "same", "label": "Same as above" },
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Centre" }
+      ],
+      "default": "same",
+      "info": "Alignment of the eyebrow, heading and intro under 750px. a-diy.com Partners sets its section headings left on phones and centred from 750px."
     },
     {
       "type": "select",
@@ -1439,6 +1492,21 @@
           "default": "default",
           "visible_if": "{{ block.settings.chip != blank }}",
           "info": "Fill of the chip under the text. a-diy.com Financing payment options: Affirm, Klarna and Shop Pay in their brand colours, A-DIY Split Payments green, A-DIY Reserve dark gold, Pay in full near black. Partners tracks: Referral mint, Trade pale gold."
+        },
+        {
+          "type": "select",
+          "id": "chip_icon",
+          "label": "Chip icon",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "users", "label": "People" },
+            { "value": "hammer-alt", "label": "Hammer" },
+            { "value": "check", "label": "Check" },
+            { "value": "star", "label": "Star" }
+          ],
+          "default": "none",
+          "visible_if": "{{ block.settings.chip != blank }}",
+          "info": "20px icon before the chip text; the chip grows to a 32px pill (a-diy.com Partners: Referral people, Trade hammer)."
         },
         {
           "type": "url",

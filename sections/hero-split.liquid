@@ -235,8 +235,13 @@
                           assign btn_link = settings.partner_login_url
                       endcase
                       assign btn_class = 'hero-split__btn'
+                      assign btn_icon = ''
                       if block.settings.button_icon
-                        assign btn_class = 'hero-split__btn hero-split__btn--arrow'
+                        if block.settings.button_icon_style == 'svg'
+                          assign btn_icon = 'arrow-right'
+                        else
+                          assign btn_class = 'hero-split__btn hero-split__btn--arrow'
+                        endif
                       endif
                     -%}
                     {%- comment -%} Blank link (e.g. partner portal URL not set yet): no inert button on the storefront (review M-5) {%- endcomment -%}
@@ -245,6 +250,7 @@
                         label: block.settings.button_label,
                         link: btn_link,
                         style: block.settings.button_style,
+                        icon: btn_icon,
                         class: btn_class
                       -%}
                     {%- elsif request.design_mode -%}
@@ -356,7 +362,7 @@
                 {%- endfor -%}
               {%- endcapture -%}
               {%- if trust_html != blank -%}
-                <div class="hero-split__trust" {{ block.shopify_attributes }}>{{ trust_html }}</div>
+                <div class="hero-split__trust{% if block.settings.layout == 'sentence' %} hero-split__trust--sentence{% endif %}" {{ block.shopify_attributes }}>{{ trust_html }}</div>
               {%- endif -%}
           {%- endcase -%}
         {%- endfor -%}
@@ -838,6 +844,18 @@
           "default": false
         },
         {
+          "type": "select",
+          "id": "button_icon_style",
+          "label": "Arrow style",
+          "options": [
+            { "value": "text", "label": "Text arrow (→)" },
+            { "value": "svg", "label": "Line icon" }
+          ],
+          "default": "text",
+          "visible_if": "{{ block.settings.button_icon }}",
+          "info": "Text arrow is the → character after the label. Line icon is the drawn arrow the track and CTA buttons use (20px at the Partner button size; a-diy.com Partners hero)."
+        },
+        {
           "type": "text",
           "id": "button_label_2",
           "label": "Second button label",
@@ -998,6 +1016,17 @@
           "id": "item_3",
           "label": "Item 3",
           "info": "Short trust point."
+        },
+        {
+          "type": "select",
+          "id": "layout",
+          "label": "Layout",
+          "options": [
+            { "value": "row", "label": "Items with dots" },
+            { "value": "sentence", "label": "One line of text" }
+          ],
+          "default": "row",
+          "info": "Items with dots: the rating in bold, each point after a small dot, wrapping as a row. One line of text: rating and points run on as plain text joined by ' · ' (a-diy.com Partners)."
         }
       ]
     },
