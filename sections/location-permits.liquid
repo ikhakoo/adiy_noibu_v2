@@ -46,7 +46,7 @@
   # A button link equal to the chat link (Theme settings, default #chat) renders a <button data-chat> that opens the
   # chat in place, like a-diy.com's "Talk to a Specialist" / "Ask About Permit Diagrams" (not a link).
   assign lp_chat = settings.chat_selector | default: '#chat'
-  assign lp_icons = ',arrow,chevron,close,menu,cart,search,play,pause,star,check,plus,minus,phone,mail,chat,truck,shield,tool,map-pin,lock,user,info,alert,'
+  assign lp_icons = ',arrow,chevron,close,menu,cart,search,play,pause,star,check,plus,minus,phone,mail,chat,truck,shield,tool,map-pin,lock,user,info,alert,file,send,clip,location,file-text,clipboard-check,circle-check,calendar-alt,'
 
   if lp_layout == 'city'
     assign m = page.metafields.city_seo
@@ -177,7 +177,7 @@
               <p class="lp__lead lp__lead--city">{{ lp_intro_t | strip_html | escape }}</p>
             {%- endif -%}
             {%- if lp_rule != blank -%}
-              <p class="lp-note lp-note--rule">{%- render 'icon', name: 'tool', size: 24 -%}<span>{{ lp_rule | escape }}</span></p>
+              <p class="lp-note lp-note--rule">{%- render 'icon', name: 'ruler-diagonal', size: 24, stroke: 1.8 -%}<span>{{ lp_rule | escape }}</span></p>
             {%- endif -%}
           </div>
           {%- if lp_quick -%}
@@ -189,7 +189,7 @@
               <div class="lp-quick__branches">
                 <div class="lp-quick__branch">
                   <span class="lp-quick__pill">{{ lp_yes | escape }}</span>
-                  <div class="lp-quick__out">{%- render 'icon', name: 'check', size: 18 -%}{{ section.settings.q1_yes | escape }}</div>
+                  <div class="lp-quick__out">{%- render 'icon', name: 'clipboard-check', size: 18, stroke: 1.8 -%}{{ section.settings.q1_yes | escape }}</div>
                 </div>
                 <div class="lp-quick__branch">
                   <span class="lp-quick__pill">{{ lp_no | escape }}</span>
@@ -197,11 +197,11 @@
                   <div class="lp-quick__pair">
                     <div class="lp-quick__branch">
                       <span class="lp-quick__pill">{{ lp_yes | escape }}</span>
-                      <div class="lp-quick__out">{%- render 'icon', name: 'check', size: 18 -%}{{ section.settings.q2_yes | escape }}</div>
+                      <div class="lp-quick__out">{%- render 'icon', name: 'clipboard-check', size: 18, stroke: 1.8 -%}{{ section.settings.q2_yes | escape }}</div>
                     </div>
                     <div class="lp-quick__branch">
                       <span class="lp-quick__pill">{{ lp_no | escape }}</span>
-                      <div class="lp-quick__out lp-quick__out--alt">{%- render 'icon', name: 'check', size: 18 -%}{{ section.settings.q2_no | escape }}</div>
+                      <div class="lp-quick__out lp-quick__out--alt">{%- render 'icon', name: 'circle-check', size: 18, stroke: 1.8 -%}{{ section.settings.q2_no | escape }}</div>
                     </div>
                   </div>
                 </div>
@@ -259,13 +259,22 @@
                   if s.icon != blank and lp_icons contains s_key
                     assign s_icon = s.icon
                   endif
+                  # Step icon names in the page data follow a-diy.com (map-pin, file, send, clip): drawn with its icons
+                  case s_icon
+                    when 'map-pin'
+                      assign s_icon = 'location'
+                    when 'file'
+                      assign s_icon = 'file-text'
+                    when 'clip'
+                      assign s_icon = 'clipboard-check'
+                  endcase
                   capture s_text
                     render 'token-replace', text: s.text, state: loc[0], city: loc[1], abbr: loc[2]
                   endcapture
                 -%}
                 <li class="lp-process__step">
                   {%- unless forloop.last -%}<i class="lp-process__line" aria-hidden="true"></i>{%- endunless -%}
-                  <span class="lp-process__node">{%- render 'icon', name: s_icon, size: 24 -%}</span>
+                  <span class="lp-process__node">{%- render 'icon', name: s_icon, size: 24, stroke: 1.8 -%}</span>
                   <span class="lp-process__kicker">{{ section.settings.step_label | replace: '[n]', forloop.index | escape }}</span>
                   <strong class="lp-process__title">{{ s.title | escape }}</strong>
                   <p class="lp-process__text">{{ s_text | escape }}</p>
@@ -281,7 +290,7 @@
             <ul class="lp-checklist" role="list">
               {%- for q in lp_qs -%}
                 {%- assign qq = q | strip -%}
-                {%- if qq != blank -%}<li>{%- render 'icon', name: 'check', size: 20 -%}<span>{{ qq | escape }}</span></li>{%- endif -%}
+                {%- if qq != blank -%}<li>{%- render 'icon', name: 'circle-check', size: 20, stroke: 1.8 -%}<span>{{ qq | escape }}</span></li>{%- endif -%}
               {%- endfor -%}
             </ul>
             {%- if lp_spec and lp_spec.settings.title != blank -%}
@@ -342,7 +351,7 @@
         </div>
 
         {%- if section.settings.disclaimer != blank -%}
-          <p class="lp-note lp-note--full">{%- render 'icon', name: 'info', size: 24 -%}<span>{{ section.settings.disclaimer | escape }}</span></p>
+          <p class="lp-note lp-note--full">{%- render 'icon', name: 'info-circle', size: 24, stroke: 1.8 -%}<span>{{ section.settings.disclaimer | escape }}</span></p>
         {%- endif -%}
       {%- endif -%}
       {%- endunless -%}
