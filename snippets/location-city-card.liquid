@@ -8,6 +8,8 @@
     abbr   (string) state abbreviation for the default alt
     hidden (boolean) starts hidden until "Load more cities" (adds data-lc-extra)
     variant ('state'|'siblings') card style
+    icon   (string) snippets/icon name after the city name, default 'arrow'; 'none' hides it
+    stroke (number) icon line width, default 1.6 (a-diy.com City arrow-right: 1.8)
   Used by: sections/location-cities.liquid. Dependencies: responsive-image, icon.
 {%- endcomment -%}
 {%- liquid
@@ -31,6 +33,6 @@
         {%- render 'responsive-image', image: image, widths: '300,450,600', sizes: lcc_sizes, alt: lcc_alt, class: 'lc-card__img' -%}
       {%- endif -%}
     </span>
-    <span class="lc-card__name">{{ name | escape }}{%- render 'icon', name: 'arrow', size: 18 -%}</span>
+    <span class="lc-card__name">{{ name | escape }}{%- assign lcc_icon = icon | default: 'arrow' -%}{%- if lcc_icon != 'none' -%}{%- render 'icon', name: lcc_icon, size: 18, stroke: stroke -%}{%- endif -%}</span>
   {%- if url != blank -%}</a>{%- else -%}</div>{%- endif -%}
 </li>
