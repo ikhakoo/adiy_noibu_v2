@@ -16,7 +16,8 @@
   Empty data → the section renders nothing on the storefront (editor shows a note, locale adiy.editor.cities_empty).
   [state] / [city] tokens are replaced via token-replace.
   Templates: page.state-seo, page.city-seo.
-  Dependencies: section-css, section-style, token-replace, state-not-served, location-context, location-city-card, icon,
+  Dependencies: section-css, section-style, token-replace, state-not-served, location-context, location-city-card, icon
+  (setting card_icon: arrow after each city name),
   assets/section-location-cities.css, assets/location-directory.js (load more).
 {%- endcomment -%}
 {%- liquid
@@ -25,6 +26,12 @@
   endcapture
   assign loc = loc | split: '~~'
   assign lc_mode = section.settings.mode
+  # Arrow after each city name: a-diy.com State page = theme arrow (line 1.6), City service area = arrow-right (line 1.8).
+  assign lc_icon = section.settings.card_icon | default: 'arrow'
+  assign lc_stroke = 1.6
+  if lc_icon == 'arrow-right'
+    assign lc_stroke = 1.8
+  endif
   assign lc_visible = section.settings.initial_count
   assign lc_count = 0
 
@@ -139,7 +146,7 @@
                   assign lc_url = lc_link
                 endif
               -%}
-              {%- render 'location-city-card', name: lc_name, url: lc_url, image: c.image.value, alt: lc_alt, abbr: loc[2], hidden: lc_hide, variant: lc_mode -%}
+              {%- render 'location-city-card', name: lc_name, url: lc_url, image: c.image.value, alt: lc_alt, abbr: loc[2], hidden: lc_hide, variant: lc_mode, icon: lc_icon, stroke: lc_stroke -%}
             {%- endfor -%}
           {%- endif -%}
           {%- if lc_list != blank -%}
@@ -169,7 +176,7 @@
                   assign lc_hidden = lc_hidden | plus: 1
                 endif
               -%}
-              {%- render 'location-city-card', name: lc_name, url: c.link.value, image: c.image.value, alt: c.image_alt.value, abbr: loc[2], hidden: lc_hide, variant: lc_mode -%}
+              {%- render 'location-city-card', name: lc_name, url: c.link.value, image: c.image.value, alt: c.image_alt.value, abbr: loc[2], hidden: lc_hide, variant: lc_mode, icon: lc_icon, stroke: lc_stroke -%}
             {%- endfor -%}
           {%- endif -%}
         </ul>
@@ -243,6 +250,7 @@
     { "type": "text", "id": "anchor_id", "label": "Anchor ID", "default": "cities", "info": "Lets links jump here, e.g. #cities." },
     { "type": "header", "content": "Style" },
     { "type": "select", "id": "color_scheme", "label": "Colour scheme", "default": "surface", "info": "Section background (State: surface, City: white).", "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" }, { "value": "beige", "label": "Beige" } ] },
+    {"type": "select", "id": "card_icon", "label": "City name arrow", "info": "Icon after each city name. a-diy.com: State page = Arrow (18 px, line 1.6); City page service area = Arrow, long head (16 px, line 1.8).", "default": "arrow", "options": [{"value": "arrow", "label": "Arrow"}, {"value": "arrow-right", "label": "Arrow, long head (a-diy.com City page)"}, {"value": "chevron-right", "label": "Chevron"}, {"value": "none", "label": "None"}]},
     { "type": "select", "id": "text_tone", "label": "Colours", "info": "Brand: the theme's neutral text and brand green rule. Live: a-diy.com colours (warm headings and text, tan rule, dark green button hover, warm card shadow).", "default": "brand", "options": [ { "value": "brand", "label": "Brand" }, { "value": "live", "label": "Live" } ] }
   ],
   "presets": [{ "name": "Location cities" }]

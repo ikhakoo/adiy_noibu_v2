@@ -7,6 +7,8 @@
   season_image, season_heading, season_text, seasons (JSON [{months,title,text}]).
   Never invents climate facts: the section renders nothing when the city has no intro, cards or stats
   (editor shows a note, locale adiy.editor.climate_empty); each part hides when its data is empty.
+  Icons (a-diy.com, line 1.8, snippets/icon): photo-tag pin (chip_icon), card / stat icons from each card's / stat's
+  icon key via cl_key_map unless card_icon_N / stat_icon_N picks one, season kicker calendar (season_kicker_icon).
   [city]/[state] tokens replaced via token-replace. Template: page.city-seo.
   Dependencies: section-css, section-style, responsive-image, icon, button, token-replace, location-context,
   assets/section-location-climate.css.
@@ -31,7 +33,9 @@
   if cl_intro != blank or cl_cards.size > 0 or cl_stats.size > 0
     assign cl_show = true
   endif
-  # Theme icons (snippets/icon) usable as a fallback for climate icon keys not in cl_icon_map (e.g. home).
+  # Climate icon keys of the City SEO data (climate_cards / climate_stats .icon) -> snippets/icon names, as a-diy.com
+  # draws them (24 x 24, line width 1.8). Keys not listed fall back to a theme icon of the same name (cl_icons), else no icon.
+  assign cl_key_map = 'snow:arrows-cross,thermo:thermometer-slim,drop:drop,sun:sun,layers:stack,map-pin:location,cloud-snow:cloud-snow,snowflake:snowflake-alt,weight:weight,calendar:calendar-alt' | split: ','
   assign cl_icons = ',arrow,chevron,close,menu,cart,search,play,pause,star,check,plus,minus,phone,mail,chat,truck,shield,tool,map-pin,lock,user,info,alert,home,layers,snowflake,thermometer,droplet,calendar,clock,sparkle,terrain,'
   assign cl_tag = section.settings.heading_tag | default: 'h2'
   if cl_tag == 'h2'
@@ -41,23 +45,6 @@
   endif
 -%}
 
-{%- comment -%}
-  Climate icons: the SVG paths a-diy.com draws for the city_seo climate icon keys (24 × 24, stroke 1.8), as key::paths
-  pairs separated by ||. Keys not listed here fall back to a theme icon of the same name (snippets/icon), else no icon.
-{%- endcomment -%}
-{%- capture cl_icon_map -%}
-snow::<path d="M2 12h20M12 2v20M20 16l-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/>||
-thermo::<path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>||
-drop::<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>||
-sun::<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>||
-layers::<path d="m12 2 10 5-10 5L2 7l10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>||
-map-pin::<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>||
-cloud-snow::<path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M8 15h.01M8 19h.01M12 17h.01M12 21h.01M16 15h.01M16 19h.01"/>||
-snowflake::<path d="m10 20-1.25-2.5L6 18M10 4 8.75 6.5 6 6M14 20l1.25-2.5L18 18M14 4l1.25 2.5L18 6M17 21l-3-6h-4M17 3l-3 6 1.5 3M2 12h6.5L10 9M20 10l-1.5 2 1.5 2M22 12h-6.5L14 15M4 10l1.5 2L4 14M7 21l3-6-1.5-3M7 3l3 6h4"/>||
-weight::<circle cx="12" cy="5" r="3"/><path d="M6.5 8a2 2 0 0 0-1.9 1.5L2.1 18.5A2 2 0 0 0 4 21h16a2 2 0 0 0 1.9-2.5l-2.5-9A2 2 0 0 0 17.5 8Z"/>||
-calendar::<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
-{%- endcapture -%}
-{%- assign cl_icon_map = cl_icon_map | strip_newlines | split: '||' -%}
 {%- if cl_show or request.design_mode -%}
   {% render 'section-css', file: 'section-location-climate.css', section: section %}
   {%- render 'section-style', section: section -%}
@@ -81,26 +68,34 @@ calendar::<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v
           <div class="lcl__split{% if cl_cards.size == 0 %} lcl__split--single{% endif %}">
             <div class="lcl__media">
               {%- render 'responsive-image', image: cl_img, widths: '500,800,1100,1400', sizes: '(min-width: 750px) 700px, calc(100vw - 40px)', alt: cl_tagline, class: 'lcl__img' -%}
-              {%- if cl_tagline != blank -%}<span class="lcl__chip">{%- render 'icon', name: 'map-pin', size: 18 -%}{{ cl_tagline | escape }}</span>{%- endif -%}
+              {%- if cl_tagline != blank -%}<span class="lcl__chip">{%- if section.settings.chip_icon != 'none' -%}{%- render 'icon', name: section.settings.chip_icon, size: 18, stroke: 1.8 -%}{%- endif -%}{{ cl_tagline | escape }}</span>{%- endif -%}
             </div>
             {%- if cl_cards.size > 0 -%}
               <div class="lcl__cards">
                 {%- for c in cl_cards limit: 4 -%}
                   {%- liquid
-                    capture c_icon
-                      assign ic_paths = ''
-                      for e in cl_icon_map
-                        assign kv = e | split: '::'
-                        if kv[0] == c.icon
-                          assign ic_paths = kv[1]
-                          break
+                    assign ic_set = 'card_icon_' | append: forloop.index
+                    assign ic_name = section.settings[ic_set] | default: 'auto'
+                    if ic_name == 'auto'
+                      assign ic_name = ''
+                      assign ic_pfx = c.icon | append: ':'
+                      for e in cl_key_map
+                        if e contains ic_pfx
+                          assign kv = e | split: ':'
+                          if kv[0] == c.icon
+                            assign ic_name = kv[1]
+                            break
+                          endif
                         endif
                       endfor
                       assign ic_key = ',' | append: c.icon | append: ','
-                      if ic_paths != blank
-                        echo '<svg class="icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' | append: ic_paths | append: '</svg>'
-                      elsif c.icon != blank and cl_icons contains ic_key
-                        render 'icon', name: c.icon, size: 26
+                      if ic_name == blank and c.icon != blank and cl_icons contains ic_key
+                        assign ic_name = c.icon
+                      endif
+                    endif
+                    capture c_icon
+                      if ic_name != blank and ic_name != 'none'
+                        render 'icon', name: ic_name, size: 26, stroke: 1.8
                       endif
                     endcapture
                     capture c_title
@@ -127,22 +122,30 @@ calendar::<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v
           <dl class="lcl-stats">
             {%- for s in cl_stats limit: 4 -%}
               {%- liquid
-                capture s_icon
-                      assign ic_paths = ''
-                      for e in cl_icon_map
-                        assign kv = e | split: '::'
-                        if kv[0] == s.icon
-                          assign ic_paths = kv[1]
-                          break
-                        endif
-                      endfor
-                      assign ic_key = ',' | append: s.icon | append: ','
-                      if ic_paths != blank
-                        echo '<svg class="icon" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' | append: ic_paths | append: '</svg>'
-                      elsif s.icon != blank and cl_icons contains ic_key
-                        render 'icon', name: s.icon, size: 30
+                assign ic_set = 'stat_icon_' | append: forloop.index
+                assign ic_name = section.settings[ic_set] | default: 'auto'
+                if ic_name == 'auto'
+                  assign ic_name = ''
+                  assign ic_pfx = s.icon | append: ':'
+                  for e in cl_key_map
+                    if e contains ic_pfx
+                      assign kv = e | split: ':'
+                      if kv[0] == s.icon
+                        assign ic_name = kv[1]
+                        break
                       endif
-                    endcapture
+                    endif
+                  endfor
+                  assign ic_key = ',' | append: s.icon | append: ','
+                  if ic_name == blank and s.icon != blank and cl_icons contains ic_key
+                    assign ic_name = s.icon
+                  endif
+                endif
+                capture s_icon
+                  if ic_name != blank and ic_name != 'none'
+                    render 'icon', name: ic_name, size: 30, stroke: 1.8
+                  endif
+                endcapture
                 capture s_label
                   render 'token-replace', text: s.label, state: loc[0], city: loc[1], abbr: loc[2]
                 endcapture
@@ -164,7 +167,7 @@ calendar::<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v
               </div>
             {%- endif -%}
             <div class="lcl-season__body">
-              {%- if section.settings.season_kicker != blank -%}<span class="lcl-season__kicker">{{ section.settings.season_kicker | escape }}</span>{%- endif -%}
+              {%- if section.settings.season_kicker != blank -%}<span class="lcl-season__kicker">{%- if section.settings.season_kicker_icon != 'none' -%}{%- render 'icon', name: section.settings.season_kicker_icon, size: 16, stroke: 1.8 -%}{%- endif -%}{{ section.settings.season_kicker | escape }}</span>{%- endif -%}
               <{{ cl_sub }} class="lcl-season__title">{{ cl_sheading | strip_html | escape }}</{{ cl_sub }}>
               {%- if cl_stext != blank -%}
                 {%- capture cl_stext_t -%}{%- render 'token-replace', text: cl_stext, state: loc[0], city: loc[1], abbr: loc[2] -%}{%- endcapture -%}
@@ -215,6 +218,18 @@ calendar::<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v
     { "type": "text", "id": "reserve_label", "label": "Reserve button", "default": "Reserve for Spring Delivery — $250", "info": "Empty hides the button and note. The $250 amount is typed here: change it if the reserve deposit changes." },
     { "type": "url", "id": "reserve_link", "label": "Reserve link", "info": "Reserve product, e.g. the $250 deposit product." },
     { "type": "text", "id": "reserve_note", "label": "Reserve note", "default": "A-DIY Reserve: a non-refundable $250 deposit holds today’s price for a future delivery date you choose.", "info": "Line next to the button." },
+    { "type": "header", "content": "Icons" },
+    { "type": "paragraph", "content": "a-diy.com icons, 24 × 24 grid drawn at line width 1.8. Card and stat icons follow the icon key of each City SEO · Climate card / stat unless you pick one here." },
+    {"type": "select", "id": "chip_icon", "label": "Photo tag icon", "info": "18 px icon in the glass tag on the climate photo. a-diy.com: Location pin.", "default": "location", "options": [{"value": "none", "label": "None"}, {"value": "arrows-cross", "label": "Arrows (frost depth)"}, {"value": "thermometer-slim", "label": "Thermometer"}, {"value": "drop", "label": "Drop"}, {"value": "sun", "label": "Sun"}, {"value": "cloud-snow", "label": "Cloud with snow"}, {"value": "snowflake-alt", "label": "Snowflake"}, {"value": "weight", "label": "Weight"}, {"value": "calendar-alt", "label": "Calendar"}, {"value": "location", "label": "Location pin"}, {"value": "stack", "label": "Layers"}]},
+    {"type": "select", "id": "card_icon_1", "label": "Climate card 1 icon", "info": "Icon in the tan box of climate card 1. From City SEO data: the card's own icon key (Buffalo: frost arrows, thermometer, drop, sun), so each city keeps its own icons.", "default": "auto", "options": [{"value": "auto", "label": "From City SEO data"}, {"value": "none", "label": "None"}, {"value": "arrows-cross", "label": "Arrows (frost depth)"}, {"value": "thermometer-slim", "label": "Thermometer"}, {"value": "drop", "label": "Drop"}, {"value": "sun", "label": "Sun"}, {"value": "cloud-snow", "label": "Cloud with snow"}, {"value": "snowflake-alt", "label": "Snowflake"}, {"value": "weight", "label": "Weight"}, {"value": "calendar-alt", "label": "Calendar"}, {"value": "location", "label": "Location pin"}, {"value": "stack", "label": "Layers"}]},
+    {"type": "select", "id": "card_icon_2", "label": "Climate card 2 icon", "info": "Icon in the tan box of climate card 2. From City SEO data: the card's own icon key (Buffalo: frost arrows, thermometer, drop, sun), so each city keeps its own icons.", "default": "auto", "options": [{"value": "auto", "label": "From City SEO data"}, {"value": "none", "label": "None"}, {"value": "arrows-cross", "label": "Arrows (frost depth)"}, {"value": "thermometer-slim", "label": "Thermometer"}, {"value": "drop", "label": "Drop"}, {"value": "sun", "label": "Sun"}, {"value": "cloud-snow", "label": "Cloud with snow"}, {"value": "snowflake-alt", "label": "Snowflake"}, {"value": "weight", "label": "Weight"}, {"value": "calendar-alt", "label": "Calendar"}, {"value": "location", "label": "Location pin"}, {"value": "stack", "label": "Layers"}]},
+    {"type": "select", "id": "card_icon_3", "label": "Climate card 3 icon", "info": "Icon in the tan box of climate card 3. From City SEO data: the card's own icon key (Buffalo: frost arrows, thermometer, drop, sun), so each city keeps its own icons.", "default": "auto", "options": [{"value": "auto", "label": "From City SEO data"}, {"value": "none", "label": "None"}, {"value": "arrows-cross", "label": "Arrows (frost depth)"}, {"value": "thermometer-slim", "label": "Thermometer"}, {"value": "drop", "label": "Drop"}, {"value": "sun", "label": "Sun"}, {"value": "cloud-snow", "label": "Cloud with snow"}, {"value": "snowflake-alt", "label": "Snowflake"}, {"value": "weight", "label": "Weight"}, {"value": "calendar-alt", "label": "Calendar"}, {"value": "location", "label": "Location pin"}, {"value": "stack", "label": "Layers"}]},
+    {"type": "select", "id": "card_icon_4", "label": "Climate card 4 icon", "info": "Icon in the tan box of climate card 4. From City SEO data: the card's own icon key (Buffalo: frost arrows, thermometer, drop, sun), so each city keeps its own icons.", "default": "auto", "options": [{"value": "auto", "label": "From City SEO data"}, {"value": "none", "label": "None"}, {"value": "arrows-cross", "label": "Arrows (frost depth)"}, {"value": "thermometer-slim", "label": "Thermometer"}, {"value": "drop", "label": "Drop"}, {"value": "sun", "label": "Sun"}, {"value": "cloud-snow", "label": "Cloud with snow"}, {"value": "snowflake-alt", "label": "Snowflake"}, {"value": "weight", "label": "Weight"}, {"value": "calendar-alt", "label": "Calendar"}, {"value": "location", "label": "Location pin"}, {"value": "stack", "label": "Layers"}]},
+    {"type": "select", "id": "stat_icon_1", "label": "Stat 1 icon", "info": "30 px tan icon before stat 1. From City SEO data: the stat's own icon key (Buffalo: cloud with snow, snowflake, weight, calendar).", "default": "auto", "options": [{"value": "auto", "label": "From City SEO data"}, {"value": "none", "label": "None"}, {"value": "arrows-cross", "label": "Arrows (frost depth)"}, {"value": "thermometer-slim", "label": "Thermometer"}, {"value": "drop", "label": "Drop"}, {"value": "sun", "label": "Sun"}, {"value": "cloud-snow", "label": "Cloud with snow"}, {"value": "snowflake-alt", "label": "Snowflake"}, {"value": "weight", "label": "Weight"}, {"value": "calendar-alt", "label": "Calendar"}, {"value": "location", "label": "Location pin"}, {"value": "stack", "label": "Layers"}]},
+    {"type": "select", "id": "stat_icon_2", "label": "Stat 2 icon", "info": "30 px tan icon before stat 2. From City SEO data: the stat's own icon key (Buffalo: cloud with snow, snowflake, weight, calendar).", "default": "auto", "options": [{"value": "auto", "label": "From City SEO data"}, {"value": "none", "label": "None"}, {"value": "arrows-cross", "label": "Arrows (frost depth)"}, {"value": "thermometer-slim", "label": "Thermometer"}, {"value": "drop", "label": "Drop"}, {"value": "sun", "label": "Sun"}, {"value": "cloud-snow", "label": "Cloud with snow"}, {"value": "snowflake-alt", "label": "Snowflake"}, {"value": "weight", "label": "Weight"}, {"value": "calendar-alt", "label": "Calendar"}, {"value": "location", "label": "Location pin"}, {"value": "stack", "label": "Layers"}]},
+    {"type": "select", "id": "stat_icon_3", "label": "Stat 3 icon", "info": "30 px tan icon before stat 3. From City SEO data: the stat's own icon key (Buffalo: cloud with snow, snowflake, weight, calendar).", "default": "auto", "options": [{"value": "auto", "label": "From City SEO data"}, {"value": "none", "label": "None"}, {"value": "arrows-cross", "label": "Arrows (frost depth)"}, {"value": "thermometer-slim", "label": "Thermometer"}, {"value": "drop", "label": "Drop"}, {"value": "sun", "label": "Sun"}, {"value": "cloud-snow", "label": "Cloud with snow"}, {"value": "snowflake-alt", "label": "Snowflake"}, {"value": "weight", "label": "Weight"}, {"value": "calendar-alt", "label": "Calendar"}, {"value": "location", "label": "Location pin"}, {"value": "stack", "label": "Layers"}]},
+    {"type": "select", "id": "stat_icon_4", "label": "Stat 4 icon", "info": "30 px tan icon before stat 4. From City SEO data: the stat's own icon key (Buffalo: cloud with snow, snowflake, weight, calendar).", "default": "auto", "options": [{"value": "auto", "label": "From City SEO data"}, {"value": "none", "label": "None"}, {"value": "arrows-cross", "label": "Arrows (frost depth)"}, {"value": "thermometer-slim", "label": "Thermometer"}, {"value": "drop", "label": "Drop"}, {"value": "sun", "label": "Sun"}, {"value": "cloud-snow", "label": "Cloud with snow"}, {"value": "snowflake-alt", "label": "Snowflake"}, {"value": "weight", "label": "Weight"}, {"value": "calendar-alt", "label": "Calendar"}, {"value": "location", "label": "Location pin"}, {"value": "stack", "label": "Layers"}]},
+    {"type": "select", "id": "season_kicker_icon", "label": "Season kicker icon", "info": "16 px icon before the kicker on the best-time-to-build card. a-diy.com: Calendar.", "default": "calendar-alt", "options": [{"value": "none", "label": "None"}, {"value": "arrows-cross", "label": "Arrows (frost depth)"}, {"value": "thermometer-slim", "label": "Thermometer"}, {"value": "drop", "label": "Drop"}, {"value": "sun", "label": "Sun"}, {"value": "cloud-snow", "label": "Cloud with snow"}, {"value": "snowflake-alt", "label": "Snowflake"}, {"value": "weight", "label": "Weight"}, {"value": "calendar-alt", "label": "Calendar"}, {"value": "location", "label": "Location pin"}, {"value": "stack", "label": "Layers"}]},
     { "type": "header", "content": "Media" },
     { "type": "image_picker", "id": "climate_image", "label": "Climate photo", "info": "Fallback when City SEO · Climate image is empty (700 × 730)." },
     { "type": "text", "id": "climate_image_tag", "label": "Photo tag", "default": "Built for four-season [city] backyards", "info": "Glass pill on the photo; also its alt text. Fallback for City SEO · Climate image tag." },
