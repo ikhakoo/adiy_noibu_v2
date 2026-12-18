@@ -14,6 +14,9 @@
     sections listed in the rule below drop to 16px (their line heights stay). Smaller text (14-15px notes) keeps its size.
     Sections offering it: hero-split, image-banner, multicolumn (raised, image-top), image-with-text, location-permits,
     location-climate, location-cities, deck-elevation, cta-banner.
+  - padding_fluid {checkbox} optional; when true, from 750px the top and bottom padding follow a-diy.com's State / City
+    pages (.ss sections): clamp(48px, 4.2vw, 72px), 60px at 1440, 48px on tablets. Phones keep the phone values.
+    (location-climate, location-cities, location-permits and deck-elevation do this in their own CSS with .is-pad-fluid.)
   - fluid_scale {checkbox} optional; when true the desktop padding scales with the screen width like a-diy.com's
     1920px-frame pages (RV, Deck vs Patio, Financing): clamp(phone value, desktop / 1920 x 100vw, desktop value), and
     assets/section-fluid.css is loaded for the section's `.is-fluid` type and media sizes (the section's own CSS can
@@ -79,6 +82,11 @@
         {%- if has_bottom %} --pad-bottom: {{ bottom_mobile }}px;{% endif %}
       }
     }
+    {%- if s.padding_fluid == true %}
+    @media screen and (min-width: 750px) {
+      #shopify-section-{{ section.id }} { --pad-top: clamp(48px, 4.2vw, 72px); --pad-bottom: clamp(48px, 4.2vw, 72px); }
+    }
+    {%- endif %}
   {%- endstyle -%}
 {%- endif -%}
 {%- if s.fluid_scale == true -%}
