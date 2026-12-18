@@ -159,23 +159,43 @@
 .consult-form--themed .consult-form__embed a { color: var(--c-brand) !important; }
 
 /* Phone row: Klaviyo draws a grey pill behind the country button and a white field beside it.
-   Make the whole row one white pill with the same 1px border as the other fields. */
+   Make the whole row one white pill with the same 1px border as the other fields. No overflow clipping: the country
+   list opens inside this row (absolutely positioned) and must drop below it. Klaviyo squares the row while the list
+   is open; keep it a pill. */
 .consult-form--themed .consult-form__embed .klaviyo-phoneinput > div {
   background: var(--c-white) !important;
   border: 1px solid var(--c-line) !important;
-  overflow: hidden;
+  border-radius: var(--r-pill) !important;
 }
 .consult-form--themed .consult-form__embed .klaviyo-phoneinput > div:focus-within { border-color: var(--c-brand) !important; }
-.consult-form--themed .consult-form__embed .klaviyo-phoneinput button[role="combobox"] {
+.consult-form--themed .consult-form__embed .klaviyo-phoneinput button[aria-haspopup="listbox"] {
   background: transparent !important;
   border: 0 !important;
   border-right: 1px solid var(--c-line) !important;
-  border-radius: 0 !important;
+  border-radius: var(--r-pill) 0 0 var(--r-pill) !important;
   color: var(--c-text) !important;
 }
-.consult-form--themed .consult-form__embed .klaviyo-phoneinput button[role="combobox"] svg { fill: currentColor; }
+.consult-form--themed .consult-form__embed .klaviyo-phoneinput button[aria-haspopup="listbox"] svg { fill: currentColor; }
 .consult-form--themed .consult-form__embed .klaviyo-phoneinput input[type="tel"] {
   border: 0 !important;
+  border-radius: 0 var(--r-pill) var(--r-pill) 0 !important;
+  background: transparent !important;
+}
+.consult-form--themed .consult-form__embed .klaviyo-phoneinput input[type="tel"]:focus {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+/* Country list panel (Klaviyo gives it the 50px field radius, so it reads as a squashed pill). */
+.consult-form--themed .consult-form__embed .klaviyo-phoneinput > div > div:has([role="listbox"]) {
+  z-index: 5;
+  overflow: hidden;
+  border: 1px solid var(--c-line) !important;
+  border-radius: var(--r-md) !important;
+  background: var(--c-white) !important;
+  box-shadow: var(--sh-search);
+}
+.consult-form--themed .consult-form__embed .klaviyo-phoneinput [role="listbox"] [role="option"] {
   border-radius: 0 !important;
 }
 
