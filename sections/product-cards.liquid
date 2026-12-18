@@ -160,7 +160,7 @@
             {%- unless style == 'detailed' -%}{{ media_html }}{%- endunless -%}
             <div class="pc-card__body">
               {%- if style == 'feature' or style == 'detailed' -%}{%- unless bs.hide_badge -%}
-                <span class="pc-card__badge{% if bs.badge == blank %} pc-card__badge--empty{% endif %}"{% if bs.badge == blank %} aria-hidden="true"{% endif %}>
+                <span class="pc-card__badge{% if bs.badge == blank %} pc-card__badge--empty{% endif %}{% if bs.badge_tone == 'grey' %} pc-card__badge--grey{% endif %}"{% if bs.badge == blank %} aria-hidden="true"{% endif %}>
                   {{- bs.badge | default: bs.badge_placeholder | escape -}}
                 </span>
               {%- endunless -%}{%- endif -%}
@@ -436,8 +436,8 @@
         { "type": "product", "id": "product", "label": "Product", "info": "Gives the title, the 'From' price (lowest variant), link and image unless overridden below." },
         { "type": "text", "id": "title", "label": "Title", "info": "Overrides the product title." },
         { "type": "text", "id": "badge", "label": "Badge / chip", "info": "e.g. LOW MAINTENANCE. Empty keeps the space so cards line up." },
-        { "type": "select", "id": "badge_tone", "visible_if": "{{ section.settings.card_style != 'feature' and section.settings.card_style != 'detailed' }}", "label": "Badge colour", "info": "Material choice cards: light = beige chip, brand = green chip, tan = a-diy.com Classic Heritage, muted green = a-diy.com Modern Performance.",
-          "options": [ { "value": "light", "label": "Light" }, { "value": "brand", "label": "Brand green" }, { "value": "tan", "label": "Tan" }, { "value": "green-ui", "label": "Muted green" } ], "default": "light" },
+        { "type": "select", "id": "badge_tone", "label": "Badge colour", "info": "Material choice cards: light = beige chip, brand = green chip, tan = a-diy.com Classic Heritage, muted green = a-diy.com Modern Performance. Feature and deck comparison cards use the card colours unless set to Light grey (a-diy.com \"Best Selling\": #eeeeeb, black text).",
+          "options": [ { "value": "light", "label": "Light" }, { "value": "brand", "label": "Brand green" }, { "value": "tan", "label": "Tan" }, { "value": "green-ui", "label": "Muted green" }, { "value": "grey", "label": "Light grey, black text" } ], "default": "light" },
         { "type": "checkbox", "id": "hide_badge", "visible_if": "{{ section.settings.card_style == 'feature' or section.settings.card_style == 'detailed' }}", "label": "Hide badge row", "info": "Removes the badge line instead of keeping its space.", "default": false },
         { "type": "text", "id": "badge_placeholder", "visible_if": "{{ block.settings.hide_badge == false }}", "label": "Hidden badge spacer", "info": "Invisible text used to keep the badge height when the badge is empty." },
         { "type": "checkbox", "id": "show_price", "visible_if": "{{ section.settings.card_style != 'showcase' }}", "label": "Show price", "info": "Shows the product's lowest price (not in the showcase style).", "default": true },
