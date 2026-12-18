@@ -334,7 +334,11 @@
     {%- endcase -%}
 
     {%- if s.footnote != blank -%}
-      <p class="cmp__footnote">{{ s.footnote }}</p>
+      {%- if s.footnote_icon != blank and s.footnote_icon != 'none' -%}
+        <p class="cmp__footnote cmp__footnote--icon">{% render 'icon', name: s.footnote_icon, size: 20, stroke: 2, class: 'cmp__footnote-icon' %}<span>{{ s.footnote }}</span></p>
+      {%- else -%}
+        <p class="cmp__footnote">{{ s.footnote }}</p>
+      {%- endif -%}
     {%- endif -%}
     {%- if s.side_note != blank and s.side_note_position != 'callout' -%}
       <div class="cmp__side-note rte">{{ s.side_note }}</div>
@@ -405,6 +409,7 @@
     { "type": "text", "id": "caption_label", "visible_if": "{{ section.settings.layout == 'visual' }}", "label": "Row label heading", "info": "Visual layout: small heading above the row labels, e.g. What matters." },
     { "type": "text", "id": "vs_label", "visible_if": "{{ section.settings.layout == 'visual' }}", "label": "VS badge", "default": "VS", "info": "Visual layout: round badge between the two columns." },
     { "type": "textarea", "id": "footnote", "label": "Footnote", "info": "Small print under the comparison." },
+    { "type": "select", "id": "footnote_icon", "visible_if": "{{ section.settings.footnote != blank }}", "label": "Footnote icon", "options": [ { "value": "none", "label": "None" }, { "value": "shield-check", "label": "Shield with check" } ], "default": "none", "info": "Icon before the footnote; the footnote then sits left-aligned beside it (live Partners tier table)." },
     { "type": "richtext", "id": "side_note", "label": "Side note", "info": "Extra note under the comparison (rich text)." },
     {
       "type": "select", "id": "side_note_position", "label": "Side note position",
