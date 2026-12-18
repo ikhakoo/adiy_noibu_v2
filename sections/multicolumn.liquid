@@ -503,7 +503,15 @@
                         endcapture
                       endif
                       if pq_text != blank
-                        echo '<figure class="mc-panel__quote" ' | append: qb.shopify_attributes | append: '><span class="mc-panel__quote-mark" aria-hidden="true">&ldquo;</span><blockquote class="mc-panel__quote-text">' | append: pq_text | append: '</blockquote>'
+                        if mc_style == 'options'
+                          capture pq_mark
+                            render 'icon', name: 'quote-mark', size: 26
+                          endcapture
+                          assign pq_mark = '<span class="mc-panel__quote-mark mc-panel__quote-mark--icon" aria-hidden="true">' | append: pq_mark | append: '</span>'
+                        else
+                          assign pq_mark = '<span class="mc-panel__quote-mark" aria-hidden="true">&ldquo;</span>'
+                        endif
+                        echo '<figure class="mc-panel__quote" ' | append: qb.shopify_attributes | append: '>' | append: pq_mark | append: '<blockquote class="mc-panel__quote-text">' | append: pq_text | append: '</blockquote>'
                         if qb.settings.caption != blank
                           echo '<figcaption class="mc-panel__quote-caption">' | append: qb.settings.caption | append: '</figcaption>'
                         endif
