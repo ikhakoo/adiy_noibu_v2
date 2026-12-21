@@ -107,7 +107,13 @@
         <ul class="rich-text__chips">
           {%- for block in chips -%}
             <li class="rich-text__chip rich-text__chip--{{ block.settings.style }}" {{ block.shopify_attributes }}>
-              <span class="rich-text__chip-icon" aria-hidden="true">{% render 'icon', name: block.settings.icon, size: 24 %}</span>
+              <span class="rich-text__chip-icon" aria-hidden="true">
+                {%- if block.settings.icon_image != blank -%}
+                  {{ block.settings.icon_image | image_url: width: 48 | image_tag: width: 24, height: 24, alt: '', loading: 'lazy' }}
+                {%- else -%}
+                  {% render 'icon', name: block.settings.icon, size: 24 %}
+                {%- endif -%}
+              </span>
               <span class="rich-text__chip-text">
                 <span class="rich-text__chip-label">{{ block.settings.label | escape }}</span>
                 <span class="rich-text__chip-value">{{ block.settings.value | escape }}</span>
@@ -223,10 +229,11 @@
       "settings": [
         { "type": "select", "id": "icon", "label": "Icon", "info": "Icon in the chip's square.", "default": "check",
           "options": [ { "value": "check", "label": "Check" }, { "value": "tool", "label": "Tool" }, { "value": "shield", "label": "Shield" }, { "value": "truck", "label": "Truck" }, { "value": "star", "label": "Star" } ] },
+        { "type": "image_picker", "id": "icon_image", "label": "Icon image", "info": "Optional 24 px icon file (SVG or PNG) from Files; replaces the icon above. Deck vs Patio uses the a-diy.com files dvp-icon-deck.svg, dvp-icon-ground.svg and dvp-icon-patio.svg." },
         { "type": "text", "id": "label", "label": "Label", "info": "Small capital line.", "default": "Deck" },
         { "type": "text", "id": "value", "label": "Value", "info": "Bold line.", "default": "Slopes, raised doors, damp soil" },
-        { "type": "select", "id": "style", "visible_if": "{{ section.settings.container == 'dark-panel' }}", "label": "Style", "info": "White, brand-soft or outlined (brand panel only).", "default": "1",
-          "options": [ { "value": "1", "label": "White" }, { "value": "2", "label": "Brand soft" }, { "value": "3", "label": "Outlined" } ] }
+        { "type": "select", "id": "style", "visible_if": "{{ section.settings.container == 'dark-panel' }}", "label": "Style", "info": "White, brand-soft, tan or outlined (brand panel only). Tan = the a-diy.com Deck vs Patio \"Ground-level deck\" chip.", "default": "1",
+          "options": [ { "value": "1", "label": "White" }, { "value": "2", "label": "Brand soft" }, { "value": "tan", "label": "Tan" }, { "value": "3", "label": "Outlined" } ] }
       ]
     }
   ],
