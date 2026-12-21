@@ -18,6 +18,7 @@
   - container page (1300px) | narrow (1100px) | wide (1360px) | landing (1052px, 24px sides: HowTo c207 / MHowTo c179)
   - band_panel none | grey | white: live Partners bands, a 1300px panel (#F4F4F4 / white) on the #F7F9FA page, padding inside
   - heading_size landing: eyebrow 11/18.15 brand + H2 42/48.3 (27/31.05 phones), the landing-page heading (HowTo c120-c122)
+  - review_strip (image-top): one bordered strip of joined review cards, boxed stars, quote then name then eyebrow (HowTo stories, a-diy.com .ab2-review-strip)
   - type_scale review: review cards, 14/23.1 muted quote, 13 px bold name, 11 px grey eyebrow (HowTo stories c214-c216)
   - phone_icon_grid (circle media only): phones get a 72px grey icon tile, 18/24 titles, 14/21 text, 32/16 gaps
     (MConsultation "why build 2x2" overrides on multicolumn_cReQwD)
@@ -158,7 +159,7 @@
   {%- endstyle -%}
 {%- endif -%}
 <div
-  class="section multicolumn scheme-{{ scheme }} multicolumn--{{ mc_style }} multicolumn--{{ s.container }} multicolumn--m{{ cols_m }} multicolumn--{{ s.type_scale | default: 'default' }}{% if s.boxed %} multicolumn--boxed{% endif %}{% if s.band_panel == 'grey' or s.band_panel == 'white' %} multicolumn--panel multicolumn--panel-{{ s.band_panel }}{% endif %}{% if s.card_style == 'plain-bordered' %} multicolumn--bordered{% endif %}{% if s.layout == 'side-image' %} multicolumn--side-image{% endif %}{% if s.layout == 'aside' %} multicolumn--aside{% endif %}{% if s.mobile_scroll %} multicolumn--scroll{% endif %}{% if s.card_style == 'split-panels-contained' %} multicolumn--contained{% if s.panel_bg == 'paper' %} multicolumn--panel-bg-paper{% endif %}{% endif %}{% if s.heading_size == 'landing' %} multicolumn--heading-landing{% endif %}{% if s.phone_icon_grid and s.media_ratio == 'circle' %} multicolumn--phone-icons{% endif %}{% if s.layout == 'moments' or s.layout == 'tailored' %} multicolumn--live-{{ s.layout }}{% endif %}{% if s.columns_tablet == '1' or s.columns_tablet == '2' %} multicolumn--t{{ s.columns_tablet }}{% elsif s.columns_tablet == '2-span-last' %} multicolumn--t2 multicolumn--t2-span-last{% endif %}{% if s.heading_size_mobile > 0 %} multicolumn--h-mobile{% endif %}{% if s.tablet_stack %} multicolumn--tablet-stack{% endif %}{% if s.heading_rule %} multicolumn--heading-rule{% endif %}{% if s.text_tone == 'rv' %} multicolumn--tone-deep multicolumn--tone-rv{% elsif s.text_tone != blank and s.text_tone != 'scheme' %} multicolumn--tone-{{ s.text_tone }}{% endif %}{% if s.title_spacing == 'normal' %} multicolumn--ls-normal{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}{% if card_order == 'chip-top' %} multicolumn--chip-top{% endif %}{% if s.list_divider %} multicolumn--list-divider{% endif %}{% if s.quote_bg == 'warm' %} multicolumn--quote-warm{% endif %}{% if s.list_icon_size == 'large' %} multicolumn--list-icon-l{% endif %}{% if s.heading_align_mobile == 'left' or s.heading_align_mobile == 'center' %} multicolumn--h-m-{{ s.heading_align_mobile }}{% endif %}"
+  class="section multicolumn scheme-{{ scheme }} multicolumn--{{ mc_style }} multicolumn--{{ s.container }} multicolumn--m{{ cols_m }} multicolumn--{{ s.type_scale | default: 'default' }}{% if s.boxed %} multicolumn--boxed{% endif %}{% if s.band_panel == 'grey' or s.band_panel == 'white' %} multicolumn--panel multicolumn--panel-{{ s.band_panel }}{% endif %}{% if s.card_style == 'plain-bordered' %} multicolumn--bordered{% endif %}{% if s.review_strip and s.card_style == 'image-top' %} multicolumn--review-strip{% endif %}{% if s.layout == 'side-image' %} multicolumn--side-image{% endif %}{% if s.layout == 'aside' %} multicolumn--aside{% endif %}{% if s.mobile_scroll %} multicolumn--scroll{% endif %}{% if s.card_style == 'split-panels-contained' %} multicolumn--contained{% if s.panel_bg == 'paper' %} multicolumn--panel-bg-paper{% endif %}{% endif %}{% if s.heading_size == 'landing' %} multicolumn--heading-landing{% endif %}{% if s.phone_icon_grid and s.media_ratio == 'circle' %} multicolumn--phone-icons{% endif %}{% if s.layout == 'moments' or s.layout == 'tailored' %} multicolumn--live-{{ s.layout }}{% endif %}{% if s.columns_tablet == '1' or s.columns_tablet == '2' %} multicolumn--t{{ s.columns_tablet }}{% elsif s.columns_tablet == '2-span-last' %} multicolumn--t2 multicolumn--t2-span-last{% endif %}{% if s.heading_size_mobile > 0 %} multicolumn--h-mobile{% endif %}{% if s.tablet_stack %} multicolumn--tablet-stack{% endif %}{% if s.heading_rule %} multicolumn--heading-rule{% endif %}{% if s.text_tone == 'rv' %} multicolumn--tone-deep multicolumn--tone-rv{% elsif s.text_tone != blank and s.text_tone != 'scheme' %} multicolumn--tone-{{ s.text_tone }}{% endif %}{% if s.title_spacing == 'normal' %} multicolumn--ls-normal{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}{% if card_order == 'chip-top' %} multicolumn--chip-top{% endif %}{% if s.list_divider %} multicolumn--list-divider{% endif %}{% if s.quote_bg == 'warm' %} multicolumn--quote-warm{% endif %}{% if s.list_icon_size == 'large' %} multicolumn--list-icon-l{% endif %}{% if s.heading_align_mobile == 'left' or s.heading_align_mobile == 'center' %} multicolumn--h-m-{{ s.heading_align_mobile }}{% endif %}"
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handle }}"
   {% endif %}
@@ -358,7 +359,7 @@
                     </{{ title_tag }}>
                   {%- endif -%}
                   {%- if b.rating > 0 -%}
-                    {% render 'stars', rating: b.rating, size: 16, class: 'mc-card__stars' %}
+                    {%- if s.review_strip -%}{% render 'stars', rating: b.rating, size: 16, boxed: true, box_gap: 3, class: 'mc-card__stars' %}{%- else -%}{% render 'stars', rating: b.rating, size: 16, class: 'mc-card__stars' %}{%- endif -%}
                   {%- endif -%}
                   {%- if b.text != blank -%}
                     {%- liquid
@@ -961,6 +962,14 @@
       ],
       "default": "surface",
       "visible_if": "{{ section.settings.card_style == 'split-panels-contained' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "review_strip",
+      "label": "Joined review strip",
+      "info": "Image on top cards only: the cards sit side by side in one bordered box with 14px corners and thin dividers (stacked under 781px), photo 3:2 edge to edge, then green boxed stars, italic quote, bold name and the eyebrow as a small grey line under it (a-diy.com How to build \"Built by Homeowners\").",
+      "default": false,
+      "visible_if": "{{ section.settings.card_style == 'image-top' }}"
     },
     {
       "type": "select",

@@ -9,6 +9,7 @@
   place of the number (snippet review-tokens, Theme settings > Reviews). Older copy with the number typed in still
   works through "Typed rating" / "Typed count" (decision 8.5). A bar block with an empty Percent takes its share
   from Theme settings > Reviews > Distribution by position (first bar = 5 stars, fifth = 1 star).
+  Setting tp_live (HowTo): boxed Trustpilot stars, badge label first, dated card footer.
   Layout settings: heading_width (full 1052 | narrow 660, WhyCustomers c155) and quote_lines (0 = full | 6 | 7: line clamp so
   the verbatim reviews, longer than the wireframe's, keep the card height: WhyCustomers c183 6 lines, HowTo c177 7 lines).
   No Review / AggregateRating structured data here (typed values must never reach JSON-LD).
@@ -62,7 +63,7 @@
   assign pills = section.blocks | where: 'type', 'pill'
 -%}
 
-<div class="adiy-lrev scheme-{{ s.color_scheme }}{% if s.heading_width == 'narrow' %} adiy-lrev--head-narrow{% endif %}{% if s.quote_lines != blank and s.quote_lines != '0' %} adiy-lrev--quote-{{ s.quote_lines }}{% endif %}{% if s.star_color == 'trustpilot' %} adiy-lrev--tp{% endif %}{% if s.verified_color != blank and s.verified_color != 'brand' %} adiy-lrev--verified-{{ s.verified_color }}{% endif %}">
+<div class="adiy-lrev scheme-{{ s.color_scheme }}{% if s.heading_width == 'narrow' %} adiy-lrev--head-narrow{% endif %}{% if s.quote_lines != blank and s.quote_lines != '0' %} adiy-lrev--quote-{{ s.quote_lines }}{% endif %}{% if s.star_color == 'trustpilot' %} adiy-lrev--tp{% endif %}{% if s.tp_live %} adiy-lrev--tp-live{% endif %}{% if s.verified_color != blank and s.verified_color != 'brand' %} adiy-lrev--verified-{{ s.verified_color }}{% endif %}">
   <div class="adiy-lrev__inner">
     {% render 'section-heading', eyebrow: s.eyebrow, heading: s.heading, tag: heading_tag, class: 'adiy-lrev__head' %}
 
@@ -72,7 +73,7 @@
           <div class="adiy-lrev__score">
             <p class="adiy-lrev__value">{{ rating_value | escape }}</p>
             {%- assign star_value = rating_value | remove: ',' -%}
-            {%- render 'stars', rating: star_value, size: 28, class: 'adiy-lrev__stars' -%}
+            {%- if s.tp_live -%}{%- render 'stars', rating: star_value, size: 28, boxed: true, box_gap: 3.43, class: 'adiy-lrev__stars' -%}{%- else -%}{%- render 'stars', rating: star_value, size: 28, class: 'adiy-lrev__stars' -%}{%- endif -%}
             {%- if count_line != blank or s.count_link_label != blank -%}
               <p class="adiy-lrev__count">
                 {{- count_line | escape -}}
@@ -129,7 +130,7 @@
         {%- for review in reviews -%}
           {%- assign r = review.settings -%}
           <li class="adiy-lrev__card" {{ review.shopify_attributes }}>
-            {%- render 'stars', rating: r.rating, size: 18, class: 'adiy-lrev__card-stars' -%}
+            {%- if s.tp_live -%}{%- render 'stars', rating: r.rating, size: 18, boxed: true, box_gap: 4, class: 'adiy-lrev__card-stars' -%}{%- else -%}{%- render 'stars', rating: r.rating, size: 18, class: 'adiy-lrev__card-stars' -%}{%- endif -%}
             {%- if r.title != blank -%}
               <{{ card_tag }} class="adiy-lrev__card-title">{{ r.title | escape }}</{{ card_tag }}>
             {%- endif -%}
@@ -382,6 +383,13 @@
       "info": "Colour of the stars, the distribution bars and the score badge. Trustpilot green (#00B67A) is the live a-diy.com how-to / why-customers colour.",
       "options": [ { "value": "brand", "label": "Brand green" }, { "value": "trustpilot", "label": "Trustpilot green" } ],
       "default": "brand"
+    },
+    {
+      "type": "checkbox",
+      "id": "tp_live",
+      "label": "Trustpilot boxed style",
+      "info": "a-diy.com How to build look: stars as green squares (score row and cards), \"TrustScore\" above \"Excellent\" in the badge (side by side on tablets and phones), count line at body size with a blue link, review date at the right of the name, 14px card corners.",
+      "default": false
     },
     {
       "type": "select",
