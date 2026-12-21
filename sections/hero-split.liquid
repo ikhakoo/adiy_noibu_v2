@@ -128,19 +128,11 @@
 {%- endcapture -%}
 
 <section
-  class="hero-split hero-split--{{ style }} scheme-{{ scheme }}{% if section.settings.text_tone != blank and section.settings.text_tone != 'scheme' %} hero-split--tone-{{ section.settings.text_tone }}{% endif %}{% if section.settings.boxed %} hero-split--boxed{% endif %}{% if has_media and section.settings.media_position_mobile == 'after_heading' %} hero-split--m-media-heading{% endif %}{% unless has_media %} hero-split--no-media{% endunless %}{% if style == 'directory' and section.settings.directory_proportions == 'live' %} hero-split--dir-live{% endif %}{% if section.settings.type_scale == 'pl' %} hero-split--type-pl{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}{% if style == 'landing' and section.settings.bg_photo != blank %} hero-split--has-bg{% endif %}"
+  class="hero-split hero-split--{{ style }} scheme-{{ scheme }}{% if section.settings.text_tone != blank and section.settings.text_tone != 'scheme' %} hero-split--tone-{{ section.settings.text_tone }}{% endif %}{% if section.settings.boxed %} hero-split--boxed{% endif %}{% if has_media and section.settings.media_position_mobile == 'after_heading' %} hero-split--m-media-heading{% endif %}{% unless has_media %} hero-split--no-media{% endunless %}{% if style == 'directory' and section.settings.directory_proportions == 'live' %} hero-split--dir-live{% endif %}{% if section.settings.type_scale == 'pl' %} hero-split--type-pl{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
   {% if section.settings.anchor_id != blank %}
     id="{{ section.settings.anchor_id | handle }}"
   {% endif %}
 >
-  {%- if style == 'landing' and section.settings.bg_photo != blank -%}
-    {%- style -%}
-      #shopify-section-{{ section.id }} { --hs-bg-opacity: {{ section.settings.bg_photo_opacity | default: 22 | divided_by: 100.0 }}; }
-    {%- endstyle -%}
-    <div class="hero-split__bg" aria-hidden="true">
-      {%- render 'responsive-image', image: section.settings.bg_photo, sizes: '100vw', decorative: true, class: 'hero-split__bg-img' -%}
-    </div>
-  {%- endif %}
   <div class="hero-split__frame">
     <div class="hero-split__grid">
       <div class="hero-split__content">
@@ -468,25 +460,6 @@
       "visible_if": "{{ section.settings.media == 'image' }}",
       "label": "Image alt text (fallback)",
       "info": "Used only when the image file has no alt text in Files. Can be connected to a page metafield (e.g. state_seo.hero_image_alt)."
-    },
-    {
-      "type": "image_picker",
-      "id": "bg_photo",
-      "visible_if": "{{ section.settings.style == 'landing' }}",
-      "label": "Background photo (Landing)",
-      "info": "Landing style only: a photo behind the whole hero, faded into the landing dark green-black (#1C2620) by a gradient (darkest on the left, behind the text), as on a-diy.com Why customers choose A-DIY. Blank: plain colour."
-    },
-    {
-      "type": "range",
-      "id": "bg_photo_opacity",
-      "visible_if": "{{ section.settings.style == 'landing' and section.settings.bg_photo != blank }}",
-      "label": "Background photo strength",
-      "info": "How much of the background photo shows before the gradient (a-diy.com Why customers: 22 %).",
-      "min": 5,
-      "max": 100,
-      "step": 1,
-      "unit": "%",
-      "default": 22
     },
     {
       "type": "text",

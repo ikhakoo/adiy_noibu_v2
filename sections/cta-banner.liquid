@@ -102,18 +102,10 @@
 -%}
 
 <{{ wrapper_tag }}
-  class="adiy-cta {{ style_class }} adiy-cta--{{ layout }}{% if section.settings.mobile_align == 'left' %} adiy-cta--m-left{% endif %}{% if section.settings.boxed %} adiy-cta--boxed{% endif %}{% if cta_inset %} adiy-cta--inset{% endif %}{% if section.settings.type_scale == 'pl' %} adiy-cta--type-pl{% elsif section.settings.type_scale == 'wcc' %} adiy-cta--type-wcc{% endif %}{% if section.settings.style == 'landing' and section.settings.bg_photo != blank %} adiy-cta--has-bg{% endif %}"
+  class="adiy-cta {{ style_class }} adiy-cta--{{ layout }}{% if section.settings.mobile_align == 'left' %} adiy-cta--m-left{% endif %}{% if section.settings.boxed %} adiy-cta--boxed{% endif %}{% if cta_inset %} adiy-cta--inset{% endif %}{% if section.settings.type_scale == 'pl' %} adiy-cta--type-pl{% elsif section.settings.type_scale == 'wcc' %} adiy-cta--type-wcc{% endif %}"
   {% if section.settings.anchor_id != blank %}id="{{ section.settings.anchor_id | handle }}"{% endif %}
   {% if heading_block != blank %}aria-labelledby="{{ heading_id }}"{% endif %}
 >
-  {%- if section.settings.style == 'landing' and section.settings.bg_photo != blank -%}
-    {%- style -%}
-      #shopify-section-{{ section.id }} { --cta-bg-opacity: {{ section.settings.bg_photo_opacity | default: 10 | divided_by: 100.0 }}; }
-    {%- endstyle -%}
-    <div class="adiy-cta__bg" aria-hidden="true">
-      {%- render 'responsive-image', image: section.settings.bg_photo, sizes: '100vw', decorative: true, class: 'adiy-cta__bg-img' -%}
-    </div>
-  {%- endif %}
   <div class="adiy-cta__container">
     <div class="adiy-cta__card">
       <div class="adiy-cta__copy">
@@ -370,25 +362,6 @@
         { "value": "landing", "label": "Landing" }
       ],
       "default": "consultant"
-    },
-    {
-      "type": "image_picker",
-      "id": "bg_photo",
-      "visible_if": "{{ section.settings.style == 'landing' }}",
-      "label": "Background photo (Landing)",
-      "info": "Landing style only: a photo behind the band, faded into the landing dark green-black (#1C2620) by a gradient that is darkest at the bottom, as on the a-diy.com Why customers closing band. Blank: plain colour."
-    },
-    {
-      "type": "range",
-      "id": "bg_photo_opacity",
-      "visible_if": "{{ section.settings.style == 'landing' and section.settings.bg_photo != blank }}",
-      "label": "Background photo strength",
-      "info": "How much of the background photo shows before the gradient (a-diy.com Why customers: 10 %).",
-      "min": 5,
-      "max": 100,
-      "step": 1,
-      "unit": "%",
-      "default": 10
     },
     {
       "type": "select",
