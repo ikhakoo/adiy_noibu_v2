@@ -4,6 +4,8 @@
   Used by: sections/reviews-wall. Later: rich-text quote, multicolumn fits quote.
   Depends on: snippets/stars, snippets/responsive-image, snippets/video-card, assets/adiy-reviews-wall.js (Read More),
   CSS in assets/section-reviews-wall.css.
+  Stars: the drawn row (snippets/stars, with the accessible name) plus an aria-hidden ★ text row (the rating rounded,
+  1-5 stars) that only phones show, as the a-diy.com .card-stars (black 18px text stars); 750px and up hide the text row.
 
   Params:
   - review: metaobject `review` (author, title, source, rating, body, photos, video, poster, product, size_label, type, featured, date)
@@ -100,7 +102,12 @@
             {%- endif -%}
           </div>
           {%- if rating != blank -%}
-            <div class="review-card__stars">{% render 'stars', rating: rating, size: 18 %}</div>
+            {%- assign text_star_count = rating | times: 1.0 | round | at_least: 1 | at_most: 5 -%}
+            <div class="review-card__stars">
+              {%- render 'stars', rating: rating, size: 18 -%}
+              <span class="review-card__stars-text" aria-hidden="true">
+                {%- for i in (1..text_star_count) -%}★{%- endfor -%}
+              </span></div>
           {%- endif -%}
           {%- if headline != blank -%}
             <p class="review-card__title">{{ headline | escape }}</p>
