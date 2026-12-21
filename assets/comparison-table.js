@@ -2,7 +2,8 @@
    Markup: <adiy-scroll-row> [data-scroll-track] (scrolling element), [data-scroll-bar] > [data-scroll-thumb].
    Mouse drag on the columns (I-46): starts after 4px, snaps on release (past 40px = next/previous column, else the
    nearest; [data-scroll-free] on the track = no snapping, for tables), and swallows the click that ends a drag.
-   Touch keeps native scrolling. */
+   Touch keeps native scrolling (finger-following pan with momentum, no snapping unless snap_mobile, as on a-diy.com);
+   the thumb is repainted at most once per animation frame while the row scrolls. */
 (() => {
   if (customElements.get('adiy-scroll-row')) return;
 
@@ -14,7 +15,15 @@
       if (!this.track || !this.bar || !this.thumb) return;
 
       this.update = this.update.bind(this);
-      this.track.addEventListener('scroll', this.update, { passive: true });
+      this.frame = 0;
+      this.onScroll = () => {
+        if (this.frame) return;
+        this.frame = requestAnimationFrame(() => {
+          this.frame = 0;
+          this.update();
+        });
+      };
+      this.track.addEventListener('scroll', this.onScroll, { passive: true });
       this.resizeObserver = new ResizeObserver(this.update);
       this.resizeObserver.observe(this.track);
       this.bar.addEventListener('pointerdown', this.onPointerDown.bind(this));
@@ -24,6 +33,8 @@
 
     disconnectedCallback() {
       if (this.resizeObserver) this.resizeObserver.disconnect();
+      if (this.frame) cancelAnimationFrame(this.frame);
+      this.frame = 0;
       if (this.onDragMove) window.removeEventListener('pointermove', this.onDragMove);
       if (this.onDragEnd) window.removeEventListener('pointerup', this.onDragEnd);
     }

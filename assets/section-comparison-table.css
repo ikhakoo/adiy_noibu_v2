@@ -1,4 +1,5 @@
-/* comparison-table — spec css-commerce §23 (columns) + table layout. Tokens only. */
+/* comparison-table — spec css-commerce §23 (columns) + table layout. Tokens only.
+   Phone rows (cards, State table) are native touch scrollers: no snapping unless snap_mobile, ends contain the swipe (a-diy.com). */
 
 .cmp {
   padding-top: var(--pad-top, 40px);
@@ -391,6 +392,7 @@
     display: flex;
     gap: 16px;
     overflow-x: auto;
+    overscroll-behavior-x: contain; /* a-diy.com .comp-grid-wrapper: the swipe stops at the ends, no page chaining */
     scrollbar-width: none;
   }
 
@@ -596,6 +598,13 @@
   .cmp--head-ink_brand .cmp__table thead th { font-size: 13px; line-height: 23.4px; letter-spacing: normal; }
 }
 .cmp__table-scroll { display: block; }
+/* a-diy.com State .comparison-table-wrapper: a sideways swipe that reaches either end stops there (only while the
+   table overflows its frame, so a table that fits paints exactly as before) */
+.cmp__table-scroll:has(.cmp__thumb-track:not([hidden])) [data-scroll-track] { overscroll-behavior-x: contain; }
+/* a-diy.com .comparison-table-wrapper / .comparison-grid-wrapper: a grab cursor while the row can be mouse-dragged
+   (comparison-table.js hides the thumb track when it fits) */
+adiy-scroll-row:has(.cmp__thumb-track:not([hidden])) [data-scroll-track]:not(.is-dragging) { cursor: grab; }
+.cmp__table-scroll [data-scroll-track].is-dragging { cursor: grabbing; user-select: none; }
 /* Live: the drag thumb shows at every width while the table overflows its frame (why-a-diy 768: 1078px table);
    comparison-table.js sets [hidden] when it fits */
 .cmp__table-scroll .cmp__thumb-track {
@@ -1013,6 +1022,7 @@
     display: flex;
     gap: 16px;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     scrollbar-width: none;
   }
 

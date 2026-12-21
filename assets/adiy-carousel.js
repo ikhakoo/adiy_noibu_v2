@@ -4,11 +4,11 @@
     Markup: [data-track] scroller; [data-prev]/[data-next] buttons; optional [data-thumb-bar] > [data-thumb];
     attribute data-drag enables mouse drag with snap to the nearest card; with data-free as well the row stays
     where the drag ends (no snapping, product-cards snap_mobile off).
-    attribute data-swipe (video-carousel, a-diy.com): no mouse drag; on touch screens the row follows the finger 1:1
-    once it has moved 10px sideways and stops where the finger lifts (no momentum, no snap). The CSS turns off the
-    track's native touch panning (touch-action: pan-y); wheel/trackpad scrolling and vertical page scrolling stay.
+    Touch always uses the browser's own scrolling (finger-following pan with momentum, as on a-diy.com, whose rows
+    are plain overflow scrollers); this element never moves the track on touch. The thumb is repainted at most once
+    per animation frame while the row scrolls.
     Arrows step one card; at the ends they stay as they are (aria-disabled only), like a-diy.com.
-    Used by: video-carousel (arrows + touch swipe), product-cards (phone scroll + thumb). Later: comparison-table.
+    Used by: video-carousel (arrows, no mouse drag), product-cards (phone scroll + thumb + mouse drag).
   <adiy-rotator>   one-active-item rotator with autoplay (logo bar, I-43).
     Markup: [data-item] buttons, [data-quote] text node, [data-rail] translated when not all items fit;
     data-interval (ms, default 3000). Stops on hover/focus, never autoplays under prefers-reduced-motion.
@@ -32,63 +32,31 @@
         if (this.prev) this.prev.addEventListener('click', () => this.step(-1));
         if (this.next) this.next.addEventListener('click', () => this.step(1));
 
-        this.onScroll = () => this.update();
+        // One repaint per frame however many scroll events arrive (smooth thumb during a swipe or momentum).
+        this.frame = 0;
+        this.onScroll = () => {
+          if (this.frame) return;
+          this.frame = requestAnimationFrame(() => {
+            this.frame = 0;
+            this.update();
+          });
+        };
         this.track.addEventListener('scroll', this.onScroll, { passive: true });
         this.resizeObserver = new ResizeObserver(() => this.update());
         this.resizeObserver.observe(this.track);
 
         if (this.bar && this.thumb) this.setupThumb();
         if (this.hasAttribute('data-drag')) this.setupDrag();
-        if (this.hasAttribute('data-swipe')) this.setupSwipe();
         this.update();
       }
 
       disconnectedCallback() {
         if (this.resizeObserver) this.resizeObserver.disconnect();
+        if (this.frame) cancelAnimationFrame(this.frame);
+        this.frame = 0;
         // Drag listeners live on window: remove them when the section is reloaded or removed (theme editor).
         if (this.onDragMove) window.removeEventListener('pointermove', this.onDragMove);
         if (this.onDragEnd) window.removeEventListener('pointerup', this.onDragEnd);
-      }
-
-      // Touch only: follow the finger 1:1 after a 10px dead zone (a 200px swipe moves the row about 190px; a-diy.com 185-194).
-      setupSwipe() {
-        const threshold = 10;
-        let id = null;
-        let startX = 0;
-        let startLeft = 0;
-        let active = false;
-        const end = (event) => {
-          if (event.pointerId !== id) return;
-          id = null;
-          if (!active) return;
-          active = false;
-          // a swipe that ends on a play button must not start the video
-          const swallow = (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-          };
-          this.track.addEventListener('click', swallow, { capture: true, once: true });
-          setTimeout(() => this.track.removeEventListener('click', swallow, { capture: true }), 80);
-        };
-        this.track.addEventListener('pointerdown', (event) => {
-          if (event.pointerType === 'mouse') return;
-          id = event.pointerId;
-          startX = event.clientX;
-          startLeft = this.track.scrollLeft;
-          active = false;
-        });
-        this.track.addEventListener('pointermove', (event) => {
-          if (event.pointerId !== id) return;
-          const delta = event.clientX - startX;
-          if (!active) {
-            if (Math.abs(delta) < threshold) return;
-            active = true;
-            startX += delta > 0 ? threshold : -threshold;
-          }
-          this.track.scrollLeft = startLeft - (event.clientX - startX);
-        });
-        this.track.addEventListener('pointerup', end);
-        this.track.addEventListener('pointercancel', end);
       }
 
       behavior() {

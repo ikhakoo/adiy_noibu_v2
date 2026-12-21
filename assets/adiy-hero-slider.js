@@ -3,9 +3,12 @@
   Markup: .image-banner__slides[data-hero-autoplay="<ms>"] (a CSS scroll-snap strip, sections/image-banner.liquid).
   As on the a-diy.com Home hero: below 750px the strip moves to the next slide every <ms> (default 3000) with a
   smooth 300 ms horizontal scroll and loops from the last slide back to the first.
-  Stops while the strip is touched, dragged or has keyboard focus, and starts again <ms> after the touch ends or
-  focus leaves. Never runs under prefers-reduced-motion, on screens 750px and wider (the strip is hidden there) or
-  while the page is hidden. Re-binds after theme editor section reloads.
+  As on a-diy.com, the first touch or drag hands the strip to the visitor for good: an autoplay slide in progress is
+  stopped on the spot (it never pulls the strip away under the finger; once the finger lifts and the strip is still it
+  eases to the nearest slide and snaps again) and autoplay does not start again, so the native swipe, momentum and
+  snap are left alone. Keyboard focus pauses it until focus leaves. Never runs under
+  prefers-reduced-motion, on screens 750px and wider (the strip is hidden there) or while the page is hidden.
+  Re-binds after theme editor section reloads.
 */
 (() => {
   const phone = window.matchMedia('(max-width: 749px)');
@@ -19,14 +22,20 @@
     const interval = parseInt(strip.dataset.heroAutoplay, 10) || 3000;
     let timer = null;
     let held = false;
+    let surrendered = false;
     let animating = false;
+    let raf = 0;
 
-    const canRun = () => phone.matches && !reduced.matches && !held && !document.hidden && strip.isConnected;
+    const canRun = () =>
+      phone.matches && !reduced.matches && !held && !surrendered && !document.hidden && strip.isConnected;
 
     const slideTo = (left) => {
       const start = strip.scrollLeft;
       const delta = left - start;
-      if (!delta) return;
+      if (Math.abs(delta) < 1) {
+        strip.style.scrollSnapType = '';
+        return;
+      }
       const t0 = performance.now();
       animating = true;
       strip.style.scrollSnapType = 'none';
@@ -34,13 +43,14 @@
         const t = Math.min(1, (now - t0) / DURATION);
         strip.scrollLeft = start + delta * ease(t);
         if (t < 1) {
-          requestAnimationFrame(frame);
+          raf = requestAnimationFrame(frame);
         } else {
+          raf = 0;
           strip.style.scrollSnapType = '';
           animating = false;
         }
       };
-      requestAnimationFrame(frame);
+      raf = requestAnimationFrame(frame);
     };
 
     const next = () => {
@@ -68,12 +78,50 @@
       held = false;
       start();
     };
+    // A touch that lands mid-slide stops the slide where it is; snapping stays off (no jump under the finger) until
+    // the finger lifts and the strip is still for 120 ms, then the strip eases to the nearest slide and snaps again.
+    let caught = false;
+    const settle = () => {
+      if (!caught) return;
+      let idle = 0;
+      const done = () => {
+        strip.removeEventListener('scroll', wait);
+        caught = false;
+        const width = strip.clientWidth;
+        if (!width) {
+          strip.style.scrollSnapType = '';
+          return;
+        }
+        if (reduced.matches) {
+          strip.scrollLeft = Math.round(strip.scrollLeft / width) * width;
+          strip.style.scrollSnapType = '';
+          return;
+        }
+        slideTo(Math.round(strip.scrollLeft / width) * width);
+      };
+      const wait = () => {
+        clearTimeout(idle);
+        idle = setTimeout(done, 120);
+      };
+      strip.addEventListener('scroll', wait, { passive: true });
+      wait();
+    };
+    const surrender = () => {
+      surrendered = true;
+      stop();
+      if (!animating) return;
+      cancelAnimationFrame(raf);
+      raf = 0;
+      animating = false;
+      caught = true;
+    };
 
-    strip.addEventListener('touchstart', hold, { passive: true });
-    strip.addEventListener('pointerdown', hold);
-    strip.addEventListener('touchend', release, { passive: true });
-    strip.addEventListener('touchcancel', release, { passive: true });
-    strip.addEventListener('pointerup', release);
+    strip.addEventListener('touchstart', surrender, { passive: true });
+    strip.addEventListener('pointerdown', surrender, { passive: true });
+    strip.addEventListener('touchend', settle, { passive: true });
+    strip.addEventListener('touchcancel', settle, { passive: true });
+    strip.addEventListener('pointerup', settle);
+    strip.addEventListener('pointercancel', settle);
     strip.addEventListener('focusin', hold);
     strip.addEventListener('focusout', release);
     document.addEventListener('visibilitychange', start);
