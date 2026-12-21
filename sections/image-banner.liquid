@@ -237,10 +237,22 @@
               <div class="image-banner__rating" {{ block.shopify_attributes }}>
                 {%- assign rating_value = block.settings.rating | default: settings.rating_value -%}
                 {%- if rating_value != blank -%}
+                  {%- liquid
+                    assign star_mob = block.settings.star_style_mobile | default: 'same'
+                    assign star_desk_class = ''
+                    if star_mob != 'same'
+                      assign star_desk_class = ' image-banner__stars--desk'
+                    endif
+                  -%}
                   {%- if block.settings.star_style == 'trustpilot' -%}
-                    {%- render 'stars', rating: rating_value, size: 18, boxed: true, class: 'image-banner__stars--trustpilot' -%}
+                    {%- assign star_class = 'image-banner__stars--trustpilot' | append: star_desk_class -%}
+                    {%- render 'stars', rating: rating_value, size: 18, boxed: true, class: star_class -%}
                   {%- else -%}
-                    {%- render 'stars', rating: rating_value, size: 18 -%}
+                    {%- assign star_class = star_desk_class | strip -%}
+                    {%- render 'stars', rating: rating_value, size: 18, class: star_class -%}
+                  {%- endif -%}
+                  {%- if star_mob == 'trustpilot_half' -%}
+                    {%- render 'stars', rating: rating_value, size: 25, boxed: true, half: true, box_gap: 4, glyph_px: 19, class: 'image-banner__stars--mob image-banner__stars--tp-half' -%}
                   {%- endif -%}
                 {%- endif -%}
                 {%- if block.settings.text != blank -%}
@@ -500,6 +512,11 @@
           "type": "select", "id": "star_style", "label": "Star style", "info": "Trustpilot: five green squares with a white star in each (a-diy.com Thank-you hero).",
           "options": [ { "value": "plain", "label": "Plain stars" }, { "value": "trustpilot", "label": "Trustpilot boxes" } ],
           "default": "plain"
+        },
+        {
+          "type": "select", "id": "star_style_mobile", "label": "Star style on phones", "info": "Phones only (under 750px). Trustpilot half: the a-diy.com phone hero image, green boxes with white stars, the last box filled to the rating. Same = the Star style above.",
+          "options": [ { "value": "same", "label": "Same as desktop" }, { "value": "trustpilot_half", "label": "Trustpilot boxes, half star" } ],
+          "default": "same"
         }
       ]
     },
