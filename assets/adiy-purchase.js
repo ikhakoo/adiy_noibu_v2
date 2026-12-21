@@ -121,7 +121,7 @@
           this.toggle.addEventListener('click', () => this.setOpen(this.toggle.getAttribute('aria-expanded') !== 'true'));
         }
 
-        /* Learn More pop-up (live klarna-modal, snippets/payment-options): native <dialog> + showModal(), so the page
+        /* Learn More pop-up (live klarna-modal, snippets/financing-popup: payment-options, size-hero): native <dialog> + showModal(), so the page
            behind is inert and focus stays inside; Esc (cancel), the × / Close buttons and a click on the dark overlay
            close it; focus returns to the Learn More button; the page does not scroll behind it. */
         bindPopup() {

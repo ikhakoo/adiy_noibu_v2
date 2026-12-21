@@ -1,6 +1,7 @@
 {% comment %}
   size-hero (#36) — size page buy box (anchor #buy): image, eyebrow, H1, lede, colour select (composite),
-  regular price, promo line with copyable code, Affirm's live "as low as" line (snippets/affirm-promo), "See payment options" (5 options; a block's link_handle turns it into a link to the split-payments / 250 reserve product for this size and colour), footnote,
+  regular price, promo line with copyable code, Affirm's live "as low as" line (snippets/affirm-promo), "See payment options" (5 options; a block's link_handle turns it into a link to the split-payments / 250 reserve product for this size and colour;
+  options without one (Affirm, Klarna, Shop Pay) get a "Learn More" button that opens the product page's financing pop-up, snippets/financing-popup), footnote,
   Add to cart and "Show more sizes". Renders the page H1 and Product JSON-LD.
   Template: collection.deck-size-master (collection.metafields.custom.deck_size → deck_size_page).
   Prices are never typed: the variant of deck_size_page.variants (else the product's first available variant);
@@ -13,7 +14,7 @@
   assets/adiy-purchase.js repaints price, promo, footnote and the button (disabled when sold out) on change.
   Sold-out colours are disabled options; all sold out → disabled button with the sold-out label.
   Depends on: snippets section-css, affirm-promo; Dawn product-form.js (<product-form>), adiy-purchase.js (product build: <adiy-promo-copy>,
-  <adiy-financing>), deck-sale, core snippets section-style, responsive-image, icon, loading-spinner, json-ld-product, json-ld-breadcrumbs;
+  <adiy-financing>, incl. the Learn More pop-up), financing-popup (+ assets/component-financing-popup.css, non-blocking, only when a Learn More shows), deck-sale, core snippets section-style, responsive-image, icon, loading-spinner, json-ld-product, json-ld-breadcrumbs;
   deck-tokens, material-context, deck-extra (eyebrow: deck_size_extra.eyebrow, then the section setting);
   assets/section-size-hero.css.
 {% endcomment %}
@@ -187,6 +188,16 @@
 
             {%- assign options = section.blocks | where: 'type', 'payment_option' -%}
             {%- if options.size > 0 -%}
+              {%- liquid
+                # Learn More (rows without a product link: Affirm, Klarna, Shop Pay) opens the shared financing
+                # pop-up (snippets/financing-popup, as the product page's payment options).
+                assign popup_id = 'SizeHeroFinancing-' | append: section.id
+                assign popup_on = false
+                if ss.learn_label != blank and ss.popup_title != blank
+                  assign popup_on = true
+                endif
+                assign popup_used = false
+              -%}
               <adiy-financing class="size-hero__pay">
                 <button
                   type="button"
@@ -240,10 +251,18 @@
                         {%- endif -%}
                         <span class="size-hero__pay-text">{{ opt_text | escape }}</span>
                         {%- if opt_url != blank -%}</a>{%- endif -%}
+                        {%- if opt_url == blank and popup_on and block.settings.learn_more -%}
+                          {%- assign popup_used = true -%}
+                          <button type="button" class="size-hero__learn" aria-haspopup="dialog" aria-controls="{{ popup_id }}" data-financing-open="{{ popup_id }}">{{ ss.learn_label | escape }}</button>
+                        {%- endif -%}
                       </li>
                     {%- endfor -%}
                   </ul>
                 </div>
+                {%- if popup_used -%}
+                  <link rel="stylesheet" href="{{ 'component-financing-popup.css' | asset_url }}" media="print" onload="this.media='all'">
+                  {%- render 'financing-popup', id: popup_id, title: ss.popup_title, text: ss.popup_text, button: ss.popup_button, close_aria: ss.popup_close_aria, note: ss.popup_note -%}
+                {%- endif -%}
               </adiy-financing>
             {%- endif -%}
 
@@ -355,6 +374,13 @@
     { "type": "text", "id": "sold_out_label", "label": "Sold out label", "info": "Button text when the chosen colour is sold out. Blank uses the theme's \"Sold out\" text." },
     { "type": "text", "id": "more_label", "label": "More sizes link", "info": "Links to the product with this size selected. Blank hides it.", "default": "Show more sizes" },
     { "type": "select", "id": "more_link_target", "label": "More sizes link goes to", "info": "a-diy.com's size pages open the product page with no size preselected.", "options": [ { "value": "variant", "label": "Product with this size selected" }, { "value": "product", "label": "Product page" } ], "default": "variant" },
+    { "type": "header", "content": "Learn More pop-up" },
+    { "type": "text", "id": "learn_label", "label": "Learn More button", "info": "Button on payment options whose \"Opens product\" is blank (Affirm, Klarna, Shop Pay) when the option's \"Learn More button\" is checked. Opens the pop-up below, as on the product page. Blank hides the buttons.", "default": "Learn More" },
+    { "type": "text", "id": "popup_title", "label": "Pop-up title", "info": "Heading of the pop-up (shown in capitals). Blank hides the Learn More buttons.", "default": "BUILD NOW, PAY LATER" },
+    { "type": "text", "id": "popup_text", "label": "Pop-up text", "info": "Line under the title. Don't state rates or terms.", "default": "Flexible monthly payment options are available at checkout." },
+    { "type": "text", "id": "popup_button", "label": "Close button label", "info": "Outline button that closes the pop-up.", "default": "CLOSE" },
+    { "type": "text", "id": "popup_close_aria", "label": "Close icon label", "info": "Screen-reader name of the × in the corner.", "default": "Close modal" },
+    { "type": "text", "id": "popup_note", "label": "Small print", "info": "Note at the bottom of the pop-up.", "default": "*Subject to eligibility check and approval. Estimated payment amount excludes taxes and shipping fees" },
     { "type": "header", "content": "Layout" },
     { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 64 },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 72 },
@@ -381,7 +407,8 @@
         { "type": "image_picker", "id": "logo", "label": "Logo", "info": "Lender logo (88 px wide). Blank shows the name." },
         { "type": "text", "id": "name", "label": "Name", "info": "Lender or plan name (also the logo alt text).", "default": "Affirm" },
         { "type": "text", "id": "text", "label": "Text", "info": "One line about this option. Token: [deposit] (reserve deposit from theme settings). Don't state rates or terms." },
-        { "type": "text", "id": "link_handle", "label": "Opens product (handle)", "info": "Optional. Handle of the product page this option opens; [handle] = this size's product. A-DIY payment plan: [handle]-split-payments (template split-payments). A-DIY Reserve: 250-[handle] (template 250-products). The same size and colour is preselected. Blank, or no such product, = no link." }
+        { "type": "text", "id": "link_handle", "label": "Opens product (handle)", "info": "Optional. Handle of the product page this option opens; [handle] = this size's product. A-DIY payment plan: [handle]-split-payments (template split-payments). A-DIY Reserve: 250-[handle] (template 250-products). The same size and colour is preselected. Blank, or no such product, = no link." },
+        { "type": "checkbox", "id": "learn_more", "label": "Learn More button", "info": "Only for options without a product link (Opens product blank): shows the Learn More button that opens the financing pop-up (section settings > Learn More pop-up).", "default": true }
       ]
     }
   ],
