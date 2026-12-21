@@ -1,0 +1,31 @@
+{%- comment -%}
+  financing-popup — the financing "Learn More" pop-up (live snippets/klarna-modal: dark overlay, white card, title,
+  line, outline close button, small print). Native dialog element, opened with showModal() by assets/adiy-purchase.js
+  <adiy-financing> (bindPopup: any [data-financing-open] inside the same <adiy-financing> opens it; Esc, the ×,
+  the close button and a click on the overlay close it; focus goes back to the opener). Render it inside the
+  <adiy-financing> element whose buttons open it.
+  Used by: snippets/payment-options (product page), sections/size-hero (size collection pages).
+  Styles: assets/component-financing-popup.css (.fin-pop); the caller loads it.
+  The markup keeps the indentation it had inside snippets/payment-options, so the product page HTML is unchanged.
+
+  Params:
+  - id {string} dialog id (required); openers carry aria-controls and data-financing-open = this id
+  - title {string} heading, an h2 (required; blank renders nothing)
+  - text {string} line under the title (optional)
+  - button {string} outline close button label (optional)
+  - close_aria {string} screen-reader name of the × (optional, falls back to button)
+  - note {string} small print (optional)
+{%- endcomment -%}
+{%- if title != blank -%}
+      <dialog class="fin-pop" id="{{ id }}" aria-labelledby="{{ id }}-title"{% if text != blank %} aria-describedby="{{ id }}-text"{% endif %}>
+        <div class="fin-pop__card">
+          <button type="button" class="fin-pop__x" data-financing-close aria-label="{{ close_aria | default: button | escape }}">
+            <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 2l12 12M14 2L2 14"/></svg>
+          </button>
+          <h2 class="fin-pop__title" id="{{ id }}-title">{{ title | escape }}</h2>
+          {%- if text != blank -%}<p class="fin-pop__text" id="{{ id }}-text">{{ text | escape }}</p>{%- endif -%}
+          {%- if button != blank -%}<button type="button" class="fin-pop__close" data-financing-close>{{ button | escape }}</button>{%- endif -%}
+          {%- if note != blank -%}<p class="fin-pop__note">{{ note | escape }}</p>{%- endif -%}
+        </div>
+      </dialog>
+{%- endif -%}

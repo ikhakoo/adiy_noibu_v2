@@ -4,7 +4,8 @@
   rows). `compact: true` renders only the line, with an optional link (the line under the Add to cart button).
   Used by: sections/main-product.liquid (blocks financing, affirm_line).
   Dependencies: snippets/affirm-promo (+ assets/adiy-affirm.js), assets/adiy-purchase.js (<adiy-financing>: toggle,
-  aria-expanded, label swap), assets/section-product.css (.pay-opts), snippet 'responsive-image'.
+  aria-expanded, label swap, pop-up), assets/section-product.css (.pay-opts), snippets 'responsive-image',
+  'financing-popup' (+ assets/component-financing-popup.css, loaded by sections/main-product).
 
   The amount is the selected variant's price in cents; adiy-affirm.js updates it on variant change (the element id
   is stable per block). If Affirm's script does not load the line stays empty at its reserved height.
@@ -96,21 +97,11 @@
     </div>
     {%- if use_popup -%}
       {%- comment -%}
-        Live snippets/klarna-modal: dark overlay, white card, title, line, outline close button, small print. Native
-        <dialog> opened with showModal(): the page behind is inert (focus stays inside), Esc and a click on the
-        overlay close it, focus goes back to the Learn More button (adiy-purchase.js <adiy-financing>).
+        Live snippets/klarna-modal (snippets/financing-popup, shared with sections/size-hero): native <dialog> opened
+        with showModal(): the page behind is inert (focus stays inside), Esc and a click on the overlay close it,
+        focus goes back to the Learn More button (adiy-purchase.js <adiy-financing>).
       {%- endcomment -%}
-      <dialog class="fin-pop" id="{{ popup_id }}" aria-labelledby="{{ popup_id }}-title"{% if opts.popup_text != blank %} aria-describedby="{{ popup_id }}-text"{% endif %}>
-        <div class="fin-pop__card">
-          <button type="button" class="fin-pop__x" data-financing-close aria-label="{{ opts.popup_close_aria | default: opts.popup_button | escape }}">
-            <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 2l12 12M14 2L2 14"/></svg>
-          </button>
-          <h2 class="fin-pop__title" id="{{ popup_id }}-title">{{ opts.popup_title | escape }}</h2>
-          {%- if opts.popup_text != blank -%}<p class="fin-pop__text" id="{{ popup_id }}-text">{{ opts.popup_text | escape }}</p>{%- endif -%}
-          {%- if opts.popup_button != blank -%}<button type="button" class="fin-pop__close" data-financing-close>{{ opts.popup_button | escape }}</button>{%- endif -%}
-          {%- if opts.popup_note != blank -%}<p class="fin-pop__note">{{ opts.popup_note | escape }}</p>{%- endif -%}
-        </div>
-      </dialog>
+      {%- render 'financing-popup', id: popup_id, title: opts.popup_title, text: opts.popup_text, button: opts.popup_button, close_aria: opts.popup_close_aria, note: opts.popup_note -%}
     {%- endif -%}
   </adiy-financing>
 {%- endif -%}
