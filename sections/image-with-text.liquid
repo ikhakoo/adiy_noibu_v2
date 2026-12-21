@@ -12,7 +12,8 @@
   - media_width 47 + head_above: State diagrams (636 / 684 columns, 40 gap, centred).
   - panels: two equal panels (RV steps): media above heading / text / button, and the inset box (with its own photo) beside it.
   - feature: edge-to-edge halves (media width Two fifths = 600 / 840) with editorial type and a translucent inset (DvP ground level).
-  Media: image, Shopify video (muted loop while in view, I-37; setting video_controls keeps the browser controls and the video's own poster, Home / Consultation as on a-diy.com) or YouTube/Vimeo URL (click to load, Dawn deferred-media).
+  Media: image, Shopify video (muted loop while in view, I-37; setting video_controls keeps the browser controls and the video's own poster, Home / Consultation as on a-diy.com), Shopify video click to play (poster + white play disc, loads with controls and sound on click,
+  Dawn deferred-media; state page truck load test as on a-diy.com) or YouTube/Vimeo URL (click to load, Dawn deferred-media).
   A video type with no video picked falls back to the other video source, then the image, then an empty media panel.
   Blocks: eyebrow, heading (two lines, second in brand colour), text, icon_item, inset_box, buttons, photo (max 4), row.
   Buttons block: button_link_source (metafield path, e.g. custom.deck_size.twin.collection.url) replaces the typed link
@@ -54,6 +55,8 @@
   else
     if s.media_type == 'video' and s.video != blank
       assign media_kind = 'video'
+    elsif s.media_type == 'video_click' and s.video != blank
+      assign media_kind = 'video_click'
     elsif s.video_url != blank
       assign media_kind = 'video_url'
     elsif s.video != blank
@@ -90,6 +93,27 @@
           {%- if settings.show_motion_pause -%}{%- render 'video-toggle', label: s.video_pause_label -%}{%- endif -%}
         {%- endunless -%}
       {%- endif -%}
+    {%- when 'video_click' -%}
+      {%- comment -%}
+        Shopify video, click to play (a-diy.com state page "Engineering, Strength and Warranty" truck load test,
+        .ss-video): poster image + bottom gradient + centred white play disc; a click (or Enter/Space on the button)
+        swaps in the video with browser controls and sound, via Dawn's <deferred-media> (assets/global.js), which
+        then moves focus to the video. Nothing is downloaded before the click.
+      {%- endcomment -%}
+      <deferred-media class="iwt__deferred iwt__click deferred-media" data-media-id="{{ s.video.id }}">
+        <button id="Deferred-Poster-Modal-{{ section.id }}" class="iwt__poster deferred-media__poster" type="button" aria-label="{{ s.video_label | default: 'Play video' | escape }}">
+          {%- if s.image != blank -%}
+            {%- render 'responsive-image', image: s.image, widths: '375,550,750,1100,1500', sizes: media_sizes, class: 'iwt__img', alt: media_alt -%}
+          {%- else -%}
+            {%- render 'responsive-image', image: s.video.preview_image, widths: '375,550,750,1100,1500', sizes: media_sizes, class: 'iwt__img', alt: media_alt -%}
+          {%- endif -%}
+          <span class="iwt__overlay" aria-hidden="true"></span>
+          <span class="iwt__play-disc" aria-hidden="true"></span>
+        </button>
+        <template>
+          {{- s.video | video_tag: class: 'iwt__iframe iwt__player', controls: true, autoplay: true, playsinline: true, preload: 'auto' -}}
+        </template>
+      </deferred-media>
     {%- when 'video_url' -%}
       {%- if s.video_url != blank -%}
         <deferred-media class="iwt__deferred deferred-media" data-media-id="{{ s.video_url.id }}">
@@ -377,7 +401,7 @@
           {%- else -%}
           <div class="iwt__grid">
             {%- if has_media -%}
-              <div class="iwt__media{% if media_kind == 'image' %} iwt__media--image{% elsif media_kind == 'video' %} iwt__media--video{% endif %}">{{ media_html }}</div>
+              <div class="iwt__media{% if media_kind == 'image' or media_kind == 'video_click' %} iwt__media--image{% elsif media_kind == 'video' %} iwt__media--video{% endif %}">{{ media_html }}</div>
             {%- elsif keep_media_column or request.design_mode or s.layout == 'halves' -%}
               <div class="iwt__media iwt__media--empty"></div>
             {%- endif -%}
@@ -435,17 +459,17 @@
     },
     { "type": "header", "content": "Media" },
     {
-      "type": "select", "id": "media_type", "visible_if": "{{ section.settings.layout != 'rows' }}", "label": "Media type", "info": "Image, Shopify-hosted video (muted loop while visible) or a YouTube/Vimeo link (click to play). A video type with nothing picked shows the image instead, or an empty media panel so the layout keeps its two columns.",
-      "options": [ { "value": "image", "label": "Image" }, { "value": "video", "label": "Video (Shopify)" }, { "value": "video_url", "label": "Video link (YouTube/Vimeo)" } ],
+      "type": "select", "id": "media_type", "visible_if": "{{ section.settings.layout != 'rows' }}", "label": "Media type", "info": "Image, Shopify-hosted video (muted loop while visible), Shopify video behind a poster with a white play button (plays with sound and controls after a click, as on the live state pages' truck load test) or a YouTube/Vimeo link (click to play). A video type with nothing picked shows the image instead, or an empty media panel so the layout keeps its two columns.",
+      "options": [ { "value": "image", "label": "Image" }, { "value": "video", "label": "Video (Shopify)" }, { "value": "video_click", "label": "Video (Shopify), click to play" }, { "value": "video_url", "label": "Video link (YouTube/Vimeo)" } ],
       "default": "image"
     },
     { "type": "image_picker", "id": "image", "visible_if": "{{ section.settings.layout != 'rows' }}", "label": "Image / poster", "info": "Main image, or the poster for a video (not used when Show video controls is on: the video's own first frame is the poster)." },
     { "type": "text", "id": "image_alt", "visible_if": "{{ section.settings.layout != 'rows' }}", "label": "Image alt text", "info": "Overrides the file's alt text." },
     { "type": "url", "id": "media_link", "visible_if": "{{ section.settings.layout != 'rows' and section.settings.media_type == 'image' }}", "label": "Image link", "info": "Optional: makes the image clickable (Deck vs Patio foundation image to deck kits). Buttons stay the accessible link." },
-    { "type": "video", "id": "video", "visible_if": "{{ section.settings.layout != 'rows' and section.settings.media_type == 'video' }}", "label": "Video", "info": "Shopify-hosted video; plays muted on loop while in view (paused under reduced motion)." },
+    { "type": "video", "id": "video", "visible_if": "{{ section.settings.layout != 'rows' and section.settings.media_type == 'video' or section.settings.layout != 'rows' and section.settings.media_type == 'video_click' }}", "label": "Video", "info": "Shopify-hosted video. Video (Shopify): plays muted on loop while in view (paused under reduced motion). Click to play: loads only when the play button is pressed, then plays with sound and browser controls; Image / poster is shown until then." },
     { "type": "checkbox", "id": "video_controls", "visible_if": "{{ section.settings.layout != 'rows' and section.settings.media_type == 'video' }}", "label": "Show video controls", "info": "Browser controls on the video (play/pause, time, sound, full screen), as on the live a-diy.com Home and Consultation video. The poster is then the video's own first frame (Image / poster is not shown) and the separate pause button is left out.", "default": false },
     { "type": "video_url", "id": "video_url", "visible_if": "{{ section.settings.layout != 'rows' and section.settings.media_type == 'video_url' }}", "label": "Video link", "accept": [ "youtube", "vimeo" ], "info": "YouTube or Vimeo URL, loaded only after a click." },
-    { "type": "text", "id": "video_label", "visible_if": "{{ section.settings.layout != 'rows' and section.settings.media_type == 'video_url' }}", "label": "Video name", "info": "Accessible name of the play button / iframe.", "default": "Play video" },
+    { "type": "text", "id": "video_label", "visible_if": "{{ section.settings.layout != 'rows' and section.settings.media_type == 'video_url' or section.settings.layout != 'rows' and section.settings.media_type == 'video_click' }}", "label": "Video name", "info": "Accessible name of the play button / iframe (live state page: \"Play: Engineering, Strength and Warranty\").", "default": "Play video" },
     { "type": "text", "id": "video_pause_label", "label": "Pause button label", "info": "Accessible name of the pause/play button on muted looping videos (section and row videos).", "default": "Pause video" },
     { "type": "header", "content": "Layout" },
     {
