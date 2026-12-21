@@ -1,7 +1,7 @@
 /*
   section-product.css — sections/main-product.liquid (standard / reserve / split) and its snippets:
   promo-line, payment-options, help-card, reserve-form, payment-plans.
-  Phones (end of file): a-diy.com gallery arrows, photo grid / thumbnail strip (five 67px squares) and material picture.
+  Phones (end of file): a-diy.com gallery arrows (Swiper glyph as SVG), photo grid / thumbnail strip (five 67px squares) and material picture.
   Values: specs/css-commerce.md §29 (desktop 1440 / phone 390), one breakpoint at 749px.
   Colours: palette tokens only (assets/adiy-tokens.css). Wireframe colours collapsed per BUILD_CONTRACT:
   greens → --c-brand, tints/beige → --c-brand-soft, greys → --c-muted / --c-line / --c-surface.
@@ -156,6 +156,11 @@
 .pdp-gallery__arrow svg {
   width: 12px;
   height: 20px;
+}
+
+/* phone glyph (P3, end of file): hidden from 750px up */
+.pdp-gallery__glyph {
+  display: none;
 }
 
 .pdp-gallery__arrow--prev {
@@ -2199,7 +2204,8 @@ button.pay-opts__learn {
 }
 
 /* ---------- a-diy.com product page at 390px (measured 21 Dec 2026; phones only, desktop unchanged) ----------
-   Gallery: live (.custom-main-slider) arrows are #3f7b6b discs with a 20% shadow and Swiper's thin 10px chevron; the
+   Gallery: live (.custom-main-slider) arrows are #3f7b6b discs with a 20% shadow and Swiper's 10px icon-font chevron
+   (drawn here as the same outline in SVG, .pdp-gallery__glyph); the
    photo grid (.custom-product-gallery-grid) sits 10px under the photo, tiles with an 8% shadow. Without gallery photos
    the thumbnail strip takes the same shape: five 67px squares 6px apart, 10px under the photo, no strip arrows (it still
    scrolls; the current one keeps its ring). Material picker (.material-card): the picture is a 50px square with 8.8px
@@ -2208,6 +2214,12 @@ button.pay-opts__learn {
   .pdp-gallery__arrow { background: var(--c-arrow); box-shadow: 0 2px 8px var(--c-shadow-20); }
   .pdp-gallery__arrow:hover:not(:disabled) { background: var(--c-arrow); }
   .pdp-gallery__arrow svg { width: 6px; height: 10px; }
+  /* P3: live draws Swiper's swiper-icons "prev" / "next" glyph at 10px (box 5.14x10, line-height 1, centred in the
+     30px disc); the same outline as a filled SVG replaces the stroked chevron */
+  .pdp-gallery__arrow svg:not(.pdp-gallery__glyph) { display: none; }
+  /* the SVG box snaps to the whole pixel; its viewBox starts at -25.6 so the outline sits 0.5px right, where live's
+     text glyph lands (measured at 4x) */
+  .pdp-gallery__arrow .pdp-gallery__glyph { display: block; flex: none; width: calc(10px * 263 / 512); height: 10px; overflow: visible; }
 
   .pdp-photo-grid { margin-top: 10px; }
   .pdp-photo-grid__item { box-shadow: 0 2px 6px var(--c-shadow-08); }
