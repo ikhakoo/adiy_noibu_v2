@@ -25,7 +25,8 @@
     [twin_price] "$5,700"          regular price of the twin's first variant (custom.deck_price, else variant price);
                                    twin = ds.twin, else dm.twin (material pages); live deck_size_page.xl_text uses it
     Tokens used by the live deck_faq entries (store data):
-    [size_x]    "12×12"            same as [size]
+    [size_x]    "12×12"            same as [size]; a collection link written /collections/[size]-composite-deck-kit"> or
+                                   /collections/[size]-pressure-treated-deck-kit"> followed by [size_x] gets "12x12" in the address
     [w] [l]     "12"               same as [width] / [length]
     [price]     "$4,899"           regular price of ds's first variant (custom.deck_price, else variant price); on a
                                    material page (no ds) the material entry's first variant, e.g. "$3,699" (6×12 wood)
@@ -122,6 +123,16 @@
         endif
         assign twin_price = tp | money_without_trailing_zeros
       endif
+    endif
+    comment
+      Cross-material size links (deck_faq seo-faq-w-vs-twin / seo-faq-c-vs-twin): the address is written with [size],
+      which prints "12×20", but collection handles use "x" (12x20-composite-deck-kit). Only these two link patterns,
+      whose text is [size_x], get the "x" form; the visible text keeps "×" and other links ("See the … deck page") are
+      left as they are.
+    endcomment
+    if size != blank
+      assign size_handle = w | append: 'x' | append: l
+      assign out = out | replace: '/collections/[size]-composite-deck-kit">[size_x]', '/collections/__SIZE_HANDLE__-composite-deck-kit">[size_x]' | replace: '/collections/[size]-pressure-treated-deck-kit">[size_x]', '/collections/__SIZE_HANDLE__-pressure-treated-deck-kit">[size_x]' | replace: '__SIZE_HANDLE__', size_handle
     endif
     assign mat_word = ds.material.value | default: dm.material.value | downcase
     assign out = out | replace: '[material_word]', mat_word
