@@ -5,9 +5,12 @@
   scroll timings), see qa/reports/live-header. Motion: specs/interactions.md I-01..I-05.
   Colour mapping (palette tokens only): bar #194636 → --c-brand; bar edge #2b4f42 → --c-green-line; home bar
   #292a29 → --c-header-bg (home only on live; every other page is #194636); mega border rgba(0,0,0,.06) → --c-tint
-  (4%: no 6% token yet); mega image bg #f4f4f4 + drawer buttons #f5f5f5 → --c-surface;
-  drawer dividers #eee → --c-surface; #000 titles/buttons → --c-ink; #121212/#1a1a1a/#222/#333 text → --c-text;
+  (4%: no 6% token yet); mega image bg #f4f4f4 + drawer buttons #f5f5f5 → --c-surface (tablet);
+  drawer dividers #eee → --c-surface (tablet); #000 titles/buttons → --c-ink; #121212/#1a1a1a/#222/#333 text → --c-text;
   #555 → --c-muted; chat pill gradient → --c-brand-soft, dot #b5cc18 → --c-brand.
+  Phones (≤749px, 390px parity pass 21 Dec 2026): exact live values — drawer dividers --c-drawer-line (#eee), drawer
+  buttons --c-drawer-btn (#f5f5f5), drawer links --c-cart-price (#1a1a1a), card description --c-grey-555; the live
+  Dawn hamburger / 1.1px close X / 12x8 caret and the live drawer phone + chat glyphs (.adiy-header__glyph--phone).
   Live layout (Dawn header, logo middle-center):
   - Gutters 30px (10px ≤628px). Bar: flex, space-between, 20px column gap, 5px 20px padding, 2px border, radius 8,
     min-height 58px.
@@ -823,6 +826,80 @@
 @media screen and (max-width: 628px) {
   .adiy-header {
     padding: 0 10px;
+  }
+}
+
+/* ---------- Phone glyph swap: the drawer toggle and drawer buttons carry two glyphs; tablet (750–989px) keeps the
+   icon-snippet one, phones show the live a-diy.com glyph (sections/header.liquid, .adiy-header__glyph--phone) ---------- */
+.adiy-header__glyph--phone {
+  display: none;
+}
+
+/* ---------- Phones (≤749px): header + drawer parity with live a-diy.com at 390px (measured 21 Dec 2026,
+   getComputedStyle on the live custom-drawer; desktop and tablet untouched) ---------- */
+@media screen and (max-width: 749px) {
+  .adiy-header__glyph--tablet {
+    display: none;
+  }
+
+  .adiy-header__glyph--phone {
+    display: block;
+  }
+
+  /* live hamburger: Dawn icon-hamburger, 20px box, 1px filled lines 7.8px apart */
+  .adiy-header__menu-icon--open {
+    width: 20px;
+    height: 20px;
+  }
+
+  .adiy-header__menu-icon .adiy-header__glyph--phone {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+  }
+
+  /* live close X: 1.1px lines (Dawn icon-close at 20px); the 36px icon-snippet X drew 1.65px */
+  .adiy-header__menu-icon--close svg {
+    stroke-width: 0.75;
+  }
+
+  /* live drawer: dividers #eee, link text #1a1a1a */
+  .adiy-drawer__item {
+    border-bottom-color: var(--c-drawer-line);
+  }
+
+  .adiy-drawer__link {
+    color: var(--c-cart-price);
+  }
+
+  /* live chevron: 12x8 box, 10x6 grid, 1.5 stroke = a 9.6x4.8px caret with a 1.8px line (icon snippet: 24 grid,
+     so a 19.2px box draws the same caret; stroke 2.25 x 0.8 = 1.8px) */
+  .adiy-drawer__chevron,
+  .adiy-drawer__chevron svg {
+    width: 19.2px;
+    height: 19.2px;
+  }
+
+  .adiy-drawer__chevron {
+    margin: -4px -3.6px -4px 0;
+  }
+
+  .adiy-drawer__chevron svg {
+    stroke-width: 2.25;
+  }
+
+  /* live card description #555 */
+  .adiy-drawer-card__desc {
+    color: var(--c-grey-555);
+  }
+
+  /* live drawer buttons: #f5f5f5 fill, 14px icons centred on the label */
+  .adiy-drawer__btn {
+    background: var(--c-drawer-btn);
+  }
+
+  .adiy-drawer__btn-icon {
+    display: block;
   }
 }
 
