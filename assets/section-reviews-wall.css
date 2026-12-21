@@ -1,6 +1,6 @@
 /* reviews-wall + review-card + review-summary. Spec: specs/css-commerce.md §15a, interactions I-40/I-41. Palette tokens only,
    except the review-summary values copied from the live site (see .review-summary).
-   Phones (under 750px) end with the a-diy.com 390px card measurements (black card stars, tighter head, 20px card foot,
+   Phones (under 750px) end with the a-diy.com 390px card measurements (black 18px ★ text card stars, tighter head, 20px card foot,
    18px photo corners) and the wall_style_phone grey band / grey cards; nothing there reaches 750px and up. */
 .reviews-wall {
   padding-top: var(--pad-top);
@@ -229,6 +229,7 @@
 .review-card__source-img { display: block; width: auto; height: 20px; max-width: 70px; object-fit: contain; }
 .review-card__source-text { font-size: 12px; color: var(--c-muted); }
 .review-card__stars { margin-bottom: 6px; }
+.review-card__stars-text { display: none; }
 
 .review-card__title {
   margin: 0 0 4px;
@@ -340,12 +341,29 @@
   .review-card__head { margin-bottom: 0; }
   .review-card__source-text { line-height: 20px; }
   .review-card__stars {
-    --stars-on: var(--c-ink);
+    position: relative;
     display: flex;
     box-sizing: border-box;
     height: 32.4px;
     margin-bottom: 0;
-    padding-top: 4.5px;
+  }
+  /* R2: the live ★★★★★ text row (Outfit 18 / 32.4px, 1px tracking, black); the drawn row stays for its accessible name */
+  .review-card__stars .stars {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .review-card__stars-text {
+    display: block;
+    font-size: 18px;
+    line-height: 32.4px;
+    letter-spacing: 1px;
+    font-weight: 400;
+    color: var(--c-ink);
   }
   .review-card--text .review-card__inner:last-child { padding-bottom: 20px; }
   .review-card__photo { border-radius: 18px; }
