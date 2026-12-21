@@ -107,6 +107,9 @@
   background: var(--scheme-card-bg);
 }
 
+/* a-diy.com: darker grey #e5e5e5 card (card_color "grey"); "scheme" keeps the scheme's card surface. */
+.consult-form--card-grey .consult-form__card { background: var(--c-line); }
+
 .consult-form__form-heading {
   margin: 28px 0 24px;
   font-size: 28px;
@@ -139,43 +142,53 @@
 .consult-form--themed .consult-form__embed div {
   font-family: inherit !important;
 }
+/* a-diy.com form (measured 21 Dec 2026): fields #f6f4f2 with a 1px border in the same colour (reads borderless),
+   50px pill, black text; Klaviyo's own #767676 placeholder is kept. Live shows no focus style; the theme keeps one
+   (brand-green border) so keyboard focus stays visible. */
 .consult-form--themed .consult-form__embed input,
 .consult-form--themed .consult-form__embed textarea {
-  background: var(--c-white) !important;
-  border-color: var(--c-line) !important;
-  color: var(--c-text) !important;
+  background: var(--c-linen) !important;
+  border: 1px solid var(--c-linen) !important;
+  color: var(--c-ink) !important;
 }
 .consult-form--themed .consult-form__embed input:focus,
 .consult-form--themed .consult-form__embed textarea:focus { border-color: var(--c-brand) !important; }
+/* SUBMIT: live gold #ffd773, black label, 4px corners, no letter-spacing and no hover change. */
 .consult-form--themed .consult-form__embed button[type="button"]:not([aria-label]),
 .consult-form--themed .consult-form__embed button[type="submit"] {
-  background: var(--c-brand) !important;
-  color: var(--c-white) !important;
-  border-radius: 8px !important;
-  letter-spacing: 1px !important;
+  background: var(--c-submit-gold) !important;
+  color: var(--c-ink) !important;
+  border-radius: 4px !important;
+  letter-spacing: normal !important;
 }
-.consult-form--themed .consult-form__embed button[type="button"]:not([aria-label]):hover,
-.consult-form--themed .consult-form__embed button[type="submit"]:hover { background: var(--c-ink) !important; }
+.consult-form--themed .consult-form__embed button[type="button"]:not([aria-label]):focus-visible,
+.consult-form--themed .consult-form__embed button[type="submit"]:focus-visible {
+  outline: var(--focus-ring) !important;
+  outline-offset: var(--focus-offset) !important;
+}
 .consult-form--themed .consult-form__embed a { color: var(--c-brand) !important; }
 
-/* Phone row: Klaviyo draws a grey pill behind the country button and a white field beside it.
-   Make the whole row one white pill with the same 1px border as the other fields. No overflow clipping: the country
-   list opens inside this row (absolutely positioned) and must drop below it. Klaviyo squares the row while the list
-   is open; keep it a pill. */
+/* Phone row: one soft-grey pill like the other fields. Live shows only the flag: the chevron is hidden (its space
+   kept, as on live) and there is no divider; the flag button still opens Klaviyo's country list. No overflow
+   clipping: the list opens inside this row (absolutely positioned) and must drop below it. Klaviyo squares the row
+   while the list is open; keep it a pill. */
 .consult-form--themed .consult-form__embed .klaviyo-phoneinput > div {
-  background: var(--c-white) !important;
-  border: 1px solid var(--c-line) !important;
+  background: var(--c-linen) !important;
+  border: 1px solid var(--c-linen) !important;
   border-radius: var(--r-pill) !important;
 }
 .consult-form--themed .consult-form__embed .klaviyo-phoneinput > div:focus-within { border-color: var(--c-brand) !important; }
 .consult-form--themed .consult-form__embed .klaviyo-phoneinput button[aria-haspopup="listbox"] {
   background: transparent !important;
   border: 0 !important;
-  border-right: 1px solid var(--c-line) !important;
   border-radius: var(--r-pill) 0 0 var(--r-pill) !important;
   color: var(--c-text) !important;
 }
-.consult-form--themed .consult-form__embed .klaviyo-phoneinput button[aria-haspopup="listbox"] svg { fill: currentColor; }
+.consult-form--themed .consult-form__embed .klaviyo-phoneinput button[aria-haspopup="listbox"] > svg { visibility: hidden; }
+.consult-form--themed .consult-form__embed .klaviyo-phoneinput button[aria-haspopup="listbox"]:focus-visible {
+  outline: var(--focus-ring) !important;
+  outline-offset: -2px !important;
+}
 .consult-form--themed .consult-form__embed .klaviyo-phoneinput input[type="tel"] {
   border: 0 !important;
   border-radius: 0 var(--r-pill) var(--r-pill) 0 !important;
@@ -199,14 +212,12 @@
   border-radius: 0 !important;
 }
 
-/* Radio buttons: Klaviyo's empty circle is filled and stroked in the card's own grey, so it disappears.
-   Outline it in the muted grey on white; the checked dot uses the brand green. */
+/* Radio buttons as on live: a filled 20px soft-grey circle with no visible ring; the checked dot is black. */
 .consult-form--themed .consult-form__embed .klaviyo-radiobuttons label > svg:first-of-type circle {
-  fill: var(--c-white) !important;
-  stroke: var(--c-muted) !important;
+  fill: var(--c-linen) !important;
+  stroke: var(--c-linen) !important;
 }
-.consult-form--themed .consult-form__embed .klaviyo-radiobuttons label > svg:nth-of-type(2) circle { fill: var(--c-brand) !important; }
-.consult-form--themed .consult-form__embed .klaviyo-radiobuttons input:checked + label > svg:first-of-type circle { stroke: var(--c-brand) !important; }
+.consult-form--themed .consult-form__embed .klaviyo-radiobuttons label > svg:nth-of-type(2) circle { fill: var(--c-ink) !important; }
 .consult-form--themed .consult-form__embed .klaviyo-radiobuttons input:focus-visible + label > svg:first-of-type {
   outline: var(--focus-ring);
   outline-offset: 2px;
@@ -216,6 +227,7 @@
 /* Multi-line field (adiy-consultation-form.js swaps the chosen one-line Klaviyo field for this box). */
 .consult-form__textarea {
   display: block;
+  box-sizing: border-box;
   width: 100%;
   min-height: calc(var(--consult-rows, 3) * 1.5em + 28px);
   padding: 14px 16px;
