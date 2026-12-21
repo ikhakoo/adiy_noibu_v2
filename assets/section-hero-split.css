@@ -584,6 +584,31 @@
   .hero-split--directory .hero-split__figure { min-height: 0; aspect-ratio: 16 / 10; }
 }
 
+/* Directory, proportions a-diy.com + "Scale with screen width" (fluid_scale; a-diy.com deck-directory.css .dd-hero,
+   measured 2026-12-21 at 1920 / 1600 / 1440 / 1280): full width with 5% side gutters (20-96 px) in a column of at
+   most 1728 px, H1 clamp(38, 3.55vw, 68) / 1.09, lede clamp(17, 1.1vw, 21) / 1.52 and search box at most 780 px,
+   trust row 15 px with 22 px between items. From 990 px: copy column takes what the 740 x 600 photo and the
+   clamp(32, 4.2vw, 80) gap leave (1920: 908 | 740, 1440: 496 | 740, 1280: 358 | 740). Below about 1270 px a-diy.com
+   keeps the photo at 740 and squeezes the copy to 139 px at 1024; here the copy keeps at least 350 px and the photo
+   shrinks, keeping its 740:600 shape. 1440 is unchanged; phones untouched. */
+@media screen and (min-width: 750px) {
+  .hero-split--dir-live.is-fluid {
+    --hs-h1: clamp(38px, 3.55vw, 68px);
+    --hs-h1-lh: 1.09;
+    --hs-text: clamp(17px, 1.1vw, 21px);
+    --hs-text-lh: 1.52;
+  }
+  .hero-split--dir-live.is-fluid .hero-split__frame { width: min(1728px, 100% - 2 * clamp(20px, 5vw, 96px)); max-width: none; padding: 0; }
+  .hero-split--dir-live.is-fluid :is(.hero-split__text, .hero-split__search) { max-width: 780px; }
+  .hero-split--dir-live.is-fluid .hero-split__trust { gap: 8px 22px; font-size: 15px; }
+  .hero-split--dir-live.is-fluid .hero-split__trust-item { gap: 22px; }
+}
+@media screen and (min-width: 990px) {
+  .hero-split--dir-live.is-fluid { --hs-cols: minmax(350px, 1fr) minmax(0, 740px); --hs-gap: clamp(32px, 4.2vw, 80px); }
+  .hero-split--dir-live.is-fluid .hero-split__media { align-self: center; height: auto; }
+  .hero-split--dir-live.is-fluid .hero-split__figure { height: auto; min-height: 0; aspect-ratio: 740 / 600; }
+}
+
 /* Partners, 750-989px (live .pl-hero__grid below 990px): one column, quote frame under the copy, 32px apart */
 @media screen and (min-width: 750px) and (max-width: 989px) {
   .hero-split--partners { --hs-gap: 32px; }
