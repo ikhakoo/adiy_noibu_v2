@@ -12,7 +12,8 @@
   Params:
   - price {number} variant price in cents (required)
   - opts {object} block settings (pass block.settings) with these ids: prefix, toggle_label, toggle_label_open,
-    row_1_logo, row_1_text, row_1_link … row_3_*, button_label, qualify_label, qualify_link, and for the Learn More
+    row_1_logo, row_1_text, row_1_link … row_3_*, button_label, qualify_label, qualify_link, affirm_learnmore
+    (theme | show | hide: Affirm's own "See if you qualify" link on this line), and for the Learn More
     pop-up (live klarna-modal): learn_action (popup | link), popup_title, popup_text, popup_button, popup_note,
     popup_close_aria
   - id {string} unique id (block.id)
@@ -20,9 +21,17 @@
   adiy-affirm.js is not printed here (affirm-promo script: false): sections/main-product prints it once, because a
   product renders this snippet twice (buy box and finance band) and the tag was printed twice (perf-audit-2 #3).
 {% endcomment %}
-{%- assign affirm_id = 'AffirmPromo-' | append: id -%}
+{%- liquid
+  assign affirm_id = 'AffirmPromo-' | append: id
+  assign lm_show = settings.affirm_learnmore_show
+  if opts.affirm_learnmore == 'show'
+    assign lm_show = true
+  elsif opts.affirm_learnmore == 'hide'
+    assign lm_show = false
+  endif
+-%}
 {%- capture line -%}
-  {%- render 'affirm-promo', amount: price, id: affirm_id, before: opts.prefix, script: false -%}
+  {%- render 'affirm-promo', amount: price, id: affirm_id, before: opts.prefix, script: false, learnmore: opts.affirm_learnmore -%}
 {%- endcapture -%}
 
 {%- if compact -%}
@@ -41,7 +50,7 @@
     endif
     assign popup_id = 'FinancingPopup-' | append: id
   -%}
-  <adiy-financing class="pay-opts">
+  <adiy-financing class="pay-opts{% unless lm_show %} pay-opts--no-learnmore{% endunless %}">
     <div class="pay-opts__row">
       <div class="pay-opts__line">{{ line }}</div>
       <span class="pay-opts__sep" aria-hidden="true">|</span>

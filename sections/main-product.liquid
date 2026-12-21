@@ -230,7 +230,7 @@
             -%}
             {%- if rating != blank -%}
               <a class="pdp-rating" href="{{ block.settings.link | default: '#' }}" {{ block.shopify_attributes }}>
-                {%- render 'stars', rating: rating, size: 21, boxed: block.settings.boxed_stars -%}
+                {%- render 'stars', rating: rating, size: 21, boxed: block.settings.boxed_stars, box_gap: 4, full: block.settings.full_stars -%}
                 <span class="pdp-rating__text">{{ rating_label }}</span>
                 {%- if rating_count != blank -%}<span class="pdp-rating__count">{{ count_label }}</span>{%- endif -%}
               </a>
@@ -281,7 +281,7 @@
             </div>
 
           {%- when 'promo_code' -%}
-            <div id="Promo-{{ block.id }}" data-adiy-refresh {{ block.shopify_attributes }}>
+            <div class="pdp-promo" id="Promo-{{ block.id }}" data-adiy-refresh {{ block.shopify_attributes }}>
               {%- comment -%} promo-line outputs nothing while settings.promo_enabled is off {%- endcomment -%}
               {%- render 'promo-line',
                 variant: variant,
@@ -1059,6 +1059,13 @@
           "label": "Star boxes (Trustpilot style)",
           "info": "On: five brand-green squares with a white star, as on the live site. Off: plain green stars.",
           "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "full_stars",
+          "label": "Fill all five stars",
+          "info": "On: all five stars green whatever the rating, as the live site's star image next to \"4.8 / 5 stars\". Off: the last star is filled to the rating (4.8 = 80 %). Screen readers always hear the real rating.",
+          "default": true
         }
       ]
     },
@@ -1249,6 +1256,18 @@
           "id": "prefix",
           "label": "Text before Affirm's message",
           "info": "Optional lead-in. Affirm writes the amount, logo and terms itself, so don't add rates or months here."
+        },
+        {
+          "type": "select",
+          "id": "affirm_learnmore",
+          "label": "Affirm \"See if you qualify\" link",
+          "info": "Affirm's own link after the message on this line. Hidden matches the live price block (one line, then | Show more). Theme setting = Theme settings > Cart and delivery.",
+          "default": "hide",
+          "options": [
+            { "value": "theme", "label": "Theme setting" },
+            { "value": "show", "label": "Show" },
+            { "value": "hide", "label": "Hide" }
+          ]
         },
         {
           "type": "text",
@@ -1765,6 +1784,18 @@
           "id": "prefix",
           "label": "Text before Affirm's message",
           "info": "Optional lead-in. Affirm writes the amount, logo and terms itself, so don't add rates or months here."
+        },
+        {
+          "type": "select",
+          "id": "affirm_learnmore",
+          "label": "Affirm \"See if you qualify\" link",
+          "info": "Affirm's own link after the message on this line. Show matches the live line under Add to cart. Theme setting = Theme settings > Cart and delivery.",
+          "default": "show",
+          "options": [
+            { "value": "theme", "label": "Theme setting" },
+            { "value": "show", "label": "Show" },
+            { "value": "hide", "label": "Hide" }
+          ]
         },
         {
           "type": "text",

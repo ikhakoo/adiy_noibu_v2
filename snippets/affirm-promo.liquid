@@ -17,10 +17,18 @@
     class     {string} extra class on the wrapper
     before    {string} optional text before Affirm's message (setting; plain text)
     script    {boolean} false: do not print the adiy-affirm.js tag (the caller prints it once; snippets/payment-options)
+    learnmore {string} Affirm's own "See if you qualify" link for this placement: 'show', 'hide', or blank / 'theme' =
+              Theme settings > Cart and delivery > "Show Affirm's See if you qualify link" (affirm_learnmore_show)
 {% endcomment %}
 {%- liquid
   assign affirm_amount = amount | plus: 0
   assign affirm_key = settings.affirm_public_key | strip
+  assign affirm_lm = settings.affirm_learnmore_show
+  if learnmore == 'show'
+    assign affirm_lm = true
+  elsif learnmore == 'hide'
+    assign affirm_lm = false
+  endif
 -%}
 {%- if affirm_amount > 0 and affirm_key != blank -%}
   <span class="adiy-affirm{% if class != blank %} {{ class }}{% endif %}" data-adiy-affirm-wrap>
@@ -34,7 +42,7 @@
       data-amount="{{ affirm_amount }}"
       data-affirm-type="logo"
       data-affirm-color="{{ settings.affirm_logo_color | default: 'blue' }}"
-      {% unless settings.affirm_learnmore_show %}data-learnmore-show="false"{% endunless %}
+      {% unless affirm_lm %}data-learnmore-show="false"{% endunless %}
     ></span>
   </span>
   {%- unless script == false -%}

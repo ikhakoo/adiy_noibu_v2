@@ -12,6 +12,10 @@
   - class {string} extra classes
   - boxed {boolean} Trustpilot-style row: five brand-green squares with a white star in each (the product page rating,
     as on the live site); the unrated part shows line-grey squares. Drawn inline (only one per page), not from the sprite.
+  - full {boolean} fill all five stars whatever the rating (the live product page star image); the accessible name keeps
+    the real rating
+  - box_gap {number} boxed only: space between the squares in 24ths of a square, default 2. 4 = the live product page
+    rating image (Frame_1597879831.png: 36 px squares 6 px apart, 120 px wide at 21 px high).
   - shape {string} 'summary': the live reviews-summary row (a-diy.com "verified reviews wall" header): five 48-unit
     stars 4 units apart (viewBox 260 x 48, so size 22.15 = 120 px wide). Colours come from the caller's CSS
     (--stars-on / --stars-off). Drawn inline (one per reviews wall), not from the sprite.
@@ -27,6 +31,8 @@
     assign rating_pct = rating_num | times: 20 | round: 1
     assign star_size = size | default: 16
     assign rating_label = rating_num | round: 1
+    assign box_step = box_gap | default: 2 | plus: 24
+    assign box_w = box_step | times: 4 | plus: 24
     if shape == 'summary'
       # summary row: the fill follows the star shapes (48-unit stars, 4-unit gaps in a 260-unit row), so 4.8 fills
       # four stars and 80 % of the fifth (a plain percentage of the row would hide the gap and look like 5 stars)
@@ -41,13 +47,13 @@
     class="stars{% if boxed %} stars--boxed{% endif %} {{ class }}"
     role="img"
     aria-label="{{ 'adiy.stars.rated' | t: rating: rating_label }}"
-    style="--stars-pct: {{ rating_pct }}%;"
+    style="--stars-pct: {% if full %}100{% else %}{{ rating_pct }}{% endif %}%;"
   >
     {%- capture star_row -%}
       {%- if boxed -%}
-        <svg class="stars__svg" width="{{ star_size | times: 128 | divided_by: 24.0 | round: 1 }}" height="{{ star_size }}" viewBox="0 0 128 24" aria-hidden="true" focusable="false">
+        <svg class="stars__svg" width="{{ star_size | times: box_w | divided_by: 24.0 | round: 1 }}" height="{{ star_size }}" viewBox="0 0 {{ box_w }} 24" aria-hidden="true" focusable="false">
           {%- for i in (0..4) -%}
-            <rect class="stars__box" x="{{ i | times: 26 }}" width="24" height="24"/><path class="stars__glyph" transform="translate({{ i | times: 26 }} 0)" d="M12 4.5l2.3 4.8 5.2.6-3.9 3.6 1 5.2L12 16.1l-4.6 2.6 1-5.2-3.9-3.6 5.2-.6z"/>
+            <rect class="stars__box" x="{{ i | times: box_step }}" width="24" height="24"/><path class="stars__glyph" transform="translate({{ i | times: box_step }} 0)" d="M12 4.5l2.3 4.8 5.2.6-3.9 3.6 1 5.2L12 16.1l-4.6 2.6 1-5.2-3.9-3.6 5.2-.6z"/>
           {%- endfor -%}
         </svg>
       {%- elsif shape == 'summary' -%}

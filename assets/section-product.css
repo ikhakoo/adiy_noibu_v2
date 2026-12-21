@@ -316,7 +316,7 @@
   font-size: 16px;
   line-height: 28.8px;
   letter-spacing: 0.6px;
-  color: var(--c-text);
+  color: var(--c-ink); /* live .review-text-wrapper #000 */
   text-decoration: none;
   --stars-on: var(--c-star-pdp); /* live a-diy.com PDP rating stars #00ad6f (product.md row 37) */
 }
@@ -326,16 +326,21 @@
   white-space: nowrap;
 }
 
+/* live .review-text-wrapper: 12px after the stars, 8px between "4.8 / 5 stars" and "1,876 reviews" */
+.pdp-rating__text + .pdp-rating__count {
+  margin-left: -4px;
+}
+
 .pdp-eyebrow {
   display: inline-block;
   margin: 15px 0 0;
   padding: 0 10px;
   border-radius: 5px;
-  background: var(--c-brand-soft);
+  background: var(--c-badge-light); /* live .title-top-text rgb(238,238,235) */
   font-size: 18px;
   line-height: 32.4px;
   letter-spacing: 0.6px;
-  color: var(--c-text);
+  color: var(--c-ink);
 }
 
 .pdp-title {
@@ -398,6 +403,17 @@
 }
 
 /* ---------- Promo line (snippet promo-line) ---------- */
+/* live .discount-promo-block: 8px above and below (the price row's 5px collapses into it), 18/32.4 line box */
+.pdp-promo {
+  margin: 8px 0;
+  font-size: 18px;
+  line-height: 32.4px;
+}
+
+.pdp-promo:empty {
+  display: none;
+}
+
 .promo-line {
   display: inline-flex;
   flex-wrap: wrap;
@@ -409,12 +425,13 @@
   font-size: 15px;
   line-height: 27px;
   letter-spacing: 0.6px;
-  color: var(--c-text);
+  color: var(--c-ink); /* live .promo-prefix / .promo-middle #000 */
 }
 
 .promo-line__price {
   font-size: 25px;
-  line-height: 1.25;
+  line-height: normal; /* live .discounted-price: 32px line, no letter spacing */
+  letter-spacing: normal;
   color: var(--pdp-sale);
 }
 
@@ -430,7 +447,7 @@
   line-height: 27px;
   font-weight: 600;
   letter-spacing: 0.5px;
-  color: var(--c-text);
+  color: var(--c-grey-2c); /* live .code-text */
 }
 
 .promo-line__copy {
@@ -439,7 +456,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--c-text);
+  color: var(--c-grey-2c);
   cursor: pointer;
 }
 
@@ -474,6 +491,16 @@
   gap: 12px;
   font-size: 12px; /* c120: 12/21.6 row; the toggle is line-height normal (15px) */
   line-height: 21.6px;
+  color: var(--c-grey-333); /* live .financing-header #333 */
+}
+
+/* live .financing-widget-block: the closed lender box keeps its 1px top and bottom border (2px) under the row */
+adiy-financing.pay-opts {
+  display: block;
+}
+
+adiy-financing.pay-opts:has(> .pay-opts__box[hidden]) {
+  padding-bottom: 2px;
 }
 
 .pay-opts__line,
@@ -482,7 +509,7 @@
   font-size: 14px;
   line-height: 25.2px;
   letter-spacing: 0.6px;
-  color: var(--c-text);
+  color: var(--c-grey-333); /* live price-block Affirm line #333 */
 }
 
 .pay-opts--compact {
@@ -506,7 +533,7 @@
 
 .pay-opts__sep {
   font-size: 12px;
-  color: var(--c-muted);
+  color: var(--c-grey-ad); /* live .financing-divider */
 }
 
 .pay-opts__toggle {
@@ -519,7 +546,8 @@
   font: inherit;
   font-size: 12px;
   line-height: normal;
-  color: var(--c-text);
+  letter-spacing: normal; /* live .financing-toggle-btn */
+  color: var(--c-grey-222);
   cursor: pointer;
 }
 
@@ -629,7 +657,7 @@
   height: 1px;
   margin: 15px 0;
   border: 0;
-  background: var(--c-line);
+  background: var(--c-hairline); /* live Dawn hr rgba(18,18,18,.2) */
 }
 
 .pdp-step {
@@ -1897,6 +1925,11 @@ legend.pdp-step__head {
     line-height: 19.8px;
   }
 
+  .pdp-promo {
+    font-size: 16px; /* live .discount-promo-block under 750px: 16/28.8 line box (32.8px row) */
+    line-height: 28.8px;
+  }
+
   .pay-opts .adiy-affirm {
     min-height: 19.8px;
   }
@@ -1918,6 +1951,11 @@ legend.pdp-step__head {
   /* next to the "Show more" toggle Affirm's sentence wraps to two lines on phones: reserve both */
   .pay-opts__line .adiy-affirm {
     min-height: 39.6px;
+  }
+
+  /* without Affirm's "See if you qualify" link the sentence fits on one line at 390 (live price block) */
+  .pay-opts--no-learnmore .pay-opts__line .adiy-affirm {
+    min-height: 19.8px;
   }
 
   .pay-opts__toggle {
