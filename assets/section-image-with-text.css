@@ -129,6 +129,48 @@
 
 .iwt__poster:hover .iwt__play { transform: translate(-50%, -50%) scale(1.06); }
 
+/* Shopify video, click to play (media_type video_click; live state page .ss-video / .ss-eng): bottom gradient, centred
+   white disc 64-88px with a dark triangle, focus ring on the disc; the video (controls, sound) covers the poster after
+   the click. */
+.iwt__click { background: var(--c-ink); }
+.iwt__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 35%, var(--c-text-80));
+  pointer-events: none;
+}
+.iwt__play-disc {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(64px, 4.5vw, 88px);
+  height: clamp(64px, 4.5vw, 88px);
+  border-radius: 50%;
+  background: var(--c-white-92);
+  transform: translate(-50%, -50%);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.iwt__play-disc::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 54%;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 14px 0 14px 24px;
+  border-color: transparent transparent transparent var(--c-text);
+  transform: translate(-50%, -50%);
+}
+.iwt__click .iwt__poster:hover .iwt__play-disc { background: var(--c-white); transform: translate(-50%, -50%) scale(1.05); }
+.iwt__click .iwt__poster:focus-visible { outline: none; box-shadow: none; }
+.iwt__click .iwt__poster:focus-visible .iwt__play-disc { outline: 2px solid var(--c-brand); outline-offset: 3px; }
+.iwt__player { object-fit: cover; background: var(--c-ink); }
+@media (prefers-reduced-motion: reduce) {
+  .iwt__play-disc { transition: none; }
+  .iwt__click .iwt__poster:hover .iwt__play-disc { transform: translate(-50%, -50%); }
+}
+
 .iwt__content {
   display: flex;
   flex-direction: column;
