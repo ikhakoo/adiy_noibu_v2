@@ -2,7 +2,9 @@
   header (DAWN-A, rewritten in place; library #2).
   Green rounded bar: left menu (Shop + Why A-DIY), logo (centre), right menu (Reviews, Design Consultation), Cart.
   Shop opens the mega panel (blocks `mega_card`, snippet mega-card). Phone: Dawn <header-drawer> restyled as the
-  white drawer (MMenu / MMenu2) with the Shop cards inline and a phone + chat row. Floating chat button (icon only on phones, "Chat with us" text on desktop).
+  white drawer (MMenu / MMenu2) with the Shop cards inline and a phone + chat row. The toggle and the drawer buttons
+  carry two glyphs each: .adiy-header__glyph--tablet (icon snippet, 750–989px) and .adiy-header__glyph--phone (the live
+  a-diy.com glyphs, ≤749px), so phones match live while tablet stays as it was. Floating chat button (icon only on phones, "Chat with us" text on desktop).
   Menus: menu_left is a menu picker (link_list); menu_right and menu_mobile are TEXT settings holding a menu handle
   (a-diy-header-right, a-diy-header-mobile), because Shopify allows one link_list setting per section. The handles must
   exist in Online Store > Navigation; empty menu_right splits the left menu, empty menu_mobile = left + right menus.
@@ -71,7 +73,11 @@
           aria-expanded="false"
         >
           <span class="adiy-header__menu-icon adiy-header__menu-icon--open" aria-hidden="true">
-            {%- render 'icon', name: 'menu', size: 24 -%}
+            {%- render 'icon', name: 'menu', size: 24, class: 'adiy-header__glyph--tablet' -%}
+            {%- comment -%} Phones (≤749px): the live drawer toggle glyph (Dawn hamburger, 1px lines) {%- endcomment -%}
+            <svg class="adiy-header__glyph--phone" width="20" height="20" viewBox="0 0 18 16" fill="none" focusable="false">
+              <path fill="currentColor" d="M1 .5a.5.5 0 1 0 0 1h15.71a.5.5 0 0 0 0-1zM.5 8a.5.5 0 0 1 .5-.5h15.71a.5.5 0 0 1 0 1H1A.5.5 0 0 1 .5 8m0 7a.5.5 0 0 1 .5-.5h15.71a.5.5 0 0 1 0 1H1a.5.5 0 0 1-.5-.5"/>
+            </svg>
           </span>
           <span class="adiy-header__menu-icon adiy-header__menu-icon--close" aria-hidden="true">
             {%- render 'icon', name: 'close', size: 36 -%}
@@ -164,16 +170,26 @@
                     class="adiy-drawer__btn"
                     href="tel:{{ drawer_phone_tel | default: drawer_phone_display | remove: ' ' | remove: '(' | remove: ')' | remove: '-' }}"
                   >
-                    <span aria-hidden="true">{%- render 'icon', name: 'phone', size: 14 -%}</span>
+                    <span class="adiy-drawer__btn-icon" aria-hidden="true">
+                      {%- render 'icon', name: 'phone', size: 14, class: 'adiy-header__glyph--tablet' -%}
+                      {%- comment -%} Phones (≤749px): the live drawer's handset (24 grid, 2px stroke) {%- endcomment -%}
+                      <svg class="adiy-header__glyph--phone" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                      </svg>
+                    </span>
                     {{ drawer_phone_display | escape }}
                   </a>
                 {%- endif -%}
                 {%- if section.settings.drawer_chat_label != blank -%}
                   <a class="adiy-drawer__btn" href="#chat" data-chat>
-                    <span aria-hidden="true">
-                      {%- comment -%} Speech-bubble outline, as on the live drawer and announcement bar {%- endcomment -%}
-                      <svg width="14" height="14" viewBox="0 0 20 20" fill="none" focusable="false">
+                    <span class="adiy-drawer__btn-icon" aria-hidden="true">
+                      {%- comment -%} Tablet (750–989px): the announcement bar's speech bubble {%- endcomment -%}
+                      <svg class="adiy-header__glyph--tablet" width="14" height="14" viewBox="0 0 20 20" fill="none" focusable="false">
                         <path d="M17.5 12.33V6c0-.93 0-1.4-.18-1.75a1.67 1.67 0 0 0-.73-.73c-.36-.19-.82-.19-1.76-.19H5.17c-.94 0-1.4 0-1.76.19-.31.16-.57.41-.73.73-.18.35-.18.82-.18 1.75v9.56c0 .89 0 1.33.18 1.56a.83.83 0 0 0 .65.31c.3 0 .64-.28 1.33-.83l1.27-1.02c.27-.21.41-.32.56-.4.13-.07.28-.12.42-.15.17-.03.34-.03.69-.03h7.23c.94 0 1.4 0 1.76-.18.31-.16.57-.42.73-.73.18-.36.18-.82.18-1.75Z" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                      {%- comment -%} Phones (≤749px): the live drawer's square speech bubble (24 grid, 2px stroke) {%- endcomment -%}
+                      <svg class="adiy-header__glyph--phone" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
                       </svg>
                     </span>
                     {{ section.settings.drawer_chat_label | escape }}
