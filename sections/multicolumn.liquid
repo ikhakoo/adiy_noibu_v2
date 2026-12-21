@@ -396,7 +396,7 @@
                     {%- if mc_list contains '<li' -%}
                       <div class="mc-card__list mc-card__list--{{ b.list_icon }}">{{ mc_list }}</div>
                     {%- else -%}
-                      <ul class="mc-card__list mc-card__list--{{ b.list_icon }}" role="list">
+                      <ul class="mc-card__list {% if b.list_icon == 'cross-text' %}mc-card__list--close mc-card__list--text-icon{% else %}mc-card__list--{{ b.list_icon }}{% endif %}" role="list">
                         {%- assign list_lines = mc_list | newline_to_br | split: '<br />' -%}
                         {%- for line in list_lines -%}
                           {%- assign line_text = line | strip -%}
@@ -404,6 +404,8 @@
                             <li>
                               {%- if b.list_icon == 'circle-check' -%}
                                 <svg class="mc-card__list-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-4.3-7.7"/><path d="m8.5 11.5 3 3L21 5"/></svg>
+                              {%- elsif b.list_icon == 'cross-text' -%}
+                                <span class="mc-card__list-icon" aria-hidden="true">✗</span>
                               {%- elsif b.list_icon != 'none' -%}
                                 {% render 'icon', name: b.list_icon, size: 16, class: 'mc-card__list-icon' %}
                               {%- endif -%}
@@ -1207,10 +1209,14 @@
         {
           "value": "pl",
           "label": "Partners (live app)"
+        },
+        {
+          "value": "wcc",
+          "label": "Landing (Why customers)"
         }
       ],
       "default": "default",
-      "info": "Compact: smaller headings and text (partner, landing pages). Medium: 24 px titles, 16 px text (Still deciding?). Large: 28 px titles, 18 px text (deck-type, State, Consultation). Brand titles: 26 px green titles, 17 px text, 20 px intro (Financing ways). Reviews: 14 px grey quote, 13 px bold name, 11 px eyebrow (How to build stories). Partners (live app): the a-diy.com Partners page's small app type (24 px heading, 8 px eyebrow, 12.5 / 11 px card titles), Partners page only."
+      "info": "Compact: smaller headings and text (partner, landing pages). Medium: 24 px titles, 16 px text. Large: 28 px titles, 18 px text (deck-type, State, Consultation). Brand titles: 26 px green titles (Financing). Reviews: How to build stories. Partners (live app): Partners page only. Landing (Why customers): a-diy.com Why customers sizes for Split panels, Joined and Choice cards (heading follows the screen width, text arrows)."
     },
     {
       "type": "checkbox",
@@ -1479,12 +1485,16 @@
               "label": "Check in a circle"
             },
             {
+              "value": "cross-text",
+              "label": "Cross (bold ✗ character)"
+            },
+            {
               "value": "none",
               "label": "None"
             }
           ],
           "default": "check",
-          "info": "Marker in front of each list item. Check in a circle = the 24px outline mark of a-diy.com State contractor checklists."
+          "info": "Marker in front of each list item. Check in a circle = the 24px outline mark of a-diy.com State contractor checklists. Cross (bold ✗ character) = the a-diy.com Why customers pain list: a bold 11px ✗ in the cross circle instead of the drawn cross."
         },
         {
           "type": "text",
