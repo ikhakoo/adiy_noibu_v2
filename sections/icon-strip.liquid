@@ -3,7 +3,7 @@
   CSS only). Container: plain (Home trust icons) or pill (DeckKits / which-deck band).
   Templates: index (Home, row + phone marquee), collection + collection.deck-kits (pill), collection.deck-material-hub
   (kit-promise band), page.state-seo, page.city-seo, page.deck-type (marquee), page.how-to-build-a-deck.
-  Containers: plain, pill, card. With no items: snippets/editor-note in the theme editor, nothing on the storefront.
+  Containers: plain, pill, card, logos (landing trust band, page.how-to-build-a-deck; block setting tp_stars = Trustpilot star boxes + score). With no items: snippets/editor-note in the theme editor, nothing on the storefront.
   Depends on: snippets/section-css, section-style, editor-note, section-heading, responsive-image, icon, review-tokens ([rating] / [count] in lines); assets/section-icon-strip.css.
 {% endcomment %}
 {% render 'section-css', file: 'section-icon-strip.css', section: section %}
@@ -41,7 +41,7 @@
 {%- for pass in (1..passes) -%}
 {%- capture list_html -%}
   {%- for block in items -%}
-    <li class="icon-strip__item"{% if pass == 1 %} {{ block.shopify_attributes }}{% endif %}>
+    <li class="icon-strip__item{% if s.container == 'logos' and block.settings.tp_stars %} icon-strip__item--tp{% endif %}"{% if pass == 1 %} {{ block.shopify_attributes }}{% endif %}>
       {%- if block.settings.icon != blank -%}
         {%- render 'responsive-image',
           image: block.settings.icon,
@@ -54,6 +54,11 @@
         {%- render 'icon', name: block.settings.icon_name, size: 32, class: 'icon-strip__icon icon-strip__icon--svg' -%}
       {%- elsif request.design_mode -%}
         <span class="icon-strip__icon icon-strip__icon--empty" aria-hidden="true"></span>
+      {%- endif -%}
+      {%- if s.container == 'logos' and block.settings.tp_stars -%}
+        <span class="icon-strip__tp-stars" aria-hidden="true">
+          {%- for i in (1..5) -%}<span class="icon-strip__tp-star">★</span>{%- endfor -%}
+        </span>
       {%- endif -%}
       {%- capture is_line_1 -%}{%- render 'review-tokens', text: block.settings.line_1 -%}{%- endcapture -%}
       {%- capture is_line_2 -%}{%- render 'review-tokens', text: block.settings.line_2 -%}{%- endcapture -%}
@@ -145,8 +150,8 @@
     { "type": "checkbox", "id": "marquee_tablet", "visible_if": "{{ section.settings.layout == 'row-marquee' }}", "label": "Marquee on tablets too", "info": "Runs the phone marquee up to 950px wide, like a-diy.com's Home strip; from 750 to 768px it also uses the phone padding.", "default": false },
     { "type": "checkbox", "id": "compact_small_desktop", "label": "Smaller text on small desktops", "info": "From 951 to 1100px wide: line 1 13px, line 2 11px and 20px between items (a-diy.com Home).", "default": false },
     {
-      "type": "select", "id": "container", "label": "Container", "info": "Plain (Home), a rounded pill band (Deck kits), or a brand-green card with the heading inside and the items as a 4-column grid, icon above text (By material kit-promise band; use Row layout).",
-      "options": [ { "value": "plain", "label": "Plain" }, { "value": "pill", "label": "Pill band" }, { "value": "card", "label": "Brand card" } ],
+      "type": "select", "id": "container", "label": "Container", "info": "Plain (Home), a rounded pill band (Deck kits), a brand-green card with the heading inside and the items as a 4-column grid, icon above text (By material kit-promise band; use Row layout), or the landing trust band (a-diy.com How to build: one centred row of small UPPERCASE grey labels 30px apart, wrapping on small screens, thin lines above and below; set Built-in icon to None and use Row layout).",
+      "options": [ { "value": "plain", "label": "Plain" }, { "value": "pill", "label": "Pill band" }, { "value": "card", "label": "Brand card" }, { "value": "logos", "label": "Trust band (landing)" } ],
       "default": "plain"
     },
     {
@@ -187,6 +192,7 @@
         { "type": "header", "content": "Content" },
         { "type": "text", "id": "line_1", "label": "Line 1", "info": "First text line. [rating] and [count] are replaced by Theme settings > Reviews." },
         { "type": "text", "id": "line_2", "label": "Line 2", "info": "Optional second text line. [rating] and [count] are replaced by Theme settings > Reviews." },
+        { "type": "checkbox", "id": "tp_stars", "visible_if": "{{ section.settings.container == 'logos' }}", "label": "Trustpilot stars", "info": "Trust band container only: five green Trustpilot star boxes before the lines; line 1 shows as the large score (e.g. [rating]) and line 2 as the small caption beside it.", "default": false },
         { "type": "header", "content": "Media" },
         { "type": "image_picker", "id": "icon", "label": "Icon", "info": "32×32 icon image (SVG or PNG). Decorative: the text carries the meaning." },
         { "type": "select", "id": "icon_name", "label": "Built-in icon", "info": "Built-in icon shown when no icon image is set.", "default": "none", "options": [ { "value": "none", "label": "None" }, { "value": "star", "label": "Star" }, { "value": "check", "label": "Check" }, { "value": "truck", "label": "Truck" }, { "value": "shield", "label": "Shield" }, { "value": "tool", "label": "Tool" }, { "value": "map-pin", "label": "Map pin" }, { "value": "phone", "label": "Phone" }, { "value": "mail", "label": "Mail" }, { "value": "chat", "label": "Chat" }, { "value": "lock", "label": "Lock" }, { "value": "info", "label": "Info" }, { "value": "alert", "label": "Alert" }, { "value": "calendar", "label": "Calendar" }, { "value": "ruler", "label": "Ruler" }, { "value": "file", "label": "File / PDF" }, { "value": "factory", "label": "Factory" }, { "value": "box", "label": "Box" }, { "value": "cube", "label": "Cube" }, { "value": "snowflake", "label": "Snowflake" }, { "value": "thermometer", "label": "Thermometer" }, { "value": "droplet", "label": "Droplet" }, { "value": "user", "label": "User" }, { "value": "cart", "label": "Cart" }, { "value": "search", "label": "Search" }, { "value": "arrow", "label": "Arrow" }, { "value": "chevron", "label": "Chevron" }, { "value": "plus", "label": "Plus" }, { "value": "minus", "label": "Minus" }, { "value": "play", "label": "Play" } ] }
