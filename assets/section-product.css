@@ -846,7 +846,7 @@ legend.pdp-step__head {
   height: 60px;
   margin-bottom: 8px; /* c179 */
   border-radius: 4px;
-  object-fit: cover;
+  object-fit: contain; /* live: the whole texture swatch, not a crop */
 }
 
 .pdp-color__name {
@@ -858,7 +858,7 @@ legend.pdp-step__head {
 
 .pdp-card__input:checked + .pdp-color {
   border: 2px solid var(--c-brand);
-  background: var(--c-surface);
+  background: var(--c-swatch-selected);
 }
 
 .pdp-card__input:checked + .pdp-color .pdp-color__name {
@@ -1525,10 +1525,26 @@ legend.pdp-step__head {
 .pdp-tab__body ul {
   margin: 10px 0;
   padding-left: 15px;
+  /* live lists take the body size (18/32.4 desktop, 16/28.8 phone), not the 14px paragraph size */
+  font-size: 18px;
+  line-height: 32.4px;
 }
 
 .pdp-tab__body li {
   margin-bottom: 8px;
+}
+
+/* Shopify rich text wraps each list item in a <p>: live keeps it inline beside the bullet */
+.pdp-tab__body li > p {
+  display: inline;
+  margin: 0;
+}
+
+@media screen and (max-width: 749px) {
+  .pdp-tab__body ul {
+    font-size: 16px;
+    line-height: 28.8px;
+  }
 }
 
 .pdp-tab__body a {
