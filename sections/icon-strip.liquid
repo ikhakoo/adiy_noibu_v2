@@ -5,6 +5,7 @@
   (kit-promise band), page.state-seo, page.city-seo, page.deck-type (marquee), page.how-to-build-a-deck.
   Containers: plain, pill, card, logos (landing trust band, page.how-to-build-a-deck; block setting tp_stars = Trustpilot star boxes + score). With no items: snippets/editor-note in the theme editor, nothing on the storefront.
   Depends on: snippets/section-css, section-style, editor-note, section-heading, responsive-image, icon, review-tokens ([rating] / [count] in lines); assets/section-icon-strip.css.
+  Item setting icon_name_mobile ("Icon on phones") swaps the built-in icon under 750px for an a-diy.com glyph (stroke 1.8).
 {% endcomment %}
 {% render 'section-css', file: 'section-icon-strip.css', section: section %}
 {%- render 'section-style', section: section -%}
@@ -51,7 +52,12 @@
           alt: ''
         -%}
       {%- elsif block.settings.icon_name != blank and block.settings.icon_name != 'none' -%}
-        {%- render 'icon', name: block.settings.icon_name, size: 32, class: 'icon-strip__icon icon-strip__icon--svg' -%}
+        {%- if block.settings.icon_name_mobile != blank and block.settings.icon_name_mobile != 'same' -%}
+          {%- render 'icon', name: block.settings.icon_name, size: 32, class: 'icon-strip__icon icon-strip__icon--svg small-hide' -%}
+          {%- render 'icon', name: block.settings.icon_name_mobile, size: 32, stroke: 1.8, class: 'icon-strip__icon icon-strip__icon--svg medium-hide large-up-hide' -%}
+        {%- else -%}
+          {%- render 'icon', name: block.settings.icon_name, size: 32, class: 'icon-strip__icon icon-strip__icon--svg' -%}
+        {%- endif -%}
       {%- elsif request.design_mode -%}
         <span class="icon-strip__icon icon-strip__icon--empty" aria-hidden="true"></span>
       {%- endif -%}
@@ -195,7 +201,8 @@
         { "type": "checkbox", "id": "tp_stars", "visible_if": "{{ section.settings.container == 'logos' }}", "label": "Trustpilot stars", "info": "Trust band container only: five green Trustpilot star boxes before the lines; line 1 shows as the large score (e.g. [rating]) and line 2 as the small caption beside it.", "default": false },
         { "type": "header", "content": "Media" },
         { "type": "image_picker", "id": "icon", "label": "Icon", "info": "32×32 icon image (SVG or PNG). Decorative: the text carries the meaning." },
-        { "type": "select", "id": "icon_name", "label": "Built-in icon", "info": "Built-in icon shown when no icon image is set.", "default": "none", "options": [ { "value": "none", "label": "None" }, { "value": "star", "label": "Star" }, { "value": "check", "label": "Check" }, { "value": "truck", "label": "Truck" }, { "value": "shield", "label": "Shield" }, { "value": "tool", "label": "Tool" }, { "value": "map-pin", "label": "Map pin" }, { "value": "phone", "label": "Phone" }, { "value": "mail", "label": "Mail" }, { "value": "chat", "label": "Chat" }, { "value": "lock", "label": "Lock" }, { "value": "info", "label": "Info" }, { "value": "alert", "label": "Alert" }, { "value": "calendar", "label": "Calendar" }, { "value": "ruler", "label": "Ruler" }, { "value": "file", "label": "File / PDF" }, { "value": "factory", "label": "Factory" }, { "value": "box", "label": "Box" }, { "value": "cube", "label": "Cube" }, { "value": "snowflake", "label": "Snowflake" }, { "value": "thermometer", "label": "Thermometer" }, { "value": "droplet", "label": "Droplet" }, { "value": "user", "label": "User" }, { "value": "cart", "label": "Cart" }, { "value": "search", "label": "Search" }, { "value": "arrow", "label": "Arrow" }, { "value": "chevron", "label": "Chevron" }, { "value": "plus", "label": "Plus" }, { "value": "minus", "label": "Minus" }, { "value": "play", "label": "Play" } ] }
+        { "type": "select", "id": "icon_name", "label": "Built-in icon", "info": "Built-in icon shown when no icon image is set.", "default": "none", "options": [ { "value": "none", "label": "None" }, { "value": "star", "label": "Star" }, { "value": "check", "label": "Check" }, { "value": "truck", "label": "Truck" }, { "value": "shield", "label": "Shield" }, { "value": "tool", "label": "Tool" }, { "value": "map-pin", "label": "Map pin" }, { "value": "phone", "label": "Phone" }, { "value": "mail", "label": "Mail" }, { "value": "chat", "label": "Chat" }, { "value": "lock", "label": "Lock" }, { "value": "info", "label": "Info" }, { "value": "alert", "label": "Alert" }, { "value": "calendar", "label": "Calendar" }, { "value": "ruler", "label": "Ruler" }, { "value": "file", "label": "File / PDF" }, { "value": "factory", "label": "Factory" }, { "value": "box", "label": "Box" }, { "value": "cube", "label": "Cube" }, { "value": "snowflake", "label": "Snowflake" }, { "value": "thermometer", "label": "Thermometer" }, { "value": "droplet", "label": "Droplet" }, { "value": "user", "label": "User" }, { "value": "cart", "label": "Cart" }, { "value": "search", "label": "Search" }, { "value": "arrow", "label": "Arrow" }, { "value": "chevron", "label": "Chevron" }, { "value": "plus", "label": "Plus" }, { "value": "minus", "label": "Minus" }, { "value": "play", "label": "Play" } ] },
+        { "type": "select", "id": "icon_name_mobile", "label": "Icon on phones", "info": "Phones only (under 750px): a different built-in icon, drawn at a-diy.com's 1.8 line weight. Same = the Built-in icon above.", "default": "same", "options": [ { "value": "same", "label": "Same as Built-in icon" }, { "value": "shield-live", "label": "Shield with tick (a-diy.com)" }, { "value": "cart-live", "label": "Trolley (a-diy.com)" }, { "value": "drill", "label": "Drill (a-diy.com)" }, { "value": "truck-live", "label": "Box truck (a-diy.com)" }, { "value": "phone-live", "label": "Phone (a-diy.com)" }, { "value": "chat-square", "label": "Square speech bubble (a-diy.com)" } ] }
       ]
     }
   ],

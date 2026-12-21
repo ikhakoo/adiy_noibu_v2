@@ -14,7 +14,12 @@
     clipboard-check | circle-check | info-circle | arrow-right | ruler-diagonal | arrows-cross | thermometer-slim | drop | sun |
     cloud-snow | snowflake-alt | weight | calendar-alt | package | truck-alt | compass-alt | quote-mark (filled) | tri-up, bars-up (filled, 52 grid: fill a 44px tile)
     a-diy.com Partners set: credit-card | truck-alt | shield-check | wallet | percent (with tag) | users | hammer-alt (track chips)
+    a-diy.com live phone set (drawn on phones next to the desktop icon, see "Icon on phones" settings): truck-live | drill |
+    shield-live | chat-square | chat-square-lines | cart-live | phone-live | arrow-live | check-live | tick-16, arrow-16 (16 grid) |
+    close-live (filled Dawn X, 18x17 grid) | volume-off-live, expand-live (filled) | ms-architecture | ms-layers |
+    ms-event-available | ms-payments | ms-truck | ms-lock (filled Material glyphs cropped like live's PNG icons)
   - size {number} px, default 20 (width and height)
+  - height {number} optional px height when it differs from size (cart drawer van 36x33, padlock 15x20)
   - stroke {number} stroke width, default 1.6 (a-diy.com State / City icons use 1.8)
   - class {string} extra classes
   - label {string} accessible name; without it the icon is decorative (aria-hidden)
@@ -23,17 +28,44 @@
 {% endcomment %}
 {%- liquid
   assign icon_size = size | default: 20
+  assign icon_height = height | default: icon_size
   assign stroke_icon = true
+  assign icon_vb = '0 0 24 24'
   case name
-    when 'star', 'play', 'facebook', 'instagram', 'tiktok', 'youtube', 'x-social', 'pinterest'
+    when 'star', 'play', 'facebook', 'instagram', 'tiktok', 'youtube', 'x-social', 'pinterest', 'volume-off-live', 'expand-live'
       assign stroke_icon = false
+    when 'tri-up', 'bars-up'
+      assign icon_vb = '0 0 52 52'
+    when 'basket', 'tick-16', 'arrow-16'
+      assign icon_vb = '0 0 16 16'
+    when 'close-live'
+      assign stroke_icon = false
+      assign icon_vb = '0 0 18 17'
+    when 'ms-architecture'
+      assign stroke_icon = false
+      assign icon_vb = '82 -857 775 775'
+    when 'ms-layers'
+      assign stroke_icon = false
+      assign icon_vb = '88 -896 799 799'
+    when 'ms-event-available'
+      assign stroke_icon = false
+      assign icon_vb = '70 -890 851 851'
+    when 'ms-payments'
+      assign stroke_icon = false
+      assign icon_vb = '-30 -990 1020 1020'
+    when 'ms-truck'
+      assign stroke_icon = false
+      assign icon_vb = '40 -960 880 800'
+    when 'ms-lock'
+      assign stroke_icon = false
+      assign icon_vb = '160 -920 640 840'
   endcase
 -%}
 <svg
   class="icon icon--{{ name }} {{ class }}"
   width="{{ icon_size }}"
-  height="{{ icon_size }}"
-  viewBox="{% if name == 'tri-up' or name == 'bars-up' %}0 0 52 52{% elsif name == 'basket' %}0 0 16 16{% else %}0 0 24 24{% endif %}"
+  height="{{ icon_height }}"
+  viewBox="{{ icon_vb }}"
   {% if stroke_icon %}fill="none" stroke="currentColor" stroke-width="{{ stroke | default: 1.6 }}" stroke-linecap="round" stroke-linejoin="round"{% else %}fill="currentColor"{% endif %}
   {% if label != blank %}role="img" aria-label="{{ label | escape }}"{% else %}aria-hidden="true" focusable="false"{% endif %}
 >
@@ -135,6 +167,29 @@
     {%- when 'quote-mark' -%}<path fill="currentColor" stroke="none" d="M3 21c3 0 7-1 7-8V5c0-1.25-.76-2.02-2-2H4c-1.25 0-2 .75-2 1.97V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .01-1 1.03V20c0 1 0 1 1 1zM15 21c3 0 7-1 7-8V5c0-1.25-.76-2.02-2-2h-4c-1.25 0-2 .75-2 1.97V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/>
   {%- when 'tri-up' -%}<path d="M26 19 35 33H17z" fill="currentColor" stroke="none"/>
     {%- when 'bars-up' -%}<g fill="currentColor" stroke="none"><rect x="16" y="30" width="4" height="8" rx="2"/><rect x="24" y="24" width="4" height="14" rx="2"/><rect x="32" y="18" width="4" height="20" rx="2"/></g>
+    {%- comment -%} a-diy.com live glyphs (phones; stroke width comes from the caller: live draws them at 1.8 or 2) {%- endcomment -%}
+    {%- when 'truck-live' -%}<rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
+    {%- when 'drill' -%}<path d="M3 6h11a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H9l-1.5 6H5l1-6H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/><path d="M16 9h6"/><path d="M18 7v4"/>
+    {%- when 'shield-live' -%}<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>
+    {%- when 'chat-square' -%}<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    {%- when 'chat-square-lines' -%}<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h8"/><path d="M8 14h5"/>
+    {%- when 'cart-live' -%}<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+    {%- when 'phone-live' -%}<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.59 2.81.72A2 2 0 0 1 22 16.92z"/>
+    {%- when 'arrow-live' -%}<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+    {%- when 'check-live' -%}<polyline points="20 6 9 17 4 12"/>
+    {%- when 'tick-16' -%}<path d="M3 8.5l3.2 3L13 4.5"/>
+    {%- when 'arrow-16' -%}<path d="M3 8h10M9 4l4 4-4 4"/>
+    {%- when 'close-live' -%}<path d="M.865 15.978a.5.5 0 0 0 .707.707l7.433-7.431 7.579 7.282a.501.501 0 0 0 .846-.37.5.5 0 0 0-.153-.351L9.712 8.546l7.417-7.416a.5.5 0 1 0-.707-.708L8.991 7.853 1.413.573a.5.5 0 1 0-.693.72l7.563 7.268z"/>
+    {%- when 'volume-off-live' -%}<path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+    {%- when 'expand-live' -%}<path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/>
+    {%- comment -%} a-diy.com picture icons (Consultation "Plan your deck", cart drawer van and padlock), redrawn from the same
+      Material Symbols glyphs; the viewBox crops each one the way the live PNG is cropped. {%- endcomment -%}
+    {%- when 'ms-architecture' -%}<path d="m269-120-9-66 127-350q11 11 24.5 18t28.5 12L317-167l-48 47Zm422 0-48-47-125-338q15-5 29-12t25-18l128 349-9 66ZM395-555q-35-35-35-85 0-42 24.5-74.5T450-756v-84h60v84q41 9 65.5 41.5T600-640q0 50-35 85t-85 35q-50 0-85-35Zm127.5-42.5Q540-615 540-640t-17.5-42.5Q505-700 480-700t-42.5 17.5Q420-665 420-640t17.5 42.5Q455-580 480-580t42.5-17.5Z"/>
+    {%- when 'ms-layers' -%}<path d="M480-130 120-410l50-37 310 241 310-241 50 37-360 280Zm0-152L120-562l360-280 360 280-360 280Zm0-301Zm0 225 262-204-262-204-262 204 262 204Z"/>
+    {%- when 'ms-event-available' -%}<path d="M433-228 295-365l42-42 96 94 184-184 42 43-226 226ZM180-80q-24 0-42-18t-18-42v-620q0-24 18-42t42-18h65v-60h65v60h340v-60h65v60h65q24 0 42 18t18 42v620q0 24-18 42t-42 18H180Zm0-60h600v-430H180v430Zm0-490h600v-130H180v130Zm0 0v-130 130Z"/>
+    {%- when 'ms-payments' -%}<path d="M540-420q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35ZM220-280q-24.75 0-42.37-17.63Q160-315.25 160-340v-400q0-24.75 17.63-42.38Q195.25-800 220-800h640q24.75 0 42.38 17.62Q920-764.75 920-740v400q0 24.75-17.62 42.37Q884.75-280 860-280H220Zm100-60h440q0-42 29-71t71-29v-200q-42 0-71-29t-29-71H320q0 42-29 71t-71 29v200q42 0 71 29t29 71Zm480 180H100q-24.75 0-42.37-17.63Q40-195.25 40-220v-460h60v460h700v60ZM220-340v-400 400Z"/>
+    {%- when 'ms-truck' -%}<path d="M140.5-195.42Q106-229.83 106-279H40v-461q0-24 18-42t42-18h579v167h105l136 181v173h-71q0 49.17-34.38 83.58Q780.24-161 731.12-161t-83.62-34.42Q613-229.83 613-279H342q0 49-34.38 83.5t-83.5 34.5q-49.12 0-83.62-34.42ZM265-238q17-17 17-41t-17-41q-17-17-41-17t-41 17q-17 17-17 41t17 41q17 17 41 17t41-17ZM100-339h22q17-27 43.04-43t58-16q31.96 0 58.46 16.5T325-339h294v-401H100v401Zm672 101q17-17 17-41t-17-41q-17-17-41-17t-41 17q-17 17-17 41t17 41q17 17 41 17t41-17Zm-93-187h186L754-573h-75v148ZM360-529Z"/>
+    {%- when 'ms-lock' -%}<path d="M220-80q-24.75 0-42.37-17.63Q160-115.25 160-140v-434q0-24.75 17.63-42.38Q195.25-634 220-634h70v-96q0-78.85 55.61-134.42Q401.21-920 480.11-920q78.89 0 134.39 55.58Q670-808.85 670-730v96h70q24.75 0 42.38 17.62Q800-598.75 800-574v434q0 24.75-17.62 42.37Q764.75-80 740-80H220Zm314.5-222.03Q557-324.06 557-355q0-30-22.67-54.5t-54.5-24.5q-31.83 0-54.33 24.5t-22.5 55q0 30.5 22.67 52.5t54.5 22q31.83 0 54.33-22.03ZM350-634h260v-96q0-54.17-37.88-92.08-37.88-37.92-92-37.92T388-822.08q-38 37.91-38 92.08v96Z"/>
     {%- when 'facebook' -%}<path d="M13.5 21v-7.5H16l.4-3H13.5V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4a21 21 0 0 0-2.3-.1c-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21z"/>
     {%- when 'instagram' -%}<path d="M12 3c-2.4 0-2.7 0-3.7.1-1 0-1.6.2-2.2.4a4.5 4.5 0 0 0-2.6 2.6c-.2.6-.4 1.2-.4 2.2C3 9.3 3 9.6 3 12s0 2.7.1 3.7c0 1 .2 1.6.4 2.2a4.5 4.5 0 0 0 2.6 2.6c.6.2 1.2.4 2.2.4 1 .1 1.3.1 3.7.1s2.7 0 3.7-.1c1 0 1.6-.2 2.2-.4a4.5 4.5 0 0 0 2.6-2.6c.2-.6.4-1.2.4-2.2.1-1 .1-1.3.1-3.7s0-2.7-.1-3.7c0-1-.2-1.6-.4-2.2a4.5 4.5 0 0 0-2.6-2.6c-.6-.2-1.2-.4-2.2-.4C14.7 3 14.4 3 12 3zm0 1.6c2.4 0 2.6 0 3.6.1.9 0 1.4.2 1.7.3.4.2.7.4 1 .7.3.3.5.6.7 1 .1.3.3.8.3 1.7.1 1 .1 1.2.1 3.6s0 2.6-.1 3.6c0 .9-.2 1.4-.3 1.7-.2.4-.4.7-.7 1-.3.3-.6.5-1 .7-.3.1-.8.3-1.7.3-1 .1-1.2.1-3.6.1s-2.6 0-3.6-.1c-.9 0-1.4-.2-1.7-.3a2.9 2.9 0 0 1-1-.7 2.9 2.9 0 0 1-.7-1c-.1-.3-.3-.8-.3-1.7-.1-1-.1-1.2-.1-3.6s0-2.6.1-3.6c0-.9.2-1.4.3-1.7.2-.4.4-.7.7-1 .3-.3.6-.5 1-.7.3-.1.8-.3 1.7-.3 1-.1 1.2-.1 3.6-.1zm0 2.8a4.6 4.6 0 1 0 0 9.2 4.6 4.6 0 0 0 0-9.2zM12 15a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm5.9-7.8a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0z"/>
     {%- when 'tiktok' -%}<path d="M16.6 3h-3.1v12.3a2.7 2.7 0 1 1-2.7-2.7c.3 0 .5 0 .8.1V9.5a5.8 5.8 0 1 0 5 5.8V9.1a7.4 7.4 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-4.3-4.4z"/>
