@@ -131,7 +131,7 @@
             endif
             assign feature_start = forloop.index
           -%}
-          <article class="pc-card pc-card--{{ bs.tone }}" {{ block.shopify_attributes }}>
+          <article class="pc-card pc-card--{{ bs.tone }}{% if bs.shade == 'warm' and style == 'overlay' %} pc-card--shade-warm{% endif %}" {{ block.shopify_attributes }}>
             {%- capture media_html -%}
             <div class="pc-card__media">
               {%- if card_image != blank -%}
@@ -396,8 +396,8 @@
     { "type": "header", "content": "Style" },
     { "type": "select", "id": "button_size", "label": "Button size", "options": [ { "value": "default", "label": "Standard, 47 px" }, { "value": "caps", "label": "Caps, 53 px" }, { "value": "caps_spaced", "label": "Caps, extra letter spacing, 51 px" }, { "value": "caps_square", "label": "Caps, square corners, 53 px" }, { "value": "caps_square_s", "label": "Caps, square corners, small, 48 px" }, { "value": "pill_l", "label": "Pill, large, 54 px" }, { "value": "pill_l_caps", "label": "Pill, large caps, 56 px" }, { "value": "pill_xl", "label": "Pill, extra large, 58 px" }, { "value": "pill_m", "label": "Pill, medium, 53 px" }, { "value": "pill_s", "label": "Pill, small, 44 px" }, { "value": "text_l", "label": "Standard, large text, 47 px" }, { "value": "text_s", "label": "Standard, small text, 47 px" }, { "value": "wide", "label": "Wide, 54 px" } ], "default": "default", "info": "Button size; colour is per button; text links and card buttons keep their size. Caps: State, City (spaced: State comparison). Square caps: material, size (small: cross-links). Pill large: Financing, RV (caps: RV steps). Pill XL / medium: Deck vs Patio. Pill small: Material hub cards. Large / small text: Why A-DIY / About. Wide: Contact." },
     {
-      "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Section colour scheme (palette tokens). Linen = a-diy.com About / Why A-DIY material choice.",
-      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" }, { "value": "linen", "label": "Linen" } ],
+      "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Section colour scheme (palette tokens). Linen = a-diy.com About / Why A-DIY material choice. Sand, standard eyebrows = the #FAF9F6 sand of a-diy.com Deck Kits by Material.",
+      "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" }, { "value": "linen", "label": "Linen" }, { "value": "sand-plain", "label": "Sand, standard eyebrows" } ],
       "default": "white"
     },
     {
@@ -468,6 +468,11 @@
           "type": "select", "id": "tone", "label": "Card background", "info": "White, surface grey with a line border, line grey, or composite grey (a-diy.com composite card, no border).",
           "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Surface grey" }, { "value": "line", "label": "Line grey" }, { "value": "composite", "label": "Composite grey" } ],
           "default": "white"
+        },
+        {
+          "type": "select", "id": "shade", "visible_if": "{{ section.settings.card_style == 'overlay' }}", "label": "Photo shade", "info": "Overlay cards: colour of the gradient over the photo behind the text. Default follows Card text colours; Warm near-black = the a-diy.com Deck Kits by Material composite panel (#20221D at 86%).",
+          "options": [ { "value": "default", "label": "Default" }, { "value": "warm", "label": "Warm near-black" } ],
+          "default": "default"
         }
       ]
     },
