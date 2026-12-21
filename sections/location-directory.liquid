@@ -9,10 +9,11 @@
   delivery_available (false = "Kit delivery not available" tile, not a link). States named in Theme settings > Cart
   and delivery > States not served (settings.states_not_served, default Alaska; same rule as snippets/state-not-served,
   applied inline here) get a "not served" tile with no link and are left out of the search index and ItemList JSON-LD.
-  City panel (from the live a-diy.com directory, not drawn in the wireframe): a state with city guides keeps its
-  name link to the state page, and its pill is a button that opens a panel under the region grid listing every city
-  guide (photo, name, link) plus a link to the state guide (settings "City panel"; panels start hidden, so the
-  closed layout is unchanged). Every city page is therefore linked from the directory, as on the live site.
+  City panel (from the live a-diy.com directory, not drawn in the wireframe): as on a-diy.com, the whole tile of a
+  state with city guides (name link href="#dd-panel-<handle>", role button, aria-expanded) opens a panel under the
+  region grid listing every city guide (photo, name, link) plus a link to the state guide, and turns green while open;
+  #dd-panel-<handle> in the URL opens it on load (settings "City panel"; panels start hidden, so the closed layout is
+  unchanged). States without city guides still link to their state page. Every city page is therefore linked from the directory, as on the live site.
   Dependencies: section-css, section-style, icon (arrow), assets/section-location-directory.css, assets/location-directory.js.
 {%- endcomment -%}
 {% render 'section-css', file: 'section-location-directory.css', section: section %}
@@ -227,10 +228,10 @@
                 <span class="ld-tile__badge" aria-hidden="true">{{ ld_abbr | escape }}</span>
                 {%- if ld_kind == 'cities' and section.settings.show_city_panels -%}
                   {%- assign ld_pill_open = section.settings.pill_open_label | replace: '[count]', ld_city_count -%}
-                  <button type="button" class="ld-tile__pill ld-tile__open" data-ld-open="{{ ld_handle }}" aria-expanded="false" aria-controls="ld-panel-{{ ld_handle }}">
+                  <span class="ld-tile__pill" id="ld-pill-{{ ld_handle }}">
                     <span class="ld-tile__pill-closed">{{ ld_pill | escape }}</span>
                     <span class="ld-tile__pill-open">{{ ld_pill_open | escape }}</span>
-                  </button>
+                  </span>
                 {%- elsif ld_kind == 'cities' -%}
                   <span class="ld-tile__pill">{{ ld_pill | escape }}</span>
                 {%- else -%}
@@ -238,7 +239,11 @@
                 {%- endif -%}
               </span>
               <{{ ld_tile_tag }} class="ld-tile__name">
-                <a class="ld-tile__link" href="{{ ld_url }}">{{ ld_name | escape }}</a>
+                {%- if ld_kind == 'cities' and section.settings.show_city_panels -%}
+                  <a class="ld-tile__link" href="#dd-panel-{{ ld_handle }}" role="button" data-ld-open="{{ ld_handle }}" aria-expanded="false" aria-controls="dd-panel-{{ ld_handle }}" aria-describedby="ld-pill-{{ ld_handle }}">{{ ld_name | escape }}</a>
+                {%- else -%}
+                  <a class="ld-tile__link" href="{{ ld_url }}">{{ ld_name | escape }}</a>
+                {%- endif -%}
               </{{ ld_tile_tag }}>
               {%- if ld_kind == 'cities' -%}
                 <span class="ld-tile__sub ld-tile__sub--cities">{{ ld_sub | escape }}</span>
