@@ -165,16 +165,42 @@
     </div>
 
     {%- if layout == 'cards-row' and ss.video_poster != blank -%}
-      <a class="steps__video" href="{{ ss.video_url | default: '#' }}" {% if ss.video_url != blank %}target="_blank" rel="noopener"{% endif %}>
-        {% render 'responsive-image', image: ss.video_poster, widths: '680,1020,1360,2040', sizes: '(min-width: 1440px) 1360px, calc(100vw - 32px)', class: 'steps__video-img' %}
-        <span class="steps__play">{% render 'icon', name: 'play', size: 28 %}<span class="visually-hidden">{{ ss.video_label | escape }}</span></span>
-        {%- if ss.video_kicker != blank or ss.video_title != blank -%}
+      {%- comment -%}
+        Video card: with a video link it plays on the page, Dawn <deferred-media> (assets/global.js) as in
+        sections/image-with-text (video_url): the poster is a button, a click swaps in the YouTube / Vimeo player and
+        nothing loads before the click. Without a link the poster shows on its own.
+      {%- endcomment -%}
+      {%- if ss.video_url != blank -%}
+        <deferred-media class="steps__video steps__video--deferred deferred-media" data-media-id="{{ ss.video_url.id }}">
+          <button id="Deferred-Poster-Modal-{{ section.id }}" class="steps__video-poster deferred-media__poster" type="button" aria-label="{{ ss.video_label | default: 'Play video' | escape }}">
+            {% render 'responsive-image', image: ss.video_poster, widths: '680,1020,1360,2040', sizes: '(min-width: 1440px) 1360px, calc(100vw - 32px)', class: 'steps__video-img' %}
+            <span class="steps__play" aria-hidden="true">{% render 'icon', name: 'play', size: 28 %}</span>
+            {%- if ss.video_kicker != blank or ss.video_title != blank -%}
+              <span class="steps__video-caption" aria-hidden="true">
+                {%- if ss.video_kicker != blank -%}<span class="steps__video-kicker">{{ ss.video_kicker | escape }}</span>{%- endif -%}
+                {%- if ss.video_title != blank -%}<span class="steps__video-title">{{ ss.video_title | escape }}</span>{%- endif -%}
+              </span>
+            {%- endif -%}
+          </button>
+          <template>
+            {%- if ss.video_url.type == 'youtube' -%}
+              <iframe src="https://www.youtube.com/embed/{{ ss.video_url.id }}?autoplay=1&rel=0" class="steps__video-iframe" allow="autoplay; encrypted-media" allowfullscreen title="{{ ss.video_label | default: 'Play video' | escape }}"></iframe>
+            {%- else -%}
+              <iframe src="https://player.vimeo.com/video/{{ ss.video_url.id }}?autoplay=1" class="steps__video-iframe" allow="autoplay; encrypted-media" allowfullscreen title="{{ ss.video_label | default: 'Play video' | escape }}"></iframe>
+            {%- endif -%}
+          </template>
+        </deferred-media>
+      {%- else -%}
+        <div class="steps__video">
+          {% render 'responsive-image', image: ss.video_poster, widths: '680,1020,1360,2040', sizes: '(min-width: 1440px) 1360px, calc(100vw - 32px)', class: 'steps__video-img' %}
+          {%- if ss.video_kicker != blank or ss.video_title != blank -%}
           <span class="steps__video-caption" aria-hidden="true">
             {%- if ss.video_kicker != blank -%}<span class="steps__video-kicker">{{ ss.video_kicker | escape }}</span>{%- endif -%}
             {%- if ss.video_title != blank -%}<span class="steps__video-title">{{ ss.video_title | escape }}</span>{%- endif -%}
           </span>
         {%- endif -%}
-      </a>
+        </div>
+      {%- endif -%}
     {%- endif -%}
 
     {%- if ss.button_label != blank -%}
@@ -214,7 +240,7 @@
     { "type": "image_picker", "id": "image", "visible_if": "{{ section.settings.layout == 'image-list' or section.settings.layout == 'image-split' }}", "label": "Image", "info": "Image list (square, left) and Text and image (632 × 613, right) layouts." },
     { "type": "text", "id": "image_alt", "visible_if": "{{ section.settings.layout == 'image-list' or section.settings.layout == 'image-split' }}", "label": "Image alt text (fallback)", "info": "Used when the image file has no alt text" },
     { "type": "image_picker", "id": "video_poster", "visible_if": "{{ section.settings.layout == 'cards-row' }}", "label": "Video poster", "info": "Cards row layout: optional wide video poster under the cards." },
-    { "type": "video_url", "id": "video_url", "visible_if": "{{ section.settings.layout == 'cards-row' }}", "label": "Video link", "accept": ["youtube", "vimeo"], "info": "YouTube or Vimeo link; opens in a new tab." },
+    { "type": "video_url", "id": "video_url", "visible_if": "{{ section.settings.layout == 'cards-row' }}", "label": "Video link", "accept": ["youtube", "vimeo"], "info": "YouTube or Vimeo link; plays on the page when the poster is clicked. Blank = poster only, no play button." },
     { "type": "text", "id": "video_label", "visible_if": "{{ section.settings.layout == 'cards-row' }}", "label": "Video button label", "info": "Screen-reader label of the play button.", "default": "Play video" },
     { "type": "text", "id": "video_kicker", "visible_if": "{{ section.settings.layout == 'cards-row' }}", "label": "Video caption kicker", "info": "Cards row layout: small uppercase line on the video poster (e.g. WATCH). Blank hides it." },
     { "type": "text", "id": "video_title", "visible_if": "{{ section.settings.layout == 'cards-row' }}", "label": "Video caption title", "info": "Cards row layout: title on the bottom-left of the video poster. Blank hides it." },
