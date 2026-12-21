@@ -6,6 +6,7 @@
   default) when one bar with one wording should sit above every landing page.
   Review numbers: the rating and count texts keep the wireframe wording with [rating] / [count] in place of the
   number (snippet review-tokens, Theme settings > Reviews), so the bar never disagrees with the rest of the site.
+  Setting live_type scales the whole page's headings fluidly (CSS in section-landing.css, body:has(.adiy-ltop--live-type)).
   Older copy with the number typed in still works through "Typed rating" / "Typed count" (decision 8.5).
   Used by: templates/page.how-to-build-a-deck.json, page.why-customers-choose-adiy.json (layout theme.landing).
   Dependencies: assets/section-landing.css; snippets section-css, section-style, responsive-image, review-tokens.
@@ -28,7 +29,7 @@
 {%- capture rating_line -%}{%- render 'review-tokens', text: rating_line -%}{%- endcapture -%}
 {%- capture count_line -%}{%- render 'review-tokens', text: count_line -%}{%- endcapture -%}
 
-<div class="adiy-ltop {% if s.color_scheme == 'landing-paths' %}scheme-landing-dark adiy-ltop--paths{% else %}scheme-{{ s.color_scheme | default: 'ink' }}{% endif %}{% if s.hide_message_mobile %} adiy-ltop--compact{% endif %}{% if s.live_row_gap %} adiy-ltop--row-gap{% endif %}">
+<div class="adiy-ltop {% if s.color_scheme == 'landing-paths' %}scheme-landing-dark adiy-ltop--paths{% else %}scheme-{{ s.color_scheme | default: 'ink' }}{% endif %}{% if s.hide_message_mobile %} adiy-ltop--compact{% endif %}{% if s.live_row_gap %} adiy-ltop--row-gap{% endif %}{% if s.live_type %} adiy-ltop--live-type{% endif %}">
   <ul class="adiy-ltop__row" role="list">
     {%- if rating_line != blank -%}
       <li class="adiy-ltop__item">
@@ -128,6 +129,13 @@
       "id": "live_row_gap",
       "label": "Wide gap between wrapped lines",
       "info": "When the bar wraps (phones), keeps 18px between its lines like a-diy.com How to build, instead of 4px.",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "live_type",
+      "label": "Fluid headings on this page",
+      "info": "From 750px up, the page's hero title and text, section headings, image-with-text headings and leads, the consultation band line and the two card-row titles (sections with ids paths / two_paths) shrink with the screen width between their desktop and phone sizes, like a-diy.com How to build (e.g. section headings 42px at 1235px+, 35px at 1024px). Applies to the whole page this bar is on.",
       "default": false
     },
     {

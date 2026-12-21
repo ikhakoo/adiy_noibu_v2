@@ -86,7 +86,7 @@
     assign colour_classes = colour_classes | append: ' steps--l-' | append: ss.label_color
   endif
 -%}
-<div class="steps steps--{{ layout }} steps--{{ ss.align | default: 'center' }} steps--{{ ss.type_scale | default: 'default' }}{% if ss.boxed %} steps--boxed{% endif %} scheme-{{ ss.color_scheme }}{{ colour_classes }}{% if section.settings.fluid_scale %} is-fluid{% endif %}{% if ss.heading_align_mobile == 'left' or ss.heading_align_mobile == 'center' %} steps--h-m-{{ ss.heading_align_mobile }}{% endif %}" style="--steps-cols: {{ ss.columns }}" {% if ss.anchor_id != blank %}id="{{ ss.anchor_id | handle }}"{% endif %}>
+<div class="steps steps--{{ layout }} steps--{{ ss.align | default: 'center' }} steps--{{ ss.type_scale | default: 'default' }}{% if ss.boxed %} steps--boxed{% endif %} scheme-{{ ss.color_scheme }}{{ colour_classes }}{% if section.settings.fluid_scale %} is-fluid{% endif %}{% if ss.live_breakpoints and ss.type_scale == 'landing' %} steps--bp-live{% endif %}{% if ss.heading_align_mobile == 'left' or ss.heading_align_mobile == 'center' %} steps--h-m-{{ ss.heading_align_mobile }}{% endif %}" style="--steps-cols: {{ ss.columns }}" {% if ss.anchor_id != blank %}id="{{ ss.anchor_id | handle }}"{% endif %}>
   <div class="steps__inner">
     {%- capture eyebrow -%}{%- render 'deck-tokens', text: ss.eyebrow, ds: ds, dm: dm -%}{%- endcapture -%}
     {%- capture heading -%}{%- render 'deck-tokens', text: ss.heading, ds: ds, dm: dm -%}{%- endcapture -%}
@@ -228,6 +228,7 @@
     { "type": "checkbox", "id": "boxed", "label": "Boxed", "info": "Puts the section content in a rounded card.", "default": false },
     { "type": "select", "id": "type_scale", "label": "Type scale", "info": "Compact uses smaller headings. Large: 52 px heading with left-aligned 21 px step cards (Financing). Landing line: numbered discs on one line without cards, 42 px heading (How to build a deck, Why customers choose A-DIY). Partners (live app): the a-diy.com Partners page's small app type (24 px heading, 12.5 px column titles, 9.5 px step text), Partners page only.", "default": "default",
       "options": [ { "value": "default", "label": "Default" }, { "value": "compact", "label": "Compact" }, { "value": "large", "label": "Large" }, { "value": "landing", "label": "Landing line" }, { "value": "pl", "label": "Partners (live app)" } ] },
+    { "type": "checkbox", "id": "live_breakpoints", "visible_if": "{{ section.settings.type_scale == 'landing' }}", "label": "Five across down to 1001px", "info": "Landing line only, as a-diy.com How to build: all steps stay in one row with the line down to 1001px wide, then two columns without the line to 781px (one column below). Off: three columns from 750 to 1099px.", "default": false },
     { "type": "range", "id": "columns", "visible_if": "{{ section.settings.layout == 'timeline' or section.settings.layout == 'cards-row' }}", "label": "Columns (desktop)", "info": "Timeline and cards layouts.", "min": 2, "max": 6, "step": 1, "default": 4 },
     { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 112 },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "info": "Desktop px.", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 112 },
