@@ -115,10 +115,12 @@
         const url = new URL(this.dataset.endpoint, window.location.href);
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 15000);
-        const init = { headers: { Accept: 'application/json' }, cache: 'no-store', credentials: 'omit', signal: ctrl.signal };
+        // A GET carries no custom headers, so it is the same simple request the live page sends (no CORS preflight).
+        // The worker decides which page origins may read the answer: see docs/LAUNCH.md §6.
+        const init = { cache: 'no-store', credentials: 'omit', signal: ctrl.signal };
         if (this.dataset.method === 'post') {
           init.method = 'POST';
-          init.headers['Content-Type'] = 'application/json';
+          init.headers = { Accept: 'application/json', 'Content-Type': 'application/json' };
           init.body = JSON.stringify({ order });
         } else {
           url.searchParams.set('order', order);

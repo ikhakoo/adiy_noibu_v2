@@ -20,6 +20,7 @@ Every item below must be ticked for launch. Details are in the numbered sections
 - [ ] **Test orders** (§7): standard, Pay in 4, split, and a **$250 reserve paid with Shop Pay** whose order shows the **Estimated Delivery Month** property.
 - [ ] **Affirm duplicate line check** (§7): one Affirm "as low as" line per page, and none added in the cart drawer.
 - [ ] **Order tracker** (§6): the tracking service must return **shipping status only**, never name, email, phone or address.
+- [ ] **Order tracker origins** (§6): the worker at adiy-order-tracker.a-diy.workers.dev must send `Access-Control-Allow-Origin` for the page origins that call it. Echo the request's `Origin` only when it is in an exact list: `https://a-diy.com`, `https://www.a-diy.com`, and the theme preview hosts you use (`https://<id>.shopifypreview.com`, matched exactly or by the pattern `^https://[a-z0-9]+-45696385046\.shopifypreview\.com$`). Add `Vary: Origin`. Never send `*`. Without this the draft preview shows "Failed to fetch order details. Please try again." while a-diy.com works.
 - [ ] **Store data changed during the build** is listed with its undo steps in [`CONTENT-CHECKLIST.md`](CONTENT-CHECKLIST.md), "Store content already written". Read it before launch so nobody is surprised (for example the reserve Deck Prices, now equal to the regular kit prices).
 
 ## 1. Before the theme upload
