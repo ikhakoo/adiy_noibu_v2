@@ -11,6 +11,7 @@
   - content_style mission: About mission card (roomy card, stacked icon list).
   - icon items: optional icon_name_mobile ("Icon on phones") swaps the built-in icon under 750px (About: live heroicons, body colour);
     the button_arrow arrow is a-diy.com's 2px line arrow (arrow-live) under 750px.
+  - video link: play_icon_mobile ("Play icon on phones") = play-live draws the RV page's sharp triangle under 750px.
   - media_width 47 + head_above: State diagrams (636 / 684 columns, 40 gap, centred).
   - panels: two equal panels (RV steps): media above heading / text / button, and the inset box (with its own photo) beside it.
   - feature: edge-to-edge halves (media width Two fifths = 600 / 840) with editorial type and a translucent inset (DvP ground level).
@@ -123,7 +124,13 @@
             {%- if s.image != blank -%}
               {%- render 'responsive-image', image: s.image, widths: '375,750,1100,1500', sizes: media_sizes, class: 'iwt__img', alt: media_alt -%}
             {%- endif -%}
-            <span class="iwt__play" aria-hidden="true">{% render 'icon', name: 'play', size: 20 %}</span>
+            <span class="iwt__play" aria-hidden="true">
+              {%- if s.play_icon_mobile == 'play-live' -%}
+                {% render 'icon', name: 'play', size: 20, class: 'small-hide' %}{% render 'icon', name: 'play-live', size: 20, class: 'medium-hide large-up-hide' %}
+              {%- else -%}
+                {% render 'icon', name: 'play', size: 20 %}
+              {%- endif -%}
+            </span>
           </button>
           <template>
             {%- if s.video_url.type == 'youtube' -%}
@@ -478,6 +485,7 @@
     { "type": "video", "id": "video", "visible_if": "{{ section.settings.layout != 'rows' and section.settings.media_type == 'video' or section.settings.layout != 'rows' and section.settings.media_type == 'video_click' }}", "label": "Video", "info": "Shopify-hosted video. Video (Shopify): plays muted on loop while in view (paused under reduced motion). Click to play: loads only when the play button is pressed, then plays with sound and browser controls; Image / poster is shown until then." },
     { "type": "checkbox", "id": "video_controls", "visible_if": "{{ section.settings.layout != 'rows' and section.settings.media_type == 'video' }}", "label": "Show video controls", "info": "Browser controls on the video (play/pause, time, sound, full screen), as on the live a-diy.com Home and Consultation video. The poster is then the video's own first frame (Image / poster is not shown) and the separate pause button is left out.", "default": false },
     { "type": "video_url", "id": "video_url", "visible_if": "{{ section.settings.layout != 'rows' and section.settings.media_type == 'video_url' }}", "label": "Video link", "accept": [ "youtube", "vimeo" ], "info": "YouTube or Vimeo URL, loaded only after a click." },
+    { "type": "select", "id": "play_icon_mobile", "visible_if": "{{ section.settings.layout != 'rows' and section.settings.media_type == 'video_url' }}", "label": "Play icon on phones", "info": "Phones only (under 750px). Sharp triangle = the a-diy.com RV video play glyph. Same = the rounded play icon used on desktop.", "default": "same", "options": [ { "value": "same", "label": "Same as desktop" }, { "value": "play-live", "label": "Sharp triangle (a-diy.com)" } ] },
     { "type": "text", "id": "video_label", "visible_if": "{{ section.settings.layout != 'rows' and section.settings.media_type == 'video_url' or section.settings.layout != 'rows' and section.settings.media_type == 'video_click' }}", "label": "Video name", "info": "Accessible name of the play button / iframe (live state page: \"Play: Engineering, Strength and Warranty\").", "default": "Play video" },
     { "type": "text", "id": "video_pause_label", "label": "Pause button label", "info": "Accessible name of the pause/play button on muted looping videos (section and row videos).", "default": "Pause video" },
     { "type": "header", "content": "Layout" },
