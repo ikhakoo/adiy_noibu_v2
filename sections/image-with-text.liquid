@@ -19,6 +19,7 @@
   Dawn deferred-media; state page truck load test as on a-diy.com) or YouTube/Vimeo URL (click to load, Dawn deferred-media).
   A video type with no video picked falls back to the other video source, then the image, then an empty media panel.
   Blocks: eyebrow, heading (two lines, second in brand colour), text, icon_item, inset_box, buttons, photo (max 4), row.
+  Inset box setting rule_phone: a 1px line above the small print on phones only (State engineering box).
   Buttons block: button_link_source (metafield path, e.g. custom.deck_size.twin.collection.url) replaces the typed link
   through snippets/metafield-source. Empty section: snippets/editor-note in the theme editor.
   Templates: index (video split + finance band), product, product.250-products, product.split-payments, page.free-design-consultation, page.about-us,
@@ -254,7 +255,7 @@
         {%- if block.settings.text != blank or block.settings.heading != blank -%}
           {%- comment -%} Panels layout: the inset box is the second panel, rendered beside the text column (panel_html). {%- endcomment -%}
           {%- capture inset_html -%}
-          <div class="iwt__inset iwt__inset--{{ block.settings.tone }}" {{ block.shopify_attributes }}>
+          <div class="iwt__inset iwt__inset--{{ block.settings.tone }}{% if block.settings.rule_phone %} iwt__inset--rule-phone{% endif %}" {{ block.shopify_attributes }}>
             {%- if block.settings.eyebrow != blank -%}<p class="iwt__inset-eyebrow">{{ block.settings.eyebrow | escape }}</p>{%- endif -%}
             {%- if block.settings.heading != blank -%}
               {%- assign btag = block.settings.heading_tag | default: 'p' -%}
@@ -665,6 +666,7 @@
         },
         { "type": "image_picker", "id": "image", "visible_if": "{{ section.settings.layout == 'panels' }}", "label": "Image", "info": "Two panels layout only: optional photo at the bottom of the box (RV covered decks, 568 x 436). Blank shows no photo." },
         { "type": "text", "id": "image_alt", "visible_if": "{{ section.settings.layout == 'panels' }}", "label": "Image alt text", "info": "Describes the box photo; blank uses the file's alt text." },
+        { "type": "checkbox", "id": "rule_phone", "label": "Rule above the small print on phones", "info": "Phones only: a thin line between the first paragraph and the next one (the small print), as on the a-diy.com State page 'Verified Structural Rating' box. Desktop unchanged.", "default": false },
         { "type": "header", "content": "SEO" },
         {
           "type": "select", "id": "heading_tag", "label": "Heading tag", "info": "Paragraph unless the box heading is a real sub-heading; H2 when the box is its own topic (RV covered decks).",
