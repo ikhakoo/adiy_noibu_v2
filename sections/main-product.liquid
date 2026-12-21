@@ -71,6 +71,27 @@
   assign variant_images = product.images | where: 'attached_to_variant?', true | map: 'src'
   assign color_name = section.settings.color_option_name | default: 'Color' | downcase
   assign step = 0
+
+  # Sale countdown bar (section settings, off by default; live a-diy.com countdown_timer block). It follows the
+  # Affirm line (standard mode, as live) or, without one, the Add to cart block. An empty, unreadable or past end
+  # date prints nothing; assets/adiy-purchase.js <adiy-countdown> ticks it and hides it once the time is up.
+  assign countdown_after = ''
+  assign countdown_left = 0
+  if section.settings.countdown_show and section.settings.countdown_end != blank
+    assign countdown_end_s = section.settings.countdown_end | date: '%s' | plus: 0
+    assign countdown_now_s = 'now' | date: '%s' | plus: 0
+    assign countdown_left = countdown_end_s | minus: countdown_now_s
+  endif
+  if countdown_left > 0
+    assign countdown_after = 'buy_buttons'
+    if mode == 'standard'
+      for b in section.blocks
+        if b.type == 'affirm_line'
+          assign countdown_after = 'affirm_line'
+        endif
+      endfor
+    endif
+  endif
 -%}
 
 <product-info
@@ -248,7 +269,12 @@
               <span class="pdp-price__amount">{{ variant.price | money }}</span>
               {%- if mode == 'standard' and fs_dollars > 0 and block.settings.badge_label != blank and variant.price >= threshold -%}
                 <span class="pdp-price__badge">
-                  {%- if block.settings.badge_icon != blank -%}{%- render 'responsive-image', image: block.settings.badge_icon, widths: '28,56', sizes: '14px', class: 'pdp-price__badge-icon', alt: '' -%}{%- endif -%}
+                  {%- if block.settings.badge_icon != blank -%}
+                    {%- render 'responsive-image', image: block.settings.badge_icon, widths: '28,56', sizes: '14px', class: 'pdp-price__badge-icon', alt: '' -%}
+                  {%- else -%}
+                    {%- comment -%} live bfcm-icon-check.svg (14 grid, stroke 1.75) {%- endcomment -%}
+                    <svg class="pdp-price__badge-icon" aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.917 7.292 5.542 9.917l5.541-5.834"/></svg>
+                  {%- endif -%}
                   {{ block.settings.badge_label }}
                 </span>
               {%- endif -%}
@@ -342,6 +368,31 @@
                 assign start_plan = true
               endif
             -%}
+            {%- liquid
+              # Heading tokens (counted like live, recounted in the browser): [range] = "January 4–8" /
+              # "December 31 – January 4", [start] / [end] = one date each. No token: the range follows the text.
+              assign head_text = block.settings.heading | default: ''
+              capture de_range
+                render 'delivery-estimate', min: min_days, max: max_days, class: 'pdp-delivery__date'
+              endcapture
+              if head_text contains '[range]' or head_text contains '[start]' or head_text contains '[end]'
+                capture de_start
+                  render 'delivery-estimate', min: min_days, max: max_days, class: 'pdp-delivery__date', part: 'start'
+                endcapture
+                capture de_end
+                  render 'delivery-estimate', min: min_days, max: max_days, class: 'pdp-delivery__date', part: 'end'
+                endcapture
+                assign head_html = head_text | escape | replace: '[range]', de_range | replace: '[start]', de_start | replace: '[end]', de_end
+              else
+                assign head_html = head_text | escape | append: ' ' | append: de_range
+              endif
+              # Stock word: live prints its "In stock" text whatever the variant's stock; the optional sold-out
+              # text replaces it for a variant that cannot be bought (refreshed on variant change).
+              assign stock_text = block.settings.stock_label
+              if variant.available == false and block.settings.sold_out_text != blank
+                assign stock_text = block.settings.sold_out_text
+              endif
+            -%}
             <adiy-delivery-estimate
               class="pdp-delivery"
               data-min="{{ min_days }}"
@@ -350,10 +401,11 @@
               data-form-id="{{ product_form_id }}"
               {{ block.shopify_attributes }}
             >
-              <p class="pdp-delivery__head">{{ block.settings.heading }} {% render 'delivery-estimate', min: min_days, max: max_days, class: 'pdp-delivery__date' %}</p>
+              <p class="pdp-delivery__head">{{ head_html }}</p>
               <p class="pdp-delivery__sub" data-delivery-sub="stock"{% if start_plan %} hidden{% endif %}>
-                <span class="pdp-delivery__stock">{{ block.settings.stock_label }}</span>
-                {{ range_text }}
+                {%- comment -%} no space after the stock word: live sets it apart with a 6px margin only {%- endcomment -%}
+                <span class="pdp-delivery__stock" id="DeliveryStock-{{ section.id }}" data-adiy-refresh>{{ stock_text | escape }}</span>
+                {{- range_text -}}
               </p>
               <p class="pdp-delivery__sub" data-delivery-sub="plan"{% unless start_plan %} hidden{% endunless %}>
                 <span class="pdp-delivery__stock">{{ block.settings.plan_text }}</span>
@@ -412,7 +464,12 @@
                         {%- endif -%}
                       </span>
                       {%- if block.settings.show_icon -%}
-                        {%- render 'icon', name: 'cart', size: 20 -%}
+                        {%- if block.settings.icon == 'cart' -%}
+                          {%- render 'icon', name: 'cart', size: 20 -%}
+                        {%- else -%}
+                          {%- comment -%} live a-diy.com Add to cart: shopping-basket outline, 20 px, 16 grid stroke 1 {%- endcomment -%}
+                          {%- render 'icon', name: 'basket', size: 20, stroke: 1 -%}
+                        {%- endif -%}
                       {%- endif -%}
                       {%- render 'loading-spinner' -%}
                     </button>
@@ -577,6 +634,23 @@
               <div class="pdp-text rte" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
             {%- endif -%}
         {%- endcase -%}
+        {%- if block.type == countdown_after -%}
+          {%- liquid
+            assign cd_days = countdown_left | divided_by: 86400
+            assign cd_hours = countdown_left | modulo: 86400 | divided_by: 3600
+            assign cd_mins = countdown_left | modulo: 3600 | divided_by: 60
+            assign cd_secs = countdown_left | modulo: 60
+          -%}
+          <adiy-countdown class="pdp-countdown" data-end="{{ countdown_end_s | times: 1000 }}" role="timer" aria-label="{{ section.settings.countdown_text | escape }} {{ countdown_end_s | date: '%B %-d, %Y %-I:%M %p' }}">
+            <span class="pdp-countdown__lead">
+              <span class="pdp-countdown__badge" aria-hidden="true">%</span>
+              <span class="pdp-countdown__title">{{ section.settings.countdown_text | escape }}</span>
+            </span>
+            <span class="pdp-countdown__timer" aria-hidden="true">
+              <span data-unit="d">{{ cd_days }}d</span> : <span data-unit="h">{% if cd_hours < 10 %}0{% endif %}{{ cd_hours }}h</span> : <span data-unit="m">{% if cd_mins < 10 %}0{% endif %}{{ cd_mins }}m</span> : <span data-unit="s">{% if cd_secs < 10 %}0{% endif %}{{ cd_secs }}s</span>
+            </span>
+          </adiy-countdown>
+        {%- endif -%}
       {%- endfor -%}
     </div>
   </adiy-purchase>
@@ -757,6 +831,32 @@
       "label": "Colour option name",
       "info": "Product option shown as colour cards (e.g. Color). Hidden when the product has only one value.",
       "default": "Color"
+    },
+    {
+      "type": "header",
+      "content": "Sale countdown"
+    },
+    {
+      "type": "checkbox",
+      "id": "countdown_show",
+      "label": "Show sale countdown bar",
+      "info": "Red \"Winter Sale Ends in: 0d : 00h : 00m : 00s\" bar as on the live site, under the Affirm line (or under Add to cart without one). Off by default. Hidden by itself when the end date is empty or past.",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "countdown_text",
+      "label": "Countdown text",
+      "info": "Words before the timer.",
+      "default": "Winter Sale Ends in:",
+      "visible_if": "{{ section.settings.countdown_show }}"
+    },
+    {
+      "type": "text",
+      "id": "countdown_end",
+      "label": "Sale ends",
+      "info": "Date and time the sale ends, store time zone, as YYYY-MM-DD HH:MM (e.g. 2026-12-31 23:59). Empty or past = no bar.",
+      "visible_if": "{{ section.settings.countdown_show }}"
     },
     {
       "type": "range",
@@ -1072,7 +1172,7 @@
           "type": "image_picker",
           "id": "badge_icon",
           "label": "Badge icon",
-          "info": "14 px icon inside the badge."
+          "info": "14 px icon inside the badge. Empty = the live site's green check mark."
         },
         {
           "type": "number",
@@ -1559,15 +1659,21 @@
           "type": "text",
           "id": "heading",
           "label": "Heading",
-          "info": "Before the date range.",
-          "default": "Get it delivered by"
+          "info": "Delivery line. [range] = the date range as on the live site (January 4–8, December 31 – January 4), [start] / [end] = the first / last date. Without a token the range follows the text.",
+          "default": "Get it delivered by [range]"
         },
         {
           "type": "text",
           "id": "stock_label",
           "label": "Stock label",
-          "info": "Bold word before the delivery time.",
+          "info": "Bold word before the delivery time. Shown for every variant, as on the live site, unless Sold-out text is filled.",
           "default": "In stock"
+        },
+        {
+          "type": "text",
+          "id": "sold_out_text",
+          "label": "Sold-out text",
+          "info": "Optional. Replaces the stock label while the selected variant cannot be bought. Empty = keep the stock label (live)."
         },
         {
           "type": "text",
@@ -1616,9 +1722,21 @@
         {
           "type": "checkbox",
           "id": "show_icon",
-          "label": "Show cart icon",
-          "info": "Cart icon after the label.",
+          "label": "Show icon",
+          "info": "Icon before the label.",
           "default": true
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "info": "Basket = the live site's shopping-basket outline.",
+          "visible_if": "{{ block.settings.show_icon }}",
+          "options": [
+            { "value": "basket", "label": "Basket" },
+            { "value": "cart", "label": "Cart" }
+          ],
+          "default": "basket"
         },
         {
           "type": "checkbox",

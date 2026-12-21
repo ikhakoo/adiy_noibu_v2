@@ -414,18 +414,60 @@
         render() {
           const checked = this.checkedPlan();
           const n = checked ? parseInt(checked.dataset.installments, 10) || 1 : 1;
-          const estimate = this.querySelector('delivery-estimate');
-          if (estimate) {
-            estimate.dataset.fixedText = this.typedEta(checked);
+          // Heading tokens can print more than one <delivery-estimate> ([start] / [end]); the typed ETA replaces the
+          // range only (a [start] / [end] part keeps its computed date).
+          this.querySelectorAll('delivery-estimate').forEach((estimate) => {
+            estimate.dataset.fixedText = estimate.dataset.part ? '' : this.typedEta(checked);
             estimate.dataset.offsetMonths = String(Math.max(0, n - 1));
             // Live: with a plan chosen the range is counted in business days from the final payment (plus the year).
             // "Pay in full" (value "", 1 installment) is not a plan: it keeps the standard-kit count.
             estimate.toggleAttribute('data-plan-mode', Boolean(checked && checked.value && n > 1));
-          }
+          });
           const stock = this.querySelector('[data-delivery-sub="stock"]');
           const plan = this.querySelector('[data-delivery-sub="plan"]');
           if (stock) stock.hidden = n > 1;
           if (plan) plan.hidden = n <= 1;
+        }
+      }
+    );
+  }
+
+  /* ---------- Sale countdown bar (main-product section settings countdown_*, off by default) ---------- */
+  /* data-end = end time in ms (Liquid, store time zone). Ticks once a second like live's countdown_timer
+     ("0d : 05h : 09m : 03s"); unlike live it hides itself once the time is up instead of freezing at zero. */
+  if (!customElements.get('adiy-countdown')) {
+    customElements.define(
+      'adiy-countdown',
+      class AdiyCountdown extends HTMLElement {
+        connectedCallback() {
+          this.end = parseInt(this.dataset.end, 10);
+          this.units = {};
+          this.querySelectorAll('[data-unit]').forEach((el) => {
+            this.units[el.dataset.unit] = el;
+          });
+          this.tick();
+          if (!this.hidden) this.timer = setInterval(() => this.tick(), 1000);
+        }
+
+        disconnectedCallback() {
+          clearInterval(this.timer);
+        }
+
+        tick() {
+          const left = Math.floor((this.end - Date.now()) / 1000);
+          if (!Number.isFinite(left) || left <= 0) {
+            this.hidden = true;
+            clearInterval(this.timer);
+            return;
+          }
+          const pad = (v) => (v < 10 ? '0' : '') + v;
+          const set = (unit, text) => {
+            if (this.units[unit] && this.units[unit].textContent !== text) this.units[unit].textContent = text;
+          };
+          set('d', `${Math.floor(left / 86400)}d`);
+          set('h', `${pad(Math.floor((left % 86400) / 3600))}h`);
+          set('m', `${pad(Math.floor((left % 3600) / 60))}m`);
+          set('s', `${pad(left % 60)}s`);
         }
       }
     );

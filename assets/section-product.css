@@ -4,11 +4,11 @@
   Values: specs/css-commerce.md §29 (desktop 1440 / phone 390), one breakpoint at 749px.
   Colours: palette tokens only (assets/adiy-tokens.css). Wireframe colours collapsed per BUILD_CONTRACT:
   greens → --c-brand, tints/beige → --c-brand-soft, greys → --c-muted / --c-line / --c-surface.
-  Sale accents (WINTER price) use --pdp-sale, an alias of an existing token.
+  Sale accents (WINTER price) use --pdp-sale = --c-promo-coral (live #ff5a5f).
 */
 
 .pdp {
-  --pdp-sale: var(--c-error);
+  --pdp-sale: var(--c-promo-coral);
   display: block;
   padding-top: var(--pad-top, 36px);
   padding-bottom: var(--pad-bottom, 52px);
@@ -380,16 +380,19 @@
   gap: 4px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: var(--c-brand-soft);
+  background: var(--c-badge-mint); /* live .bfcm-price-badge #e3ede8 */
   color: var(--c-brand);
   font-size: 12px;
   font-weight: 600;
+  line-height: normal; /* live: the pill is text height + 4px padding, not the body line-height */
   letter-spacing: 0.6px;
   white-space: nowrap;
 }
 
 .pdp-price__badge-icon,
 .pdp-price__badge > img {
+  display: block;
+  flex-shrink: 0;
   width: 14px;
   height: 14px;
 }
@@ -412,7 +415,7 @@
 .promo-line__price {
   font-size: 25px;
   line-height: 1.25;
-  color: var(--pdp-sale, var(--c-error));
+  color: var(--pdp-sale);
 }
 
 .promo-line__code {
@@ -484,7 +487,12 @@
 
 .pay-opts--compact {
   color: var(--c-body);
-  text-align: center;
+  text-align: left; /* live Affirm app block: text-align left, 14px (centred only at 628px and below) */
+}
+
+/* Affirm's own "See if you qualify" link (affirm_learnmore_show): the only underlined part, black as on live */
+.pay-opts--compact .adiy-affirm__msg a {
+  color: var(--c-ink);
 }
 
 .pay-opts__line > img,
@@ -1186,7 +1194,7 @@ legend.pdp-step__head {
   font-size: 16px; /* live: 16 / 28.8 on every screen */
   line-height: 28.8px;
   letter-spacing: 0.6px;
-  color: var(--c-text);
+  color: var(--c-ink); /* live .delivery-subtext #000 */
 }
 
 .pdp-delivery__sub[hidden] {
@@ -1196,6 +1204,59 @@ legend.pdp-step__head {
 .pdp-delivery__stock {
   margin-right: 6px;
   font-weight: 500;
+}
+
+/* ---------- Sale countdown (section settings countdown_*, off by default; live countdown_timer block) ---------- */
+.pdp-countdown {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 15px 0 12px; /* live: the Affirm app block's 15px bottom margin collapses into the bar's 12px */
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: var(--c-sale-red);
+  color: var(--c-white);
+  box-shadow: 0 2px 4px var(--c-shadow);
+  letter-spacing: 0.6px;
+}
+
+.pdp-countdown[hidden] {
+  display: none;
+}
+
+.pdp-countdown__lead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pdp-countdown__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--c-white);
+  color: var(--c-sale-red);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.8;
+}
+
+.pdp-countdown__title {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.8;
+  letter-spacing: 0.2px;
+}
+
+.pdp-countdown__timer {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.8;
+  white-space: nowrap;
 }
 
 /* ---------- Add to cart ---------- */
@@ -1221,6 +1282,7 @@ legend.pdp-step__head {
   font: inherit;
   font-size: 22px;
   line-height: 26.4px;
+  letter-spacing: normal; /* live button: no body tracking ("Add to cart" 110px wide at 22px) */
   cursor: pointer;
   transition: background-color 0.3s, color 0.3s, box-shadow 0.3s, transform 0.3s;
 }
@@ -1813,20 +1875,44 @@ legend.pdp-step__head {
     line-height: 28.8px;
   }
 
+  .pdp-price {
+    flex-wrap: nowrap;
+    gap: 8px; /* live bfcm-price-row on phones */
+  }
+
   .pdp-price__badge {
     padding: 3px 8px;
     gap: 3px;
     font-size: 9.72px;
   }
 
-  .pay-opts__line,
-  .pay-opts--compact {
+  .pdp-price__badge-icon,
+  .pdp-price__badge > img {
+    width: 12px;
+    height: 12px;
+  }
+
+  .pay-opts__line {
     font-size: 11px;
     line-height: 19.8px;
   }
 
   .pay-opts .adiy-affirm {
     min-height: 19.8px;
+  }
+
+  .pdp-countdown {
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  .pdp-countdown__title {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .pdp-countdown__timer {
+    font-size: 14px;
   }
 
   /* next to the "Show more" toggle Affirm's sentence wraps to two lines on phones: reserve both */
@@ -2131,5 +2217,15 @@ button.pay-opts__learn {
   .fin-pop[open],
   .fin-pop[open]::backdrop {
     animation: none;
+  }
+}
+
+/* Affirm line under Add to cart: live shahzaib-mobile.css (max-width: 628px) .product__info-container .affirm-as-low-as
+   { font-size: 11px; text-align: center } — 629–749px keeps the desktop 14px, left-aligned line */
+@media screen and (max-width: 628px) {
+  .pay-opts--compact {
+    font-size: 11px;
+    line-height: 19.8px;
+    text-align: center;
   }
 }

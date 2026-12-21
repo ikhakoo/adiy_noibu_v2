@@ -7,7 +7,8 @@
  *   Monday. Format "December 24–28" · "December 30 – January 4" (no year), e.g. 16 Dec 2026 + 10/14 → Dec 30 – Jan 4.
  * - payment plan (data-plan-mode, set by adiy-purchase.js while a plan of 2+ payments is chosen, not "Pay in full"): from the final payment
  *   (today + N−1 months, day clamped) count Mon–Fri business days; ", 2027" is added when the end is in another year.
- * Options: data-offset-months="N" (plan mode: months to the final payment); data-fixed-text replaces the range.
+ * Options: data-offset-months="N" (plan mode: months to the final payment); data-fixed-text replaces the range;
+ * data-part="start" | "end" prints that one date ("January 4"; plan mode adds ", 2027" to an end in another year).
  * All three are observed, so assets/adiy-purchase.js (<adiy-delivery-estimate>) only sets them on a plan change.
  * Used by: cart drawer promo box, main-product delivery block, size-hero. No motion, no dependencies.
  */
@@ -38,6 +39,24 @@ if (!customElements.get('delivery-estimate')) {
       if (Number.isNaN(min) || Number.isNaN(max)) return;
       const now = new Date();
       let text;
+      const part = this.dataset.part;
+      if (part === 'start' || part === 'end') {
+        const days = part === 'start' ? min : Math.max(min, max);
+        const plan = this.hasAttribute('data-plan-mode');
+        let from = now;
+        if (plan) {
+          const offset = parseInt(this.dataset.offsetMonths, 10) || 0;
+          const target = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+          const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+          from = new Date(target.getFullYear(), target.getMonth(), Math.min(now.getDate(), lastDay));
+        }
+        const date = plan ? DeliveryEstimate.addBusinessDays(from, days) : DeliveryEstimate.addCalendarDays(now, days);
+        const locale = document.documentElement.lang || 'en-US';
+        text = `${date.toLocaleDateString(locale, { month: 'long' })} ${date.getDate()}`;
+        if (plan && part === 'end' && date.getFullYear() !== now.getFullYear()) text += `, ${date.getFullYear()}`;
+        if (this.textContent.trim() !== text) this.textContent = text;
+        return;
+      }
       if (this.hasAttribute('data-plan-mode')) {
         const offset = parseInt(this.dataset.offsetMonths, 10) || 0;
         let from = now;
