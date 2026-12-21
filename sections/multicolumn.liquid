@@ -305,7 +305,9 @@
                       {%- endif -%}
                     </div>
                   {%- when 'icon' -%}
-                    {%- if b.icon != blank -%}
+                    {%- if b.icon_image != blank -%}
+                      <div class="mc-card__icon mc-card__icon--image">{{ b.icon_image | image_url: width: 96 | image_tag: width: 24, height: 24, alt: '', loading: 'lazy', class: 'mc-card__icon-img' }}</div>
+                    {%- elsif b.icon != blank -%}
                       <div class="mc-card__icon">{% render 'icon', name: b.icon, size: 24 %}</div>
                     {%- endif -%}
                   {%- when 'number' -%}
@@ -1746,6 +1748,13 @@
           "label": "Show video controls",
           "default": false,
           "info": "Shows play/pause and sound controls on the video."
+        },
+        {
+          "type": "image_picker",
+          "id": "icon_image",
+          "visible_if": "{{ block.settings.media == 'icon' }}",
+          "label": "Icon image",
+          "info": "Optional picture shown instead of the built-in icon, at the icon size (FAQ / Contact cards: live's green Email, Phone and Chat icons)."
         },
         {
           "type": "select",
