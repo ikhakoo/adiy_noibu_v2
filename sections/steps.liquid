@@ -14,6 +14,8 @@
   page.deck-vs-patio, page.partners, page.why-a-diy, page.how-to-build-a-deck, page.why-customers-choose-adiy.
   Depends on: section-css, section-style, steps-item, token-replace, location-context, icon, responsive-image, button (core), deck-tokens, material-context, deck-extra;
   assets/section-steps.css.
+  Phones (<750px): timeline discs draw a-diy.com's glyphs (default_icon_mobile list: cart-live, truck-live, drill,
+  shield-live ...) through steps-item's icon_mobile; desktop keeps the existing icons.
 {% endcomment %}
 {% render 'section-css', file: 'section-steps.css', section: section %}
 {%- render 'section-style', section: section -%}
@@ -123,9 +125,11 @@
               endif
             -%}
             {%- assign default_icon = 'cart,truck,tool,shield,check,check,check,check' | split: ',' | slice: forloop.index0 | first -%}
+            {%- comment -%} Phones: a-diy.com's own timeline glyphs (trolley, box truck, drill, shield with tick). {%- endcomment -%}
+            {%- assign default_icon_mobile = 'cart-live,truck-live,drill,shield-live,check,check,check,check' | split: ',' | slice: forloop.index0 | first -%}
             {%- capture t -%}{%- render 'deck-tokens', text: t, ds: ds, dm: dm -%}{%- endcapture -%}
             {%- capture title -%}{%- render 'deck-tokens', text: card.title.value, ds: ds, dm: dm -%}{%- endcapture -%}
-            {%- render 'steps-item', n: forloop.index, title: title, text: t, icon_image: card.icon.value, icon: default_icon, phase: card.eyebrow.value, ss: ss, item_tag: item_tag -%}
+            {%- render 'steps-item', n: forloop.index, title: title, text: t, icon_image: card.icon.value, icon: default_icon, icon_mobile: default_icon_mobile, phase: card.eyebrow.value, ss: ss, item_tag: item_tag -%}
           {%- endfor -%}
         </ol>
       {%- else -%}

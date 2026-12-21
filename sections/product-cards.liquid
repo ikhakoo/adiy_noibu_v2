@@ -16,6 +16,7 @@
   page.state-seo, page.city-seo, page.about-us, page.why-a-diy, page.modular-rv-deck.
   On collection pages it also outputs ItemList JSON-LD of the card products (json-ld-itemlist).
   Depends on: snippets/section-css, section-style, responsive-image, button, icon, json-ld-itemlist; assets/section-product-cards.css, assets/adiy-carousel.js (loaded by snippets/layout-scripts).
+  Phones (under 750px) draw a-diy.com's glyphs: the 2px feature check (icon check-live) and the 2px line arrow on overlay buttons (arrow-live).
 {% endcomment %}
 {% render 'section-css', file: 'section-product-cards.css', section: section %}
 {%- render 'section-style', section: section -%}
@@ -209,7 +210,7 @@
                   {%- if f.type == 'card' -%}{%- break -%}{%- endif -%}
                   <li class="pc-feature" {{ f.shopify_attributes }}>
                     {%- if style == 'selection' or style == 'compact' or style == 'material' -%}
-                      <span class="pc-feature__check">{% render 'icon', name: 'check', size: 16 %}</span>
+                      <span class="pc-feature__check">{% render 'icon', name: 'check', size: 16, class: 'small-hide' %}{% render 'icon', name: 'check-live', size: 16, stroke: 2, class: 'medium-hide large-up-hide' %}</span>
                     {%- elsif f.settings.icon != blank -%}
                       {%- render 'responsive-image', image: f.settings.icon, widths: '40,80,120', sizes: '40px', class: 'pc-feature__icon', alt: '' -%}
                     {%- endif -%}
@@ -296,11 +297,13 @@
                       -%}
                       {%- liquid
                         assign btn_icon = blank
+                        assign btn_icon_mobile = blank
                         if style == 'overlay' and s.button_arrow
                           assign btn_icon = 'arrow'
+                          assign btn_icon_mobile = 'arrow-live'
                         endif
                       -%}
-                      {%- render 'button', label: bs.button_label, link: card_link, style: btn_style, class: btn_class, icon: btn_icon -%}
+                      {%- render 'button', label: bs.button_label, link: card_link, style: btn_style, class: btn_class, icon: btn_icon, icon_mobile: btn_icon_mobile -%}
                     {%- endif -%}
                     {%- if bs.button_label_2 != blank and bs.button_link_2 != blank -%}
                       {%- render 'button', label: bs.button_label_2, link: bs.button_link_2, style: 'primary', class: 'pc-card__btn' -%}

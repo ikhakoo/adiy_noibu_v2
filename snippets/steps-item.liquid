@@ -1,6 +1,6 @@
 {% comment %}
   steps-item — one step of sections/steps.liquid (its only user). Depends on: snippets icon, responsive-image.
-  Params: n (number), label (custom number text), title, text (HTML), icon (icon name), icon_image (file, content_card icon), phase (chip text; skipped when it repeats the step label), phase_style (soft | neutral | brand),
+  Params: n (number), label (custom number text), title, text (HTML), icon (icon name), icon_mobile (optional icon name drawn instead on phones, under 750px), icon_image (file, content_card icon), phase (chip text; skipped when it repeats the step label), phase_style (soft | neutral | brand),
   ss (section.settings: layout, step_label), item_tag (h3|p), attrs (block.shopify_attributes).
 {% endcomment %}
 {%- assign step_label = ss.step_label | replace: '[n]', n -%}
@@ -11,7 +11,11 @@
       {%- if icon_image != blank -%}
         {{ icon_image | image_url: width: 48 | image_tag: width: 24, height: 24, alt: '', loading: 'lazy', class: 'steps__icon-img' }}
       {%- else -%}
-        {% render 'icon', name: icon, size: 24 %}
+        {%- if icon_mobile != blank and icon_mobile != icon -%}
+          {% render 'icon', name: icon, size: 24, class: 'small-hide' %}{% render 'icon', name: icon_mobile, size: 24, class: 'medium-hide large-up-hide' %}
+        {%- else -%}
+          {% render 'icon', name: icon, size: 24 %}
+        {%- endif -%}
       {%- endif -%}
     {%- else -%}
       {{ number | escape }}

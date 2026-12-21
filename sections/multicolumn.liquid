@@ -22,6 +22,8 @@
   - type_scale review: review cards, 14/23.1 muted quote, 13 px bold name, 11 px grey eyebrow (HowTo stories c214-c216)
   - phone_icon_grid (circle media only): phones get a 72px grey icon tile, 18/24 titles, 14/21 text, 32/16 gaps
     (MConsultation "why build 2x2" overrides on multicolumn_cReQwD)
+  - Card "Icon on phones" (icon_mobile: Material Symbols ms-*) and "List icon on phones" (list_icon_mobile: tick-16,
+    check-live) draw a-diy.com's phone glyphs below 750px; the desktop icon stays (Consultation plan cards, Material deciding).
   - columns_desktop 1-6, columns_mobile 1-2, or mobile_scroll (horizontal swipe row, 288px cards)
   - media_ratio auto | landscape (16:9) | wide (516x288) | portrait (2:3) | square | classic (406x284)
   - layout stacked (heading above the grid) | aside (heading, intro and grid left, aside_image photo right; RV best c193-c213)
@@ -308,6 +310,8 @@
                   {%- when 'icon' -%}
                     {%- if b.icon_image != blank -%}
                       <div class="mc-card__icon mc-card__icon--image">{{ b.icon_image | image_url: width: 96 | image_tag: width: 24, height: 24, alt: '', loading: 'lazy', class: 'mc-card__icon-img' }}</div>
+                    {%- elsif b.icon != blank and b.icon_mobile != blank and b.icon_mobile != 'same' -%}
+                      <div class="mc-card__icon">{% render 'icon', name: b.icon, size: 24, class: 'small-hide' %}{% render 'icon', name: b.icon_mobile, size: 24, class: 'medium-hide large-up-hide' %}</div>
                     {%- elsif b.icon != blank -%}
                       <div class="mc-card__icon">{% render 'icon', name: b.icon, size: 24 %}</div>
                     {%- endif -%}
@@ -406,6 +410,14 @@
                                 <svg class="mc-card__list-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-4.3-7.7"/><path d="m8.5 11.5 3 3L21 5"/></svg>
                               {%- elsif b.list_icon == 'cross-text' -%}
                                 <span class="mc-card__list-icon" aria-hidden="true">✗</span>
+                              {%- elsif b.list_icon != 'none' and b.list_icon_mobile != blank and b.list_icon_mobile != 'same' -%}
+                                {%- liquid
+                                  assign list_icon_stroke_m = 2
+                                  if b.list_icon_mobile == 'tick-16'
+                                    assign list_icon_stroke_m = 1.8
+                                  endif
+                                -%}
+                                {% render 'icon', name: b.list_icon, size: 16, class: 'mc-card__list-icon small-hide' %}{% render 'icon', name: b.list_icon_mobile, size: 16, stroke: list_icon_stroke_m, class: 'mc-card__list-icon medium-hide large-up-hide' %}
                               {%- elsif b.list_icon != 'none' -%}
                                 {% render 'icon', name: b.list_icon, size: 16, class: 'mc-card__list-icon' %}
                               {%- endif -%}
@@ -1497,6 +1509,18 @@
           "info": "Marker in front of each list item. Check in a circle = the 24px outline mark of a-diy.com State contractor checklists. Cross (bold ✗ character) = the a-diy.com Why customers pain list: a bold 11px ✗ in the cross circle instead of the drawn cross."
         },
         {
+          "type": "select",
+          "id": "list_icon_mobile",
+          "label": "List icon on phones",
+          "options": [
+            { "value": "same", "label": "Same as List icon" },
+            { "value": "tick-16", "label": "Bold tick (a-diy.com)" },
+            { "value": "check-live", "label": "Check, 2px line (a-diy.com)" }
+          ],
+          "default": "same",
+          "info": "Phones only (under 750px): a different check drawn like a-diy.com. Bold tick = the Material page \"Still deciding?\" tick (fills its round disc). Check, 2px line = the Partners and About us check."
+        },
+        {
           "type": "text",
           "id": "tags",
           "label": "Tags",
@@ -1879,6 +1903,21 @@
           ],
           "default": "check",
           "info": "Used when Media is Icon."
+        },
+        {
+          "type": "select",
+          "id": "icon_mobile",
+          "visible_if": "{{ block.settings.media == 'icon' }}",
+          "label": "Icon on phones",
+          "options": [
+            { "value": "same", "label": "Same as Icon" },
+            { "value": "ms-architecture", "label": "Drafting compass (a-diy.com, filled)" },
+            { "value": "ms-layers", "label": "Layers (a-diy.com, filled)" },
+            { "value": "ms-event-available", "label": "Calendar with tick (a-diy.com, filled)" },
+            { "value": "ms-payments", "label": "Banknotes (a-diy.com, filled)" }
+          ],
+          "default": "same",
+          "info": "Phones only (under 750px): a different icon, like a-diy.com's picture icons (Consultation \"Plan your deck\"). Same = the Icon above."
         },
         {
           "type": "text",

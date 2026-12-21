@@ -18,6 +18,8 @@
   assets/faq-filter.js (<faq-filter>, loaded only for this layout). One FAQPage JSON-LD covers every group.
   Depends on: assets/adiy-accordion.js (home build: <adiy-accordion>, [data-acc-item]/[data-acc-trigger]/[data-acc-panel]),
   section-css, section-style, button, icon, json-ld-faq (core), deck-tokens, faq-acc-item, metaobject-picks; assets/section-faq-accordion.css.
+  Phones (<750px): the grouped search glass is drawn at a-diy.com's 2px line; the aside card and Partners contact list draw a-diy.com's lucide glyphs (phone-live, mail-live,
+  chat-square, icon.liquid); the desktop icons stay as they were (small-hide / medium-hide large-up-hide).
   Price tokens: [wood_from] / [composite_from] in metaobject answers become the lowest price of the products picked in
   "Product for [wood_from]" / "Product for [composite_from]" (page.state-seo; same text in the FAQPage JSON-LD).
 {% endcomment %}
@@ -175,13 +177,13 @@
         {%- assign email = settings[ss.contact_email_source] | default: settings.email -%}
         <ul class="faq-acc__contact">
           {%- if settings.phone_display != blank -%}
-            <li><a href="tel:{{ settings.phone_tel | default: settings.phone_display }}">{% render 'icon', name: 'phone', size: 18 %}{{ settings.phone_display | escape }}</a></li>
+            <li><a href="tel:{{ settings.phone_tel | default: settings.phone_display }}">{% render 'icon', name: 'phone', size: 18, class: 'small-hide' %}{% render 'icon', name: 'phone-live', size: 18, stroke: 2, class: 'medium-hide large-up-hide' %}{{ settings.phone_display | escape }}</a></li>
           {%- endif -%}
           {%- if email != blank -%}
-            <li><a href="mailto:{{ email }}">{% render 'icon', name: 'mail', size: 18 %}{{ email | escape }}</a></li>
+            <li><a href="mailto:{{ email }}">{% render 'icon', name: 'mail', size: 18, class: 'small-hide' %}{% render 'icon', name: 'mail-live', size: 18, stroke: 2, class: 'medium-hide large-up-hide' %}{{ email | escape }}</a></li>
           {%- endif -%}
           {%- if ss.chat_label != blank -%}
-            <li><a href="{{ settings.chat_selector | default: '#chat' }}" data-chat>{% render 'icon', name: 'chat', size: 18 %}{{ ss.chat_label | escape }}</a></li>
+            <li><a href="{{ settings.chat_selector | default: '#chat' }}" data-chat>{% render 'icon', name: 'chat', size: 18, class: 'small-hide' %}{% render 'icon', name: 'chat-square', size: 18, stroke: 2, class: 'medium-hide large-up-hide' %}{{ ss.chat_label | escape }}</a></li>
           {%- endif -%}
         </ul>
       {%- endif -%}
@@ -217,10 +219,10 @@
               {%- if card_text != blank -%}<p class="faq-acc__card-text">{{ card_text | escape }}</p>{%- endif -%}
               <ul class="faq-acc__card-links">
                 {%- if block.settings.show_phone and settings.phone_display != blank -%}
-                  <li><a href="tel:{{ settings.phone_tel | default: settings.phone_display }}">{% render 'icon', name: 'phone', size: 18 %}{{ settings.phone_display | escape }}</a></li>
+                  <li><a href="tel:{{ settings.phone_tel | default: settings.phone_display }}">{% render 'icon', name: 'phone', size: 18, class: 'small-hide' %}{% render 'icon', name: 'phone-live', size: 18, stroke: 1.8, class: 'medium-hide large-up-hide' %}{{ settings.phone_display | escape }}</a></li>
                 {%- endif -%}
                 {%- if block.settings.chat_label != blank -%}
-                  <li><a href="{{ settings.chat_selector | default: '#chat' }}" data-chat>{% render 'icon', name: 'chat', size: 18 %}{{ block.settings.chat_label | escape }}</a></li>
+                  <li><a href="{{ settings.chat_selector | default: '#chat' }}" data-chat>{% render 'icon', name: 'chat', size: 18, class: 'small-hide' %}{% render 'icon', name: 'chat-square', size: 18, stroke: 1.8, class: 'medium-hide large-up-hide' %}{{ block.settings.chat_label | escape }}</a></li>
                 {%- endif -%}
               </ul>
             </div>
@@ -242,7 +244,7 @@
     {%- if layout == 'grouped' -%}
       <div class="faq-acc__groups">
         <div class="faq-acc__search">
-          {%- render 'icon', name: 'search', size: 18 -%}
+          {%- render 'icon', name: 'search', size: 18, class: 'small-hide' -%}{%- render 'icon', name: 'search', size: 18, stroke: 2, class: 'medium-hide large-up-hide' -%}
           <label class="visually-hidden" for="FaqSearch-{{ section.id }}">{{ ss.search_placeholder | escape }}</label>
           <input id="FaqSearch-{{ section.id }}" class="faq-acc__search-input" type="search" autocomplete="off" placeholder="{{ ss.search_placeholder | escape }}" data-faq-filter-input>
         </div>

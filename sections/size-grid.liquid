@@ -192,7 +192,14 @@
         <ul class="size-grid__usps">
           {%- for block in usps -%}
             <li class="size-grid__usp" {{ block.shopify_attributes }}>
-              <span class="size-grid__usp-icon" aria-hidden="true">{% render 'icon', name: block.settings.icon, size: 20 %}</span>
+              <span class="size-grid__usp-icon" aria-hidden="true">
+                {%- if block.settings.icon_mobile != blank and block.settings.icon_mobile != 'same' -%}
+                  {%- render 'icon', name: block.settings.icon, size: 20, class: 'small-hide' -%}
+                  {%- render 'icon', name: block.settings.icon_mobile, size: 20, stroke: 1.8, class: 'medium-hide large-up-hide' -%}
+                {%- else -%}
+                  {%- render 'icon', name: block.settings.icon, size: 20 -%}
+                {%- endif -%}
+              </span>
               <span class="size-grid__usp-text">
                 <strong>{{ block.settings.title | escape }}</strong>
                 <span>{{ block.settings.text | escape }}</span>
@@ -477,6 +484,8 @@
       "settings": [
         { "type": "select", "id": "icon", "label": "Icon", "info": "Icon in the round badge.", "default": "truck",
           "options": [ { "value": "truck", "label": "Truck" }, { "value": "tool", "label": "Tool" }, { "value": "check", "label": "Check" }, { "value": "chat", "label": "Chat" }, { "value": "shield", "label": "Shield" }, { "value": "phone", "label": "Phone" } ] },
+        { "type": "select", "id": "icon_mobile", "label": "Icon on phones", "info": "Phones only (under 750px): a different icon, drawn at a-diy.com's 1.8 line weight. Same = the Icon above.", "default": "same",
+          "options": [ { "value": "same", "label": "Same as Icon" }, { "value": "truck-live", "label": "Box truck (a-diy.com)" }, { "value": "drill", "label": "Drill (a-diy.com)" }, { "value": "shield-live", "label": "Shield with tick (a-diy.com)" }, { "value": "chat-square", "label": "Square speech bubble (a-diy.com)" }, { "value": "phone-live", "label": "Phone (a-diy.com)" } ] },
         { "type": "text", "id": "title", "label": "Title", "info": "Bold first line.", "default": "Delivered in 10–14 days" },
         { "type": "text", "id": "text", "label": "Text", "info": "Second line.", "default": "Packed in order of use" }
       ]

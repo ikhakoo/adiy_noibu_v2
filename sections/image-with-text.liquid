@@ -9,6 +9,9 @@
   - showcase: bordered white card with media + text, photo blocks in a 4-up row under the card (RV story).
   - stacked: centred eyebrow / heading / text above a full-width 1360 x 734 photo (DvP foundation).
   - content_style mission: About mission card (roomy card, stacked icon list).
+  - icon items: optional icon_name_mobile ("Icon on phones") swaps the built-in icon under 750px (About: live heroicons, body colour);
+    the button_arrow arrow is a-diy.com's 2px line arrow (arrow-live) under 750px.
+  - video link: play_icon_mobile ("Play icon on phones") = play-live draws the RV page's sharp triangle under 750px.
   - media_width 47 + head_above: State diagrams (636 / 684 columns, 40 gap, centred).
   - panels: two equal panels (RV steps): media above heading / text / button, and the inset box (with its own photo) beside it.
   - feature: edge-to-edge halves (media width Two fifths = 600 / 840) with editorial type and a translucent inset (DvP ground level).
@@ -121,7 +124,13 @@
             {%- if s.image != blank -%}
               {%- render 'responsive-image', image: s.image, widths: '375,750,1100,1500', sizes: media_sizes, class: 'iwt__img', alt: media_alt -%}
             {%- endif -%}
-            <span class="iwt__play" aria-hidden="true">{% render 'icon', name: 'play', size: 20 %}</span>
+            <span class="iwt__play" aria-hidden="true">
+              {%- if s.play_icon_mobile == 'play-live' -%}
+                {% render 'icon', name: 'play', size: 20, class: 'small-hide' %}{% render 'icon', name: 'play-live', size: 20, class: 'medium-hide large-up-hide' %}
+              {%- else -%}
+                {% render 'icon', name: 'play', size: 20 %}
+              {%- endif -%}
+            </span>
           </button>
           <template>
             {%- if s.video_url.type == 'youtube' -%}
@@ -222,7 +231,12 @@
                   {%- if ib.settings.icon != blank -%}
                     {%- render 'responsive-image', image: ib.settings.icon, widths: '50,100,150', sizes: '50px', class: 'iwt__icon', alt: '' -%}
                   {%- elsif ib.settings.icon_name != blank and ib.settings.icon_name != 'none' -%}
-                    {%- render 'icon', name: ib.settings.icon_name, size: 24, class: 'iwt__icon iwt__icon--svg' -%}
+                    {%- if ib.settings.icon_name_mobile != blank and ib.settings.icon_name_mobile != 'same' -%}
+                      {%- render 'icon', name: ib.settings.icon_name, size: 24, class: 'iwt__icon iwt__icon--svg small-hide' -%}
+                      {%- render 'icon', name: ib.settings.icon_name_mobile, size: 24, stroke: 1.5, class: 'iwt__icon iwt__icon--svg iwt__icon--phone medium-hide large-up-hide' -%}
+                    {%- else -%}
+                      {%- render 'icon', name: ib.settings.icon_name, size: 24, class: 'iwt__icon iwt__icon--svg' -%}
+                    {%- endif -%}
                   {%- endif -%}
                 </span>
                 <div class="iwt__icon-text">
@@ -292,11 +306,13 @@
                   assign link_1 = '#chat'
                 endif
                 assign btn_icon_1 = ''
+                assign btn_icon_1_m = ''
                 if block.settings.button_arrow
                   assign btn_icon_1 = 'arrow'
+                  assign btn_icon_1_m = 'arrow-live'
                 endif
               -%}
-              {%- render 'button', label: block.settings.button_label, link: link_1, style: block.settings.button_style, class: iwt_btn_class, icon: btn_icon_1 -%}
+              {%- render 'button', label: block.settings.button_label, link: link_1, style: block.settings.button_style, class: iwt_btn_class, icon: btn_icon_1, icon_mobile: btn_icon_1_m -%}
             {%- endif -%}
             {%- if block.settings.button_label_2 != blank -%}
               {%- liquid
@@ -469,6 +485,7 @@
     { "type": "video", "id": "video", "visible_if": "{{ section.settings.layout != 'rows' and section.settings.media_type == 'video' or section.settings.layout != 'rows' and section.settings.media_type == 'video_click' }}", "label": "Video", "info": "Shopify-hosted video. Video (Shopify): plays muted on loop while in view (paused under reduced motion). Click to play: loads only when the play button is pressed, then plays with sound and browser controls; Image / poster is shown until then." },
     { "type": "checkbox", "id": "video_controls", "visible_if": "{{ section.settings.layout != 'rows' and section.settings.media_type == 'video' }}", "label": "Show video controls", "info": "Browser controls on the video (play/pause, time, sound, full screen), as on the live a-diy.com Home and Consultation video. The poster is then the video's own first frame (Image / poster is not shown) and the separate pause button is left out.", "default": false },
     { "type": "video_url", "id": "video_url", "visible_if": "{{ section.settings.layout != 'rows' and section.settings.media_type == 'video_url' }}", "label": "Video link", "accept": [ "youtube", "vimeo" ], "info": "YouTube or Vimeo URL, loaded only after a click." },
+    { "type": "select", "id": "play_icon_mobile", "visible_if": "{{ section.settings.layout != 'rows' and section.settings.media_type == 'video_url' }}", "label": "Play icon on phones", "info": "Phones only (under 750px). Sharp triangle = the a-diy.com RV video play glyph. Same = the rounded play icon used on desktop.", "default": "same", "options": [ { "value": "same", "label": "Same as desktop" }, { "value": "play-live", "label": "Sharp triangle (a-diy.com)" } ] },
     { "type": "text", "id": "video_label", "visible_if": "{{ section.settings.layout != 'rows' and section.settings.media_type == 'video_url' or section.settings.layout != 'rows' and section.settings.media_type == 'video_click' }}", "label": "Video name", "info": "Accessible name of the play button / iframe (live state page: \"Play: Engineering, Strength and Warranty\").", "default": "Play video" },
     { "type": "text", "id": "video_pause_label", "label": "Pause button label", "info": "Accessible name of the pause/play button on muted looping videos (section and row videos).", "default": "Pause video" },
     { "type": "header", "content": "Layout" },
@@ -622,6 +639,7 @@
       "settings": [
         { "type": "image_picker", "id": "icon", "label": "Icon", "info": "50×50 icon in a brand-soft circle. Decorative." },
         { "type": "select", "id": "icon_name", "label": "Built-in icon", "info": "Built-in icon shown in the circle when no icon image is set.", "default": "none", "options": [ { "value": "none", "label": "None" }, { "value": "star", "label": "Star" }, { "value": "check", "label": "Check" }, { "value": "truck", "label": "Truck" }, { "value": "shield", "label": "Shield" }, { "value": "tool", "label": "Tool" }, { "value": "map-pin", "label": "Map pin" }, { "value": "phone", "label": "Phone" }, { "value": "mail", "label": "Mail" }, { "value": "chat", "label": "Chat" }, { "value": "lock", "label": "Lock" }, { "value": "info", "label": "Info" }, { "value": "alert", "label": "Alert" }, { "value": "calendar", "label": "Calendar" }, { "value": "ruler", "label": "Ruler" }, { "value": "file", "label": "File / PDF" }, { "value": "factory", "label": "Factory" }, { "value": "box", "label": "Box" }, { "value": "cube", "label": "Cube" }, { "value": "snowflake", "label": "Snowflake" }, { "value": "thermometer", "label": "Thermometer" }, { "value": "droplet", "label": "Droplet" }, { "value": "user", "label": "User" }, { "value": "cart", "label": "Cart" }, { "value": "search", "label": "Search" }, { "value": "arrow", "label": "Arrow" }, { "value": "chevron", "label": "Chevron" }, { "value": "plus", "label": "Plus" }, { "value": "minus", "label": "Minus" }, { "value": "play", "label": "Play" } ] },
+        { "type": "select", "id": "icon_name_mobile", "label": "Icon on phones", "info": "Phones only (under 750px): a different built-in icon, drawn like a-diy.com (1.5 line). In the Mission style it takes the body text colour, as live. Same = the Built-in icon above.", "default": "same", "options": [ { "value": "same", "label": "Same as Built-in icon" }, { "value": "wrench-hero", "label": "Wrench (a-diy.com About)" }, { "value": "map-pin-hero", "label": "Map pin (a-diy.com About)" } ] },
         { "type": "text", "id": "title", "label": "Title", "info": "Uppercase brand-green label." },
         {
           "type": "select", "id": "title_tag", "label": "Title tag", "info": "Paragraph unless the items are real sub-headings.",

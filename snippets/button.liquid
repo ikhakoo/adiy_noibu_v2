@@ -15,6 +15,8 @@
   - attrs {string} raw extra attributes, e.g. 'id="x" aria-controls="y"'
   - type {string} button type when link is blank, default 'button'
   - icon {string} icon name rendered after the label (e.g. 'arrow')
+  - icon_mobile {string} optional icon drawn instead of icon on phones (under 750px), e.g. 'arrow-live' (a-diy.com 2px arrow);
+    icon_mobile_stroke {number} its stroke width (default 2)
   - new_tab {boolean} open the link in a new tab (adds the "opens in a new window" hint)
   - button_size {string} size preset (base.css .btn--size-*): caps | caps_spaced | caps_square | caps_square_s | pill_l | pill_l_caps |
                   pill_xl | pill_m | pill_s | text_l | text_s | wide. Blank = the calling section's "Button size" setting
@@ -50,7 +52,11 @@
   -%}
   {%- capture btn_inner -%}
     <span class="btn__label">{{ label }}</span>
-    {%- if icon != blank -%}{% render 'icon', name: icon, size: 16, class: 'btn__icon' %}{%- endif -%}
+    {%- if icon != blank and icon_mobile != blank -%}
+      {%- assign btn_icon_stroke_m = icon_mobile_stroke | default: 2 -%}
+      {%- render 'icon', name: icon, size: 16, class: 'btn__icon small-hide' -%}
+      {%- render 'icon', name: icon_mobile, size: 16, stroke: btn_icon_stroke_m, class: 'btn__icon medium-hide large-up-hide' -%}
+    {%- elsif icon != blank -%}{% render 'icon', name: icon, size: 16, class: 'btn__icon' %}{%- endif -%}
   {%- endcapture -%}
   {%- if link != blank -%}
     <a
