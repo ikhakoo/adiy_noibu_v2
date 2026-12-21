@@ -1,5 +1,7 @@
 /* reviews-wall + review-card + review-summary. Spec: specs/css-commerce.md §15a, interactions I-40/I-41. Palette tokens only,
-   except the review-summary values copied from the live site (see .review-summary). */
+   except the review-summary values copied from the live site (see .review-summary).
+   Phones (under 750px) end with the a-diy.com 390px card measurements (black card stars, tighter head, 20px card foot,
+   18px photo corners) and the wall_style_phone grey band / grey cards; nothing there reaches 750px and up. */
 .reviews-wall {
   padding-top: var(--pad-top);
   padding-bottom: var(--pad-bottom);
@@ -327,4 +329,33 @@
 }
 @media screen and (min-width: 990px) {
   .reviews-wall--grey .reviews-wall__col { flex: 0 0 calc(25% - 14px); }
+}
+
+/* Phones: a-diy.com reviews wall at 390px (.card-box on Home, product, Reviews, Why A-DIY, Design consultation, Deck vs
+   patio; measured 21 Dec 2026). Live card: name line 25.2px with the logo beside it and no gap under it; .card-stars
+   ★★★★★ black, 18px in a 32.4px line (glyph centre 55.5px below the card top); .review-details 20px bottom padding;
+   photos with 18px corners; the H2 20.75px under the band top. */
+@media screen and (max-width: 749px) {
+  .reviews-wall__heading:not(.reviews-wall__heading--page) { margin-top: 20.75px; }
+  .review-card__head { margin-bottom: 0; }
+  .review-card__source-text { line-height: 20px; }
+  .review-card__stars {
+    --stars-on: var(--c-ink);
+    display: flex;
+    box-sizing: border-box;
+    height: 32.4px;
+    margin-bottom: 0;
+    padding-top: 4.5px;
+  }
+  .review-card--text .review-card__inner:last-child { padding-bottom: 20px; }
+  .review-card__photo { border-radius: 18px; }
+
+  /* wall_style_phone grey / grey_cards: the grey-band cards above on phones only (grey also paints the band) */
+  .reviews-wall.reviews-wall--grey-phone { --scheme-bg: var(--c-card-grey); background-color: var(--c-card-grey); }
+  :is(.reviews-wall--grey-phone, .reviews-wall--grey-cards-phone) .review-card { border-color: var(--c-card-line); background: var(--c-card-grey); box-shadow: var(--sh-review-live); }
+  :is(.reviews-wall--grey-phone, .reviews-wall--grey-cards-phone) .review-card--video { border: 0; background: none; }
+  :is(.reviews-wall--grey-phone, .reviews-wall--grey-cards-phone) .review-card__text { color: var(--c-grey-444); }
+  :is(.reviews-wall--grey-phone, .reviews-wall--grey-cards-phone) .review-card__more { padding-top: 4px; color: var(--c-green-more); line-height: normal; letter-spacing: normal; }
+  :is(.reviews-wall--grey-phone, .reviews-wall--grey-cards-phone) .video-card__play-badge { background: var(--c-white-92); box-shadow: 0 4px 15px var(--c-shadow-20); }
+  :is(.reviews-wall--grey-phone, .reviews-wall--grey-cards-phone) .reviews-wall__col { flex: 0 0 calc(100% - 2px); }
 }

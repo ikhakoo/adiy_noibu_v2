@@ -14,6 +14,9 @@
   `hidden` .reviews-wall__rest container, not as cards (a11y-perf-7 R1: 112 cards doubled the DOM and the masonry cost).
   The first 8 (expand mode: all) also carry their card in a <template>; adiy-reviews-wall.js builds only the few that
   show above the fade (then on expand, the rest).
+  wall_style grey: the a-diy.com grey band and cards at every width; wall_style_phone grey / grey_cards: the same cards
+  (and, for grey, the band) on phones only, so a wall whose desktop look differs from live's phone wall can match it
+  under 750px without changing desktop.
   Summary: section values first, then the global Reviews settings (rating_value, rating_count, rating_distribution).
   Templates: index, product, product.250-products, product.split-payments, page.reviews (heading h1, heading_size page = 56 px bold), page.free-design-consultation, page.why-a-diy,
   collection.deck-material-hub, collection.deck-material, collection.deck-size-master, page.modular-rv-deck, page.deck-vs-patio.
@@ -90,7 +93,7 @@
   assign shown_handles = '|'
 -%}
 <div
-  class="reviews-wall reviews-wall--{{ s.layout }}{% if s.button_overlap %} reviews-wall--btn-overlap{% endif %}{% if s.compact_count %} reviews-wall--compact-count{% endif %}{% if s.wall_style == 'grey' %} reviews-wall--grey{% endif %} scheme-{{ s.color_scheme }}"
+  class="reviews-wall reviews-wall--{{ s.layout }}{% if s.button_overlap %} reviews-wall--btn-overlap{% endif %}{% if s.compact_count %} reviews-wall--compact-count{% endif %}{% if s.wall_style == 'grey' %} reviews-wall--grey{% endif %}{% case s.wall_style_phone %}{% when 'grey' %} reviews-wall--grey-phone{% when 'grey_cards' %} reviews-wall--grey-cards-phone{% endcase %} scheme-{{ s.color_scheme }}"
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handleize }}"
   {% endif %}
@@ -306,6 +309,11 @@
       "type": "select", "id": "wall_style", "label": "Wall style", "info": "Grey band = a-diy.com Home wall: #F4F4F4 section and cards (#EAEAEA outline, soft shadow), unframed video cards, #444 review text, desktop columns a quarter of the width minus 14px. Overrides the colour scheme background.",
       "options": [ { "value": "default", "label": "Default" }, { "value": "grey", "label": "Grey band" } ],
       "default": "default"
+    },
+    {
+      "type": "select", "id": "wall_style_phone", "label": "Wall style on phones", "info": "Phones only (under 750px); desktop keeps Wall style. Grey band = the a-diy.com phone wall: #F4F4F4 section and cards, #EAEAEA outline, soft shadow, #444 text, unframed video cards. Grey cards = the same cards on the colour scheme background (Reviews page).",
+      "options": [ { "value": "same", "label": "Same as Wall style" }, { "value": "grey", "label": "Grey band" }, { "value": "grey_cards", "label": "Grey cards only" } ],
+      "default": "same"
     },
     { "type": "header", "content": "SEO" },
     {
