@@ -9,6 +9,8 @@
   Depends on: assets/section-multicolumn.css, snippets section-css, section-style, section-heading, responsive-image,
   icon, button, stars (card rating), video-toggle + assets/adiy-video-toggle.js (pause button on autoplay videos),
   metafield-source (quote_text_source, card list_source / button_source, quote block quote_source).
+  Size-page quote (quote_text / quote_text_source): on phones trimmed and set inside curly quotation marks, as on
+  a-diy.com (C6: .mc-quote__mark / .mc-quote__edge spans; from 750px up unchanged).
 
   Layout:
   - card_style (20 values) plain | plain-bordered (plain cards with a thin border; was the card_border checkbox) | white | tint | dark | image-top |
@@ -710,7 +712,37 @@
           -%}
           <li class="mc-quote">
             <figure class="mc-quote__figure">
-              <blockquote class="mc-quote__text">{{ mc_quote_text | escape | newline_to_br }}</blockquote>
+              {%- liquid
+                # a-diy.com size pages at 390 (C6, phones only): the deck_size_page quote is trimmed and set inside curly
+                # quotation marks. The marks and the hidden leading / trailing line breaks are spans the CSS switches
+                # below 750px, so from 750px up the quote renders exactly as before; a value that already starts with
+                # a quotation mark gets no extra marks.
+                assign q_core = mc_quote_text | strip
+                assign q_l = mc_quote_text | lstrip
+                assign q_r = mc_quote_text | rstrip
+                assign q_lead_n = mc_quote_text.size | minus: q_l.size
+                assign q_trail_n = mc_quote_text.size | minus: q_r.size
+                assign q_lead = ''
+                assign q_trail = ''
+                if q_lead_n > 0
+                  assign q_lead = mc_quote_text | slice: 0, q_lead_n
+                endif
+                if q_trail_n > 0
+                  assign q_trail = mc_quote_text | slice: q_r.size, q_trail_n
+                endif
+                assign q_first = q_core | slice: 0
+                assign q_marks = true
+                if q_first == '“' or q_first == '"'
+                  assign q_marks = false
+                endif
+              -%}
+              <blockquote class="mc-quote__text">
+                {%- if q_lead_n > 0 -%}<span class="mc-quote__edge">{{ q_lead | escape | newline_to_br }}</span>{%- endif -%}
+                {%- if q_marks -%}<span class="mc-quote__mark">“</span>{%- endif -%}
+                {{- q_core | escape | newline_to_br -}}
+                {%- if q_marks -%}<span class="mc-quote__mark">”</span>{%- endif -%}
+                {%- if q_trail_n > 0 -%}<span class="mc-quote__edge">{{ q_trail | escape | newline_to_br }}</span>{%- endif -%}
+              </blockquote>
               {%- if q_caption != blank -%}
                 <figcaption class="mc-quote__caption">{{ q_caption | escape }}</figcaption>
               {%- endif -%}
