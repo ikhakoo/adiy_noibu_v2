@@ -5,6 +5,7 @@
   when the list is empty, the `categories_handles` text (comma-separated handles, looked up with metaobjects.faq_category[h]:
   Shopify leaves a picker value written into template JSON by hand blank), else every faq_category entry in admin order.
   FAQPage JSON-LD (json_ld, on by default) from the answered items only; snippets/layout-content keeps one FAQPage per page.
+  Setting phone_bg = linen: cream background on phones only (Design Consultation, D5).
   Templates: index, page.faq, page.free-design-consultation, product, product.250-products, product.split-payments.
   Depends on: snippets/section-css, section-style, metaobject-picks, faq-item, icon, json-ld-faq; assets/section-faq-tabs.css, adiy-tabs.js, adiy-accordion.js.
 {% endcomment %}
@@ -50,7 +51,7 @@
   assign uid = section.id | handleize
 -%}
 <div
-  class="faq-tabs scheme-{{ s.color_scheme }}"
+  class="faq-tabs scheme-{{ s.color_scheme }}{% if s.phone_bg == 'linen' %} faq-tabs--phone-linen{% endif %}"
   {% if s.anchor_id != blank %}
     id="{{ s.anchor_id | handleize }}"
   {% endif %}
@@ -154,6 +155,11 @@
       "type": "select", "id": "color_scheme", "label": "Colour scheme", "info": "Section colour scheme (palette tokens).",
       "options": [ { "value": "white", "label": "White" }, { "value": "surface", "label": "Light grey" }, { "value": "brand-soft", "label": "Brand tint" } ],
       "default": "white"
+    },
+    {
+      "type": "select", "id": "phone_bg", "label": "Background on phones", "info": "Phones only (under 750px); desktop keeps the colour scheme. Cream matches a-diy.com Design Consultation (#f6f4f2).",
+      "options": [ { "value": "scheme", "label": "Same as colour scheme" }, { "value": "linen", "label": "Cream" } ],
+      "default": "scheme"
     },
     { "type": "header", "content": "SEO" },
     {
