@@ -111,7 +111,7 @@
                 {%- if block.settings.icon_image != blank -%}
                   {{ block.settings.icon_image | image_url: width: 48 | image_tag: width: 24, height: 24, alt: '', loading: 'lazy' }}
                 {%- else -%}
-                  {% render 'icon', name: block.settings.icon, size: 24 %}
+                  {%- if block.settings.icon contains 'deck-' or block.settings.icon == 'patio-tiles' -%}{% render 'icon', name: block.settings.icon, size: 24, stroke: 1.8 %}{%- else -%}{% render 'icon', name: block.settings.icon, size: 24 %}{%- endif -%}
                 {%- endif -%}
               </span>
               <span class="rich-text__chip-text">
@@ -228,8 +228,8 @@
       "limit": 4,
       "settings": [
         { "type": "select", "id": "icon", "label": "Icon", "info": "Icon in the chip's square.", "default": "check",
-          "options": [ { "value": "check", "label": "Check" }, { "value": "tool", "label": "Tool" }, { "value": "shield", "label": "Shield" }, { "value": "truck", "label": "Truck" }, { "value": "star", "label": "Star" } ] },
-        { "type": "image_picker", "id": "icon_image", "label": "Icon image", "info": "Optional 24 px icon file (SVG or PNG) from Files; replaces the icon above. Deck vs Patio uses the a-diy.com files dvp-icon-deck.svg, dvp-icon-ground.svg and dvp-icon-patio.svg." },
+          "options": [ { "value": "check", "label": "Check" }, { "value": "tool", "label": "Tool" }, { "value": "shield", "label": "Shield" }, { "value": "truck", "label": "Truck" }, { "value": "star", "label": "Star" }, { "value": "deck-boards", "label": "Deck (boards on legs)" }, { "value": "deck-ground", "label": "Ground-level deck" }, { "value": "patio-tiles", "label": "Patio (tiles)" } ] },
+        { "type": "image_picker", "id": "icon_image", "label": "Icon image", "info": "Optional 24 px PNG/JPG icon from Files; replaces the icon above. SVG files are not images in Shopify and will not show: use the icon list instead (Deck vs Patio uses Deck, Ground-level deck and Patio)." },
         { "type": "text", "id": "label", "label": "Label", "info": "Small capital line.", "default": "Deck" },
         { "type": "text", "id": "value", "label": "Value", "info": "Bold line.", "default": "Slopes, raised doors, damp soil" },
         { "type": "select", "id": "style", "visible_if": "{{ section.settings.container == 'dark-panel' }}", "label": "Style", "info": "White, brand-soft, tan or outlined (brand panel only). Tan = the a-diy.com Deck vs Patio \"Ground-level deck\" chip.", "default": "1",
