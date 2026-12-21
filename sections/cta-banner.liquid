@@ -102,10 +102,18 @@
 -%}
 
 <{{ wrapper_tag }}
-  class="adiy-cta {{ style_class }} adiy-cta--{{ layout }}{% if section.settings.mobile_align == 'left' %} adiy-cta--m-left{% endif %}{% if section.settings.boxed %} adiy-cta--boxed{% endif %}{% if cta_inset %} adiy-cta--inset{% endif %}{% if section.settings.type_scale == 'pl' %} adiy-cta--type-pl{% endif %}"
+  class="adiy-cta {{ style_class }} adiy-cta--{{ layout }}{% if section.settings.mobile_align == 'left' %} adiy-cta--m-left{% endif %}{% if section.settings.boxed %} adiy-cta--boxed{% endif %}{% if cta_inset %} adiy-cta--inset{% endif %}{% if section.settings.type_scale == 'pl' %} adiy-cta--type-pl{% elsif section.settings.type_scale == 'wcc' %} adiy-cta--type-wcc{% endif %}{% if section.settings.style == 'landing' and section.settings.bg_photo != blank %} adiy-cta--has-bg{% endif %}"
   {% if section.settings.anchor_id != blank %}id="{{ section.settings.anchor_id | handle }}"{% endif %}
   {% if heading_block != blank %}aria-labelledby="{{ heading_id }}"{% endif %}
 >
+  {%- if section.settings.style == 'landing' and section.settings.bg_photo != blank -%}
+    {%- style -%}
+      #shopify-section-{{ section.id }} { --cta-bg-opacity: {{ section.settings.bg_photo_opacity | default: 10 | divided_by: 100.0 }}; }
+    {%- endstyle -%}
+    <div class="adiy-cta__bg" aria-hidden="true">
+      {%- render 'responsive-image', image: section.settings.bg_photo, sizes: '100vw', decorative: true, class: 'adiy-cta__bg-img' -%}
+    </div>
+  {%- endif %}
   <div class="adiy-cta__container">
     <div class="adiy-cta__card">
       <div class="adiy-cta__copy">
@@ -364,6 +372,25 @@
       "default": "consultant"
     },
     {
+      "type": "image_picker",
+      "id": "bg_photo",
+      "visible_if": "{{ section.settings.style == 'landing' }}",
+      "label": "Background photo (Landing)",
+      "info": "Landing style only: a photo behind the band, faded into the landing dark green-black (#1C2620) by a gradient that is darkest at the bottom, as on the a-diy.com Why customers closing band. Blank: plain colour."
+    },
+    {
+      "type": "range",
+      "id": "bg_photo_opacity",
+      "visible_if": "{{ section.settings.style == 'landing' and section.settings.bg_photo != blank }}",
+      "label": "Background photo strength",
+      "info": "How much of the background photo shows before the gradient (a-diy.com Why customers: 10 %).",
+      "min": 5,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 10
+    },
+    {
       "type": "select",
       "id": "band_colour",
       "visible_if": "{{ section.settings.style != 'consultant' and section.settings.style != 'dark-warm' }}",
@@ -377,7 +404,7 @@
       ],
       "default": "style"
     },
-    { "type": "select", "id": "type_scale", "label": "Type scale", "info": "Site: the theme's type sizes. Partners (live app): copies the a-diy.com Partners page's small app type (24 px heading, 16 px on phones; 10.5 px text). Partners page only.", "options": [ { "value": "default", "label": "Site" }, { "value": "pl", "label": "Partners (live app)" } ], "default": "default" },
+    { "type": "select", "id": "type_scale", "label": "Type scale", "info": "Site: the theme's type sizes. Landing (Why customers), Landing style: as on a-diy.com Why customers choose A-DIY (band line and closing H2 follow the screen width, text arrows, white band button without border, closing buttons stacked up to 480px). Partners (live app): the a-diy.com Partners page's small app type (24 px heading, 16 px on phones; 10.5 px text). Partners page only.", "options": [ { "value": "default", "label": "Site" }, { "value": "pl", "label": "Partners (live app)" }, { "value": "wcc", "label": "Landing (Why customers)" } ], "default": "default" },
     { "type": "select", "id": "button_size", "label": "Button size", "options": [ { "value": "default", "label": "Standard, 47 px" }, { "value": "landing_band", "label": "Landing band, 51 px" }, { "value": "caps_dir", "label": "Caps, small corners, 52 px" }, { "value": "partner", "label": "Partner, small text, 48 px" }, { "value": "caps", "label": "Caps, 53 px" }, { "value": "caps_spaced", "label": "Caps, extra letter spacing, 51 px" }, { "value": "caps_square", "label": "Caps, square corners, 53 px" }, { "value": "caps_square_s", "label": "Caps, square corners, small, 48 px" }, { "value": "pill_l", "label": "Pill, large, 54 px" }, { "value": "pill_l_caps", "label": "Pill, large caps, 56 px" }, { "value": "pill_xl", "label": "Pill, extra large, 58 px" }, { "value": "pill_m", "label": "Pill, medium, 53 px" }, { "value": "text_l", "label": "Standard, large text, 47 px" }, { "value": "text_s", "label": "Standard, small text, 47 px" }, { "value": "wide", "label": "Wide, 54 px" } ], "default": "default", "info": "Button size; colour is set per button. Caps: State, City (spaced: State comparison). Square caps: material, size (small: cross-links). Pill large: Financing, RV (caps: RV steps). Pill XL / medium: Deck vs Patio. Large / small text: Why A-DIY / About. Wide: Contact. Landing band: Why customers. Caps, small corners: Directory. Partner: Partners." },
     {
       "type": "header",

@@ -128,11 +128,19 @@
 {%- endcapture -%}
 
 <section
-  class="hero-split hero-split--{{ style }} scheme-{{ scheme }}{% if section.settings.text_tone != blank and section.settings.text_tone != 'scheme' %} hero-split--tone-{{ section.settings.text_tone }}{% endif %}{% if section.settings.boxed %} hero-split--boxed{% endif %}{% if has_media and section.settings.media_position_mobile == 'after_heading' %} hero-split--m-media-heading{% endif %}{% unless has_media %} hero-split--no-media{% endunless %}{% if style == 'directory' and section.settings.directory_proportions == 'live' %} hero-split--dir-live{% endif %}{% if section.settings.type_scale == 'pl' %} hero-split--type-pl{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}"
+  class="hero-split hero-split--{{ style }} scheme-{{ scheme }}{% if section.settings.text_tone != blank and section.settings.text_tone != 'scheme' %} hero-split--tone-{{ section.settings.text_tone }}{% endif %}{% if section.settings.boxed %} hero-split--boxed{% endif %}{% if has_media and section.settings.media_position_mobile == 'after_heading' %} hero-split--m-media-heading{% endif %}{% unless has_media %} hero-split--no-media{% endunless %}{% if style == 'directory' and section.settings.directory_proportions == 'live' %} hero-split--dir-live{% endif %}{% if section.settings.type_scale == 'pl' %} hero-split--type-pl{% endif %}{% if section.settings.fluid_scale %} is-fluid{% endif %}{% if style == 'landing' and section.settings.bg_photo != blank %} hero-split--has-bg{% endif %}"
   {% if section.settings.anchor_id != blank %}
     id="{{ section.settings.anchor_id | handle }}"
   {% endif %}
 >
+  {%- if style == 'landing' and section.settings.bg_photo != blank -%}
+    {%- style -%}
+      #shopify-section-{{ section.id }} { --hs-bg-opacity: {{ section.settings.bg_photo_opacity | default: 22 | divided_by: 100.0 }}; }
+    {%- endstyle -%}
+    <div class="hero-split__bg" aria-hidden="true">
+      {%- render 'responsive-image', image: section.settings.bg_photo, sizes: '100vw', decorative: true, class: 'hero-split__bg-img' -%}
+    </div>
+  {%- endif %}
   <div class="hero-split__frame">
     <div class="hero-split__grid">
       <div class="hero-split__content">
@@ -462,6 +470,25 @@
       "info": "Used only when the image file has no alt text in Files. Can be connected to a page metafield (e.g. state_seo.hero_image_alt)."
     },
     {
+      "type": "image_picker",
+      "id": "bg_photo",
+      "visible_if": "{{ section.settings.style == 'landing' }}",
+      "label": "Background photo (Landing)",
+      "info": "Landing style only: a photo behind the whole hero, faded into the landing dark green-black (#1C2620) by a gradient (darkest on the left, behind the text), as on a-diy.com Why customers choose A-DIY. Blank: plain colour."
+    },
+    {
+      "type": "range",
+      "id": "bg_photo_opacity",
+      "visible_if": "{{ section.settings.style == 'landing' and section.settings.bg_photo != blank }}",
+      "label": "Background photo strength",
+      "info": "How much of the background photo shows before the gradient (a-diy.com Why customers: 22 %).",
+      "min": 5,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 22
+    },
+    {
       "type": "text",
       "id": "glance_title",
       "visible_if": "{{ section.settings.media == 'glance_card' }}",
@@ -590,13 +617,14 @@
       "type": "select",
       "id": "text_tone",
       "label": "Text colours",
-      "info": "Scheme: colours from the colour scheme. Warm: a-diy.com Deck Builders Near Me (warm ink heading, brown-grey text, green UI eyebrow and search, gold stars, beige chips). Deep green: Financing / RV (dark green heading, slate text, gold-brown eyebrow). State: State pages (black heading, grey text at 62 %). Landing (How to build): a-diy.com How to build hero, body text white at 70 % and at most 540px wide, bold words (Bold in the text editor) in white.",
+      "info": "Scheme: colours from the colour scheme. Warm: Deck Builders Near Me (warm ink heading, brown-grey text, green eyebrow and search, gold stars, beige chips). Deep green: Financing / RV. State: State pages (black heading, grey text). Landing (How to build): body text white at 70 %, at most 540px, bold words white. Landing (Why customers): the same colours, sizes that follow the screen width, 420px card column, full-width phone buttons.",
       "options": [
         { "value": "scheme", "label": "Scheme" },
         { "value": "warm", "label": "Warm (Near me)" },
         { "value": "deep", "label": "Deep green (Financing / RV)" },
         { "value": "state", "label": "State" },
-        { "value": "landing-live", "label": "Landing (How to build)" }
+        { "value": "landing-live", "label": "Landing (How to build)" },
+        { "value": "landing-wcc", "label": "Landing (Why customers)" }
       ],
       "default": "scheme"
     },

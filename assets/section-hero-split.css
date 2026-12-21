@@ -737,3 +737,45 @@
 /* text_tone landing-live: a-diy.com How to build .ab2-hero__sub: body white 70 %, 540px wide, <strong> white 700 */
 .hero-split--tone-landing-live .hero-split__text:not(.hero-split__text--small) { max-width: 540px; color: var(--c-white-70); }
 .hero-split--tone-landing-live .hero-split__text:not(.hero-split__text--small) strong { font-weight: 700; color: var(--c-white); }
+
+/* Background photo (setting bg_photo, Landing style; a-diy.com Why customers .wcc-hero__bg / __grad): the photo covers
+   the hero at the set strength (--hs-bg-opacity, printed by the section), under a 115deg gradient in the landing dark green-black
+   (97 % → 75 % → 50 %), so the text side stays dark. */
+.hero-split--has-bg { position: relative; isolation: isolate; overflow: hidden; }
+.hero-split__bg { position: absolute; inset: 0; z-index: -1; }
+.hero-split__bg-img { width: 100%; height: 100%; object-fit: cover; object-position: center 45%; opacity: var(--hs-bg-opacity, 0.22); }
+.hero-split__bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg,
+    var(--c-dark-landing-97) 0%,
+    var(--c-dark-landing-75) 50%,
+    var(--c-dark-landing-50) 100%);
+}
+
+/* text_tone landing-wcc: a-diy.com Why customers .wcc-hero. 24px margins in a 1100px frame, copy column + 420px card
+   60px apart; H1 clamp(38, 5vw, 62) / 1.05 / -0.03em; text clamp(16, 1.9vw, 19) / 1.65, white 70 %, 540px, <strong>
+   white 600; fine print 16px under the buttons. Below 990px one column 40px apart (card at most 480px). Up to 480px the
+   buttons fill the width at 15px, padding 15px 20px. */
+.hero-split.hero-split--landing.hero-split--tone-landing-wcc {
+  --hs-inline: 24px;
+  --hs-cols: minmax(0, 1fr) 420px;
+  --hs-gap: 60px;
+  --hs-h1: clamp(38px, 5vw, 62px);
+  --hs-h1-lh: 1.05;
+  --hs-h1-ls: -0.03em;
+  --hs-text: clamp(16px, 1.9vw, 19px);
+  --hs-text-lh: 1.65;
+}
+.hero-split--tone-landing-wcc .hero-split__text:not(.hero-split__text--small) { max-width: 540px; color: var(--c-white-70); }
+.hero-split--tone-landing-wcc .hero-split__text:not(.hero-split__text--small) strong { font-weight: 600; color: var(--c-white); }
+.hero-split--tone-landing-wcc .hero-split__buttons + .hero-split__text--small { margin-top: calc(16px - var(--hs-stack)); }
+.hero-split--tone-landing-wcc .hero-split__btn--arrow::after { margin-left: calc(10px - var(--sp-2)); }
+@media screen and (max-width: 989px) {
+  .hero-split.hero-split--landing.hero-split--tone-landing-wcc { --hs-gap: 40px; }
+}
+@media screen and (max-width: 480px) {
+  .hero-split--tone-landing-wcc .hero-split__buttons { flex-direction: column; align-items: stretch; align-self: stretch; width: 100%; }
+  .hero-split--tone-landing-wcc .hero-split__buttons .hero-split__btn { flex: 0 0 auto; width: 100%; --btn-pad: 15px 20px; --btn-fs: 15px; --btn-lh: 15px; white-space: normal; }
+}
