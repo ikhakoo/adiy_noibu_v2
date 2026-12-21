@@ -24,7 +24,8 @@
   - phone_icon_grid (circle media only): phones get a 72px grey icon tile, 18/24 titles, 14/21 text, 32/16 gaps
     (MConsultation "why build 2x2" overrides on multicolumn_cReQwD)
   - Card "Icon on phones" (icon_mobile: Material Symbols ms-*) and "List icon on phones" (list_icon_mobile: tick-16,
-    check-live) draw a-diy.com's phone glyphs below 750px; the desktop icon stays (Consultation plan cards, Material deciding).
+    check-live, char = bold ✓ / ✗ character, How to build paths) draw a-diy.com's phone glyphs below 750px; the desktop
+    icon stays (Consultation plan cards, Material deciding).
   - columns_desktop 1-6, columns_mobile 1-2, or mobile_scroll (horizontal swipe row, 288px cards)
   - media_ratio auto | landscape (16:9) | wide (516x288) | portrait (2:3) | square | classic (406x284)
   - layout stacked (heading above the grid) | aside (heading, intro and grid left, aside_image photo right; RV best c193-c213)
@@ -411,6 +412,8 @@
                                 <svg class="mc-card__list-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-4.3-7.7"/><path d="m8.5 11.5 3 3L21 5"/></svg>
                               {%- elsif b.list_icon == 'cross-text' -%}
                                 <span class="mc-card__list-icon" aria-hidden="true">✗</span>
+                              {%- elsif b.list_icon != 'none' and b.list_icon_mobile == 'char' -%}
+                                {% render 'icon', name: b.list_icon, size: 16, class: 'mc-card__list-icon small-hide' %}<span class="mc-card__list-icon mc-card__list-icon--char medium-hide large-up-hide" aria-hidden="true">{% if b.list_icon == 'close' %}✗{% else %}✓{% endif %}</span>
                               {%- elsif b.list_icon != 'none' and b.list_icon_mobile != blank and b.list_icon_mobile != 'same' -%}
                                 {%- liquid
                                   assign list_icon_stroke_m = 2
@@ -496,12 +499,19 @@
                         assign card_btn_icon = 'arrow-right'
                       endif
                     -%}
+                    {%- liquid
+                      assign card_arrow_span = false
+                      if mc_style == 'split-panels' or mc_style == 'choice'
+                        assign card_arrow_span = true
+                      endif
+                    -%}
                     {% render 'button',
                       label: b.button_label,
                       link: card_link,
                       style: b.button_style,
                       icon: card_btn_icon,
-                      class: 'mc-card__btn'
+                      class: 'mc-card__btn',
+                      arrow_span: card_arrow_span
                     %}
                   {%- endif -%}
                   {%- if b.note != blank -%}
@@ -1523,10 +1533,11 @@
           "options": [
             { "value": "same", "label": "Same as List icon" },
             { "value": "tick-16", "label": "Bold tick (a-diy.com)" },
-            { "value": "check-live", "label": "Check, 2px line (a-diy.com)" }
+            { "value": "check-live", "label": "Check, 2px line (a-diy.com)" },
+            { "value": "char", "label": "Bold ✓ / ✗ character (a-diy.com)" }
           ],
           "default": "same",
-          "info": "Phones only (under 750px): a different check drawn like a-diy.com. Bold tick = the Material page \"Still deciding?\" tick (fills its round disc). Check, 2px line = the Partners and About us check."
+          "info": "Phones only (under 750px): a different check drawn like a-diy.com. Bold tick = the Material page \"Still deciding?\" tick (fills its round disc). Check, 2px line = the Partners and About us check. Bold character = the How to build lists: a bold 11px ✓ (or ✗ for Cross) in the circle."
         },
         {
           "type": "text",

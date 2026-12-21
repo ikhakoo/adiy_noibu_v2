@@ -6,6 +6,8 @@
 
   Accepts:
   - label {string} visible text (required; nothing renders when blank)
+  - arrow_span {boolean} with a label ending in " →", put that arrow in its own span (.btn__arrow-txt; same text, same
+    look until a section styles it) so the section can set the a-diy.com 10px label-to-arrow gap on phones
   - link {string} URL; blank renders a <button>
   - style {string} primary (default) | secondary | light | outline | textlink | pill | loadmore
                    | ink (solid black, white label) | green-ui (#3a6958) | green-btn (#1b4d3e, white label; Partners) | expert (#1b4d3e, 14px 28px, "Talk to an Expert")
@@ -50,8 +52,20 @@
       assign is_chat = true
     endif
   -%}
+  {%- liquid
+    # arrow_span: a label ending in " →" keeps that text, but the arrow sits in its own span (.btn__arrow-txt) so the
+    # section can set the a-diy.com 10px label-to-arrow gap on phones.
+    assign btn_label_main = label
+    assign btn_label_arrow = false
+    assign btn_label_tail = label | slice: -2, 2
+    if arrow_span and btn_label_tail == ' →'
+      assign btn_label_cut = label.size | minus: 2
+      assign btn_label_main = label | slice: 0, btn_label_cut
+      assign btn_label_arrow = true
+    endif
+  -%}
   {%- capture btn_inner -%}
-    <span class="btn__label">{{ label }}</span>
+    <span class="btn__label">{{ btn_label_main }}{% if btn_label_arrow %}<span class="btn__arrow-txt"> →</span>{% endif %}</span>
     {%- if icon != blank and icon_mobile != blank -%}
       {%- assign btn_icon_stroke_m = icon_mobile_stroke | default: 2 -%}
       {%- render 'icon', name: icon, size: 16, class: 'btn__icon small-hide' -%}
