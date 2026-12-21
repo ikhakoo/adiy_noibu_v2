@@ -80,9 +80,13 @@
                 {%- if section.settings.title_chars > 0 and article.title.size > section.settings.title_chars -%}
                   {%- liquid
                     assign title_cut = section.settings.title_chars | minus: 2
+                    # Mid-word cut = Shopify's truncate: title_chars in total, "..." included
+                    unless section.settings.title_whole_words
+                      assign title_cut = section.settings.title_chars | minus: 3
+                    endunless
                     assign title_short = article.title | slice: 0, title_cut
                     assign title_end = title_short | slice: -1, 1
-                    if title_end != ' '
+                    if title_end != ' ' and section.settings.title_whole_words
                       assign title_last = title_short | split: ' ' | last
                       assign title_keep = title_short.size | minus: title_last.size
                       if title_keep > 0
@@ -224,8 +228,16 @@
       "max": 100,
       "step": 5,
       "label": "Post title length (characters)",
-      "info": "Longer titles are cut after the last whole word and end in \"...\" on the cards. 0 shows the whole title. The article page always shows the whole title.",
+      "info": "Longer titles are cut (see below) and end in \"...\" on the cards. 0 shows the whole title. The article page always shows the whole title.",
       "default": 0
+    },
+    {
+      "type": "checkbox",
+      "id": "title_whole_words",
+      "label": "Cut titles after a whole word",
+      "info": "On: a long title ends after its last whole word. Off: it is cut at the exact length, mid-word if need be, as on the live a-diy.com blog (\"Outdoor Deck Decora...\").",
+      "default": true,
+      "visible_if": "{{ section.settings.title_chars > 0 }}"
     },
     {
       "type": "checkbox",

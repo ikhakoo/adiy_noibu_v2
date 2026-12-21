@@ -81,14 +81,18 @@
    keeps the body type (18/32.4, margin 18px 0, regular weight, body colour); cells are centred vertically.
    Dawn's table:not([class]) td (0,1,2) sets padding 1em, so the cell rules below carry the same weight; the cell borders
    stay Dawn's (1px foreground at 20%, as drawn). */
-/* No width: tables take their natural or <col width> size, as on a-diy.com (Dawn table-layout:auto) */
+/* No width: tables take their natural or <col width> size, as on a-diy.com. Dawn sets table-layout: fixed, which only
+   bites on a table with a width (style="width: 100%": columns follow the <col> widths); on phones it lets cell text spill
+   out of its cell on a-diy.com, so phones keep auto (the table scrolls in its region instead). */
 .adiy-rte table,
 .shopify-policy__body .rte table {
   table-layout: auto;
   border-collapse: collapse;
   font-size: 14px;
   line-height: 25.2px;
-  margin: 18px 0;
+  /* no margin of its own (a-diy.com / Dawn): the gap comes from the paragraphs and headings around the table,
+     and text that follows a table directly (<table>...</table><br>text) starts right under it */
+  margin: 0;
   /* a-diy.com (Dawn): the outer cell borders are hidden and a 1px ring is drawn as a shadow, so the frame
      takes no width and the columns match to the pixel */
   border-style: hidden;
@@ -104,21 +108,36 @@
 .shopify-policy__body .rte table th { padding: 14px; font-weight: 700; text-align: center; }
 .adiy-rte :is(td, th) p,
 .shopify-policy__body .rte :is(td, th) p { margin: 18px 0; font-size: 18px; line-height: 32.4px; font-weight: 400; }
-.adiy-rte__table-scroll { margin: 18px 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.adiy-rte__table-scroll { margin: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .adiy-rte__table-scroll > table { margin: 0; }
 .adiy-rte__table-scroll:focus-visible { outline: 2px solid var(--focus-color, var(--c-brand)); outline-offset: 2px; }
 
-/* Policy lists (PolicyRefund c69/c70): a <p> inside a list item runs inline, with no margins */
-.adiy-page--policy .adiy-rte li > p,
-.shopify-policy__body .rte li > p { display: inline; margin: 0; }
+/* Policy lists (PolicyRefund c69/c70): a <p> inside a list item runs inline, with no margins. Not on /policies/*:
+   a-diy.com keeps the bullet on its own line there with the paragraph (margins 18px) below it, as in articles */
+.adiy-page--policy .adiy-rte li > p { display: inline; margin: 0; }
+
+/* /policies/* bodies that repeat the title as an <h1> (refund policy): browser margins, 0.67em */
+.shopify-policy__body .rte h1 { margin: 0.67em 0; }
 
 /* Empty <h2><br></h2> / empty paragraphs pasted into legal bodies collapse instead of adding gaps */
 .adiy-page--policy .adiy-rte h2:has(> br:only-child),
-.adiy-page--policy .adiy-rte p:empty,
+.adiy-page--policy .adiy-rte p:empty { display: none; }
+/* On /policies/* a-diy.com keeps the gap an empty heading leaves: keep the space, but out of the heading outline */
 .shopify-policy__body .rte h2:has(> br:only-child),
-.shopify-policy__body .rte p:empty { display: none; }
+.shopify-policy__body .rte p:empty { visibility: hidden; }
+
+@media screen and (min-width: 750px) {
+  .adiy-rte table,
+  .shopify-policy__body .rte table { table-layout: fixed; }
+}
 
 @media screen and (max-width: 749px) {
+  /* a-diy.com phones: the body runs at 16/28.8 (text outside a paragraph, e.g. in a <div> or after a table, and
+     inline type such as <strong> there), while paragraphs keep 18/32.4 */
+  .adiy-rte,
+  .shopify-policy__body .rte { font-size: 16px; line-height: 28.8px; }
+  .adiy-rte p,
+  .shopify-policy__body .rte p { font-size: 18px; line-height: 32.4px; }
   .adiy-rte h2,
   .shopify-policy__body .rte h2 { font-size: 28px; line-height: 36.4px; margin: 23.24px 0; }
   .adiy-rte h3,
