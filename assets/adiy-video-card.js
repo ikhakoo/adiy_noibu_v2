@@ -128,3 +128,34 @@
 
   customElements.define('adiy-video-card', AdiyVideoCard);
 })();
+
+/* SEO audit fix 1: posters are not downloaded at load. snippets/video-card prints data-poster where its own
+   .video-card__poster image covers the video (set here on play); sections/multicolumn prints data-poster-near
+   (no cover image, so it is set when the video comes within 300px of the viewport). */
+(() => {
+  const setPoster = (video, attr) => {
+    const url = video.getAttribute(attr);
+    if (url && !video.getAttribute('poster')) video.setAttribute('poster', url);
+  };
+  document.addEventListener('play', (event) => {
+    if (event.target instanceof HTMLVideoElement) setPoster(event.target, 'data-poster');
+  }, true);
+  const near = () => {
+    const videos = document.querySelectorAll('video[data-poster-near]');
+    if (!videos.length) return;
+    if (!('IntersectionObserver' in window)) {
+      videos.forEach((v) => setPoster(v, 'data-poster-near'));
+      return;
+    }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        setPoster(entry.target, 'data-poster-near');
+        io.unobserve(entry.target);
+      });
+    }, { rootMargin: '300px 0px' });
+    videos.forEach((v) => io.observe(v));
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', near);
+  else near();
+})();

@@ -39,6 +39,12 @@
   endif
   assign card_sizes = sizes | default: '(min-width: 750px) 310px, 270px'
   assign poster_image = poster | default: video.preview_image
+  # SEO audit fix 1: where .video-card__poster covers the video, the tag's own poster prints as data-poster
+  # (set on play by assets/adiy-video-card.js) so it is not downloaded a second time at load.
+  assign poster_attr = ' poster="'
+  if poster_image != blank and controls != true
+    assign poster_attr = ' data-poster="'
+  endif
 -%}
 {%- if video != blank -%}
   <adiy-video-card
@@ -62,6 +68,7 @@
             controls: true,
             playsinline: true,
             preload: 'metadata'
+          | replace: '<img ', '<img alt="" '
         }}
       {%- elsif mode == 'inview' -%}
         {{
@@ -73,6 +80,8 @@
             loop: true,
             playsinline: true,
             preload: 'none'
+          | replace: ' poster="', poster_attr
+          | replace: '<img ', '<img alt="" '
         }}
       {%- else -%}
         {{
@@ -84,6 +93,8 @@
             loop: true,
             playsinline: true,
             preload: 'none'
+          | replace: ' poster="', poster_attr
+          | replace: '<img ', '<img alt="" '
         }}
       {%- endif -%}
       {%- if poster_image != blank and controls != true -%}

@@ -3,7 +3,8 @@
   Used by: main-product (product, product.250-products, product.split-payments) and size-hero (collection.deck-size,
   passing the deck_size_page product). Render once per page.
   Depends on: snippets/deck-sale, settings.seo_org_name, json-ld-organization @id; metafields reviews.rating / reviews.rating_count;
-  optional variant metafield custom.deck_price.
+  optional variant metafield custom.deck_price; settings.free_shipping_threshold (0 shipping rate per offer at/above it),
+  settings.seo_return_restocking_fee and shop.refund_policy (return policy markup).
 
   Accepts:
   - product {product} required
@@ -77,14 +78,27 @@
     assign ld_ship_excluded_id = request.origin | append: '/#shipping-excluded' | json
     assign ld_returns_id = request.origin | append: '/#returns' | json
   -%}
-  {%- capture offer_policies -%}
-    {%- if ship_country != blank -%}
-      {%- if ship_rate != blank or ship_max != blank -%}
-      "shippingDetails": [{
+  {%- liquid
+    # SEO audit fix 2: free shipping per offer. Offers whose variant price is at or above Theme settings >
+    # Free shipping threshold (the same setting as the "Free Shipping included" badge; blank or 0 = off) get a
+    # 0 rate under their own node; the rest get Shipping cost (seo_ship_rate).
+    assign ld_ship_free_id = request.origin | append: '/#shipping-free' | json
+    assign ship_free_cents = settings.free_shipping_threshold | default: 0 | plus: 0 | times: 100
+    assign ship_free_seen = false
+    assign ship_paid_seen = false
+    assign ship_excl_seen = false
+    assign returns_seen = false
+    assign ld_refund_url = shop.refund_policy.url
+    if ld_refund_url != blank
+      assign ld_refund_url = request.origin | append: ld_refund_url
+    endif
+  -%}
+  {%- capture ship_main_full -%}
+      {
         "@type": "OfferShippingDetails",
-        "@id": {{ ld_ship_id }},
+        "@id": __SHIP_ID__,
         {%- if ship_rate != blank %}
-        "shippingRate": { "@type": "MonetaryAmount", "value": {{ ship_rate | plus: 0 | json }}, "currency": {{ shop.currency | json }} },
+        "shippingRate": { "@type": "MonetaryAmount", "value": __SHIP_RATE__, "currency": {{ shop.currency | json }} },
         {%- endif %}
         {%- if ship_max != blank %}
         "deliveryTime": {
@@ -95,17 +109,16 @@
         {%- endif %}
         "shippingDestination": { "@type": "DefinedRegion", "addressCountry": {{ ship_country | json }} }
       }
-      {%- if ship_excluded.size > 0 -%}
-      , {
+  {%- endcapture -%}
+  {%- capture ship_excl_full -%}
+      {
         "@type": "OfferShippingDetails",
         "@id": {{ ld_ship_excluded_id }},
         "doesNotShip": true,
         "shippingDestination": { "@type": "DefinedRegion", "addressCountry": {{ ship_country | json }}, "addressRegion": {{ ship_excluded | json }} }
       }
-      {%- endif -%}
-      ],
-      {%- endif -%}
-      {%- if settings.seo_return_days != blank %}
+  {%- endcapture -%}
+  {%- capture returns_full -%}
       "hasMerchantReturnPolicy": {
         "@type": "MerchantReturnPolicy",
         "@id": {{ ld_returns_id }},
@@ -115,23 +128,15 @@
         {%- if settings.seo_return_fees != blank and settings.seo_return_fees != 'none' %}
         "returnFees": "https://schema.org/{{ settings.seo_return_fees }}",
         {%- endif %}
+        {%- comment -%} SEO audit fix 7: restocking fee (percent) and the published Refund policy page {%- endcomment -%}
+        {%- if settings.seo_return_restocking_fee != blank %}
+        "restockingFee": {{ settings.seo_return_restocking_fee | plus: 0 | json }},
+        {%- endif %}
+        {%- if ld_refund_url != blank %}
+        "merchantReturnLink": {{ ld_refund_url | json }},
+        {%- endif %}
         "returnMethod": "https://schema.org/ReturnByMail"
       },
-      {%- endif -%}
-    {%- endif -%}
-  {%- endcapture -%}
-  {%- comment -%} The same policies by reference, for offers 2+ {%- endcomment -%}
-  {%- capture offer_policy_refs -%}
-    {%- if ship_country != blank -%}
-      {%- if ship_rate != blank or ship_max != blank -%}
-      "shippingDetails": [{ "@id": {{ ld_ship_id }} }
-      {%- if ship_excluded.size > 0 -%}, { "@id": {{ ld_ship_excluded_id }} }{%- endif -%}
-      ],
-      {%- endif -%}
-      {%- if settings.seo_return_days != blank %}
-      "hasMerchantReturnPolicy": { "@id": {{ ld_returns_id }} },
-      {%- endif -%}
-    {%- endif -%}
   {%- endcapture -%}
   {%- comment -%} One Offer per variant, captured once; Product mode lists them, ProductGroup mode gives each variant its own. {%- endcomment -%}
   {%- capture offers_joined -%}
@@ -157,7 +162,44 @@
             "priceValidUntil": {{ price_valid_until | json }},
             {%- endif %}
             "itemCondition": "https://schema.org/NewCondition",
-            {% if forloop.first %}{{ offer_policies }}{% else %}{{ offer_policy_refs }}{% endif %}
+            {%- liquid
+              # Each policy node is printed in full once (first offer that uses it), then by @id.
+              if ship_free_cents > 0 and ov.price >= ship_free_cents
+                assign ov_free = true
+                assign ov_ship_id = ld_ship_free_id
+                assign ov_ship_rate = '0'
+                assign ov_ship_seen = ship_free_seen
+              else
+                assign ov_free = false
+                assign ov_ship_id = ld_ship_id
+                assign ov_ship_rate = ship_rate | plus: 0 | json
+                assign ov_ship_seen = ship_paid_seen
+              endif
+            -%}
+            {%- if ship_country != blank -%}
+              {%- if ship_rate != blank or ship_max != blank %}
+            "shippingDetails": [
+              {%- if ov_ship_seen -%}{ "@id": {{ ov_ship_id }} }{%- else -%}{{ ship_main_full | replace: '__SHIP_ID__', ov_ship_id | replace: '__SHIP_RATE__', ov_ship_rate }}{%- endif -%}
+              {%- if ship_excluded.size > 0 -%}, {% if ship_excl_seen %}{ "@id": {{ ld_ship_excluded_id }} }{% else %}{{ ship_excl_full }}{% endif %}{%- endif -%}
+            ],
+              {%- endif -%}
+              {%- if settings.seo_return_days != blank -%}
+                {%- if returns_seen %}
+            "hasMerchantReturnPolicy": { "@id": {{ ld_returns_id }} },
+                {%- else %}
+            {{ returns_full }}
+                {%- endif -%}
+              {%- endif -%}
+            {%- endif -%}
+            {%- liquid
+              if ov_free
+                assign ship_free_seen = true
+              else
+                assign ship_paid_seen = true
+              endif
+              assign ship_excl_seen = true
+              assign returns_seen = true
+            -%}
             "availability": "https://schema.org/{% if ov.available %}InStock{% else %}OutOfStock{% endif %}",
             "seller": { "@id": {{ request.origin | append: '/#organization' | json }} }
           }

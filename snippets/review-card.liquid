@@ -31,6 +31,8 @@
   if alt_name == blank
     assign shot_alt = shot_alt | replace: ' from ', ' ' | strip
   endif
+  # SEO audit fix 3: the screenshot file's own alt (Admin > Files) wins; the generated text is the fallback.
+  assign shot_alt = first_photo.alt | default: shot_alt
   assign photo_alt_text = first_photo.alt
   if photo_alt_text == blank and alt_name != blank
     assign photo_alt_text = photo_alt | default: "Photo from [author]'s review" | replace: '[author]', alt_name
