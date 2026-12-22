@@ -3,7 +3,8 @@
   What: a delivery date range "December 24–28" from today, counted like the live site (business days → calendar
     days, weekend ends moved to Monday, no year).
     Liquid prints the range at render time (shop time zone, no layout shift); assets/delivery-estimate.js
-    recounts it in the browser so cached pages stay current.
+    recounts it in the browser so cached pages stay current, from the shop's date (data-utc-offset = shop UTC
+    offset), not the visitor's, so every time zone sees live's range.
   Used by: snippets/cart-drawer.liquid (promo box), main-product delivery_estimate block, size-hero.
   Depends: assets/delivery-estimate.js (custom element <delivery-estimate>, loaded here with defer).
   Params:
@@ -70,6 +71,7 @@
   class="delivery-estimate{% if class != blank %} {{ class }}{% endif %}"
   data-min="{{ d_min }}"
   data-max="{{ d_max }}"
+  data-utc-offset="{{ 'now' | date: '%z' }}"
   {%- if part == 'start' or part == 'end' %} data-part="{{ part }}"{% endif %}
   {%- if offset_months > 0 %} data-offset-months="{{ offset_months }}" data-plan-mode{% endif %}
 >

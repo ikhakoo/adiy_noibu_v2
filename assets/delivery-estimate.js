@@ -2,6 +2,8 @@
  * delivery-estimate.js — <delivery-estimate data-min="10" data-max="14">
  * Recounts the delivery range from today in the browser, so a cached page never shows a stale date. Liquid
  * (snippets/delivery-estimate.liquid) prints the same range at render time; this only replaces the text when it differs.
+ * "Today" is the SHOP's date, as on live (server-side only): data-utc-offset="-0500" (Liquid 'now' | date: '%z') turns the
+ * visitor's clock into shop wall-clock time, so a visitor in Karachi or Auckland sees the same range as live.
  * Two counts, both copied from the live theme (a-diy.com main-product estimated_delivery + cart drawer):
  * - default: business days turned into calendar days (+2 per whole 5 days), then a Saturday / Sunday end is moved to
  *   Monday. Format "December 24–28" · "December 30 – January 4" (no year), e.g. 16 Dec 2026 + 10/14 → Dec 30 – Jan 4.
@@ -37,7 +39,7 @@ if (!customElements.get('delivery-estimate')) {
       const min = parseInt(this.dataset.min, 10);
       const max = parseInt(this.dataset.max, 10);
       if (Number.isNaN(min) || Number.isNaN(max)) return;
-      const now = new Date();
+      const now = DeliveryEstimate.shopToday(this.dataset.utcOffset);
       let text;
       const part = this.dataset.part;
       if (part === 'start' || part === 'end') {
@@ -71,6 +73,16 @@ if (!customElements.get('delivery-estimate')) {
         text = DeliveryEstimate.formatCalendar(min, Math.max(min, max), now);
       }
       if (text && this.textContent.trim() !== text) this.textContent = text;
+    }
+
+    /* Shop's calendar date as a local-midnight Date (only its y/m/d are used). data-utc-offset "+HHMM"/"-HHMM";
+       without it, the visitor's own date (old behaviour). */
+    static shopToday(offset) {
+      const m = /^([+-])(\d{2}):?(\d{2})$/.exec((offset || '').trim());
+      if (!m) return new Date();
+      const minutes = (m[1] === '-' ? -1 : 1) * (parseInt(m[2], 10) * 60 + parseInt(m[3], 10));
+      const shop = new Date(Date.now() + minutes * 60000);
+      return new Date(shop.getUTCFullYear(), shop.getUTCMonth(), shop.getUTCDate());
     }
 
     /* Live count: business days → calendar days (+2 per whole 5), a weekend end moves to Monday. */
