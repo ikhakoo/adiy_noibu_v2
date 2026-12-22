@@ -19,7 +19,12 @@
   Phones (under 750px) draw a-diy.com's glyphs: the 2px feature check (icon check-live) and the 2px line arrow on overlay buttons (arrow-live).
   Detailed cards, compact fit on phones: each card is 94% of live's row (the screen less 30px), as a-diy.com .deck-card.
 {% endcomment %}
-{% render 'section-css', file: 'section-product-cards.css', section: section %}
+{%- comment -%} SEO audit fix 4: on collection pages the first card is the LCP image, so its CSS blocks (else the section stays hidden until it loads). {%- endcomment -%}
+{%- if template.name == 'collection' and section.index <= 3 -%}
+  {% render 'section-css', file: 'section-product-cards.css', section: section, defer: false %}
+{%- else -%}
+  {% render 'section-css', file: 'section-product-cards.css', section: section %}
+{%- endif -%}
 {%- render 'section-style', section: section -%}
 {%- liquid
   assign s = section.settings

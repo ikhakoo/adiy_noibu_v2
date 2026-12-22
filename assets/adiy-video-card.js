@@ -147,14 +147,17 @@
       videos.forEach((v) => setPoster(v, 'data-poster-near'));
       return;
     }
+    // Watch each video's section, not the video: a card clipped inside a phone scroller never intersects on its own.
     const io = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
-        setPoster(entry.target, 'data-poster-near');
-        io.unobserve(entry.target);
+        const target = entry.target;
+        if (target instanceof HTMLVideoElement) setPoster(target, 'data-poster-near');
+        else target.querySelectorAll('video[data-poster-near]').forEach((v) => setPoster(v, 'data-poster-near'));
+        io.unobserve(target);
       });
     }, { rootMargin: '300px 0px' });
-    videos.forEach((v) => io.observe(v));
+    new Set([...videos].map((v) => v.closest('.shopify-section') || v)).forEach((t) => io.observe(t));
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', near);
   else near();
