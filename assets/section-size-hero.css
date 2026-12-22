@@ -3,7 +3,9 @@
   SzPay). Tokens only.
   Phones: the photo keeps live's 591 / 452 ratio (342x262 at 390, 325x249 at 373) and the WINTER chip live's 0.8px spacing.
   "See payment options" rows and A-DIY plan cards copy live sdp.css at every width (its 600px step for the cards); Learn More sits
-  under the row text below 750px.
+  under the row text below 750px. The 10px above the open panel is the box's margin (not the list's), so the panel measures
+  live's height (727 at 1440, 857 at 1024); from 750px row text has -1.5px top/bottom margins, so a row whose text wraps
+  beside Learn More (Shop Pay at 1024) stays 70px.
 */
 .size-hero {
   /* text set (setting text_tone): neutral by default; warm = live a-diy.com size pages (sdp.css) */
@@ -204,6 +206,7 @@
 .size-hero__toggle:hover { color: var(--sh-link-hover); }
 .size-hero__pay { display: flex; flex-direction: column; }
 .size-hero__pay-box {
+  margin-top: 10px; /* outside the box, as live (.sdp-price gap): the open panel measures the rows only, 727 at 1440 */
   overflow: hidden;
   max-height: var(--box-h, none); /* --box-h / --box-o set by adiy-purchase.js (<adiy-financing>), as .pay-opts__box */
   opacity: var(--box-o, 1);
@@ -215,7 +218,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin: 10px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -248,6 +251,11 @@
 .size-hero__pay-logo { display: block; width: 96px; height: 36px; flex: 0 0 96px; object-fit: fill; border-radius: 4px; }
 .size-hero__pay-name { flex: 0 0 120px; font-size: 14px; font-weight: 600; }
 .size-hero__pay-text { min-width: 0; }
+/* From 750px Learn More sits beside the text; where that wraps the text (Shop Pay at 1024) -1.5px top and bottom keep live's
+   70px row (two 19.5px lines count as 36px, as the logo); one-line text stays exactly where it was */
+@media screen and (min-width: 750px) {
+  .size-hero__pay-text { margin-block: -1.5px; }
+}
 /* Text + Learn More: side by side from 750px, button under the text on phones (below) */
 .size-hero__pay-main { display: flex; flex: 1 1 auto; align-items: center; gap: 16px; min-width: 0; }
 /* Learn More (options without a product link): opens the financing pop-up (snippets/financing-popup,
