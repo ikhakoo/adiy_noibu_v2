@@ -159,6 +159,8 @@
     }, { rootMargin: '300px 0px' });
     new Set([...videos].map((v) => v.closest('.shopify-section') || v)).forEach((t) => io.observe(t));
   };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', near);
-  else near();
+  // After load: while a phone product page loads, its gallery briefly widens the layout viewport, so an earlier
+  // observer sees these far-down sections as near and fetches their posters upfront.
+  if (document.readyState === 'complete') near();
+  else window.addEventListener('load', near, { once: true });
 })();
