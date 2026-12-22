@@ -1,14 +1,20 @@
 {% comment %}
   size-hero (#36) — size page buy box (anchor #buy): image, eyebrow, H1, lede, colour select (composite),
-  regular price, promo line with copyable code, Affirm's live "as low as" line (snippets/affirm-promo), "See payment options" (5 options; a block's link_handle turns it into a link to the split-payments / 250 reserve product for this size and colour;
-  options without one (Affirm, Klarna, Shop Pay) get a "Learn More" button that opens the product page's financing pop-up, snippets/financing-popup), footnote,
+  regular price, promo line with copyable code, Affirm's live "as low as" line (snippets/affirm-promo), "See payment options"
+  (block order, as a-diy.com at every width: payment_option rows (96 x 36 logo, 15px text; a link_handle turns a row into a link to
+  another product for this size and colour; rows without one (Affirm, Klarna, Shop Pay) get a "Learn More" button that opens the
+  product page's financing pop-up, snippets/financing-popup: beside the text from 750px, under it on phones) and payment_plan cards
+  (live .sdp-plan: Split = header + tiles of the price shown ÷ each tile's payments, rounded half-up to whole dollars, repainted per
+  colour from data-variant-amounts by assets/adiy-purchase.js, title unchanged as live; Reserve = text tiles with [deposit]; each with
+  a "How it works" paragraph and a link to [handle]-split-payments / 250-[handle] for this size and colour)), footnote,
   Add to cart and "Show more sizes". Renders the page H1 and Product JSON-LD.
   Template: collection.deck-size-master (collection.metafields.custom.deck_size → deck_size_page).
   Prices are never typed: the variant of deck_size_page.variants (else the product's first available variant);
   regular = variant custom.deck_price, else variant.price; promo = custom.discount_value (money or number) while
   settings.promo_enabled is on and settings.promo_code is set (otherwise the *_regular footnote shows) — from
-  snippets/deck-sale. No monthly maths here: the Affirm amount is the price shown (sale while the promotion is on),
-  per colour variant on the select's options (data-affirm-amount, read by assets/adiy-affirm.js).
+  snippets/deck-sale. The Affirm amount is the price shown (sale while the promotion is on), per colour variant on the
+  select's options (data-affirm-amount, read by assets/adiy-affirm.js). The only monthly maths is the A-DIY Split card (owner
+  approved its 4 / 6 / 8 payment amounts and "0% interest · No fees · Guaranteed approval", 22 Dec 2026).
   Colour select (review H-1): opens on the first available variant; each option carries data-price, data-sale,
   data-label (full button text, or the sold-out label), data-note (footnote) and data-available, and
   assets/adiy-purchase.js repaints price, promo, footnote and the button (disabled when sold out) on change.
@@ -70,6 +76,7 @@
     assign sold_out_text = ss.sold_out_label
   endif
   assign deposit_m = settings.reserve_deposit | times: 100 | money_without_trailing_zeros
+  assign plan_bases = ''
 
   assign image = ds.hero_image.value | default: variant.featured_image | default: product.featured_image
   assign hero_alt = null
@@ -140,6 +147,9 @@
                         assign v_amount = v_price
                         assign v_sale = v_price
                       endif
+                      # Base of the A-DIY payment plan tiles for this colour (sale while the promotion is on, else
+                      # the regular price): "id:cents id:cents", read by the payment_plan blocks below.
+                      assign plan_bases = plan_bases | append: v.id | append: ':' | append: v_sale | append: ' '
                       assign v_price_m = v_price | money
                       assign v_sale_short = v_sale | money_without_trailing_zeros
                       assign v_price_short = v_price | money_without_trailing_zeros
@@ -188,7 +198,7 @@
               {%- endif -%}
             </div>
 
-            {%- assign options = section.blocks | where: 'type', 'payment_option' -%}
+            {%- assign options = section.blocks -%}
             {%- if options.size > 0 -%}
               {%- liquid
                 # Learn More (rows without a product link: Affirm, Klarna, Shop Pay) opens the shared financing
@@ -216,15 +226,15 @@
                   <ul class="size-hero__pay-list" role="list">
                     {%- for block in options -%}
                       {%- liquid
-                        assign opt_text = block.settings.text | replace: '[deposit]', deposit_m
+                        assign bs = block.settings
                         # Optional link to another product page for this size and colour (A-DIY payment plan → the
                         # [handle]-split-payments product, A-DIY Reserve → the 250-[handle] product). The variant with
                         # the same title (size / colour) is preselected; data-variant-urls maps each colour of this
                         # size to its URL so assets/adiy-purchase.js can follow the colour menu.
                         assign opt_url = ''
                         assign opt_urls = ''
-                        if block.settings.link_handle != blank and product != blank
-                          assign target_handle = block.settings.link_handle | strip | replace: '[handle]', product.handle
+                        if bs.link_handle != blank and product != blank
+                          assign target_handle = bs.link_handle | strip | replace: '[handle]', product.handle
                           assign target = all_products[target_handle]
                           if target != blank and target.id != product.id
                             assign opt_url = target.url
@@ -244,18 +254,95 @@
                           endif
                         endif
                       -%}
+                      {%- if block.type == 'payment_plan' -%}
+                        {%- liquid
+                          # A-DIY's own plans as cards (live a-diy.com .sdp-plan): Split = tiles of [sale] ÷ n, Reserve = text tiles.
+                          # Tile amount = the price shown (sale while the promotion is on, else regular) ÷ payments, rounded
+                          # half-up to whole dollars, as live: (2 × cents + 100n) ÷ 200n in whole numbers.
+                          if promo
+                            assign plan_title = bs.title
+                            assign plan_sub = bs.subline
+                          else
+                            assign plan_title = bs.title_regular | default: bs.title
+                            assign plan_sub = bs.subline_regular | default: bs.subline
+                          endif
+                          assign plan_title = plan_title | replace: '[sale]', sale_short | replace: '[price]', price_short | replace: '[deposit]', deposit_m | replace: '[code]', code
+                          assign plan_sub = plan_sub | replace: '[sale]', sale_short | replace: '[price]', price_short | replace: '[deposit]', deposit_m | replace: '[code]', code
+                          assign plan_how = bs.how | replace: '[sale]', sale_short | replace: '[price]', price_short | replace: '[deposit]', deposit_m | replace: '[code]', code
+                          assign plan_bases_list = plan_bases | strip | split: ' '
+                          assign plan_hl = bs.highlight | plus: 0
+                        -%}
+                        {%- capture plan_how -%}{%- render 'deck-tokens', text: plan_how, ds: ds, dm: dm -%}{%- endcapture -%}
+                        <li class="size-hero__plan size-hero__plan--{{ bs.colors }}" {{ block.shopify_attributes }}>
+                          <div class="size-hero__plan-head">
+                            {%- if bs.logo != blank -%}
+                              {% render 'responsive-image', image: bs.logo, widths: '96,192,288', sizes: '96px', class: 'size-hero__pay-logo', alt: bs.name %}
+                            {%- endif -%}
+                            <div class="size-hero__plan-title">
+                              {%- if plan_title != blank -%}<strong>{{ plan_title | escape }}</strong>{%- endif -%}
+                              {%- if plan_sub != blank -%}<span>{{ plan_sub | escape }}</span>{%- endif -%}
+                            </div>
+                          </div>
+                          <div class="size-hero__plan-tiles">
+                            {%- for i in (1..3) -%}
+                              {%- liquid
+                                assign t_label_key = 'tile_' | append: i | append: '_label'
+                                assign t_n_key = 'tile_' | append: i | append: '_payments'
+                                assign t_value_key = 'tile_' | append: i | append: '_value'
+                                assign t_sub_key = 'tile_' | append: i | append: '_sub'
+                                assign t_n = bs[t_n_key] | plus: 0
+                                assign t_label = bs[t_label_key] | replace: '[n]', t_n
+                                assign t_value = bs[t_value_key] | replace: '[deposit]', deposit_m
+                                assign t_amounts = ''
+                                if bs.style == 'split' and t_n > 0 and sale > 0
+                                  assign t_half = t_n | times: 100
+                                  assign t_den = t_n | times: 200
+                                  assign t_dollars = sale | times: 2 | plus: t_half | divided_by: t_den | floor
+                                  assign t_value = t_dollars | times: 100 | money_without_trailing_zeros
+                                  # Per colour (composite sizes): "variant id=amount", repainted by assets/adiy-purchase.js.
+                                  for pair in plan_bases_list
+                                    assign pv = pair | split: ':'
+                                    assign pv_dollars = pv[1] | plus: 0 | times: 2 | plus: t_half | divided_by: t_den | floor
+                                    assign pv_m = pv_dollars | times: 100 | money_without_trailing_zeros
+                                    assign t_amounts = t_amounts | append: pv[0] | append: '=' | append: pv_m | append: ' '
+                                  endfor
+                                endif
+                              -%}
+                              {%- if t_label != blank or t_value != blank -%}
+                                <div class="size-hero__tile{% if plan_hl == i %} size-hero__tile--highlight{% endif %}">
+                                  {%- if t_label != blank -%}<span class="size-hero__tile-label">{{ t_label | escape }}</span>{%- endif -%}
+                                  {%- if t_value != blank -%}<span class="size-hero__tile-value"{% if t_amounts != blank %} data-variant-amounts="{{ t_amounts | strip | escape }}"{% endif %}>{{ t_value | escape }}</span>{%- endif -%}
+                                  {%- if bs[t_sub_key] != blank -%}<span class="size-hero__tile-sub">{{ bs[t_sub_key] | escape }}</span>{%- endif -%}
+                                </div>
+                              {%- endif -%}
+                            {%- endfor -%}
+                          </div>
+                          {%- if plan_how != blank or opt_url != blank -%}
+                            <p class="size-hero__plan-how">
+                              {{- plan_how | strip | escape -}}
+                              {%- if opt_url != blank and bs.link_label != blank %} <a class="size-hero__plan-link" href="{{ opt_url }}" data-variant-urls="{{ opt_urls | strip | escape }}">{{ bs.link_label | escape }}</a>{%- endif -%}
+                            </p>
+                          {%- endif -%}
+                        </li>
+                        {%- continue -%}
+                      {%- endif -%}
+                      {%- assign opt_text = bs.text | replace: '[deposit]', deposit_m -%}
+                      {%- assign opt_learn = false -%}
+                      {%- if opt_url == blank and popup_on and bs.learn_more -%}{%- assign opt_learn = true -%}{%- endif -%}
                       <li class="size-hero__pay-option{% if opt_url != blank %} size-hero__pay-option--link{% endif %}" {{ block.shopify_attributes }}>
                         {%- if opt_url != blank -%}<a class="size-hero__pay-link" href="{{ opt_url }}" data-variant-urls="{{ opt_urls | strip | escape }}">{%- endif -%}
-                        {%- if block.settings.logo != blank -%}
-                          {% render 'responsive-image', image: block.settings.logo, widths: '88,176', sizes: '88px', class: 'size-hero__pay-logo', alt: block.settings.name %}
+                        {%- if bs.logo != blank -%}
+                          {% render 'responsive-image', image: bs.logo, widths: '96,192,288', sizes: '96px', class: 'size-hero__pay-logo', alt: bs.name %}
                         {%- else -%}
-                          <strong class="size-hero__pay-name">{{ block.settings.name | escape }}</strong>
+                          <strong class="size-hero__pay-name">{{ bs.name | escape }}</strong>
                         {%- endif -%}
+                        {%- if opt_learn -%}<span class="size-hero__pay-main">{%- endif -%}
                         <span class="size-hero__pay-text">{{ opt_text | escape }}</span>
                         {%- if opt_url != blank -%}</a>{%- endif -%}
-                        {%- if opt_url == blank and popup_on and block.settings.learn_more -%}
+                        {%- if opt_learn -%}
                           {%- assign popup_used = true -%}
                           <button type="button" class="size-hero__learn" aria-haspopup="dialog" aria-controls="{{ popup_id }}" data-financing-open="{{ popup_id }}">{{ ss.learn_label | escape }}</button>
+                          </span>
                         {%- endif -%}
                       </li>
                     {%- endfor -%}
@@ -406,11 +493,47 @@
       "name": "Payment option",
       "limit": 6,
       "settings": [
-        { "type": "image_picker", "id": "logo", "label": "Logo", "info": "Lender logo (88 px wide). Blank shows the name." },
+        { "type": "image_picker", "id": "logo", "label": "Logo", "info": "Lender logo, shown 96 x 36 px (a-diy.com size). Blank shows the name." },
         { "type": "text", "id": "name", "label": "Name", "info": "Lender or plan name (also the logo alt text).", "default": "Affirm" },
         { "type": "text", "id": "text", "label": "Text", "info": "One line about this option. Token: [deposit] (reserve deposit from theme settings). Don't state rates or terms." },
         { "type": "text", "id": "link_handle", "label": "Opens product (handle)", "info": "Optional. Handle of the product page this option opens; [handle] = this size's product. A-DIY payment plan: [handle]-split-payments (template split-payments). A-DIY Reserve: 250-[handle] (template 250-products). The same size and colour is preselected. Blank, or no such product, = no link." },
-        { "type": "checkbox", "id": "learn_more", "label": "Learn More button", "info": "Only for options without a product link (Opens product blank): shows the Learn More button that opens the financing pop-up (section settings > Learn More pop-up).", "default": true }
+        { "type": "checkbox", "id": "learn_more", "label": "Learn More button", "info": "Only for options without a product link (Opens product blank): shows the Learn More button that opens the financing pop-up (section settings > Learn More pop-up). Under the text on phones, beside it from 750px.", "default": true }
+      ]
+    },
+    {
+      "type": "payment_plan",
+      "name": "Payment plan card",
+      "limit": 4,
+      "settings": [
+        { "type": "select", "id": "style", "label": "Style", "info": "Split: tiles show the price shown (sale while the promotion is on, else regular) divided by each tile's payments, rounded to whole dollars. Reserve: tiles show their own text.", "default": "split",
+          "options": [ { "value": "split", "label": "Split payments" }, { "value": "reserve", "label": "Reserve" } ] },
+        { "type": "select", "id": "colors", "label": "Colours", "info": "a-diy.com: Split uses green outline, grey card, white tiles; Reserve uses tan outline, white card, sand tiles.", "default": "green",
+          "options": [ { "value": "green", "label": "Green outline, grey card" }, { "value": "tan", "label": "Tan outline, white card" } ] },
+        { "type": "image_picker", "id": "logo", "label": "Logo", "info": "Shown 96 x 36 px beside the title. Blank hides it." },
+        { "type": "text", "id": "name", "label": "Logo alt text", "info": "Describes the logo for screen readers.", "default": "A-DIY" },
+        { "type": "text", "id": "title", "label": "Title", "info": "Bold line. While the promotion is on. Tokens: [sale] sale price, [price] regular price, [deposit] reserve deposit, [code] promo code.", "default": "Split the [sale] sale price with A-DIY’s own payment plan" },
+        { "type": "text", "id": "title_regular", "label": "Title (no sale)", "info": "Used when this size has no sale. Blank uses Title. Tokens: [price], [deposit].", "default": "Split the [price] price with A-DIY’s own payment plan" },
+        { "type": "text", "id": "subline", "label": "Sub-line", "info": "Green capitals under the title, while the promotion is on. Tokens: [code], [deposit], [sale], [price].", "default": "0% interest · No fees · Guaranteed approval · Code [code]" },
+        { "type": "text", "id": "subline_regular", "label": "Sub-line (no sale)", "info": "Used when this size has no sale (no code to show). Blank uses Sub-line.", "default": "0% interest · No fees · Guaranteed approval" },
+        { "type": "header", "content": "Tiles" },
+        { "type": "text", "id": "tile_1_label", "label": "Tile 1 label", "info": "Small capitals. [n] = Tile 1 payments.", "default": "[n] payments" },
+        { "type": "number", "id": "tile_1_payments", "label": "Tile 1 payments", "info": "Split: number of payments; the tile shows price ÷ this. 0 or blank shows Tile 1 value instead.", "default": 4 },
+        { "type": "text", "id": "tile_1_value", "label": "Tile 1 value", "info": "Used when Tile 1 payments is blank or the style is Reserve. Token: [deposit]." },
+        { "type": "text", "id": "tile_1_sub", "label": "Tile 1 small text", "info": "Under the value.", "default": "per month" },
+        { "type": "text", "id": "tile_2_label", "label": "Tile 2 label", "info": "Small capitals. [n] = Tile 2 payments.", "default": "[n] payments" },
+        { "type": "number", "id": "tile_2_payments", "label": "Tile 2 payments", "info": "Split: number of payments; the tile shows price ÷ this. 0 or blank shows Tile 2 value instead.", "default": 6 },
+        { "type": "text", "id": "tile_2_value", "label": "Tile 2 value", "info": "Used when Tile 2 payments is blank or the style is Reserve. Token: [deposit]." },
+        { "type": "text", "id": "tile_2_sub", "label": "Tile 2 small text", "info": "Under the value.", "default": "per month" },
+        { "type": "text", "id": "tile_3_label", "label": "Tile 3 label", "info": "Small capitals. [n] = Tile 3 payments.", "default": "[n] payments" },
+        { "type": "number", "id": "tile_3_payments", "label": "Tile 3 payments", "info": "Split: number of payments; the tile shows price ÷ this. 0 or blank shows Tile 3 value instead.", "default": 8 },
+        { "type": "text", "id": "tile_3_value", "label": "Tile 3 value", "info": "Used when Tile 3 payments is blank or the style is Reserve. Token: [deposit]." },
+        { "type": "text", "id": "tile_3_sub", "label": "Tile 3 small text", "info": "Under the value.", "default": "per month · lowest" },
+        { "type": "select", "id": "highlight", "label": "Highlighted tile", "info": "Green outline and green label (a-diy.com: the 8-payment tile).", "default": "3",
+          "options": [ { "value": "0", "label": "None" }, { "value": "1", "label": "Tile 1" }, { "value": "2", "label": "Tile 2" }, { "value": "3", "label": "Tile 3" } ] },
+        { "type": "header", "content": "How it works" },
+        { "type": "textarea", "id": "how", "label": "How it works", "info": "Paragraph under the tiles. Tokens: [width], [length] (\"[width]x[length]\" = 12x12), [size], [deposit], [sale], [price], [code].", "default": "How it works: pay the first installment today, the rest is charged monthly to the same card. No interest, no fees. Your deck ships as soon as the last payment clears." },
+        { "type": "text", "id": "link_label", "label": "Link label", "info": "Link at the end of the paragraph. Blank hides it.", "default": "See Details →" },
+        { "type": "text", "id": "link_handle", "label": "Link opens product (handle)", "info": "Handle of the product the link opens; [handle] = this size's product. Split: [handle]-split-payments. Reserve: 250-[handle]. The same size and colour is preselected. Blank, or no such product, = no link.", "default": "[handle]-split-payments" }
       ]
     }
   ],

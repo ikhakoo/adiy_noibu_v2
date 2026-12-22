@@ -18,7 +18,8 @@
   <adiy-gallery-nav>       prev/next arrows over the Dawn media gallery, disabled at the ends; Left / Right keys on the
                            focusable gallery (I-17); turns the photos into a sliding track (300ms ease, drag/swipe)
                            like live's Swiper.
-  select.size-hero__select size page colour menu: repaints price, promo sale, footnote, the payment option links and the button label /
+  select.size-hero__select size page colour menu: repaints price, promo sale, footnote, the payment option links, the A-DIY Split
+                           card's per-payment amounts (data-variant-amounts) and the button label /
                            disabled state from the option's data-* (sections/size-hero.liquid, review H-1);
                            Affirm's amount is updated by assets/adiy-affirm.js from the same change event.
 
@@ -506,6 +507,12 @@
       form.querySelectorAll('a[data-variant-urls]').forEach((link) => {
         const pair = link.dataset.variantUrls.split(' ').find((entry) => entry.split('=')[0] === option.value);
         if (pair) link.href = pair.slice(pair.indexOf('=') + 1);
+      });
+      // A-DIY Split card tiles follow the colour like live a-diy.com (the card title keeps the first colour's price, as live):
+      // data-variant-amounts = "id=$amount id=$amount", already rounded and formatted by sections/size-hero.liquid.
+      form.querySelectorAll('[data-variant-amounts]').forEach((tile) => {
+        const pair = tile.dataset.variantAmounts.split(' ').find((entry) => entry.split('=')[0] === option.value);
+        if (pair) tile.textContent = pair.slice(pair.indexOf('=') + 1);
       });
       // "Show more sizes" opens the product on the picked colour.
       const more = form.querySelector('.size-hero__more');

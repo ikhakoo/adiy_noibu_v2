@@ -2,6 +2,8 @@
   section-size-hero.css — sections/size-hero.liquid (#36). Values: specs/css-commerce.md §28 (SizePage, SizeComp,
   SzPay). Tokens only.
   Phones: the photo keeps live's 591 / 452 ratio (342x262 at 390, 325x249 at 373) and the WINTER chip live's 0.8px spacing.
+  "See payment options" rows and A-DIY plan cards copy live sdp.css at every width (its 600px step for the cards); Learn More sits
+  under the row text below 750px.
 */
 .size-hero {
   /* text set (setting text_tone): neutral by default; warm = live a-diy.com size pages (sdp.css) */
@@ -207,11 +209,13 @@
   opacity: var(--box-o, 1);
   transition: max-height 0.3s ease, opacity 0.3s ease;
 }
+/* Payment options (live a-diy.com sdp.css .sdp-payments / .sdp-payrow / .sdp-plan, every width): rows 16px padding,
+   16px gap, 6px corners, 10px apart; 96 x 36 logos; 15 / 1.3 dark text. */
 .size-hero__pay-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin: 8px 0 0;
+  gap: 10px;
+  margin: 10px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -219,10 +223,14 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 12px 16px;
+  padding: 16px;
   background: var(--c-white);
   border: 1px solid var(--sh-line);
-  border-radius: 8px;
+  border-radius: 6px;
+  font-size: 15px;
+  line-height: 1.3;
+  letter-spacing: 0.6px;
+  color: var(--sh-heading);
 }
 .size-hero__pay-option--link { position: relative; }
 .size-hero__pay-option--link:hover { border-color: var(--c-brand); }
@@ -234,12 +242,14 @@
   color: inherit;
   text-decoration: none;
 }
-.size-hero__pay-link::after { content: ''; position: absolute; inset: 0; border-radius: 8px; }
+.size-hero__pay-link::after { content: ''; position: absolute; inset: 0; border-radius: 6px; }
 .size-hero__pay-link:focus-visible { outline: none; }
 .size-hero__pay-link:focus-visible::after { outline: 2px solid var(--c-brand); outline-offset: 2px; }
-.size-hero__pay-logo { width: 72px; height: auto; flex: 0 0 72px; }
+.size-hero__pay-logo { display: block; width: 96px; height: 36px; flex: 0 0 96px; object-fit: fill; border-radius: 4px; }
 .size-hero__pay-name { flex: 0 0 120px; font-size: 14px; font-weight: 600; }
-.size-hero__pay-text { font-size: 14px; line-height: 20px; color: var(--sh-muted); }
+.size-hero__pay-text { min-width: 0; }
+/* Text + Learn More: side by side from 750px, button under the text on phones (below) */
+.size-hero__pay-main { display: flex; flex: 1 1 auto; align-items: center; gap: 16px; min-width: 0; }
 /* Learn More (options without a product link): opens the financing pop-up (snippets/financing-popup,
    assets/component-financing-popup.css); the brand pill of the product page's payment options */
 .size-hero__learn {
@@ -261,6 +271,45 @@
 }
 .size-hero__learn:hover { background: var(--sh-hover); }
 .size-hero__learn:focus-visible { outline: 2px solid var(--c-brand); outline-offset: 2px; }
+/* A-DIY plan cards (block payment_plan): Split = green outline on grey, white tiles; Reserve = tan outline on white, sand tiles */
+.size-hero__plan {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--c-brand);
+  border-radius: 6px;
+  background: var(--c-plan-grey);
+  letter-spacing: 0.6px;
+  color: var(--sh-heading);
+  --plan-tile: var(--c-white);
+}
+.size-hero__plan--tan { border-color: var(--c-tan); background: var(--c-white); --plan-tile: var(--c-beige); }
+.size-hero__plan-head { display: flex; align-items: center; gap: 16px; }
+.size-hero__plan-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; line-height: 1.3; }
+.size-hero__plan-title strong { font-size: 16px; font-weight: 500; color: var(--sh-heading); }
+.size-hero__plan-title span { font-size: 13px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: var(--c-brand); }
+.size-hero__plan-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.size-hero__tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 12px 8px;
+  border: 1px solid var(--sh-line);
+  border-radius: 6px;
+  background: var(--plan-tile);
+  text-align: center;
+}
+.size-hero__tile--highlight { border-color: var(--c-brand); }
+.size-hero__tile-label { font-size: 12px; font-weight: 600; line-height: 1.3; letter-spacing: 1px; text-transform: uppercase; color: var(--sh-muted); }
+.size-hero__tile--highlight .size-hero__tile-label { color: var(--c-brand); }
+.size-hero__tile-value { font-size: 22px; font-weight: 500; line-height: 1.2; letter-spacing: 0.3px; color: var(--sh-heading); white-space: nowrap; }
+.size-hero__tile-sub { font-size: 12px; line-height: 1.3; color: var(--sh-muted); }
+.size-hero__plan-how { margin: 0; font-size: 14px; line-height: 1.4; color: var(--sh-body); }
+.size-hero__plan-link { font-weight: 700; color: var(--c-brand); white-space: nowrap; text-decoration: none; }
+.size-hero__plan-link:hover { color: var(--sh-link-hover); text-decoration: underline; }
+.size-hero__plan-link:focus-visible { outline: 2px solid var(--c-brand); outline-offset: 2px; }
 .size-hero__footnote {
   margin: 0;
   font-size: 12px;
@@ -337,7 +386,20 @@
 }
 .size-hero__more:hover { color: var(--sh-link-hover); }
 
+/* live sdp.css under 600px: tighter cards and smaller tile type */
+@media screen and (max-width: 600px) {
+  .size-hero__plan { padding: 14px; }
+  .size-hero__plan-head { gap: 12px; }
+  .size-hero__plan-tiles { gap: 6px; }
+  .size-hero__tile { padding: 10px 4px; }
+  .size-hero__tile-label { font-size: 10px; letter-spacing: 0.6px; }
+  .size-hero__tile-value { font-size: 18px; white-space: normal; }
+  .size-hero__tile-sub { font-size: 11px; }
+}
+
 @media screen and (max-width: 749px) {
+  .size-hero__pay-main { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .size-hero__learn { margin-left: 0; }
   .size-hero__inner { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .size-hero__media { order: -1; height: auto; aspect-ratio: 591 / 452; } /* live sdp.css: 342x262 at 390, 325x249 at 373 */
   .size-hero__title { font-size: 32px; line-height: 37.76px; }
