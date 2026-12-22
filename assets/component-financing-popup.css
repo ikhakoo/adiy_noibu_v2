@@ -2,6 +2,8 @@
   component-financing-popup.css — the financing "Learn More" pop-up (snippets/financing-popup, live
   snippets/klarna-modal). Loaded non-blocking (the dialog is closed at load) by sections/main-product (product
   page, snippets/payment-options) and sections/size-hero (size collection pages). Tokens only.
+  Phones (end of file): live's card at 90% of the screen, light 28px "×" and CLOSE in brown with a warm border; the
+  focus ring stays off after a tap / click open (adiy-purchase.js .fin-pop--pointer) and shows once a key is pressed.
 */
 /* ---------- Pop-up ----------
    Native <dialog> (top layer): dark overlay, centred white card up to 580px, brand title in capitals, outline Close
@@ -137,4 +139,21 @@ html.fin-pop-open {
   .fin-pop[open]::backdrop {
     animation: none;
   }
+}
+
+/* ---------- Phones (a-diy.com product page .klarna-modal-* at 390 and 390 with a 17px scrollbar, measured 22 Dec 2026;
+   desktop unchanged) ----------
+   The overlay has no padding, so the card is 90% of the screen (351px at 390); the × is the light 28px "×" character
+   (15 x 28 box) in brown #3d2219; CLOSE is brown on a #d3c7c2 border at the font's normal line height (44px tall).
+   Opened by tap / click (adiy-purchase.js adds .fin-pop--pointer), the × that gets focus shows no ring; any key press
+   inside the pop-up removes the class, so keyboard focus keeps its ring. */
+@media screen and (max-width: 749px) {
+  .fin-pop { padding: 0; }
+  .fin-pop__x { width: auto; color: var(--c-fin-pop-text); font-size: 28px; line-height: 1; font-weight: 300; }
+  .fin-pop__x svg { display: none; }
+  .fin-pop__x::before { content: "\00D7"; }
+  .fin-pop__close { line-height: normal; border-color: var(--c-fin-pop-line); color: var(--c-fin-pop-text); }
+  .fin-pop__close:hover { color: var(--c-white); }
+  .fin-pop--pointer .fin-pop__x:focus-visible,
+  .fin-pop--pointer .fin-pop__close:focus-visible { outline: none; }
 }

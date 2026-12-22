@@ -2,7 +2,9 @@
   section-faq-accordion.css — sections/faq-accordion.liquid (#27), layouts centred / split / aside / grouped.
   Values: specs/css-commerce.md §17 (aside), specs/css-content.md #27 (centred State, split Financing). Tokens only.
   live_rows phones (How to build): light 9px "+" toggle and the 10px label-to-arrow gap (end of file).
-  aside phones (Size pages): 1.5px square "+" bars like live .sdp-faq__sign (end of file).
+  aside phones (Size pages): 1.5px square "+" bars like live .sdp-faq__sign; open answer 18px / 27.9px, 18px between
+  paragraphs, 14px up into the question's padding; open "+" becomes "−" (end of file).
+  faq-tabs chevron colour on phones: assets/section-faq-tabs.css.
 */
 .faq-acc {
   padding-block: var(--pad-top) var(--pad-bottom);
@@ -769,4 +771,18 @@ faq-filter.faq-acc__filter { display: block; }
    unchanged): the "+" bars are 12px x 1.5px square-ended, not 2px rounded. */
 @media screen and (max-width: 749px) {
   .faq-acc--aside .faq-acc__sign i { height: 1.5px; border-radius: 0; }
+}
+
+/* aside on phones, open item (a-diy.com size pages .sdp-faq__a / .sdp-faq__sign at 390 and 390 with a 17px scrollbar,
+   measured 22 Dec 2026; desktop unchanged): the answer is 18px on a 27.9px line, 18px between paragraphs, and starts
+   14px up into the question's bottom padding (live margin-top -14px); the toggle stays put and its upright bar lies
+   flat (0.2s), so "+" becomes "−" instead of turning into "×". The panel is display:none while closed. */
+@media screen and (max-width: 749px) {
+  .faq-acc--aside .faq-acc__panel { margin-top: -14px; }
+  .faq-acc--aside .faq-acc__answer,
+  .faq-acc--aside .faq-acc__answer p { font-size: 18px; line-height: 27.9px; }
+  .faq-acc--aside .faq-acc__answer p + p { margin-top: 18px; }
+  .faq-acc--aside .is-open .faq-acc__sign { transform: none; }
+  .faq-acc--aside .faq-acc__sign i + i { transition: transform 0.2s; }
+  .faq-acc--aside .is-open .faq-acc__sign i + i { transform: rotate(0deg); }
 }

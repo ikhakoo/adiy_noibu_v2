@@ -8,7 +8,8 @@
                            chosen payment plan (I-20, I-27).
   <adiy-promo-copy>        copies the promo code, shows "Copied!" for data-duration ms (I-23).
   <adiy-financing>         "Show more" / "Hide" lender box (PDP and size page), max-height + opacity transition, hidden
-                           on transitionend or after a timeout fallback (I-24, I-34).
+                           on transitionend or after a timeout fallback (I-24, I-34); Learn More pop-up opened by
+                           tap / click gets .fin-pop--pointer (no focus ring on phones until a key is pressed).
   <adiy-reserve-form>      month radios built from today by the live rule (YYYY-MM values, same as the live theme), blocks
                            submit with no month: error + red border + scroll + focus (I-26).
   <adiy-sticky-buy>        sticky buy card (shown while the main Add to cart is off screen) + phone slide-up bar.
@@ -25,6 +26,10 @@
 */
 (() => {
   const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Last input was a key (not a tap / click): the financing pop-up shows the focus ring on its × only then.
+  let keyboardInput = false;
+  document.addEventListener('keydown', () => { keyboardInput = true; }, true);
+  document.addEventListener('pointerdown', () => { keyboardInput = false; }, true);
   const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   /* ---------- Variant refresh ---------- */
@@ -123,7 +128,8 @@
 
         /* Learn More pop-up (live klarna-modal, snippets/financing-popup: payment-options, size-hero): native <dialog> + showModal(), so the page
            behind is inert and focus stays inside; Esc (cancel), the × / Close buttons and a click on the dark overlay
-           close it; focus returns to the Learn More button; the page does not scroll behind it. */
+           close it; focus returns to the Learn More button; the page does not scroll behind it. Opened by tap / click,
+           .fin-pop--pointer hides the focus ring on phones until a key is pressed in the pop-up. */
         bindPopup() {
           const dialog = this.querySelector('dialog.fin-pop');
           if (!dialog || typeof dialog.showModal !== 'function') return;
@@ -132,6 +138,8 @@
             if (!opener || !this.contains(opener)) return;
             event.preventDefault();
             this.opener = opener;
+            // Opened by tap / click: no focus ring on the × that gets focus (phones CSS); opened from the keyboard keeps it.
+            dialog.classList.toggle('fin-pop--pointer', !keyboardInput);
             dialog.showModal();
             document.documentElement.classList.add('fin-pop-open');
             const first = dialog.querySelector('[data-financing-close]');
@@ -141,6 +149,7 @@
             // The card fills the dialog box minus its padding: a click on the dialog itself is on the overlay.
             if (event.target === dialog || event.target.closest('[data-financing-close]')) dialog.close();
           });
+          dialog.addEventListener('keydown', () => dialog.classList.remove('fin-pop--pointer'));
           dialog.addEventListener('close', () => {
             document.documentElement.classList.remove('fin-pop-open');
             if (this.opener && this.opener.isConnected) this.opener.focus();
