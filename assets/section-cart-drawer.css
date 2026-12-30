@@ -1,14 +1,14 @@
 /*
  * section-cart-drawer.css — A-DIY cart drawer (snippets/cart-drawer.liquid).
  * Values: specs/css-commerce.md §5 (Header.dc.html .ct* rules), I-06…I-13. Colours: tokens only.
- * Palette collapse: panel #f7f9fa → --c-surface; beige promo/total boxes, empty cards (#f5f3ee, #f7f5f3)
- * → --c-white + --c-line border (they sit on --c-surface); strip #1c1d1a → --c-cart-bar (live); empty-state
- * copy #666 → --c-grey-666, suggestion cards #f7f6f4 / thumbnails #e5e3df (snippet-kit-card.css); brown text #4a3e3d →
- * --c-text / --c-muted; tan truck #c4a484 and checkout #3a6958 → --c-brand (no hover change, as live);
- * qty border #d2c4bc and #e4e6e6 → --c-line; error #fdecea/#9c231b → --c-error-soft/--c-error.
- * Phones (≤749px) follow a-diy.com's 390 drawer instead (measured 21 Dec 2026, owner: live colours): beige promo and total
- * boxes with their live borders (--c-cart-promo-line / --c-cart-foot-line), tan truck, --c-green-ui checkout 18px/2px,
- * linen (--c-linen) filled padlock, and the Affirm logo after "BUILD NOW, PAY LATER" as on live (50 px, no chip; 22 Dec 2026).
+ * Live colours at every width (a-diy.com drawer, measured at 390 on 21 Dec 2026 and 1440 on 30 Dec 2026; the last block):
+ * panel #f7f9fa → --c-surface; strip #1c1d1a → --c-cart-bar; beige delivery and total boxes #f5f3ee → --c-beige with
+ * their live borders #f2eee9 / #eeeae4 (--c-cart-promo-line / --c-cart-foot-line); tan van #c4a484 → --c-tan;
+ * checkout #3a6958 → --c-green-ui (no hover change, as live) with the linen (--c-linen) filled padlock; meta #4a3e3d →
+ * --c-cart-variant; line price #1a1a1a → --c-cart-price; box and footer text rgba(18,18,18,.75) → --c-body;
+ * empty-state copy #666 → --c-grey-666, suggestion cards #f7f6f4 / thumbnails #e5e3df (snippet-kit-card.css);
+ * qty border #d2c4bc → --c-tan-line; error #fdecea/#9c231b → --c-error-soft/--c-error. The Affirm logo follows
+ * "BUILD NOW, PAY LATER" as on live (50 px, no chip). The taxes / shipping note under the total is the owner's (not on live).
  * Open/close are CSS transitions (not keyframes): Dawn's cart-drawer.js traps focus on `transitionend`.
  */
 
@@ -417,19 +417,18 @@
   }
 }
 
-/* promo / delivery box */
+/* promo / delivery box: live .truck-icon-text (#f5f3ee, 1px #f2eee9, 8px radius, 10px 20px, 20px gap) */
 .ct-promo {
   display: flex;
   align-items: center;
   gap: 20px;
-  min-height: 86px;
-  padding: 12px 20px;
-  border: 1px solid var(--c-line);
+  padding: 10px 20px;
+  border: 1px solid var(--c-cart-promo-line);
   border-radius: 8px;
-  background: var(--c-white);
+  background: var(--c-beige);
   font-size: 13.4px;
   line-height: 1.5;
-  color: var(--c-text);
+  color: var(--c-body);
 }
 
 .ct-promo__icon {
@@ -437,7 +436,7 @@
   display: grid;
   place-items: center;
   width: 36px;
-  color: var(--c-brand);
+  color: var(--c-tan); /* live van.png */
 }
 
 .ct-promo__icon svg {
@@ -445,15 +444,27 @@
   height: 33px;
 }
 
-.ct-promo strong,
-.ct-promo b {
-  font-weight: 600;
+/* live .heading: 500, line-height 1.8 (13.4px at 1440 from its clamp(), 14px on phones) */
+.ct-promo__lead {
+  font-weight: 500;
+  line-height: 1.8;
 }
 
+.ct-promo__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ct-promo strong,
+.ct-promo b {
+  font-weight: 700;
+}
+
+/* live .subtext: 11px / 19.8px, regular (both reserve lines: "Get it delivered by …" and "Estimated Pre-order Delivery") */
 .ct-promo__small {
   font-size: 11px;
   line-height: 1.8;
-  color: var(--c-muted);
+  color: var(--c-body);
 }
 
 /* footer box */
@@ -688,19 +699,6 @@
     gap: 12px;
   }
 
-  .ct-promo {
-    gap: 12px;
-    padding: 10px 12px;
-  }
-
-  .ct-totals__row {
-    padding: 0 6px;
-  }
-
-  .ct-totals__note {
-    padding: 0 6px;
-  }
-
 }
 
 /* narrow phones (<375px, 290px panel): the strip and the qty/price row wrap instead of being clipped */
@@ -808,130 +806,137 @@
   }
 }
 
-/* ---------- Phone (≤749px): a-diy.com's drawer at 390, measured 21 Dec 2026 (live colours on phones) ---------- */
-@media screen and (max-width: 749px) {
-  .ct-title {
-    color: var(--c-ink);
-  }
+/* ---------- a-diy.com's drawer at every width: measured at 390 (21 Dec 2026) and 1440 (30 Dec 2026), live colours ---------- */
+.ct-title {
+  color: var(--c-ink);
+}
 
-  /* lines start right under the header (live: 0 15px side padding only) */
-  .ct-body {
-    padding-top: 0;
-  }
+/* lines start right under the header (live: 0 15px side padding only) */
+.ct-body {
+  padding-top: 0;
+}
 
-  .ct-line {
-    gap: 20px;
-  }
+.ct-line {
+  gap: 20px;
+}
 
-  /* three classes: Dawn's `.cart-item:last-child { margin-bottom: 0 }` (component-cart-items.css) must not win */
-  .ct .ct-lines .ct-line {
-    margin-bottom: 15px;
-  }
+/* three classes: Dawn's `.cart-item:last-child { margin-bottom: 0 }` (component-cart-items.css) must not win */
+.ct .ct-lines .ct-line {
+  margin-bottom: 15px;
+}
 
-  /* live: the image box (70 + 9px) sits on the details' centre line */
-  .ct-line__media {
-    align-self: center;
-    margin-bottom: 9px;
-  }
+/* live: the image box (70 + 9px) sits on the details' centre line */
+.ct-line__media {
+  align-self: center;
+  margin-bottom: 9px;
+}
 
-  .ct-line__row:first-child {
-    align-items: flex-start;
-    gap: 0;
-  }
+.ct-line__row:first-child {
+  align-items: flex-start;
+  gap: 0;
+}
 
+.ct-line__row cart-remove-button {
+  flex: 0 0 46px;
+  margin-left: 0;
+}
+
+.ct-line__remove {
+  place-items: start center;
+  margin: 0;
+  padding: 3px 0 0;
+}
+
+/* live meta: values 8px apart, each followed by " /" (8px before the slash), wrapping 8px apart */
+.ct-line__options {
+  gap: 8px;
+  margin: 2px 0 10px;
+}
+
+.ct-line__opt:not(:last-child)::after {
+  content: "/";
+  content: "/" / ""; /* separator not read by screen readers (browsers without alt text keep the line above) */
+  margin-left: 8px;
+}
+
+.ct-line__error {
+  margin-top: 8px;
+}
+
+.ct-foot {
+  padding: 15px;
+  border-color: var(--c-cart-foot-line);
+  background: var(--c-beige);
+}
+
+/* live .cart-summary-block: 10px above, 20px under the total row before the button */
+.ct-totals {
+  margin-top: 10px;
+  padding-bottom: 20px;
+}
+
+.ct-totals__row {
+  padding: 0 20px;
+  line-height: 39.6px;
+  color: var(--c-cart-price);
+}
+
+.ct-totals__row[role='status'] {
+  margin-bottom: 0;
+}
+
+/* the taxes / shipping note (owner: kept; not on live) sits 4px under the total, inside the 20px before the button */
+.ct-totals__note {
+  margin: 4px 0 0;
+  padding: 0 20px;
+}
+
+/* live checkout: #3a6958, no hover change */
+.ct-checkout {
+  background: var(--c-green-ui);
+}
+
+/* a-diy.com's filled padlock (lock.png) is linen, not white */
+.ct-checkout .icon--ms-lock {
+  color: var(--c-linen);
+}
+
+.ct-financing {
+  gap: 0;
+  margin: 14px 0;
+  line-height: 25.2px;
+  color: var(--c-body);
+}
+
+/* live drawer: the Affirm logo (section setting financing_logo) sits right after the text, 50 px wide at its own
+   ratio, no white chip */
+.ct-financing__logo {
+  height: auto;
+  border-radius: 0;
+  background: none;
+}
+
+/* 750px and up: live's bin sits at the line's right edge (2px down) and does not push the meta down (title 20.8px + 5px) */
+@media screen and (min-width: 750px) {
   .ct-line__row cart-remove-button {
-    flex: 0 0 46px;
-    margin-left: 0;
+    display: flex;
+    justify-content: flex-end;
   }
 
   .ct-line__remove {
-    place-items: start center;
-    margin: 0;
-    padding: 3px 0 0;
+    margin-bottom: -11px;
+    padding-top: 2px;
   }
+}
 
-  .ct-line__options {
-    margin: 2px 0 10px;
-  }
-
-  .ct-line__error {
-    margin-top: 8px;
-  }
-
+/* phones: live's ≤768px type in the box (13px body, 14px promotion line) */
+@media screen and (max-width: 749px) {
   .ct-promo {
-    gap: 20px;
-    padding: 10px 20px;
-    border-color: var(--c-cart-promo-line);
-    background: var(--c-beige);
     font-size: 13px;
     line-height: 23.4px;
-    color: var(--c-body);
-  }
-
-  .ct-promo__icon {
-    color: var(--c-tan);
   }
 
   .ct-promo__lead {
     font-size: 14px;
-    line-height: 25.2px;
-    font-weight: 500;
-  }
-
-  .ct-promo strong,
-  .ct-promo b {
-    font-weight: 700;
-  }
-
-  .ct-promo__small {
-    color: var(--c-body);
-  }
-
-  .ct-foot {
-    padding: 15px;
-    border-color: var(--c-cart-foot-line);
-    background: var(--c-beige);
-  }
-
-  .ct-totals {
-    margin-top: 10px;
-    padding-bottom: 15px;
-  }
-
-  .ct-totals__row {
-    margin-bottom: 20px;
-    padding: 0 20px;
-    line-height: 39.6px;
-    color: var(--c-cart-price);
-  }
-
-  /* the shipping-policy note (kept; not on live) sits between the total and the button */
-  .ct-totals__note {
-    margin: -16px 0 20px;
-    padding: 0 20px;
-  }
-
-  .ct-checkout {
-    background: var(--c-green-ui);
-  }
-
-  /* a-diy.com's filled padlock (lock.png) is linen, not white */
-  .ct-checkout .icon--ms-lock {
-    color: var(--c-linen);
-  }
-
-  .ct-financing {
-    gap: 0;
-    margin: 14px 0;
-    line-height: 25.2px;
-    color: var(--c-body);
-  }
-
-  /* live drawer: the Affirm logo (section setting financing_logo) sits right after the text, 50 px wide at its own
-     ratio, no white chip */
-  .ct-financing__logo {
-    height: auto;
-    border-radius: 0;
-    background: none;
   }
 }
