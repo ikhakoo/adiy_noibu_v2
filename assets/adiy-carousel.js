@@ -3,12 +3,15 @@
   <adiy-carousel>  scroll-snap track with arrow buttons, optional custom scroll thumb and mouse drag (I-35, I-46).
     Markup: [data-track] scroller; [data-prev]/[data-next] buttons; optional [data-thumb-bar] > [data-thumb];
     attribute data-drag enables mouse drag with snap to the nearest card; with data-free as well the row stays
-    where the drag ends (no snapping, product-cards snap_mobile off).
+    where the drag ends (no snapping, product-cards snap_mobile off). A drag never counts as a click on the card.
+    Attribute data-wheel-page: a vertical-dominant wheel or trackpad gesture over the row scrolls the page even when it
+    carries a little sideways movement. Chrome latches such a gesture to the row (it can scroll sideways) and then drops
+    the vertical part, so the page stopped over the row; left/right swipes stay the browser's own row scrolling.
     Touch always uses the browser's own scrolling (finger-following pan with momentum, as on a-diy.com, whose rows
     are plain overflow scrollers); this element never moves the track on touch. The thumb is repainted at most once
     per animation frame while the row scrolls.
     Arrows step one card; at the ends they stay as they are (aria-disabled only), like a-diy.com.
-    Used by: video-carousel (arrows, no mouse drag), product-cards (phone scroll + thumb + mouse drag).
+    Used by: video-carousel (arrows + mouse drag + page wheel), product-cards (phone scroll + thumb + mouse drag).
   <adiy-rotator>   one-active-item rotator with autoplay (logo bar, I-43).
     Markup: [data-item] buttons, [data-quote] text node, [data-rail] translated when not all items fit;
     data-interval (ms, default 3000). Stops on hover/focus, never autoplays under prefers-reduced-motion.
@@ -47,6 +50,7 @@
 
         if (this.bar && this.thumb) this.setupThumb();
         if (this.hasAttribute('data-drag')) this.setupDrag();
+        if (this.hasAttribute('data-wheel-page')) this.setupPageWheel();
         this.update();
       }
 
@@ -124,6 +128,31 @@
           this.thumb.addEventListener('pointerup', up);
           this.thumb.addEventListener('pointercancel', up);
         });
+      }
+
+      // Vertical-dominant wheel input with some deltaX (a slightly diagonal trackpad swipe) goes to the page. Pure vertical
+      // input (deltaX 0, a mouse wheel) is left to the browser, which already scrolls the page and keeps its smooth wheel
+      // animation. A cancelable event is prevented and replayed on the page. A non-cancelable one belongs to a gesture
+      // whose first event the browser already took: if that gesture was latched to the row (it began sideways), the
+      // vertical part is lost, so it is replayed on the page; if it began as a pure vertical page scroll, the browser keeps
+      // scrolling the page itself and nothing is added (no double scroll).
+      setupPageWheel() {
+        let latchedToRow = false;
+        this.track.addEventListener(
+          'wheel',
+          (event) => {
+            if (event.ctrlKey) return; // pinch zoom
+            const dx = Math.abs(event.deltaX);
+            const dy = Math.abs(event.deltaY);
+            const vertical = dx > 0 && dy > dx;
+            if (event.cancelable && !vertical) latchedToRow = dx > 0;
+            if (!vertical || (!event.cancelable && !latchedToRow)) return;
+            if (event.cancelable) event.preventDefault();
+            const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
+            window.scrollBy({ top: event.deltaY * unit, left: 0, behavior: 'instant' });
+          },
+          { passive: false }
+        );
       }
 
       setupDrag() {

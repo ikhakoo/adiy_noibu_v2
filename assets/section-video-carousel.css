@@ -76,19 +76,28 @@
   padding: 0;
   list-style: none;
   overflow-x: auto;
+  /* Never a vertical scroller: with overflow-y left at auto (what overflow-x: auto implies) any box poking out below the
+     cards (the visually hidden captions did, by 11px) made the row scroll vertically, so a vertical swipe or wheel over
+     the cards moved the row those few pixels instead of the page and the page seemed stuck. */
+  overflow-y: hidden;
   /* a-diy.com: a sideways swipe that reaches either end stops there (no page / back-swipe chaining) */
   overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 
-/* no scroll snap (VidPlay): each arrow moves the row one card (card + 20px gap: 330 desktop / 290 phone), like a-diy.com */
+/* no scroll snap (VidPlay): each arrow moves the row one card (card + 20px gap: 330 desktop / 290 phone), like a-diy.com.
+   Mouse: click and drag the row (adiy-carousel data-drag, snaps to a card): open hand on hover, closed hand while
+   dragging; the play and mute buttons keep cursor: pointer (component-video-card.css). Touch screens: the row is the
+   browser's own scroller, so it follows the finger and keeps its momentum after a flick; a vertical swipe on a card
+   scrolls the page. */
+@media (hover: hover) and (pointer: fine) {
+  .video-carousel__track { cursor: grab; }
+}
+
 .video-carousel__track.is-dragging {
   cursor: grabbing;
   user-select: none;
 }
-
-/* As on a-diy.com: no mouse drag on desktop (arrows, wheel and trackpad scroll only); on touch screens the row is the
-   browser's own scroller, so it follows the finger and keeps its momentum after a flick. */
 
 .video-carousel__track::-webkit-scrollbar { display: none; }
 
