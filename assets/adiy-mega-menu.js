@@ -61,7 +61,16 @@
       this.addEventListener('keydown', this.onKeyDown);
       this.addEventListener('focusout', this.onFocusOut);
       this.addEventListener('focusin', this.onFocusIn);
-      this.button?.addEventListener('click', () => (this.isOpen ? this.close() : this.open()));
+      this.button?.addEventListener('click', (event) => {
+        // Mouse: hover has already opened the panel, so a click must not toggle it shut (mouseleave closes it).
+        // Keyboard and touch clicks still toggle.
+        if (event.pointerType === 'mouse' && this.hoverCapable.matches) {
+          this.open();
+          return;
+        }
+        if (this.isOpen) this.close();
+        else this.open();
+      });
       document.addEventListener('adiy:mega-close', this.onGlobalClose);
       document.addEventListener('click', this.onDocClick);
     }
