@@ -24,7 +24,8 @@
   - On a reload or back/forward, the first paint waits for #adiy-end (layout/theme*.liquid, end of <body>), and html.adiy-restore: snippets/section-css also prints each deferred section stylesheet
     as a blocking link (cached by then) and assets/base.css stops hiding those sections, so the restored scroll lands
     once on a styled page instead of jumping and showing blank sections.
-  - html.adiy-scrolled is set on the restore scroll, before assets/adiy-sticky-header.js runs, so the header does not
+  - html.adiy-scrolled is set before the first paint on a reload when the page was left scrolled (sessionStorage,
+    saved on pagehide), and on the restore scroll, before assets/adiy-sticky-header.js runs, so the header does not
     slide in late.
   - Until load (html.adiy-ready), CSS transitions are off (assets/base.css), so late styles do not fade or move in.
   - In-page #links glide to their target (smooth, off under reduced motion); the page itself never smooth-scrolls.
@@ -35,6 +36,9 @@
     var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
     if (nav && (nav.type === 'reload' || nav.type === 'back_forward')) {
       root.classList.add('adiy-restore');
+      // The header was in its scrolled state when this page was left: set it now, before the first paint (the
+      // restore scroll event comes a frame later), so the header does not show its top-of-page look for a moment.
+      try { if (sessionStorage.getItem('adiy-scrolled') === '1') root.classList.add('adiy-scrolled'); } catch (e) {}
       // Hold the first paint until the whole page is parsed (#adiy-end, end of <body>): the browser keeps showing
       // the previous screen, then shows the finished page at the restored scroll, with no white or half-built frame.
       // Chrome / Edge; other browsers ignore it.
@@ -49,6 +53,9 @@
       if (window.scrollY > 120) root.classList.add('adiy-scrolled');
     }
     addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('pagehide', function () {
+      try { sessionStorage.setItem('adiy-scrolled', root.classList.contains('adiy-scrolled') ? '1' : '0'); } catch (e) {}
+    });
     addEventListener('load', function () {
       requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('adiy-ready'); }); });
     });
