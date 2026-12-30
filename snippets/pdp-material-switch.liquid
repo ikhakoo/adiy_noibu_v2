@@ -3,7 +3,8 @@
   Used by: sections/main-product.liquid (split out for LiquidComplexity, review M-10).
   Params: block (material_switch block), product, step {number} the step number of this step (already counted).
   Card price: snippets/deck-sale (deck price, minus the discount while the promotion is on). On $250 Reserve pages the
-  cards refresh with the selected size (data-adiy-refresh, assets/adiy-purchase.js).
+  cards refresh with the selected size (data-adiy-refresh, assets/adiy-purchase.js) and the other material's card
+  shows and links to the same size.
   Depends on: snippets responsive-image, deck-sale; assets/section-product.css (.pdp-material).
 {% endcomment %}
     {%- liquid
@@ -28,12 +29,24 @@
               assign mat_label = mat_label | default: mat.metafields.smart.short_name.value | default: mat.title
               assign mat_image = mat_image | default: mat.featured_image
               assign mat_variant = mat.selected_or_first_available_variant
+              assign mat_url = mat.url
               assign is_current = false
               if mat.id == product.id
                 assign is_current = true
+              elsif template.suffix == '250-products'
+                # $250 Reserve: the other material's card shows (and links to) the same size as the selected one,
+                # where that product has it (first variant otherwise, e.g. 6 x 12 has no composite kit).
+                assign size_now = product.selected_or_first_available_variant.option1
+                for mv in mat.variants
+                  if mv.option1 == size_now
+                    assign mat_variant = mv
+                    assign mat_url = mv.url
+                    break
+                  endif
+                endfor
               endif
             -%}
-            <a class="pdp-material__card{% if is_current %} is-active{% endif %}" href="{{ mat.url }}"{% if is_current %} aria-current="page"{% endif %}>
+            <a class="pdp-material__card{% if is_current %} is-active{% endif %}" href="{{ mat_url }}"{% if is_current %} aria-current="page"{% endif %}>
               {%- if mat_image != blank -%}
                 {%- render 'responsive-image', image: mat_image, widths: '100,200', sizes: '50px', class: 'pdp-material__img', alt: '', loading: 'eager' -%}
               {%- endif -%}
