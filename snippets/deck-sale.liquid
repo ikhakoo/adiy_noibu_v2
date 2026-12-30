@@ -43,6 +43,11 @@
   endif
 
   assign discount = 0
+  # $250 Reserve products (template 250-products): no promotion is ever taken off the deck price (the WINTER code
+  # needs a $4,000 order, which a $250 deposit never is).
+  if promo_live == 1 and v.product.template_suffix == '250-products'
+    assign promo_live = 0
+  endif
   if promo_live == 1
     assign dv = v.metafields.custom.discount_value.value
     if dv != blank

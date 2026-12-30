@@ -562,7 +562,9 @@
             {%- liquid
               # Wireframe in-flow card under the accordions (ProductReserve / ReserveComp / ProductSplit / SplitComp):
               # price(s), the warranty · money-back line and an Add to cart that submits the main product form.
-              # Reserve: struck deck price (custom.deck_price, promo-aware) + the deposit; other modes: the variant price.
+              # Reserve: the deck price (custom.deck_price, promo-aware) as plain labelled text, not struck (it is not a
+              # discount: the full price, paid as the deposit now + the rest at delivery scheduling), then the deposit with
+              # its "Due Today" label; other modes: the variant price.
               assign card_struck = 0
               if mode == 'reserve'
                 capture card_rec
@@ -594,8 +596,9 @@
             >
               <div class="pdp-assure__main">
                 <p class="pdp-assure__prices">
-                  {%- if card_struck > 0 -%}<s class="pdp-assure__struck">{{ card_struck | money }}</s> {% endif -%}
+                  {%- if card_struck > 0 -%}<span class="pdp-assure__struck">{{ block.settings.deck_label | escape }} {{ card_struck | money }}</span> {% endif -%}
                   <span class="pdp-assure__price">{{ variant.price | money }}</span>
+                  {%- if mode == 'reserve' and block.settings.due_label != blank %} <span class="pdp-assure__due">{{ block.settings.due_label | escape }}</span>{% endif -%}
                 </p>
                 {%- if block.settings.warranty_text != blank or block.settings.guarantee_text != blank -%}
                   <p class="pdp-assure__line">
@@ -623,8 +626,8 @@
             {%- if block.settings.mobile_bar -%}
               <div class="pdp-bar" id="StickyBar-{{ block.id }}" data-adiy-refresh>
                 <p class="pdp-bar__prices">
-                  {%- if card_struck > 0 -%}<s class="pdp-bar__struck">{{ card_struck | money }}</s>{%- endif -%}
-                  <span class="pdp-bar__price">{{ variant.price | money }}</span>
+                  {%- if card_struck > 0 -%}<span class="pdp-bar__struck">{{ block.settings.deck_label | escape }} {{ card_struck | money }}</span>{%- endif -%}
+                  <span class="pdp-bar__price">{{ variant.price | money }}{% if mode == 'reserve' and block.settings.due_label != blank %} {{ block.settings.due_label | escape }}{% endif %}</span>
                   {%- if block.settings.bar_badge != blank -%}<span class="pdp-bar__badge">{{ block.settings.bar_badge | escape }}</span>{%- endif -%}
                 </p>
                 {%- if block.settings.bar_show_size and product.has_only_default_variant == false -%}
@@ -1962,6 +1965,20 @@
           "label": "Button label",
           "info": "Submits the buy box form (the Reserve month check still applies). Blank hides the button.",
           "default": "Add to cart"
+        },
+        {
+          "type": "text",
+          "id": "deck_label",
+          "label": "Deck price label",
+          "info": "$250 Reserve pages only: before the full deck price on the floating card and phone bar, e.g. \"Deck Price $4,899.00\".",
+          "default": "Deck Price"
+        },
+        {
+          "type": "text",
+          "id": "due_label",
+          "label": "Due today label",
+          "info": "$250 Reserve pages only: after the $250 deposit on the floating card and phone bar. Blank hides it.",
+          "default": "Due Today"
         },
         {
           "type": "header",

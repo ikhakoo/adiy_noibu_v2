@@ -2,7 +2,8 @@
   pdp-material-switch — "Step [n]: Choose material" cards (Wood / Composite) of main-product block material_switch.
   Used by: sections/main-product.liquid (split out for LiquidComplexity, review M-10).
   Params: block (material_switch block), product, step {number} the step number of this step (already counted).
-  Card price: snippets/deck-sale (deck price, minus the discount while the promotion is on).
+  Card price: snippets/deck-sale (deck price, minus the discount while the promotion is on). On $250 Reserve pages the
+  cards refresh with the selected size (data-adiy-refresh, assets/adiy-purchase.js).
   Depends on: snippets responsive-image, deck-sale; assets/section-product.css (.pdp-material).
 {% endcomment %}
     {%- liquid
@@ -10,7 +11,7 @@
       assign mat_2 = block.settings.product_2 | default: product.metafields.custom.material_sibling.value
     -%}
     {%- if mat_2 != blank -%}
-      <nav class="pdp-step pdp-material" aria-labelledby="MaterialHead-{{ block.id }}" {{ block.shopify_attributes }}>
+      <nav class="pdp-step pdp-material"{% if template.suffix == '250-products' %} id="Material-{{ block.id }}" data-adiy-refresh{% endif %} aria-labelledby="MaterialHead-{{ block.id }}" {{ block.shopify_attributes }}>
         <p class="pdp-step__head" id="MaterialHead-{{ block.id }}">{{ block.settings.heading | replace: '[n]', step }}</p>
         <div class="pdp-material__grid">
           {%- for i in (1..2) -%}
