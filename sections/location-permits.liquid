@@ -18,10 +18,6 @@
     Shown when intro, jurisdictions or steps exist. The "Permit quick check" figure (generic branches from the
     settings) is shown only when the city has a rule of thumb or footnote (permits_rule / permits_note), so a city
     without researched permit data never shows threshold claims.
-    The answers are per city: setting quick_rules holds one line per rule, "city keys = question 1 | yes answer |
-    question 2 | yes answer | no answer" (city key = page handle without "deck-builders-"; a blank part keeps the
-    default setting; "-" as question 2 = no second question, the "no" branch goes straight to its answer).
-    A city without a line gets the default settings, which end in "check with your building department".
     Then: jurisdiction cards, 4-step process, questions + specialist box | diagram card, disclaimer.
 
   [state]/[city] tokens are replaced (token-replace) in headings and settings copy.
@@ -186,59 +182,28 @@
           </div>
           {%- if lp_quick -%}
             {%- capture lp_qsub -%}{%- render 'token-replace', text: section.settings.quick_sub, state: loc[0], city: loc[1], abbr: loc[2] -%}{%- endcapture -%}
-            {%- liquid
-              assign lp_q1 = section.settings.q1
-              assign lp_a1 = section.settings.q1_yes
-              assign lp_q2 = section.settings.q2
-              assign lp_a2y = section.settings.q2_yes
-              assign lp_a2n = section.settings.q2_no
-              assign lp_city_key = page.handle | remove_first: 'deck-builders-'
-              assign lp_rules = section.settings.quick_rules | newline_to_br | strip_newlines | split: '<br />'
-              for lp_r in lp_rules
-                assign lp_r_parts = lp_r | split: '='
-                assign lp_r_keys = lp_r_parts[0] | remove: ' ' | split: ','
-                if lp_r_keys contains lp_city_key
-                  assign lp_r_vals = lp_r_parts[1] | split: '|'
-                  assign lp_v = lp_r_vals[0] | strip
-                  assign lp_q1 = lp_v | default: lp_q1
-                  assign lp_v = lp_r_vals[1] | strip
-                  assign lp_a1 = lp_v | default: lp_a1
-                  assign lp_v = lp_r_vals[2] | strip
-                  assign lp_q2 = lp_v | default: lp_q2
-                  assign lp_v = lp_r_vals[3] | strip
-                  assign lp_a2y = lp_v | default: lp_a2y
-                  assign lp_v = lp_r_vals[4] | strip
-                  assign lp_a2n = lp_v | default: lp_a2n
-                  break
-                endif
-              endfor
-            -%}
             <figure class="lp-quick" aria-labelledby="lp-quick-{{ section.id }}">
               <{{ lp_sub }} class="lp-quick__title" id="lp-quick-{{ section.id }}">{{ section.settings.quick_title | escape }}</{{ lp_sub }}>
               <p class="lp-quick__sub">{{ lp_qsub | escape }}</p>
-              <div class="lp-quick__q">{{ lp_q1 | escape }}</div>
-              <div class="lp-quick__branches{% if lp_q2 == '-' %} lp-quick__branches--even{% endif %}">
+              <div class="lp-quick__q">{{ section.settings.q1 | escape }}</div>
+              <div class="lp-quick__branches">
                 <div class="lp-quick__branch">
                   <span class="lp-quick__pill">{{ lp_yes | escape }}</span>
-                  <div class="lp-quick__out">{%- render 'icon', name: 'clipboard-check', size: 18, stroke: 1.8 -%}{{ lp_a1 | escape }}</div>
+                  <div class="lp-quick__out">{%- render 'icon', name: 'clipboard-check', size: 18, stroke: 1.8 -%}{{ section.settings.q1_yes | escape }}</div>
                 </div>
                 <div class="lp-quick__branch">
                   <span class="lp-quick__pill">{{ lp_no | escape }}</span>
-                  {%- if lp_q2 == '-' -%}
-                    <div class="lp-quick__out">{%- render 'icon', name: 'clipboard-check', size: 18, stroke: 1.8 -%}{{ lp_a2n | escape }}</div>
-                  {%- else -%}
-                    <div class="lp-quick__q">{{ lp_q2 | escape }}</div>
-                    <div class="lp-quick__pair">
-                      <div class="lp-quick__branch">
-                        <span class="lp-quick__pill">{{ lp_yes | escape }}</span>
-                        <div class="lp-quick__out">{%- render 'icon', name: 'clipboard-check', size: 18, stroke: 1.8 -%}{{ lp_a2y | escape }}</div>
-                      </div>
-                      <div class="lp-quick__branch">
-                        <span class="lp-quick__pill">{{ lp_no | escape }}</span>
-                        <div class="lp-quick__out lp-quick__out--alt">{%- render 'icon', name: 'circle-check', size: 18, stroke: 1.8 -%}{{ lp_a2n | escape }}</div>
-                      </div>
+                  <div class="lp-quick__q">{{ section.settings.q2 | escape }}</div>
+                  <div class="lp-quick__pair">
+                    <div class="lp-quick__branch">
+                      <span class="lp-quick__pill">{{ lp_yes | escape }}</span>
+                      <div class="lp-quick__out">{%- render 'icon', name: 'clipboard-check', size: 18, stroke: 1.8 -%}{{ section.settings.q2_yes | escape }}</div>
                     </div>
-                  {%- endif -%}
+                    <div class="lp-quick__branch">
+                      <span class="lp-quick__pill">{{ lp_no | escape }}</span>
+                      <div class="lp-quick__out lp-quick__out--alt">{%- render 'icon', name: 'circle-check', size: 18, stroke: 1.8 -%}{{ section.settings.q2_no | escape }}</div>
+                    </div>
+                  </div>
                 </div>
               </div>
               {%- if lp_note != blank -%}<figcaption class="lp-quick__note">{{ lp_note | escape }}</figcaption>{%- endif -%}
@@ -430,10 +395,9 @@
     { "type": "text", "id": "quick_sub", "visible_if": "{{ section.settings.layout == 'city' and section.settings.show_quick_check }}", "label": "Quick check subtitle", "default": "General guidance for [city]-area decks", "info": "[city] is replaced." },
     { "type": "text", "id": "q1", "visible_if": "{{ section.settings.layout == 'city' and section.settings.show_quick_check }}", "label": "Question 1", "default": "Is the deck attached to your house?", "info": "First decision box." },
     { "type": "text", "id": "q1_yes", "visible_if": "{{ section.settings.layout == 'city' and section.settings.show_quick_check }}", "label": "Question 1 · Yes", "default": "A permit is usually required", "info": "Outcome when the answer is yes." },
-    { "type": "text", "id": "q2", "visible_if": "{{ section.settings.layout == 'city' and section.settings.show_quick_check }}", "label": "Question 2", "default": "Is it over 200 sq. ft. or more than 30 in. above grade?", "info": "Second decision box (after No)." },
+    { "type": "text", "id": "q2", "visible_if": "{{ section.settings.layout == 'city' and section.settings.show_quick_check }}", "label": "Question 2", "default": "Is it more than 30 in. above grade?", "info": "Second decision box (after No)." },
     { "type": "text", "id": "q2_yes", "visible_if": "{{ section.settings.layout == 'city' and section.settings.show_quick_check }}", "label": "Question 2 · Yes", "default": "Permit usually required", "info": "Outcome when yes." },
-    { "type": "text", "id": "q2_no", "visible_if": "{{ section.settings.layout == 'city' and section.settings.show_quick_check }}", "label": "Question 2 · No", "default": "Check with your building department*", "info": "Outcome when no (the * points to the city footnote)." },
-    { "type": "textarea", "id": "quick_rules", "visible_if": "{{ section.settings.layout == 'city' and section.settings.show_quick_check }}", "label": "Answers by city", "info": "One line per rule: city keys = question 1 | yes answer | question 2 | yes answer | no answer. City key = page handle without deck-builders-, e.g. bethesda-md. Blank part = the setting above. - as question 2 = no second question." },
+    { "type": "text", "id": "q2_no", "visible_if": "{{ section.settings.layout == 'city' and section.settings.show_quick_check }}", "label": "Question 2 · No", "default": "Often exempt*", "info": "Outcome when no (the * points to the city footnote)." },
     { "type": "text", "id": "yes_label", "visible_if": "{{ section.settings.layout == 'city' and section.settings.show_quick_check }}", "label": "Yes label", "default": "Yes", "info": "Pill on the yes branches." },
     { "type": "text", "id": "no_label", "visible_if": "{{ section.settings.layout == 'city' and section.settings.show_quick_check }}", "label": "No label", "default": "No", "info": "Pill on the no branches." },
     { "type": "text", "id": "jurisdictions_heading", "visible_if": "{{ section.settings.layout == 'city' }}", "label": "Jurisdictions heading", "default": "Deck Permits & Building Codes in [city]", "info": "Fallback when City SEO · Jurisdictions heading is empty." },
