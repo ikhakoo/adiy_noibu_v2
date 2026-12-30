@@ -1,0 +1,37 @@
+{% comment %}
+  review-count — prints the store-wide review count shown in review copy (top bar, hero, product rating line, review
+  summaries), e.g. "1,885".
+  Used by: snippets/review-summary, snippets/review-tokens; sections/announcement-bar, landing-topbar, landing-reviews,
+  image-banner, hero-split, main-product (rating block).
+  Depends on: Theme settings > Reviews summary: rating_count (Review count), rating_count_start (Counter start date),
+  rating_count_per_day (Added per day).
+  - Start date blank: rating_count exactly as typed.
+  - Start date set (a-diy.com's daily counter, assets/shahzaib.js on the live theme: 1,746 + 1 a day since
+    13 Aug 2026): rating_count + whole days since the start date × the per-day number, with thousands commas.
+  Computed when the page is rendered (a cached page can show the previous day's figure until it is rendered again).
+  Marketing copy only: never used in structured data.
+{% endcomment %}
+{%- liquid
+  assign rc_out = settings.rating_count
+  if settings.rating_count_start != blank and rc_out != blank
+    assign rc_base = rc_out | remove: ',' | strip | plus: 0
+    assign rc_start = settings.rating_count_start | date: '%s' | plus: 0
+    assign rc_now = 'now' | date: '%s' | plus: 0
+    if rc_start > 0
+      assign rc_days = rc_now | minus: rc_start | divided_by: 86400
+      if rc_days < 0
+        assign rc_days = 0
+      endif
+      assign rc_per = settings.rating_count_per_day | default: 1
+      assign rc_total = rc_days | times: rc_per | plus: rc_base
+      assign rc_thousands = rc_total | divided_by: 1000
+      if rc_thousands > 0
+        assign rc_rest = rc_total | modulo: 1000 | prepend: '00' | slice: -3, 3
+        assign rc_out = rc_thousands | append: ',' | append: rc_rest
+      else
+        assign rc_out = rc_total
+      endif
+    endif
+  endif
+  echo rc_out
+-%}

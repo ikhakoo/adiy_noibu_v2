@@ -11,6 +11,8 @@
   Dependencies: snippets section-css, stars (or the rating block's Star image), icon, responsive-image, review-tokens ([rating] / [count]); assets/section-announcement-bar.css.
   Spec: specs/css-commerce.md §1, specs/interactions.md I-01, I-02.
 {% endcomment %}
+{%- comment -%} Store-wide review count (snippets/review-count: typed count, or a-diy.com's daily counter) {%- endcomment -%}
+{%- capture review_count -%}{%- render 'review-count' -%}{%- endcapture -%}
 {% render 'section-css', file: 'section-announcement-bar.css', section: section %}
 
 {%- liquid
@@ -44,8 +46,8 @@
             if b.typed_rating != blank and settings.rating_value != blank
               assign rating_line = rating_line | replace: b.typed_rating, settings.rating_value
             endif
-            if b.typed_count != blank and settings.rating_count != blank
-              assign rating_line = rating_line | replace: b.typed_count, settings.rating_count
+            if b.typed_count != blank and review_count != blank
+              assign rating_line = rating_line | replace: b.typed_count, review_count
             endif
             assign rating_link = b.link | default: settings.reviews_page.url
           -%}

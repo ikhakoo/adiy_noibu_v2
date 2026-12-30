@@ -18,6 +18,8 @@
   Dependencies: assets/section-landing.css; snippets section-css, section-style, section-heading, stars, button, icon, review-tokens.
   Spec: specs/css-content.md HowTo / WhyCustomers "Rated Excellent by Verified Buyers" (1440 / 390).
 {% endcomment %}
+{%- comment -%} Store-wide review count (snippets/review-count: typed count, or a-diy.com's daily counter) {%- endcomment -%}
+{%- capture review_count -%}{%- render 'review-count' -%}{%- endcapture -%}
 {% render 'section-css', file: 'section-landing.css', section: section %}
 {%- render 'section-style', section: section -%}
 
@@ -28,7 +30,7 @@
     assign swap_rating = true
   endif
   assign swap_count = false
-  if s.typed_count != blank and settings.rating_count != blank
+  if s.typed_count != blank and review_count != blank
     assign swap_count = true
   endif
 
@@ -38,7 +40,7 @@
   endif
   assign count_line = s.count_text
   if swap_count
-    assign count_line = count_line | replace: s.typed_count, settings.rating_count
+    assign count_line = count_line | replace: s.typed_count, review_count
   endif
 -%}
 {%- capture rating_value -%}{%- render 'review-tokens', text: rating_value -%}{%- endcapture -%}
@@ -157,7 +159,7 @@
               assign pill_text = pill_text | replace: s.typed_rating, settings.rating_value
             endif
             if swap_count
-              assign pill_text = pill_text | replace: s.typed_count, settings.rating_count
+              assign pill_text = pill_text | replace: s.typed_count, review_count
             endif
           -%}
           {%- capture pill_text -%}{%- render 'review-tokens', text: pill_text -%}{%- endcapture -%}

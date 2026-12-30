@@ -36,6 +36,8 @@
   custom.image_gallery_top_badges, reviews.rating / reviews.rating_count; selling plans (adiy-payment-plans app).
   Prices are always read from variant data; no price is typed in settings.
 {% endcomment %}
+{%- comment -%} Store-wide review count (snippets/review-count: typed count, or a-diy.com's daily counter) {%- endcomment -%}
+{%- capture review_count -%}{%- render 'review-count' -%}{%- endcapture -%}
 {%- comment -%} Media modal rules (component-form.css, perf-audit-2 #4): non-blocking, the modal is closed at load {%- endcomment -%}
 <link rel="stylesheet" href="{{ 'component-form.css' | asset_url }}" media="print" onload="this.media='all'">
 {{ 'section-main-product.css' | asset_url | stylesheet_tag }}
@@ -231,7 +233,7 @@
                 assign rating_count = product.metafields.reviews.rating_count.value
               else
                 assign rating = settings.rating_value
-                assign rating_count = settings.rating_count
+                assign rating_count = review_count
               endif
               assign rating_label = block.settings.label | replace: '[rating]', rating
               assign count_label = block.settings.count_label | replace: '[count]', rating_count

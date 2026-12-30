@@ -17,6 +17,8 @@
   Under the heading puts the image between the heading and the text on phones.
   Phones (<750px): the search block's glass uses a-diy.com's 2px line (desktop keeps the default stroke).
 {% endcomment %}
+{%- comment -%} Store-wide review count (snippets/review-count: typed count, or a-diy.com's daily counter) {%- endcomment -%}
+{%- capture review_count -%}{%- render 'review-count' -%}{%- endcapture -%}
 {% render 'section-css', file: 'section-hero-split.css', section: section %}
 {%- render 'section-style', section: section -%}
 
@@ -346,9 +348,9 @@
                   {%- render 'stars', rating: settings.rating_value, size: 14 -%}
                 {%- endif -%}
                 {%- comment -%} Hidden until the global rating settings are filled, so no half-empty "/5 from reviews" shows {%- endcomment -%}
-                {%- if block.settings.rating_format != blank and settings.rating_value != blank and settings.rating_count != blank -%}
+                {%- if block.settings.rating_format != blank and settings.rating_value != blank and review_count != blank -%}
                   {%- liquid
-                    assign rating_text = block.settings.rating_format | replace: '[rating]', settings.rating_value | replace: '[count]', settings.rating_count
+                    assign rating_text = block.settings.rating_format | replace: '[rating]', settings.rating_value | replace: '[count]', review_count
                   -%}
                   <span class="hero-split__trust-rating">{{ rating_text | escape }}</span>
                 {%- endif -%}

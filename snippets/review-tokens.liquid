@@ -1,7 +1,7 @@
 {% comment %}
   review-tokens — prints a text with the review tokens replaced by the global Reviews settings.
   Used by: announcement-bar, landing-topbar, landing-reviews, icon-strip, stat-band, hero-split (glance rows).
-  Depends on: settings.rating_value, settings.rating_count (Theme settings > Reviews summary).
+  Depends on: settings.rating_value, settings.rating_count via snippets/review-count (Theme settings > Reviews summary).
 
   Tokens:
     [rating]  "4.8"     settings.rating_value
@@ -15,6 +15,8 @@
     {% capture t %}{% render 'review-tokens', text: block.settings.text %}{% endcapture %}
   Plain text in, plain text out; escape at the call site when the setting is not HTML.
 {% endcomment %}
+{%- comment -%} Store-wide review count (snippets/review-count: typed count, or a-diy.com's daily counter) {%- endcomment -%}
+{%- capture review_count -%}{%- render 'review-count' -%}{%- endcapture -%}
 {%- liquid
   assign out = text
   if out contains '[rating]' or out contains '[count]'
@@ -22,18 +24,18 @@
     if out contains '[rating]' and settings.rating_value == blank
       assign missing = true
     endif
-    if out contains '[count]' and settings.rating_count == blank
+    if out contains '[count]' and review_count == blank
       assign missing = true
     endif
     if missing and request.design_mode
       assign rt_tbs = 'adiy.general.to_be_supplied' | t
       assign rt_rating = settings.rating_value | default: rt_tbs
-      assign rt_count = settings.rating_count | default: rt_tbs
+      assign rt_count = review_count | default: rt_tbs
       assign out = out | replace: '[rating]', rt_rating | replace: '[count]', rt_count
     elsif missing
       assign out = ''
     else
-      assign out = out | replace: '[rating]', settings.rating_value | replace: '[count]', settings.rating_count
+      assign out = out | replace: '[rating]', settings.rating_value | replace: '[count]', review_count
     endif
   endif
   echo out

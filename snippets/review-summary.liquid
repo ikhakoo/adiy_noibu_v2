@@ -15,11 +15,13 @@
   - show_bars: false hides the distribution bars (default shown)
   - star_label: label suffix for the global distribution rows (default 'stars', wireframe "1 stars" kept verbatim)
 {% endcomment %}
+{%- comment -%} Store-wide review count (snippets/review-count: typed count, or a-diy.com's daily counter) {%- endcomment -%}
+{%- capture review_count -%}{%- render 'review-count' -%}{%- endcapture -%}
 {%- liquid
   assign value = rating_value | default: settings.rating_value
-  if count_text == blank and settings.rating_count != blank
+  if count_text == blank and review_count != blank
     assign fmt = count_format | default: 'Based on [count] reviews'
-    assign count_text = fmt | replace: '[count]', settings.rating_count
+    assign count_text = fmt | replace: '[count]', review_count
   endif
 -%}
 <div class="review-summary">
