@@ -50,5 +50,7 @@
   {{ file | asset_url | stylesheet_tag }}
 {%- else -%}
   <link rel="stylesheet" href="{{ file | asset_url }}" media="print" onload="this.media='all'" onerror="this.media='all'" data-section-css>
+  {%- comment -%} Reload / back-forward (html.adiy-restore, snippets/layout-head): the cached file also blocks, so the restored scroll lands on a styled section. {%- endcomment -%}
+  <script>document.documentElement.classList.contains('adiy-restore')&&document.write('<link rel="stylesheet" href="{{ file | asset_url }}">')</script>
   <noscript>{{ file | asset_url | stylesheet_tag }}</noscript>
 {%- endif -%}

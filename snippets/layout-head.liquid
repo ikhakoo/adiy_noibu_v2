@@ -19,6 +19,52 @@
   {{ content_for_header }} stays in the layout file itself (Shopify requirement).
 {% endcomment %}
 <meta charset="utf-8">
+{%- comment -%}
+  Refresh restore (no "reloaded" look): runs before any CSS or content.
+  - On a reload or back/forward, the first paint waits for #adiy-end (layout/theme*.liquid, end of <body>), and html.adiy-restore: snippets/section-css also prints each deferred section stylesheet
+    as a blocking link (cached by then) and assets/base.css stops hiding those sections, so the restored scroll lands
+    once on a styled page instead of jumping and showing blank sections.
+  - html.adiy-scrolled is set on the restore scroll, before assets/adiy-sticky-header.js runs, so the header does not
+    slide in late.
+  - Until load (html.adiy-ready), CSS transitions are off (assets/base.css), so late styles do not fade or move in.
+  - In-page #links glide to their target (smooth, off under reduced motion); the page itself never smooth-scrolls.
+{%- endcomment -%}
+<script>
+  (function () {
+    var root = document.documentElement;
+    var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (nav && (nav.type === 'reload' || nav.type === 'back_forward')) {
+      root.classList.add('adiy-restore');
+      // Hold the first paint until the whole page is parsed (#adiy-end, end of <body>): the browser keeps showing
+      // the previous screen, then shows the finished page at the restored scroll, with no white or half-built frame.
+      // Chrome / Edge; other browsers ignore it.
+      var hold = document.createElement('link');
+      hold.rel = 'expect';
+      hold.href = '#adiy-end';
+      hold.setAttribute('blocking', 'render');
+      document.head.appendChild(hold);
+    }
+    function onScroll() {
+      if (window.customElements && customElements.get('adiy-sticky-header')) return removeEventListener('scroll', onScroll);
+      if (window.scrollY > 120) root.classList.add('adiy-scrolled');
+    }
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('load', function () {
+      requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('adiy-ready'); }); });
+    });
+    document.addEventListener('click', function (event) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      var link = event.target.closest && event.target.closest('a[href^="#"]');
+      if (!link || link.hash.length < 2) return;
+      var target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+      if (!target) return;
+      event.preventDefault();
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+      history.pushState(null, '', link.hash);
+    });
+  })();
+</script>
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="{{ settings.color_brand }}">

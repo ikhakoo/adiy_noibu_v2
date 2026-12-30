@@ -2615,8 +2615,16 @@ summary::-webkit-details-marker {
 /* ---------- Non-blocking section CSS (snippets/section-css) ----------
    A section whose stylesheet is still loading (media="print" until onload) stays hidden, so it never paints
    unstyled and then moves when its CSS arrives (CLS 0 on short pages where the footer is in the first viewport). */
-.shopify-section:has(link[data-section-css][media='print']) {
+html:not(.adiy-restore) .shopify-section:has(link[data-section-css][media='print']) {
   visibility: hidden;
+}
+
+/* Until load (html.adiy-ready, snippets/layout-head) no transitions: styles and classes that arrive late (deferred
+   section CSS, html.adiy-scrolled) apply at once instead of fading or sliding in, so a refresh does not look reloaded. */
+html:not(.adiy-ready) *,
+html:not(.adiy-ready) *::before,
+html:not(.adiy-ready) *::after {
+  transition: none !important;
 }
 
 /* ---------- Cart drawer (critical) ----------
