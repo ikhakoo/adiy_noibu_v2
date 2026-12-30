@@ -12,7 +12,8 @@
                            tap / click gets .fin-pop--pointer (no focus ring on phones until a key is pressed).
   <adiy-reserve-form>      month radios built from today by the live rule (YYYY-MM values, same as the live theme), blocks
                            submit with no month: error + red border + scroll + focus (I-26).
-  <adiy-sticky-buy>        sticky buy card (shown while the main Add to cart is off screen) + phone slide-up bar.
+  <adiy-sticky-buy>        phones only (under 750px): sticky buy card (shown while the main Add to cart is off screen)
+                           + slide-up bar; no sticky Add to cart and no scroll work on desktop / tablet.
   <adiy-delivery-estimate> plan glue for the shared <delivery-estimate> (delivery-estimate.js): with a payment
                            plan of N payments the range starts N−1 months from today (I-27).
   <adiy-gallery-nav>       prev/next arrows over the Dawn media gallery, disabled at the ends; Left / Right keys on the
@@ -333,10 +334,14 @@
   }
 
   /* ---------- Sticky buy bar (block assurance_card; live custom-sticky-atc-bar + mobile-sticky-atc) ---------- */
-  /* The card (this element) is shown while the main Add to cart is off screen and faded out (space kept) while it is
-     in view. The phone bar (data-bar) slides up once the main button has scrolled above the screen (phones only, CSS)
-     and stays to the end of the page. Both buttons are form= submit buttons of the main form: no JS submit here. */
+  /* Phones only (under 750px, the PDP's one-column breakpoint): desktop and tablet have no sticky Add to cart (the
+     card and the bar are display: none there in section-product.css), so no scroll work runs there; a resize or
+     rotation across 750px starts / stops it. On phones the card (block setting "Show the card on phones") is shown
+     while the main Add to cart is off screen and faded out (space kept) while it is in view; the bar (data-bar)
+     slides up once the main button has scrolled above the screen and stays to the end of the page. Both buttons are
+     form= submit buttons of the main form: no JS submit here. */
   if (!customElements.get('adiy-sticky-buy')) {
+    const phone = window.matchMedia('(max-width: 749px)');
     customElements.define(
       'adiy-sticky-buy',
       class AdiyStickyBuy extends HTMLElement {
@@ -351,15 +356,34 @@
               this.check();
             });
           };
+          this.onMedia = () => (phone.matches ? this.start() : this.stop());
+          phone.addEventListener('change', this.onMedia);
+          this.onMedia();
+        }
+
+        disconnectedCallback() {
+          if (!this.onMedia) return;
+          phone.removeEventListener('change', this.onMedia);
+          this.stop();
+        }
+
+        start() {
+          if (this.running) return;
+          this.running = true;
           window.addEventListener('scroll', this.onScroll, { passive: true });
           window.addEventListener('resize', this.onScroll, { passive: true });
           this.check();
         }
 
-        disconnectedCallback() {
-          if (!this.onScroll) return;
+        stop() {
+          if (!this.running) return;
+          this.running = false;
           window.removeEventListener('scroll', this.onScroll);
           window.removeEventListener('resize', this.onScroll);
+          if (this.frame) cancelAnimationFrame(this.frame);
+          this.frame = null;
+          this.classList.remove('is-hidden');
+          if (this.bar) this.bar.classList.remove('is-visible');
           document.documentElement.classList.remove('has-pdp-bar');
         }
 
@@ -379,7 +403,14 @@
             const show = rect.bottom < 0;
             this.bar.classList.toggle('is-visible', show);
             document.documentElement.classList.toggle('has-pdp-bar', show);
-            if (show) document.documentElement.style.setProperty('--pdp-bar-h', `${this.bar.offsetHeight}px`);
+            // Bar height (for the end-of-page room and the chat pill offset), written only when it changes.
+            if (show) {
+              const barHeight = `${this.bar.offsetHeight}px`;
+              if (barHeight !== this.barHeight) {
+                this.barHeight = barHeight;
+                document.documentElement.style.setProperty('--pdp-bar-h', barHeight);
+              }
+            }
           }
         }
       }
