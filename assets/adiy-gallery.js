@@ -47,10 +47,17 @@
       if (this.less) this.less.hidden = visible <= this.initial;
     }
 
+    /* Photos of a group hidden at load sit in a <template>: move them into the page the first time it is shown. */
+    fillGroup(group) {
+      const template = group.querySelector('template[data-group-photos]');
+      if (template) template.replaceWith(template.content);
+    }
+
     showMore() {
       const batch = this.groups.filter((group) => group.hidden).slice(0, this.step);
       if (!batch.length) return;
       batch.forEach((group) => {
+        this.fillGroup(group);
         group.hidden = false;
         group.classList.add('is-new');
       });

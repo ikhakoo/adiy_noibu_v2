@@ -145,10 +145,14 @@
                 {%- if s.link_images and card_link != blank -%}
                   {%- comment -%} Photo repeats the card's product link (a-diy.com Home); the title/button link stays the named one {%- endcomment -%}
                   <a class="pc-card__media-link" href="{{ card_link }}" tabindex="-1" aria-hidden="true">
-                    {%- render 'responsive-image', image: card_image, widths: '338,450,640,900,1080,1280', sizes: card_sizes, class: 'pc-card__img', alt: card_alt, loading: pc_loading, eager: pc_eager -%}
+                    {%- assign card_quality = nil -%}
+                    {%- if template.name == 'index' -%}{%- assign card_quality = 60 -%}{%- endif -%}
+                    {%- render 'responsive-image', image: card_image, widths: '338,450,640,900,1080,1280', sizes: card_sizes, class: 'pc-card__img', alt: card_alt, loading: pc_loading, eager: pc_eager, quality: card_quality -%}
                   </a>
                 {%- else -%}
-                  {%- render 'responsive-image', image: card_image, widths: '338,450,640,900,1080,1280', sizes: card_sizes, class: 'pc-card__img', alt: card_alt, loading: pc_loading, eager: pc_eager -%}
+                  {%- assign card_quality = nil -%}
+                  {%- if template.name == 'index' -%}{%- assign card_quality = 60 -%}{%- endif -%}
+                  {%- render 'responsive-image', image: card_image, widths: '338,450,640,900,1080,1280', sizes: card_sizes, class: 'pc-card__img', alt: card_alt, loading: pc_loading, eager: pc_eager, quality: card_quality -%}
                 {%- endif -%}
               {%- elsif request.design_mode -%}
                 <span class="placeholder-text">{{ 'adiy.general.to_be_supplied' | t }}</span>

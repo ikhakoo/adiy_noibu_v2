@@ -53,6 +53,18 @@
     endif
   endfor
   assign tile = -1
+  # Home only: compress gallery photos a little more (compared side by side with the default, 2026-12)
+  assign photo_quality = nil
+  if template.name == 'index'
+    assign photo_quality = 60
+  endif
+  assign feature_sizes = '(min-width: 750px) 40vw, 100vw'
+  assign small_sizes = '(min-width: 750px) 20vw, 50vw'
+  assign capped_mosaic = false
+  if s.layout != 'strip' and s.grid_style != 'landing'
+    # the theme mosaic stops growing at the 1400px page width
+    assign capped_mosaic = true
+  endif
 -%}
 {%- if tile_total > 0 -%}
 <div
@@ -128,6 +140,14 @@
           {%- if image == blank and show_placeholder == false -%}{%- continue -%}{%- endif -%}
           {%- liquid
             assign tile = tile | plus: 1
+            if capped_mosaic and image != blank
+              # square tiles crop with object-fit: cover, so a landscape photo needs tile height x its ratio
+              assign cover_ratio = image.aspect_ratio | default: 1 | at_least: 1
+              assign feature_px = cover_ratio | times: 515 | ceil
+              assign small_px = cover_ratio | times: 255 | ceil
+              assign feature_sizes = '(min-width: 1400px) ' | append: feature_px | append: 'px, (min-width: 750px) 40vw, 100vw'
+              assign small_sizes = '(min-width: 1400px) ' | append: small_px | append: 'px, (min-width: 750px) 20vw, 50vw'
+            endif
             assign last_tile = tile_total | minus: 1
             assign pos = tile | modulo: group_size
             assign group_index = tile | divided_by: group_size
@@ -141,6 +161,8 @@
                 hidden
               {% endif %}
             >
+            {%- comment -%} Photos of a hidden group wait in a <template>; adiy-gallery.js adds them on LOAD MORE {%- endcomment -%}
+            {%- if group_index >= initial and request.design_mode != true -%}<template data-group-photos>{%- endif -%}
           {%- endif -%}
           <div class="photo-gallery__item{% if pos == 0 %} photo-gallery__item--feature{% endif %}" {{ block.shopify_attributes }}>
             {%- if image != blank -%}
@@ -155,19 +177,20 @@
                 aria-label="{{ s.open_label | escape }}{% if alt != blank %}: {{ alt | escape }}{% endif %}"
               >
                 {%- if pos == 0 -%}
-                  {%- render 'responsive-image', image: image, widths: '300,450,600,900,1200', sizes: '(min-width: 750px) 40vw, 100vw', class: 'photo-gallery__img', alt: alt -%}
+                  {%- render 'responsive-image', image: image, widths: '300,450,600,900,1050,1200', sizes: feature_sizes, class: 'photo-gallery__img', alt: alt, quality: photo_quality -%}
                 {%- else -%}
-                  {%- render 'responsive-image', image: image, widths: '180,270,360,540', sizes: '(min-width: 750px) 20vw, 50vw', class: 'photo-gallery__img', alt: alt -%}
+                  {%- render 'responsive-image', image: image, widths: '180,270,360,540', sizes: small_sizes, class: 'photo-gallery__img', alt: alt, quality: photo_quality -%}
                 {%- endif -%}
               </button>
               {%- else -%}
-                {%- render 'responsive-image', image: image, widths: '180,360,540,900', sizes: '(min-width: 750px) 25vw, 50vw', class: 'photo-gallery__img', alt: alt -%}
+                {%- render 'responsive-image', image: image, widths: '180,360,540,900', sizes: '(min-width: 750px) 25vw, 50vw', class: 'photo-gallery__img', alt: alt, quality: photo_quality -%}
               {%- endif -%}
             {%- else -%}
               <span class="placeholder-text">{{ 'adiy.general.to_be_supplied' | t }}</span>
             {%- endif -%}
           </div>
           {%- if pos == 6 or tile == last_tile -%}
+            {%- if group_index >= initial and request.design_mode != true -%}</template>{%- endif -%}
             </div>
           {%- endif -%}
         {%- endfor -%}

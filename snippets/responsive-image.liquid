@@ -12,6 +12,7 @@
   - class {string} classes for the <img>
   - alt {string} overrides image.alt (falls back to the alt text set on the file in Admin)
   - decorative {boolean} outputs alt="" for purely decorative images
+  - quality {number} Shopify CDN quality, e.g. 60 (default: the CDN default). Not for the hero/LCP image.
 
   Usage:
   {% render 'responsive-image', image: section.settings.image, sizes: '(min-width: 750px) 50vw, 100vw', eager: true, class: 'hero__img' %}
@@ -48,6 +49,7 @@
       assign priority_value = 'auto'
     endif
   -%}
+  {%- capture img_tag -%}
   {{-
     image
     | image_url: width: largest
@@ -59,6 +61,13 @@
       class: class,
       alt: alt_text
   -}}
+  {%- endcapture -%}
+  {%- if quality -%}
+    {%- assign q_amp = '&amp;quality=' | append: quality | append: '&amp;width=' -%}
+    {%- assign q_raw = '&quality=' | append: quality | append: '&width=' -%}
+    {%- assign img_tag = img_tag | replace: '&amp;width=', q_amp | replace: '&width=', q_raw -%}
+  {%- endif -%}
+  {{- img_tag -}}
 {%- elsif request.design_mode -%}
   <div class="placeholder-media {{ class }}" aria-hidden="true">
     {{- 'image' | placeholder_svg_tag: 'placeholder-media__svg' -}}
